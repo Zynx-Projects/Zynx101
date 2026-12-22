@@ -2,7 +2,7 @@
 
 [← 上一课](11-closures-and-scope-helpers.md) | [目录](../README.md) | [下一课 →](13-classes-interfaces-and-oop.md)
 
-## 1. 学习目标与前置知识
+## 1. 学习目标与前置知识 `必学` { #goals }
 
 - **前置知识**：[第 11 课](11-closures-and-scope-helpers.md)。
 - **本课目标**：
@@ -11,9 +11,11 @@
   3. 明确知道哪些控制流**会**触发清理（块退出、`return`、`try` 提前返回、`break`/`continue`、`goto` 跳出块），哪些**不会**触发清理（`panic`、退出码 `101` 陷阱、`exit_proc`）。
   4. 规避 `E0218`（非法 `defer` 位置、非调用表达式、`goto` 跨越 `defer`）。
 
+> **本课新词（点开看人话解释）**：[作用域](glossary.md#scope) · [LIFO](glossary.md#lifo) · [`defer`](glossary.md#defer) · [RAII](glossary.md#raii)
+
 ---
 
-## 2. 核心原理：每个块退出时都有一条确定性的 LIFO 清理链
+## 2. 核心原理：每个块退出时都有一条确定性的 LIFO 清理链 `深入` { #core-model }
 
 ```text
 进入块 {
@@ -30,7 +32,7 @@
 
 ---
 
-## 3. 渐进式实战
+## 3. 渐进式实战 `必学` { #hands-on }
 
 ### 示例 1：LIFO 顺序、块级作用域与参数即时求值
 
@@ -98,6 +100,13 @@ fn main() => int {
 }
 ```
 
+预计输出：
+
+```text
+buffer released
+err=boom
+```
+
 ### 示例 3：`goto` 跳出含 `defer` 的块
 
 `goto` 可以合法地从内层块**跳出**到外层标签——编译器会在跳转前按 LIFO 顺序补齐退出块内已注册的 `defer`：
@@ -121,9 +130,17 @@ done:
 }
 ```
 
+预计输出：
+
+```text
+before goto
+inner cleanup
+at done
+```
+
 ---
 
-## 4. 底层原理与边界
+## 4. 底层原理与边界 `深入` { #under-the-hood }
 
 | 事件 | 是否执行已注册的 `defer` / `~Class()`？ |
 | --- | --- |
@@ -136,7 +153,7 @@ done:
 
 ---
 
-## 5. 常见报错与排查实录
+## 5. 常见报错与排查实录 `必学` { #common-errors }
 
 ```text
 error[E0218]: invalid defer statement
@@ -148,7 +165,7 @@ error[E0218]: invalid defer statement
 
 ---
 
-## 6. 横向对比与分级练习
+## 6. 横向对比与分级练习 `选学` { #comparison-and-exercises }
 
 | 语言 | 清理机制 | 作用域 | 参数求值时机 | 运行时开销 |
 | --- | --- | --- | --- | --- |
@@ -171,7 +188,7 @@ error[E0218]: invalid defer statement
 
 ---
 
-## 7. 本课速查卡
+## 7. 本课速查卡 `必学` { #cheat-sheet }
 
 | 规则 | 结论 |
 | --- | --- |
@@ -186,7 +203,7 @@ error[E0218]: invalid defer statement
 
 [← 上一课](11-closures-and-scope-helpers.md) | [目录](../README.md) | [下一课：类、接口、多态与 `new`/`delete` →](13-classes-interfaces-and-oop.md)
 
-## 补充：`defer` 参数求值、多出口展开与练习说明
+## 补充：`defer` 参数求值、多出口展开与练习说明 `深入` { #supplement-notes }
 
 - **`defer` 参数在注册处即时求值**：若先 `defer free(buf);` 再执行 `buf = realloc_bytes(buf, ...);`，退出时 `defer` 释放的仍是**旧指针**（导致悬垂释放/UAF）！涉及 `realloc` 时应改用 RAII 类或手动管理。
 - **`return expr` 顺序**：先将返回值 `expr` 求值写入返回槽，再按 LIFO 执行所有活跃 `defer` 与 `~Class()`；若某个 `defer` 内部调用 `panic` / `exit_proc`，**后续清理会被中断不再执行**。

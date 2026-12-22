@@ -2,7 +2,7 @@
 
 [← Previous](07-functions-overloads-and-ergonomics.md) | [Home](../README.en.md) | [Next →](09-structs-pointers-and-layout.md)
 
-## 1. Learning Objectives and Prerequisites
+## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: [Chapter 7](07-functions-overloads-and-ergonomics.md).
 - **Goals**:
@@ -11,22 +11,24 @@
   3. Express generic behavior without trait bounds by passing function pointers (like `HashMap<K, V>`).
   4. Avoid recursive self-references (`E0212`) and C ABI export restrictions (`E0216`/`E0225`).
 
+> **New terms in this chapter**: [Generics](glossary.md#generics) · [Monomorphization](glossary.md#monomorphization)
+
 ---
 
-## 2. Core Model: Zero Type Erasure, Zero Runtime Dictionaries
+## 2. Core Model: Zero Type Erasure, Zero Runtime Dictionaries `Deep Dive` { #core-model }
 
 ```mermaid
 flowchart LR
-    G["fn pickFirst&lt;T&gt;(T a, T b) =&gt; T"] --> I1["pickFirst&lt;int&gt; (8B)"]
-    G --> I2["pickFirst&lt;str&gt; (16B)"]
-    G --> I3["pickFirst&lt;float&gt; (8B XMM)"]
+    G["fn pickFirst#lt;T#gt;(T a, T b) =#gt; T"] --> I1["pickFirst#lt;int#gt; (8B)"]
+    G --> I2["pickFirst#lt;str#gt; (16B)"]
+    G --> I3["pickFirst#lt;float#gt; (8B XMM)"]
 ```
 
 Each unique concrete type argument tuple generates a specialized definition during `sema`—no boxing and no vtable indirection, at the cost of extra code size per instantiation.
 
 ---
 
-## 3. Progressive Hands-On
+## 3. Progressive Hands-On `Core` { #hands-on }
 
 ### Example 1: Generic Functions, Inference, and Nested `>>`
 
@@ -59,6 +61,15 @@ fn main() => int {
     }
     return 0;
 }
+```
+
+Expected output:
+
+```text
+int=10 str=hi
+explicit=1.5
+right=answer left=42
+nested=99
 ```
 
 ### Example 2: Generic `struct<T>`, `enum<T>`, and Function-Pointer Callbacks
@@ -110,9 +121,17 @@ fn main() => int {
 }
 ```
 
+Expected output:
+
+```text
+score=95
+right=ok
+max_idx=1 val=19
+```
+
 ---
 
-## 4. Under the Hood & Limits
+## 4. Under the Hood & Limits `Deep Dive` { #under-the-hood }
 
 - Supported on top-level `fn`, `struct`, `enum`, and `class`.
 - **Generic methods cannot be `virtual` or `override`** (`E0231`).
@@ -121,7 +140,7 @@ fn main() => int {
 
 ---
 
-## 5. Common Errors & Debugging
+## 5. Common Errors & Debugging `Core` { #common-errors }
 
 ```text
 error[E0212]: invalid recursive type or generic self-reference
@@ -135,7 +154,7 @@ error[E0231]: generic method cannot be virtual or override
 
 ---
 
-## 6. Comparison & Exercises
+## 6. Comparison & Exercises `Optional` { #comparison-and-exercises }
 
 | Language | Strategy | Bounds | Nested `>>` |
 | --- | --- | --- | --- |
@@ -158,7 +177,7 @@ error[E0231]: generic method cannot be virtual or override
 
 ---
 
-## 7. Cheat Sheet
+## 7. Cheat Sheet `Core` { #cheat-sheet }
 
 | Action | Syntax |
 | --- | --- |
@@ -173,7 +192,7 @@ error[E0231]: generic method cannot be virtual or override
 
 [← Previous](07-functions-overloads-and-ergonomics.md) | [Home](../README.en.md) | [Next: Structs, Raw Pointers, Alignment and @repr(C) →](09-structs-pointers-and-layout.md)
 
-## Supplement: Generic `class Box<T>`, Inference & Recursion Limit
+## Supplement: Generic `class Box<T>`, Inference & Recursion Limit `Deep Dive` { #supplement-notes }
 
 - **Measured `Option<u8>` size**: `8` bytes (4B tag + 1B payload + 3B padding; **no niche optimization**). `Option<int>` is `16` bytes.
 - **Generic `class Box<T>`**: generic classes (`class Box<T> { pub T value; ... }`) monomorphize identically to `Vec<T>`/`Rc<T>`, emitting distinct `VTable`/`TypeInfo` per concrete instantiation.

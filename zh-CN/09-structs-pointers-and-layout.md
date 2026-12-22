@@ -2,7 +2,7 @@
 
 [← 上一课](08-generics-and-monomorphization.md) | [目录](../README.md) | [下一课 →](10-slices-strings-and-utf8.md)
 
-## 1. 学习目标与前置知识
+## 1. 学习目标与前置知识 `必学` { #goals }
 
 - **前置知识**：[第 8 课](08-generics-and-monomorphization.md)。
 - **本课目标**：
@@ -11,9 +11,11 @@
   3. 理解字段自然对齐与填充字节，用 `@repr(C)` 锁定与 C ABI 一致的二进制布局。
   4. 避开悬垂栈指针与 `null` 缺类型（`E0203`）等常见陷阱。
 
+> **本课新词（点开看人话解释）**：[栈与堆](glossary.md#stack-heap) · [裸指针 `*T`](glossary.md#raw-pointer) · [浅拷贝](glossary.md#shallow-copy) · [对齐与 `@repr(C)`](glossary.md#alignment) · [UB](glossary.md#ub)
+
 ---
 
-## 2. 核心原理：内存是带对齐规则的连续字节
+## 2. 核心原理：内存是带对齐规则的连续字节 `必学` { #core-model }
 
 以一个包含 `u8`、`int`、`u8` 的结构体为例（64 位平台）：
 
@@ -40,7 +42,7 @@ struct Padded { u8 a; int b; u8 c; }
 
 ---
 
-## 3. 渐进式实战
+## 3. 渐进式实战 `必学` { #hands-on }
 
 ### 示例 1：`struct` 值语义、单层自动解引用与自引用节点
 
@@ -65,6 +67,12 @@ fn main() => int {
     printf("head={} tail={} next_val={}\n", head.value, tail.value, head.next.value);
     return 0;
 }
+```
+
+预计输出：
+
+```text
+head=15 tail=20 next_val=20
 ```
 
 ### 示例 2：`@repr(C)` 与 `sizeof(Type)` 布局实测
@@ -102,6 +110,12 @@ fn main() => int {
 }
 ```
 
+预计输出：
+
+```text
+PacketHeader=8 Loose=24 Tight=16
+```
+
 ### 示例 3：堆数组与未检查指针下标
 
 ```zynx
@@ -121,11 +135,17 @@ fn main() => int {
 }
 ```
 
+预计输出：
+
+```text
+mid=22 next=33
+```
+
 > 语法提示：`sizeof` 只接受**类型**，不接受表达式（写成 `sizeof(Node)`，不能写 `sizeof(node)`）。
 
 ---
 
-## 4. 底层原理与歧义陷阱
+## 4. 底层原理与歧义陷阱 `深入` { #under-the-hood }
 
 1. **`if`/`while`/`match` 条件里的结构体字面量**：解析器在条件位置见到裸 `IDENT {` 会优先把 `{` 当作块体开始。若确实要在条件里构造结构体，请包上括号：
    ```zynx
@@ -139,7 +159,7 @@ fn main() => int {
 
 ---
 
-## 5. 常见报错与排查实录
+## 5. 常见报错与排查实录 `必学` { #common-errors }
 
 ```text
 error[E0203]: `null` requires explicit type context
@@ -154,7 +174,7 @@ error[E0210]: invalid struct literal
 
 ---
 
-## 6. 横向对比与分级练习
+## 6. 横向对比与分级练习 `选学` { #comparison-and-exercises }
 
 | 特性 | Zynx `0.2.3` | C | Rust |
 | --- | --- | --- | --- |
@@ -177,7 +197,7 @@ error[E0210]: invalid struct literal
 
 ---
 
-## 7. 本课速查卡
+## 7. 本课速查卡 `必学` { #cheat-sheet }
 
 | 操作 | 写法 |
 | --- | --- |
@@ -192,7 +212,7 @@ error[E0210]: invalid struct literal
 
 [← 上一课](08-generics-and-monomorphization.md) | [目录](../README.md) | [下一课：切片、UTF-8 字符串与拥有语义 →](10-slices-strings-and-utf8.md)
 
-## 指针与 `@repr(C)` 关键边界
+## 指针与 `@repr(C)` 关键边界 `深入` { #supplement-notes }
 
 - **`@repr(C)` 与默认布局**：当前 `layout.zx` 对两者均按声明序自然对齐计算偏移；但**跨 C ABI（`@extern("c")` / `@export("c")`）或二进制协议锁定布局时必须显式写 `@repr(C)`**。
 - **`val` 与裸指针**：不要对 `val` 不可变绑定取地址再经指针写入——裸指针绕过 `val` 的静态不可变检查。

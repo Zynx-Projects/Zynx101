@@ -2,7 +2,7 @@
 
 [← 上一课](10-slices-strings-and-utf8.md) | [目录](../README.md) | [下一课 →](12-defer-and-raii-lifetime.md)
 
-## 1. 学习目标与前置知识
+## 1. 学习目标与前置知识 `必学` { #goals }
 
 - **前置知识**：[第 10 课](10-slices-strings-and-utf8.md)。
 - **本课目标**：
@@ -10,9 +10,11 @@
   2. 掌握 `this` 扩展函数的静态重写机制（零虚表开销，不新增关键字）。
   3. 熟练运用纯库级 `std/scope` 的 `let`、`also`、`run` 组合流畅的数据处理管线。
 
+> **本课新词（点开看人话解释）**：[闭包 `Fn`](glossary.md#closure) · [胖指针](glossary.md#fat-pointer)
+
 ---
 
-## 2. 核心原理：8 字节函数指针 vs 16 字节闭包胖指针
+## 2. 核心原理：8 字节函数指针 vs 16 字节闭包胖指针 `深入` { #core-model }
 
 ```text
 fn(int) => int  (8B) : [ code_ptr ]                      无状态，可直接传给 C / 裸函数槽
@@ -24,7 +26,7 @@ Fn(int) => int  (16B): [ code_ptr (8B) | env_ptr (8B) ]  可捕获外层局部�
 
 ---
 
-## 3. 渐进式实战
+## 3. 渐进式实战 `必学` { #hands-on }
 
 ### 示例 1：Lambda、`Fn` 捕获闭包与 `fn` 裸函数指针
 
@@ -55,6 +57,12 @@ fn main() => int {
 }
 ```
 
+预计输出：
+
+```text
+r1=25 r2=42 r3=130
+```
+
 ### 示例 2：`this` 扩展函数（静态零开销重写）
 
 在不修改原 `struct` 定义（甚至第三方库类型）的前提下，把顶层函数的第一个形参标为 `this`：
@@ -82,6 +90,13 @@ fn main() => int {
     printf("scaled_normSq={}\n", b.normSq());     // 100
     return 0;
 }
+```
+
+预计输出：
+
+```text
+normSq=25
+scaled_normSq=100
 ```
 
 编译器在 `sema` 阶段直接将 `a.normSq()` 重写为 `normSq(a)`，**零运行时虚表、零额外堆分配、零新关键字**（若接收者为值类型则按值拷贝传参，大结构体请用 `this *BigS`）。
@@ -114,9 +129,16 @@ fn main() => int {
 }
 ```
 
+预计输出：
+
+```text
+[debug] seed=25
+doubled=50
+```
+
 ---
 
-## 4. 底层原理与边界
+## 4. 底层原理与边界 `深入` { #under-the-hood }
 
 - **捕获检查（`E0217`）**：闭包环境会在编译期打包为环境结构体指针；如果把它传给要求 `fn(...) => R` 的函数（如 `@extern("c")` 回调槽），由于 C 函数指针只有 8B 容不下 `env_ptr`，`sema` 会直接拒绝并报 `E0217`。
 - **扩展函数边界**：
@@ -128,7 +150,7 @@ fn main() => int {
 
 ---
 
-## 5. 常见报错与排查实录
+## 5. 常见报错与排查实录 `必学` { #common-errors }
 
 ```text
 error[E0217]: capturing closure cannot convert to bare function pointer
@@ -138,7 +160,7 @@ error[E0217]: capturing closure cannot convert to bare function pointer
 
 ---
 
-## 6. 横向对比与分级练习
+## 6. 横向对比与分级练习 `选学` { #comparison-and-exercises }
 
 | 特性 | Zynx `0.2.3` | Kotlin | Rust |
 | --- | --- | --- | --- |
@@ -160,7 +182,7 @@ error[E0217]: capturing closure cannot convert to bare function pointer
 
 ---
 
-## 7. 本课速查卡
+## 7. 本课速查卡 `必学` { #cheat-sheet }
 
 | 操作 | 写法 |
 | --- | --- |
@@ -175,7 +197,7 @@ error[E0217]: capturing closure cannot convert to bare function pointer
 
 [← 上一课](10-slices-strings-and-utf8.md) | [目录](../README.md) | [下一课：`defer` 与 RAII 确定性清理 →](12-defer-and-raii-lifetime.md)
 
-## 补充：捕获语义与 `env_ptr` 生命周期（实测行为）
+## 补充：捕获语义与 `env_ptr` 生命周期（实测行为） `深入` { #supplement-notes }
 
 - **不可变 vs 可变捕获**：
   - 不可变 `val` 变量按**字节拷贝**进闭包环境块；

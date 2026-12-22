@@ -2,7 +2,7 @@
 
 [← Previous](16-collections-and-json.md) | [Home](../README.en.md) | [Next →](18-modules-manifests-and-packages.md)
 
-## 1. Learning Objectives and Prerequisites
+## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: [Chapter 16](16-collections-and-json.md).
 - **Goals**:
@@ -12,7 +12,7 @@
 
 ---
 
-## 2. Core Model: Zero Hidden Allocation APIs
+## 2. Core Model: Zero Hidden Allocation APIs `Deep Dive` { #core-model }
 
 Zynx `0.2.3` has no operator overloading (`@operator`). Matrix multiplication writes into a pre-allocated output receiver instead of allocating on every `A * B`:
 
@@ -25,7 +25,7 @@ Row-major storage for Matrix(2, 3):
 
 ---
 
-## 3. Progressive Hands-On
+## 3. Progressive Hands-On `Core` { #hands-on }
 
 ### Example 1: Scalar Helpers and `Complex`
 
@@ -48,6 +48,14 @@ fn main() => int {
            sum.re, sum.im, prod.re, prod.im, complexAbs(a), cj.re, cj.im);
     return 0;
 }
+```
+
+Expected output:
+
+```text
+pi=3.141592 e=2.718281 sqrt2=1.414213 pow=243
+clampI=10 clampF=0
+sum=(4,2) prod=(11,-2) |a|=5 conj=(3,-4)
 ```
 
 ### Example 2: `Matrix` and `mulInto`
@@ -85,15 +93,22 @@ fn main() => int {
 }
 ```
 
+Expected output:
+
+```text
+ok=true c=[[58 64], [139 154]] norm=224.715375
+t(2,1)=6
+```
+
 ---
 
-## 4. Under the Hood: From 105 s Down to 1.35 s
+## 4. Under the Hood: From 105 s Down to 1.35 s `Deep Dive` { #under-the-hood }
 
 `Matrix.mulInto` hoists row base pointers (`c0..c3`, `a0..a3`, `bRow`) outside the inner `j` loop and reuses each `bRow[j]` across 4 output rows—reducing repeated `B` loads (actual bandwidth gain depends on caches/register residency). Combined with x64 mini-LSRA register promotion (non-`-g` builds), `1024×1024` dense matmul dropped from **105,163 ms** to **1,510 ms (Windows) / 1,380 ms (Linux VM)** (**69.6×–77.7×**; see [Appendix D](appendix-d-internals-and-perf.md)).
 
 ---
 
-## 5. Pitfalls & Safety Notes
+## 5. Pitfalls & Safety Notes `Deep Dive` { #safety-and-pitfalls }
 
 - **No aliasing**: Never call `a.mulInto(&a, &b)` or `a.transposeFrom(&a)`.
 - `Matrix.get` returns `0.0` out of bounds and `set` returns `false` (no trap).
@@ -101,7 +116,7 @@ fn main() => int {
 
 ---
 
-## 6. Exercises
+## 6. Exercises `Optional` { #exercises }
 
 1. **Starter**: Build a 3×3 identity matrix, scale by `3.0`, and print `frobeniusNorm()` (near `sqrt(27)`).
 2. **Intermediate**: Verify `|a * b| == |a| * |b|` within `1e-12`.
@@ -116,7 +131,7 @@ fn main() => int {
 
 ---
 
-## 7. Cheat Sheet
+## 7. Cheat Sheet `Core` { #cheat-sheet }
 
 | Category | API |
 | --- | --- |
@@ -130,7 +145,7 @@ fn main() => int {
 
 [← Previous](16-collections-and-json.md) | [Home](../README.en.md) | [Next: Modules, .zm Manifests and .zp Packages →](18-modules-manifests-and-packages.md)
 
-## Supplement: `Matrix` & Scalar Boundaries
+## Supplement: `Matrix` & Scalar Boundaries `Deep Dive` { #supplement-notes }
 
 - **`Matrix` is Move-Only**: Pass by `*Matrix`; `rawData()` is valid only while the `Matrix` lives.
 - **Dimensions & bounds**: Negative dimensions clamp to `0`; `mulInto`/`addInPlace` return `false` on mismatch; `get` returns `0.0` and `set` returns `false` on OOB (unlike `[]T` trap `101`).

@@ -2,7 +2,7 @@
 
 [← 上一课](04-control-flow-and-expressions.md) | [目录](../README.md) | [下一课 →](06-option-result-and-try.md)
 
-## 1. 学习目标与前置知识
+## 1. 学习目标与前置知识 `必学` { #goals }
 
 - **前置知识**：[第 4 课](04-control-flow-and-expressions.md)。
 - **本课目标**：
@@ -10,9 +10,11 @@
   2. 掌握 `match` 的全部 4 种模式与编译器强制穷尽性检查（`E0213`）。
   3. 理解 `any` 动态箱的内存布局（24 字节）、装箱类型范围与运行时类型解包。
 
+> **本课新词（点开看人话解释）**：[枚举 / 和类型](glossary.md#enum) · [穷尽 `match`](glossary.md#match) · [`any` 动态箱](glossary.md#any)
+
 ---
 
-## 2. 核心原理：和类型（Sum Type）与标签联合体
+## 2. 核心原理：和类型（Sum Type）与标签联合体 `深入` { #core-model }
 
 在 C 里表示“可能是数字、字符串或空值”，往往要写一个 `struct { int kind; int n; char* s; }`——很容易在 `kind == INT` 时误读 `s`。Zynx 的 `enum` 把“标签”和“最多一个载荷”绑定在一起，并强制你在 `match` 中覆盖所有可能：
 
@@ -31,7 +33,7 @@ any 动态箱（固定 24 字节）：
 
 ---
 
-## 3. 渐进式实战
+## 3. 渐进式实战 `必学` { #hands-on }
 
 ### 示例 1：带载荷 `enum` 与穷尽 `match`
 
@@ -63,6 +65,15 @@ fn main() => int {
     printf("{}\n", describe(Token::Flag(true)));
     return 0;
 }
+```
+
+预计输出：
+
+```text
+end of input
+zero
+zynx
+true-flag
 ```
 
 ### 示例 2：字面量匹配、通配 `_` 与 `any` 运行时解包
@@ -103,6 +114,13 @@ fn main() => int {
 }
 ```
 
+预计输出：
+
+```text
+pos-int hello byte float yes
+runtime-trap
+```
+
 > 穷尽性铁律：
 > - 匹配 `enum`：必须列出全部变体，或包含 `_`。
 > - 匹配 `any`：必须同时覆盖 `int`、`u8`、`float`、`bool`、`str` 全部 5 种类型，或包含 `_`。
@@ -110,7 +128,7 @@ fn main() => int {
 
 ---
 
-## 4. 底层原理与限制
+## 4. 底层原理与限制 `深入` { #under-the-hood }
 
 - **模式语法（4 种）**：
   1. `_` 通配符
@@ -123,7 +141,7 @@ fn main() => int {
 
 ---
 
-## 5. 常见报错与排查实录
+## 5. 常见报错与排查实录 `必学` { #common-errors }
 
 ```text
 error[E0213]: non-exhaustive match expression
@@ -138,7 +156,7 @@ error[E0211]: invalid enum constructor
 
 ---
 
-## 6. 横向对比与分级练习
+## 6. 横向对比与分级练习 `选学` { #comparison-and-exercises }
 
 | 语言 | 和类型 | 穷尽检查 | `any` 解包 |
 | --- | --- | --- | --- |
@@ -160,7 +178,7 @@ error[E0211]: invalid enum constructor
 
 ---
 
-## 7. 本课速查卡
+## 7. 本课速查卡 `必学` { #cheat-sheet }
 
 | 操作 | 写法 |
 | --- | --- |
@@ -174,7 +192,7 @@ error[E0211]: invalid enum constructor
 
 [← 上一课](04-control-flow-and-expressions.md) | [目录](../README.md) | [下一课：`Option<T>`、`Result<T, E>`、`try` 与 `!!` →](06-option-result-and-try.md)
 
-## `match` 模式陷阱与边界
+## `match` 模式陷阱与边界 `深入` { #supplement-notes }
 
 - **裸标识符拼写陷阱**：当 `match` 的分支模式写作 `IDENT` 且与枚举变体名不匹配（或 scrutinee 不是枚举）时，`sema` 会把它当作**捕获整个值的变量绑定**而不会报错——变体名拼写错误会被静默绑定！写完 `match` 后务必确认分支覆盖符合预期。
 - **不支持的 `match` 特性**：无 guard（`if` 守卫）、无嵌套模式、无范围模式、无 `|` 或模式；重复分支检查不做完整去重保证。

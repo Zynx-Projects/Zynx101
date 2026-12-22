@@ -2,7 +2,7 @@
 
 [← Appendix A](appendix-a-grammar-and-cli.md) | [Home](../README.en.md) | [Appendix C →](appendix-c-less-common-syntax.md)
 
-Quick-reference table for Zynx `0.2.3` (mainline; public Release is `v0.2.2`) diagnostic codes and all 26 `.zx` `std/` modules (27 files including `std.zm`). See chapters for full signatures and examples.
+Quick-reference table for Zynx `v0.2.3` diagnostic codes and all 26 `.zx` `std/` modules (27 files including `std.zm`). See chapters for full signatures and examples.
 
 ---
 

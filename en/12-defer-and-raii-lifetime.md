@@ -2,7 +2,7 @@
 
 [← Previous](11-closures-and-scope-helpers.md) | [Home](../README.en.md) | [Next →](13-classes-interfaces-and-oop.md)
 
-## 1. Learning Objectives and Prerequisites
+## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: [Chapter 11](11-closures-and-scope-helpers.md).
 - **Goals**:
@@ -11,9 +11,11 @@
   3. Know exactly which exits run cleanup vs skip it (`panic`, exit `101`).
   4. Avoid `E0218` violations.
 
+> **New terms in this chapter**: [Scope](glossary.md#scope) · [LIFO](glossary.md#lifo) · [`defer`](glossary.md#defer) · [RAII](glossary.md#raii)
+
 ---
 
-## 2. Core Model: Compile-Time LIFO Cleanup Stack
+## 2. Core Model: Compile-Time LIFO Cleanup Stack `Deep Dive` { #core-model }
 
 ```text
 Enter block {
@@ -30,7 +32,7 @@ Unlike Go, Zynx's `defer` is **lexical-block scoped** and lowered at compile tim
 
 ---
 
-## 3. Progressive Hands-On
+## 3. Progressive Hands-On `Core` { #hands-on }
 
 ### Example 1: LIFO Order and Eager Argument Evaluation
 
@@ -89,6 +91,13 @@ fn main() => int {
 }
 ```
 
+Expected output:
+
+```text
+buffer released
+err=boom
+```
+
 ### Example 3: `goto` Exiting a Block with `defer`
 
 ```zynx
@@ -110,9 +119,17 @@ done:
 }
 ```
 
+Expected output:
+
+```text
+before goto
+inner cleanup
+at done
+```
+
 ---
 
-## 4. Under the Hood & Boundaries
+## 4. Under the Hood & Boundaries `Deep Dive` { #under-the-hood }
 
 | Exit Path | Runs `defer` / `~Class()`? |
 | --- | --- |
@@ -125,7 +142,7 @@ done:
 
 ---
 
-## 5. Common Errors & Debugging
+## 5. Common Errors & Debugging `Core` { #common-errors }
 
 ```text
 error[E0218]: invalid defer statement
@@ -136,7 +153,7 @@ error[E0218]: invalid defer statement
 
 ---
 
-## 6. Comparison & Exercises
+## 6. Comparison & Exercises `Optional` { #comparison-and-exercises }
 
 | Language | Mechanism | Scope | Arg Evaluation | Overhead |
 | --- | --- | --- | --- | --- |
@@ -159,7 +176,7 @@ error[E0218]: invalid defer statement
 
 ---
 
-## 7. Cheat Sheet
+## 7. Cheat Sheet `Core` { #cheat-sheet }
 
 | Rule | Behavior |
 | --- | --- |
@@ -174,7 +191,7 @@ error[E0218]: invalid defer statement
 
 [← Previous](11-closures-and-scope-helpers.md) | [Home](../README.en.md) | [Next: Classes, Interfaces, Polymorphism and new/delete →](13-classes-interfaces-and-oop.md)
 
-## Supplement: Eager Evaluation, Code Size & Loop Note
+## Supplement: Eager Evaluation, Code Size & Loop Note `Deep Dive` { #supplement-notes }
 
 - **`defer` evaluates arguments eagerly at registration**: Writing `defer free(buf);` before `buf = realloc_bytes(buf, ...);` frees the **old** pointer on exit. Prefer RAII classes when reallocating.
 - **Order on `return expr`**: `expr` is evaluated into the return slot first, then LIFO `defer`/`~Class()` run. Calling `panic`/`exit_proc` inside a `defer` aborts all remaining cleanups.

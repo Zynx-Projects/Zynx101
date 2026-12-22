@@ -3,8 +3,9 @@
 - [中文首页](README.md)
 - [English Home](README.en.md)
 
-# 中文教程（24 章 + 4 附录）
+# 中文教程（第 0 课 + 24 章 + 术语表 + 4 附录）
 
+- [00 快速开始（3 分钟跑通）](zh-CN/00-quick-start.md)
 - [Part I · 01 第一个程序与运行机制](zh-CN/01-first-program.md)
 - [02 值、原始类型、字面量与表达式](zh-CN/02-values-types-and-expressions.md)
 - [03 定宽数值类型、显式转换与位运算](zh-CN/03-fixed-width-and-casts.md)
@@ -29,13 +30,15 @@
 - [22 三端 TCP/UDP 网络编程与 HTTP 解析](zh-CN/22-networking-with-std-net.md)
 - [Part VI · 23 错误码体系、排查方法论与综合 CLI 项目](zh-CN/23-diagnostics-and-capstone.md)
 - [24 独立工具链、代码风格与 zxdoc 注释规范](zh-CN/24-toolchain-style-and-docs.md)
+- [术语表：高频术语速查](zh-CN/glossary.md)
 - [附录 A：形式文法、关键字、优先级与 CLI 全表](zh-CN/appendix-a-grammar-and-cli.md)
 - [附录 B：错误码总表与标准库能力矩阵](zh-CN/appendix-b-errors-and-stdlib-matrix.md)
 - [附录 C：不常用语法与 C 式编程自由边界](zh-CN/appendix-c-less-common-syntax.md)
 - [附录 D：0.2.3 编译器内部机制与性能优化实战](zh-CN/appendix-d-internals-and-perf.md)
 
-# English Tutorial (24 Chapters + 4 Appendices)
+# English Tutorial (Ch 0 + 24 Chapters + Glossary + 4 Appendices)
 
+- [00 Quick Start (3 Minutes)](en/00-quick-start.md)
 - [Part I · 01 First Program and Execution Model](en/01-first-program.md)
 - [02 Values, Primitive Types, Literals and Expressions](en/02-values-types-and-expressions.md)
 - [03 Fixed-Width Numeric Types, Casts and Bitwise Ops](en/03-fixed-width-and-casts.md)
@@ -60,6 +63,7 @@
 - [22 Cross-Platform TCP/UDP Networking and HTTP Parsing](en/22-networking-with-std-net.md)
 - [Part VI · 23 Diagnostics, Debugging Methodology and Capstone CLI](en/23-diagnostics-and-capstone.md)
 - [24 Standalone Toolchain, Style Guide and zxdoc](en/24-toolchain-style-and-docs.md)
+- [Glossary: Plain-Language Terms](en/glossary.md)
 - [Appendix A: Grammar, Keywords, Precedence and CLI Reference](en/appendix-a-grammar-and-cli.md)
 - [Appendix B: Complete Error Codes and Stdlib Matrix](en/appendix-b-errors-and-stdlib-matrix.md)
 - [Appendix C: Less Common Syntax and C-Style Freedom](en/appendix-c-less-common-syntax.md)

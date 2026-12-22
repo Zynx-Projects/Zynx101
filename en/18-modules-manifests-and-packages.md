@@ -2,7 +2,7 @@
 
 [← Previous](17-math-complex-and-matrix.md) | [Home](../README.en.md) | [Next →](19-os-fs-dir-process-and-time.md)
 
-## 1. Learning Objectives and Prerequisites
+## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: [Chapter 17](17-math-complex-and-matrix.md).
 - **Goals**:
@@ -13,7 +13,7 @@
 
 ---
 
-## 2. Core Model: Post-Order AST Expansion
+## 2. Core Model: Post-Order AST Expansion `Deep Dive` { #core-model }
 
 The module loader recursively expands every imported file in dependency post-order into one global AST arena. Each canonical path loads exactly once; circular imports fail with `E0107`.
 
@@ -23,14 +23,14 @@ flowchart TD
     B -- "std/..." --> C["5-level std/ deterministic search"]
     B -- "./ or ../" --> D["Relative to current file"]
     B -- "Other spec" --> E["std/ → dep alias → .zp package → relative"]
-    C --> F["Try &lt;mod&gt;.zx then &lt;mod&gt;/mod.zm"]
+    C --> F["Try #lt;mod#gt;.zx then #lt;mod#gt;/mod.zm"]
     D --> F
     E --> F
 ```
 
 ---
 
-## 3. Deterministic 5-Level `std/` Search Order
+## 3. Deterministic 5-Level `std/` Search Order `Deep Dive` { #std-search-order }
 
 For `import "std/<mod>";`:
 
@@ -48,7 +48,7 @@ For `import "std/<mod>";`:
 
 ---
 
-## 4. `.zm` Manifest Directives & Layout
+## 4. `.zm` Manifest Directives & Layout `Core` { #zm-manifests }
 
 Manifest keywords are parsed only inside `.zm` files and do not consume the 43 `.zx` keywords.
 
@@ -79,7 +79,7 @@ zynxc build my_app/zynx.zm -o my_app/app
 
 ---
 
-## 5. `.zp` Native Packages (`ZPX1`)
+## 5. `.zp` Native Packages (`ZPX1`) `Deep Dive` { #zp-packages }
 
 Package with `zynxc build --lib=zp entry.zx -o foo.zp` or `zxpkg pack entry.zx -o foo.zp`:
 - Searched in `-L <dir>`, `<entry_dir>/libs/`, and `<entry_dir>/`.
@@ -88,7 +88,7 @@ Package with `zynxc build --lib=zp entry.zx -o foo.zp` or `zxpkg pack entry.zx -
 
 ---
 
-## 6. Common Errors & Cheat Sheet
+## 6. Common Errors & Cheat Sheet `Core` { #errors-and-cheat-sheet }
 
 - `E0107`: missing `std/`, missing module, unknown `.zm` directive, or circular import.
 - `E0108`: corrupt/truncated `.zp` package, bad magic, or incompatible ABI version.
@@ -105,7 +105,7 @@ Package with `zynxc build --lib=zp entry.zx -o foo.zp` or `zxpkg pack entry.zx -
 
 [← Previous](17-math-complex-and-matrix.md) | [Home](../README.en.md) | [Next: Files, Directories, Paths, Processes and Time →](19-os-fs-dir-process-and-time.md)
 
-## Supplement: `std_hash` Trust Boundary, Namespaces & Shadowing
+## Supplement: `std_hash` Trust Boundary, Namespaces & Shadowing `Deep Dive` { #supplement-notes }
 
 - **`std_hash` trust boundary**: Enforced by bootstrap/CI scripts only; direct `zynxc` invocations with `--std-dir`, `ZYNX_STD_DIR`, or `zynx.zm` `std "..."` do **not** verify `bootstrap.lock` (caller-controlled).
 - **No module namespaces**: Imported declarations merge post-order into one global AST; collisions report `E0201` (unless valid function overloads).

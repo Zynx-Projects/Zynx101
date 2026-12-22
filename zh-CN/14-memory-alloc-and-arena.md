@@ -2,7 +2,7 @@
 
 [← 上一课](13-classes-interfaces-and-oop.md) | [目录](../README.md) | [下一课 →](15-reference-counting-rc-arc.md)
 
-## 1. 学习目标与前置知识
+## 1. 学习目标与前置知识 `必学` { #goals }
 
 - **前置知识**：[第 13 课](13-classes-interfaces-and-oop.md)。
 - **本课目标**：
@@ -11,17 +11,19 @@
   3. 掌握 `std/arena::Arena` 的分块 bump 分配、`reset()` 复用与离开作用域整块回收。
   4. 牢记 `allocBytesAligned` 必须配对 `freeAligned`（反向指针布局）等安全铁律。
 
+> **本课新词（点开看人话解释）**：[栈与堆](glossary.md#stack-heap) · [`Arena`](glossary.md#arena) · [悬垂指针](glossary.md#dangling-pointer)
+
 ---
 
-## 2. 核心原理：按场景选最省心也最快的分配层
+## 2. 核心原理：按场景选最省心也最快的分配层 `深入` { #core-model }
 
 ```mermaid
 flowchart TD
     Q["我需要一块动态内存"] --> A{"只在本作用域/对象内用？"}
     A -- "是" --> A1["默认推荐：栈值 / Vec / String / Matrix (RAII)"]
     A -- "否：需要多处共享" --> B{"跨线程吗？"}
-    B -- "否" --> B1["std/rc::Rc&lt;T&gt; (第 15 课)"]
-    B -- "是" --> B2["std/rc::Arc&lt;T&gt; (第 15 课)"]
+    B -- "否" --> B1["std/rc::Rc#lt;T#gt; (第 15 课)"]
+    B -- "是" --> B2["std/rc::Arc#lt;T#gt; (第 15 课)"]
     A -- "是：高频批量小对象" --> C1["std/arena::Arena (reset 复用 / 整块释放)"]
     A -- "底层协议/SIMD 对齐" --> D1["std/mem::allocBytesAligned / allocZeroed"]
 ```
@@ -30,7 +32,7 @@ flowchart TD
 
 ---
 
-## 3. 渐进式实战
+## 3. 渐进式实战 `必学` { #hands-on }
 
 ### 示例 1：`std/mem` L2 类型化、缩放与对齐分配
 
@@ -57,6 +59,13 @@ fn main() => int {
     freeAligned(aligned);
     return 0;
 }
+```
+
+预计输出：
+
+```text
+n0=10 n3=40 n7=80
+mod64=0
 ```
 
 ### 示例 2：`std/arena::Arena` 批量分配与 `reset()` 复用
@@ -92,9 +101,16 @@ fn main() => int {
 } // ~Arena() 自动释放全部底层块；切勿对 Arena 返回的指针调用 free()!
 ```
 
+预计输出：
+
+```text
+id0=1 z7=0 aligned=0 used=256
+after_reset_used=0
+```
+
 ---
 
-## 4. 底层原理：`allocBytesAligned` 的回溯指针布局
+## 4. 底层原理：`allocBytesAligned` 的回溯指针布局 `深入` { #under-the-hood }
 
 因为底层 `alloc(n)` 只保证基础堆对齐，而 `free(ptr)` 必须拿到最初 `alloc` 返回的基址，所以 `std/mem::allocBytesAligned` 在对齐后的地址**前 8 字节**偷偷存入了原始指针：
 
@@ -110,7 +126,7 @@ fn main() => int {
 
 ---
 
-## 5. 常见安全陷阱与清单
+## 5. 常见安全陷阱与清单 `深入` { #safety-and-pitfalls }
 
 | 陷阱 | 后果 | 正确做法 |
 | --- | --- | --- |
@@ -119,11 +135,11 @@ fn main() => int {
 | 在 `arena.reset()` 后继续读取旧指针 | 悬垂指针 / 静默覆写 | 仅在同一阶段内使用区域指针 |
 | 依赖 `allocArray<T>` 返回值已清零 | macOS 等平台为未初始化脏数据 | 需要零值时显式用 `allocZeroed<T>` / `arenaAllocZeroed<T>` |
 | 忘记检查 `count * sizeof(T)` 溢出 | 分配过小缓冲越界写 | 上层校验 `count >= 0` 与合理上限 |
-| 忽略分配失败返回 `null` | 空指针解引用崩溃 | **`0.2.2`（公开 Release）Linux `mmap` 失败可能返回无效地址**；`0.2.3`（源码主线）起三端统一返回 `null`（`realloc_bytes` 失败保留原缓冲）。关键路径必须判空！ |
+| 忽略分配失败返回 `null` | 空指针解引用崩溃 | 旧版 `0.2.2` 下 Linux `mmap` 失败可能返回无效地址；**`0.2.3` 起三端统一返回 `null`**（`realloc_bytes` 失败保留原缓冲）。关键路径必须判空！ |
 
 ---
 
-## 6. 横向对比与分级练习
+## 6. 横向对比与分级练习 `选学` { #comparison-and-exercises }
 
 | 分配层 | Zynx API | 释放方式 | 适合场景 |
 | --- | --- | --- | --- |
@@ -146,7 +162,7 @@ fn main() => int {
 
 ---
 
-## 7. 本课速查卡
+## 7. 本课速查卡 `必学` { #cheat-sheet }
 
 | 操作 | 写法 |
 | --- | --- |
@@ -161,7 +177,7 @@ fn main() => int {
 
 [← 上一课](13-classes-interfaces-and-oop.md) | [目录](../README.md) | [下一课：引用计数 `Rc<T>` 与 `Arc<T>` →](15-reference-counting-rc-arc.md)
 
-## 补充：分配契约与 `Arena` 生命周期边界
+## 补充：分配契约与 `Arena` 生命周期边界 `深入` { #supplement-notes }
 
 - **`reallocArray` 失败契约**：失败返回 `null` 时**原缓冲区保持有效未释放**；切勿直接写 `p = reallocArray(p, n);` 覆盖原指针（会导致泄漏），应先存临时变量判空。
 - **`Arena` 重要限制**：`Arena` 是 **Move-Only** RAII 类（勿按值复制）；`reset()` 与 `~Arena()` 仅按块整体归零/释放内存，**不会逐个调用存放在其中的对象 `~T()` 析构函数**，且 `reset()` 后已分配 chunk 仍常驻内存供复用。

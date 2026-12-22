@@ -2,7 +2,7 @@
 
 [← 上一课](15-reference-counting-rc-arc.md) | [目录](../README.md) | [下一课 →](17-math-complex-and-matrix.md)
 
-## 1. 学习目标与前置知识
+## 1. 学习目标与前置知识 `必学` { #goals }
 
 - **前置知识**：[第 15 课](15-reference-counting-rc-arc.md)。
 - **本课目标**：
@@ -12,7 +12,7 @@
 
 ---
 
-## 2. 核心原理：容器全部基于确定性 RAII，无需手动 `free`
+## 2. 核心原理：容器全部基于确定性 RAII，无需手动 `free` `深入` { #core-model }
 
 | 容器 | 模块 | 特点 | 常见复杂度 |
 | --- | --- | --- | --- |
@@ -26,7 +26,7 @@
 
 ---
 
-## 3. 渐进式实战
+## 3. 渐进式实战 `必学` { #hands-on }
 
 ### 示例 1：`Vec<T>`、`Deque<T>`、`RingBuf<T>` 与 `BitSet`
 
@@ -66,6 +66,16 @@ fn main() => int {
 }
 ```
 
+预计输出：
+
+```text
+vec len=2 get1=20 pop=20
+dq front=1 back=3
+rb push1=true push2=true push3=false
+rb peek=100 pop=100
+bs test1=true test9=false count=2
+```
+
 ### 示例 2：`HashMap<K, V>`（自定义哈希与相等函数）
 
 `std/collections` 已内置 `hashInt`/`eqInt` 和 `hashStr`/`eqStr` 两组常用函数指针。
@@ -90,6 +100,13 @@ fn main() => int {
     printf("removed={} afterLen={}\n", removed, scores.len());
     return 0;
 }
+```
+
+预计输出：
+
+```text
+len=2 alice=98 hasBob=true
+removed=true afterLen=1
 ```
 
 ### 示例 3：`std/json` 构造与字段提取
@@ -130,9 +147,16 @@ fn main() => int {
 }
 ```
 
+预计输出：
+
+```text
+json={"name":"zynx","ver":2,"ok":true}
+name=(true, zynx) ver=(true, 2) ok=(true, true)
+```
+
 ---
 
-## 4. 底层原理与边界
+## 4. 底层原理与边界 `深入` { #under-the-hood }
 
 - **`HashMap` 的墓碑与重哈希**：删除时不能直接把槽清为 `0`（否则会打断线性探测链），而是标为 `2`（墓碑）。当 `(count + tombstones + 1) * 8 >= cap * 5` 时自动触发 `rehash`：若实际存活元素少于一半则原地清墓碑，否则倍增容量。
 - **`HashMap` 的值类型提示**：`~HashMap()` 只释放 `slots` 数组本身，不会逐个销毁存储的 key/value。不要把需要手动释放的裸指针直接存进表里而忘记提前遍历释放。
@@ -141,7 +165,7 @@ fn main() => int {
 
 ---
 
-## 5. 常见报错与排查实录
+## 5. 常见报错与排查实录 `必学` { #common-errors }
 
 - **误用 `Vec<int>` 的 `isEmpty()`**：当前 `std/vec` 中方法是 `is_empty()`。
 - **忘记 `defer jb_free(&b);`**：`JsonBuf` 是普通 `struct`，没有析构函数，忘调 `jb_free` 会泄漏缓冲区。
@@ -149,7 +173,7 @@ fn main() => int {
 
 ---
 
-## 6. 横向对比与分级练习
+## 6. 横向对比与分级练习 `选学` { #comparison-and-exercises }
 
 | 场景 | 首选类型 |
 | --- | --- |
@@ -174,7 +198,7 @@ fn main() => int {
 
 ---
 
-## 7. 本课速查卡
+## 7. 本课速查卡 `必学` { #cheat-sheet }
 
 | 操作 | 写法 |
 | --- | --- |
@@ -190,7 +214,7 @@ fn main() => int {
 
 [← 上一课](15-reference-counting-rc-arc.md) | [目录](../README.md) | [下一课：数学库、复数与 `Matrix` →](17-math-complex-and-matrix.md)
 
-## 补充：容器所有权、元素析构与复杂度边界
+## 补充：容器所有权、元素析构与复杂度边界 `深入` { #supplement-notes }
 
 - **容器均为 Move-Only**：`Vec<T>`、`Deque<T>`、`RingBuf<T>`、`BitSet`、`HashMap<K, V>` 均带有 `~Class()` 且无拷贝构造函数；按值拷贝会导致双重释放，请用指针传递。
 - **元素析构限制**：**`Vec`/`Deque`/`RingBuf`/`HashMap` 在析构或 `clear()` 时均不会逐个调用元素的 `~T()` 析构函数**，也不要把拥有堆缓冲的类直接放进这些容器指望自动清理。

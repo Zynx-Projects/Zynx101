@@ -2,7 +2,7 @@
 
 [← Previous](01-first-program.md) | [Home](../README.en.md) | [Next →](03-fixed-width-and-casts.md)
 
-## 1. Learning Objectives and Prerequisites
+## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: [Chapter 1](01-first-program.md).
 - **Goals**:
@@ -11,9 +11,11 @@
   3. Distinguish mutable declarations, immutable `val`, implicit declarations, and `--strict` (`E0243`).
   4. Predict operator precedence (13 levels) and wrapping vs trapping arithmetic.
 
+> **New terms in this chapter**: [Scope](glossary.md#scope) · [Type inference](glossary.md#type-inference) · [Boxed `any`](glossary.md#any)
+
 ---
 
-## 2. Core Model: Raw Values in Memory
+## 2. Core Model: Raw Values in Memory `Core` { #core-model }
 
 All default targets (`windows-x64`, `linux-x64`, `macos-arm64`) are **64-bit**:
 
@@ -32,7 +34,7 @@ any  (24B): [ tag (8B) | payload (16B) ]  (covered in Chapter 5)        tagged r
 
 ---
 
-## 3. Variable Declarations: `int x`, `val`, and Implicit Locals
+## 3. Variable Declarations: `int x`, `val`, and Implicit Locals `Core` { #declarations }
 
 ```zynx
 import "std/console";
@@ -51,13 +53,19 @@ fn main() => int {
 }
 ```
 
+Expected output:
+
+```text
+qty=4 subtotal=38
+```
+
 > Key distinction: `val` forbids reassignment (`E0204`). For `x = expr;`, `sema` checks the lexical scope chain first: if `x` exists, it assigns; otherwise in default mode it introduces a new local.
 
 Use `zynxc build --strict ...` in engineering projects to catch typos like `conut = 2;` with `E0243` and automatic `did you mean 'count'?` hints (edit distance ≤ 2).
 
 ---
 
-## 4. Literals and the 43 Reserved Keywords
+## 4. Literals and the 43 Reserved Keywords `Core` { #literals-and-keywords }
 
 | Kind | Examples | Rules & Limits |
 | --- | --- | --- |
@@ -76,7 +84,7 @@ Use `zynxc build --strict ...` in engineering projects to catch typos like `conu
 
 ---
 
-## 5. Operator Precedence in Action
+## 5. Operator Precedence in Action `Core` { #precedence }
 
 Zynx has 13 precedence levels (full table in [Appendix A](appendix-a-grammar-and-cli.md)). Key traps:
 1. Unary operators bind tighter than `as`: `-x as int` parses as `(-x) as int`.
@@ -101,9 +109,15 @@ fn main() => int {
 }
 ```
 
+Expected output:
+
+```text
+p1=12 p2=18 bits=3 sc=true wrap=1 hex=ABC
+```
+
 ---
 
-## 6. Under the Hood
+## 6. Under the Hood `Deep Dive` { #under-the-hood }
 
 - **Lexing**: The shared lexer emits tokens while preserving comment trivia losslessly for `zxfmt` and `zxdoc`. `\xNN` decodes to Unicode scalar `U+00NN` encoded as UTF-8.
 - **Sema**: Every AST expression records its inferred type in the arena. Without `--unchecked`, division and remainder emit explicit checks for zero and `INT_MIN / -1`.
@@ -111,7 +125,7 @@ fn main() => int {
 
 ---
 
-## 7. Common Errors & Debugging
+## 7. Common Errors & Debugging `Core` { #common-errors }
 
 ```text
 error[E0204]: cannot assign to immutable binding 'tax'
@@ -135,7 +149,7 @@ panic: division by zero
 
 ---
 
-## 8. Tiered Exercises
+## 8. Tiered Exercises `Optional` { #exercises }
 
 1. **Starter**: Build a small receipt calculator mixing `val` and mutable variables.
 2. **Intermediate**: Demonstrate `u8` wraparound and guard division against both `0` and `INT_MIN / -1`.
@@ -151,7 +165,7 @@ panic: division by zero
 
 ---
 
-## 9. Cheat Sheet
+## 9. Cheat Sheet `Core` { #cheat-sheet }
 
 | Topic | Rule |
 | --- | --- |
@@ -165,7 +179,7 @@ panic: division by zero
 
 [← Previous](01-first-program.md) | [Home](../README.en.md) | [Next: Fixed-Width Numeric Types, Casts and Bitwise Ops →](03-fixed-width-and-casts.md)
 
-## Additional Semantic Notes (Nested Implicit Decls, `++`/`--`, Shifts, Float Specials)
+## Additional Semantic Notes (Nested Implicit Decls, `++`/`--`, Shifts, Float Specials) `Deep Dive` { #supplement-notes }
 
 - **Implicit declarations in nested blocks**: Writing `x = 1;` searches enclosing scopes first—**if `x` already exists in an outer scope it mutates it; only when absent does it declare a new local in the inner block**. Prefer explicit types and `--strict` (`E0243`).
 - **Prefix/postfix `++` and `--`**: Require a mutable lvalue (`E0204` on `val`, `E0205` on non-lvalue). They appear in `std/` internals; prefer `i += 1;` in app code.

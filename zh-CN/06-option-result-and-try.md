@@ -2,7 +2,7 @@
 
 [← 上一课](05-enums-match-and-any.md) | [目录](../README.md) | [下一课 →](07-functions-overloads-and-ergonomics.md)
 
-## 1. 学习目标与前置知识
+## 1. 学习目标与前置知识 `必学` { #goals }
 
 - **前置知识**：[第 5 课](05-enums-match-and-any.md)。
 - **本课目标**：
@@ -11,17 +11,19 @@
   3. 学会安全地使用非空断言后缀 `!!`，理解它与 `Option<T>` / `*T` / `[]T` 的交互。
   4. 了解 `fn main() => Result<int, E>` 的启动器返回约定。
 
+> **本课新词（点开看人话解释）**：[`Option` / `Result`](glossary.md#option-result) · [`try` 与 `!!`](glossary.md#try-unwrap)
+
 ---
 
-## 2. 核心原理：没有异常，只有显式控制流
+## 2. 核心原理：没有异常，只有显式控制流 `必学` { #core-model }
 
 Zynx 没有 `throw` / `try-catch` 异常栈展开。错误处理被明确拆成两类：
 
 ```mermaid
 flowchart TD
     A["函数可能出问题"] --> B{"可恢复吗？"}
-    B -- "是：值可能缺失" --> C["Option&lt;T&gt; (Some / None)"]
-    B -- "是：需要错误原因" --> D["Result&lt;T, E&gt; (Ok / Err) + try"]
+    B -- "是：值可能缺失" --> C["Option#lt;T#gt; (Some / None)"]
+    B -- "是：需要错误原因" --> D["Result#lt;T, E#gt; (Ok / Err) + try"]
     B -- "否：契约违规/Bug" --> E["!! 陷阱 (101) 或 std/os::panic (1)"]
     D --> F["Err 时按 LIFO 执行 defer/析构后返回"]
     E --> G["立即写 stderr 并退出，不执行 defer/析构"]
@@ -33,7 +35,7 @@ flowchart TD
 
 ---
 
-## 3. 渐进式实战
+## 3. 渐进式实战 `必学` { #hands-on }
 
 ### 示例 1：`Option<T>` 与 `std/option` 辅助函数
 
@@ -59,6 +61,13 @@ fn main() => int {
     printf("mustX={}\n", mustX);
     return 0;
 }
+```
+
+预计输出：
+
+```text
+x_some=true x_val=7 y_none=true y_or=-99
+mustX=7
 ```
 
 ### 示例 2：`Result<T, E>`、`try` 传播与 `main` 返回 `Result`
@@ -106,6 +115,13 @@ fn main() => Result<int, MathErr> {
 }
 ```
 
+预计输出：
+
+```text
+ratio=40
+caught DivByZero
+```
+
 ### 示例 3：`!!` 断言解包 `*T`、`[]T` 与 `Option<T>`
 
 后缀 `!!` 位于优先级 13（与调用、下标、字段同级），支持三类可空/可选值：
@@ -131,9 +147,16 @@ fn main() => int {
 }
 ```
 
+预计输出：
+
+```text
+ptr=42
+msg=ready
+```
+
 ---
 
-## 4. 底层原理与边界
+## 4. 底层原理与边界 `深入` { #under-the-hood }
 
 - **`try` 的编译期展开**：语义层把 `try expr` 检查并重写为先求值 `expr`，匹配变体：若为 `Ok(v)` 则产生 `v`；若为 `Err(e)` 则按 LIFO 顺序调用当前词法作用域链内已注册的 `defer` 与类析构函数，然后执行提前返回。
 - **`main() => Result<int, E>`**：运行期若 `main` 返回 `Result::Ok(code)`，进程以 `code` 退出；若返回 `Result::Err(_)`，向 `stderr` 打印错误并以退出码 **`1`** 退出。
@@ -151,7 +174,7 @@ fn main() => int {
 
 ---
 
-## 5. 常见报错与排查实录
+## 5. 常见报错与排查实录 `必学` { #common-errors }
 
 ```text
 error[E0240]: `try` used outside a function returning Result<_, E>
@@ -171,7 +194,7 @@ error[E0242]: error type mismatch in `try`
 
 ---
 
-## 6. 横向对比与分级练习
+## 6. 横向对比与分级练习 `选学` { #comparison-and-exercises }
 
 | 语言 | 缺失值 | 可恢复错误 | 短路传播 | 强制解包 |
 | --- | --- | --- | --- | --- |
@@ -195,7 +218,7 @@ error[E0242]: error type mismatch in `try`
 
 ---
 
-## 7. 本课速查卡
+## 7. 本课速查卡 `必学` { #cheat-sheet }
 
 | 操作 | 写法 |
 | --- | --- |
@@ -211,7 +234,7 @@ error[E0242]: error type mismatch in `try`
 
 [← 上一课](05-enums-match-and-any.md) | [目录](../README.md) | [下一课：函数、重载、变参、默认/命名参数与解构 →](07-functions-overloads-and-ergonomics.md)
 
-## 布局与 `--unchecked` 边界
+## 布局与 `--unchecked` 边界 `深入` { #supplement-notes }
 
 - **实测布局（无 niche 优化）**：`sizeof(Option<u8>) == 8`、`sizeof(Option<int>) == 16`、`sizeof(Result<int, str>) == 24`（32 位 `tag` @ `0`，载荷对齐偏移 `align_up(4, payload_align)`）。
 - **`!!` 不受 `--unchecked` 影响**：即使传入 `zynxc build --unchecked`，`!!` 仍会在 `None`/`null` 时触发安全陷阱（退出码 `101`）；对切片 `[]T` 执行 `!!` **仅检查 `ptr != null`**，不保证 `len > 0`（`cap` 仅用于记录底层容量，运行时不自动扩容）。

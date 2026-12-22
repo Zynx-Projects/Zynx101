@@ -2,7 +2,7 @@
 
 [← Previous](18-modules-manifests-and-packages.md) | [Home](../README.en.md) | [Next →](20-ffi-and-c-abi.md)
 
-## 1. Learning Objectives and Prerequisites
+## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: [Chapter 18](18-modules-manifests-and-packages.md).
 - **Goals**:
@@ -12,7 +12,7 @@
 
 ---
 
-## 2. Core Model: L1 Primitives vs L2 RAII Helpers
+## 2. Core Model: L1 Primitives vs L2 RAII Helpers `Core` { #core-model }
 
 | Module | L1 Primitive | L2 Recommended (RAII + `Result`) |
 | --- | --- | --- |
@@ -27,7 +27,7 @@
 
 ---
 
-## 3. Progressive Hands-On
+## 3. Progressive Hands-On `Core` { #hands-on }
 
 ### Example 1: `std/os`, `std/path`, and `std/time`
 
@@ -61,6 +61,14 @@ fn main() => int {
     printf("elapsed_ns={}\n", dtNs);
     return 0;
 }
+```
+
+Expected output (sample — `platform` and `elapsed_ns` vary by host):
+
+```text
+platform=windows-x64 args=1
+join=src/core/main.zx dir=src/core base=main.zx ext=zx abs=false
+elapsed_ns=38300
 ```
 
 ### Example 2: `std/io` and `std/process::runProcessInto`
@@ -109,9 +117,11 @@ fn main() => int {
 }
 ```
 
+Expected output (varies by local directory state; creates and cleans up a temporary folder).
+
 ---
 
-## 4. Under the Hood & Notes
+## 4. Under the Hood & Notes `Deep Dive` { #under-the-hood }
 
 - `try_read_file` checks `file_size(path)` first so missing files are distinguishable from empty files.
 - `is_dir`/`is_file` do not follow symlinks; always call `defer dir_entries_free(&entries);` for `read_dir`/`dir_list`.
@@ -121,7 +131,7 @@ fn main() => int {
 
 ---
 
-## 5. Exercises & Cheat Sheet
+## 5. Exercises & Cheat Sheet `Core` { #errors-and-cheat-sheet }
 
 1. **Starter**: Print `arg_get(0..arg_count())` from a built binary.
 2. **Intermediate**: Walk `.` and count files vs directories (`defer dir_entries_free(&entries);`).
@@ -139,7 +149,7 @@ fn main() => int {
 
 [← Previous](18-modules-manifests-and-packages.md) | [Home](../README.en.md) | [Next: C ABI, Link Outputs and std/ffi Dynamic Loading →](20-ffi-and-c-abi.md)
 
-## Supplement: Platform Caveats & `dir_list` Signature
+## Supplement: Platform Caveats & `dir_list` Signature `Deep Dive` { #supplement-notes }
 
 - **Windows `env_get` leak**: Never call `str_free` on `env_get`; on POSIX it borrows the env block, while on **Windows each call allocates an internal UTF-8 buffer that leaks if polled repeatedly**. `env_or` cannot distinguish unset vs empty string.
 - **`path_join` ownership warning**: `path_join(a, b)` allocates a new heap string **only when both `a` and `b` are non-empty**; otherwise it returns the other input verbatim (do not `str_free` a literal).

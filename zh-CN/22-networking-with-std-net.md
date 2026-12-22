@@ -2,7 +2,7 @@
 
 [← 上一课](21-concurrency-threads-and-async.md) | [目录](../README.md) | [下一课 →](23-diagnostics-and-capstone.md)
 
-## 1. 学习目标与前置知识
+## 1. 学习目标与前置知识 `必学` { #goals }
 
 - **前置知识**：[第 21 课](21-concurrency-threads-and-async.md)。
 - **本课目标**：
@@ -13,7 +13,7 @@
 
 ---
 
-## 2. 核心原理：一套 API，三套平台原语
+## 2. 核心原理：一套 API，三套平台原语 `深入` { #core-model }
 
 ```text
 用户代码：TcpListener / TcpStream / UdpSocket / parseHttpRequestLine
@@ -31,7 +31,7 @@
 
 ---
 
-## 3. 渐进式实战
+## 3. 渐进式实战 `必学` { #hands-on }
 
 ### 示例 1：HTTP/1.1 请求行解析（纯内存，零端口依赖）
 
@@ -49,6 +49,12 @@ fn main() => int {
     }
     return 0;
 }
+```
+
+预计输出：
+
+```text
+method=GET target=/api/v1/health
 ```
 
 ### 示例 2：多线程本地回环 TCP 回显（Echo）
@@ -114,6 +120,8 @@ fn main() => int {
 } // ~TcpListener() 自动关闭监听套接字
 ```
 
+运行说明：依赖本机 TCP 端口与对端收发，输出随连接与分包时序变化（详见文末 TCP 字节流补充说明）。
+
 ### 示例 3：UDP 单播发送（简化单向演示；接收端使用 `recvFrom`）
 
 ```zynx
@@ -133,9 +141,15 @@ fn main() => int {
 }
 ```
 
+预计输出：
+
+```text
+udp_sent=6
+```
+
 ---
 
-## 4. 底层原理与设计边界
+## 4. 底层原理与设计边界 `深入` { #under-the-hood }
 
 - **`encodeSockAddrV4` 字节序差异**：Windows/Linux 的 `sockaddr_in` 前 2 字节是 16 位小端 `AF_INET`（`[2, 0]`）；macOS/BSD 前 2 字节是 `u8 sin_len = 16, u8 sin_family = 2`（`[16, 2]`）。`std/net` 自动按 `os_id()` 处理！
 - **并发模型**：当前 `std/net` 采用**线程每连接**（配合 `std/thread`），尚无 `epoll` / `IOCP` / `kqueue` 异步事件循环。在 C10K 级别的高并发场景需自行规划连接上限。
@@ -144,7 +158,7 @@ fn main() => int {
 
 ---
 
-## 5. 常见报错与排查实录
+## 5. 常见报错与排查实录 `必学` { #common-errors }
 
 - **误读 `req.version`**：`HttpRequestLine` 只有 `method` 和 `target` 两个字段。
 - **端口被占用导致 `bind() failed`**：Windows/Linux 测试时建议换用高位未占用端口，或绑定 `port = 0`（UDP 场景）。
@@ -152,7 +166,7 @@ fn main() => int {
 
 ---
 
-## 6. 横向对比与分级练习
+## 6. 横向对比与分级练习 `选学` { #comparison-and-exercises }
 
 | 平台 | `benchmarks/tcp_echo.zx`（1000 次回环往返实测） |
 | --- | --- |
@@ -173,7 +187,7 @@ fn main() => int {
 
 ---
 
-## 7. 本课速查卡
+## 7. 本课速查卡 `必学` { #cheat-sheet }
 
 | 操作 | 写法 |
 | --- | --- |
@@ -188,7 +202,7 @@ fn main() => int {
 
 [← 上一课](21-concurrency-threads-and-async.md) | [目录](../README.md) | [下一课：错误码体系、排查方法论与综合 CLI 项目 →](23-diagnostics-and-capstone.md)
 
-## 补充：TCP 字节流收发、`recv`/`send` 三态与基准说明
+## 补充：TCP 字节流收发、`recv`/`send` 三态与基准说明 `深入` { #supplement-notes }
 
 - **TCP 是字节流，而非消息包！** 上文示例中单次 `recv(buf, 64)` 与忽略 `send` 返回值仅为演示简化——真实网络中可能只收到/发出部分字节！生产代码请写循环收满/发完：
 

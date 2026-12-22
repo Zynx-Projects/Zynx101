@@ -2,7 +2,7 @@
 
 [← 上一课](23-diagnostics-and-capstone.md) | [目录](../README.md) | [附录 A →](appendix-a-grammar-and-cli.md)
 
-## 1. 学习目标与前置知识
+## 1. 学习目标与前置知识 `必学` { #goals }
 
 - **前置知识**：[第 23 课](23-diagnostics-and-capstone.md)。
 - **本课目标**：
@@ -12,7 +12,7 @@
 
 ---
 
-## 2. 独立工具链全景
+## 2. 独立工具链全景 `必学` { #toolchain-overview }
 
 Zynx `0.2.3` 自带一套全部用纯 Zynx 写成的配套工具，零 Python / Node / LLVM / GCC 外部依赖：
 
@@ -57,7 +57,7 @@ zxpkg verify --lock mytool/zynx.lock
 
 ---
 
-## 3. 推荐代码风格与“永不报错”原则
+## 3. 推荐代码风格与“永不报错”原则 `必学` { #code-style }
 
 以下是对**新增代码**推荐的命名约定（**仅作为约定与可选 lint，编译器永不因命名或排版拒编合法代码**）：
 
@@ -77,7 +77,7 @@ zxpkg verify --lock mytool/zynx.lock
 
 ---
 
-## 4. 4 类注释规范与 `zxdoc` 文档契约
+## 4. 4 类注释规范与 `zxdoc` 文档契约 `选学` { #zxdoc-comments }
 
 | 语法 | 定位 | 提取进 API 文档？ |
 | --- | --- | --- |
@@ -117,6 +117,8 @@ fn main() => int {
 }
 ```
 
+预计输出：*（无 stdout 输出，退出码 `0`；本例用于演示 `zxdoc` 注释规范）*
+
 ### 4 个大写工程标记（`--check-markers` 强制检查）
 
 | 标记 | 规则 |
@@ -128,7 +130,7 @@ fn main() => int {
 
 ---
 
-## 5. 恭喜完成全部 24 课！
+## 5. 恭喜完成全部 24 课！ `选学` { #wrap-up }
 
 接下来你可以把附录当作随时翻查的手册：
 - [附录 A：形式文法、关键字、优先级与 CLI 全表](appendix-a-grammar-and-cli.md)
@@ -140,7 +142,7 @@ fn main() => int {
 
 [← 上一课](23-diagnostics-and-capstone.md) | [目录](../README.md) | [附录 A：形式文法、关键字、优先级与 CLI 全表 →](appendix-a-grammar-and-cli.md)
 
-## 补充：工具成熟度、安装方式、命名迁移与下一步
+## 补充：工具成熟度、安装方式、命名迁移与下一步 `深入` { #supplement-notes }
 
 | 工具 | 成熟度 / 当前边界 |
 | --- | --- |

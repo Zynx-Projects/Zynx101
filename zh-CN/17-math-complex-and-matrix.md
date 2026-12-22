@@ -2,7 +2,7 @@
 
 [← 上一课](16-collections-and-json.md) | [目录](../README.md) | [下一课 →](18-modules-manifests-and-packages.md)
 
-## 1. 学习目标与前置知识
+## 1. 学习目标与前置知识 `必学` { #goals }
 
 - **前置知识**：[第 16 课](16-collections-and-json.md)。
 - **本课目标**：
@@ -12,7 +12,7 @@
 
 ---
 
-## 2. 核心原理：没有运算符重载，但有清晰的零隐藏分配 API
+## 2. 核心原理：没有运算符重载，但有清晰的零隐藏分配 API `深入` { #core-model }
 
 Zynx `0.2.3` 不支持 `@operator` 或重载 `+`/`*`。对于矩阵乘法，如果写成 `C = A * B`，每次调用都可能隐式堆分配新矩阵；`std/math::Matrix` 选择把输出缓冲显式传为接收者：
 
@@ -29,7 +29,7 @@ Matrix(2, 3):  [ (0,0) (0,1) (0,2) | (1,0) (1,1) (1,2) ]
 
 ---
 
-## 3. 渐进式实战
+## 3. 渐进式实战 `必学` { #hands-on }
 
 ### 示例 1：标量工具函数与复数 `Complex`
 
@@ -52,6 +52,14 @@ fn main() => int {
            sum.re, sum.im, prod.re, prod.im, complexAbs(a), cj.re, cj.im);
     return 0;
 }
+```
+
+预计输出：
+
+```text
+pi=3.141592 e=2.718281 sqrt2=1.414213 pow=243
+clampI=10 clampF=0
+sum=(4,2) prod=(11,-2) |a|=5 conj=(3,-4)
 ```
 
 ### 示例 2：`Matrix` 运算与 `mulInto`
@@ -89,9 +97,16 @@ fn main() => int {
 }
 ```
 
+预计输出：
+
+```text
+ok=true c=[[58 64], [139 154]] norm=224.715375
+t(2,1)=6
+```
+
 ---
 
-## 4. 底层原理：`0.2.3` 矩阵乘从 105 s 提速到 1.35 s 的秘密
+## 4. 底层原理：`0.2.3` 矩阵乘从 105 s 提速到 1.35 s 的秘密 `深入` { #under-the-hood }
 
 在 `std/math.zx` 的 `Matrix.mulInto` 中，内层循环做了两件关键优化：
 1. **外提行基址指针**：在 `j` 循环外提前计算 `c0..c3`、`a0..a3` 和 `bRow`，避免内层重复做乘法索引。
@@ -108,7 +123,7 @@ x64 后端 mini-LSRA（非 -g 模式自动启用）：
 
 ---
 
-## 5. 常见陷阱与安全提示
+## 5. 常见陷阱与安全提示 `深入` { #safety-and-pitfalls }
 
 - **禁止别名**：`a.mulInto(&a, &b)` 或 `a.transposeFrom(&a)` 会边读边覆写源数据，属于未定义结果。务必准备独立的输出矩阵！
 - **越界行为**：`Matrix.get(r, c)` 在越界时静默返回 `0.0`，`Matrix.set` 返回 `false`（不会触发退出码 `101`）；如需极速内层循环可直接通过 `rawData()` 拿 `*float`（需自行确保边界正确）。
@@ -116,7 +131,7 @@ x64 后端 mini-LSRA（非 -g 模式自动启用）：
 
 ---
 
-## 6. 横向对比与分级练习
+## 6. 横向对比与分级练习 `选学` { #comparison-and-exercises }
 
 | 操作 | Zynx `std/math` | Python NumPy | C (手写/BLAS) |
 | --- | --- | --- | --- |
@@ -138,7 +153,7 @@ x64 后端 mini-LSRA（非 -g 模式自动启用）：
 
 ---
 
-## 7. 本课速查卡
+## 7. 本课速查卡 `必学` { #cheat-sheet }
 
 | 操作 | 写法 |
 | --- | --- |
@@ -153,7 +168,7 @@ x64 后端 mini-LSRA（非 -g 模式自动启用）：
 
 [← 上一课](16-collections-and-json.md) | [目录](../README.md) | [下一课：模块、`.zm` 清单与 `.zp` 包 →](18-modules-manifests-and-packages.md)
 
-## 补充：`Matrix` 与标量函数边界
+## 补充：`Matrix` 与标量函数边界 `深入` { #supplement-notes }
 
 - **`Matrix` 为 Move-Only RAII 类**：按值拷贝会触发双重释放，请通过 `*Matrix` 传递；`rawData()` 指针仅在 `Matrix` 存活期间有效。
 - **维度与失败语义**：构造时负数维度被钳制为 `0`；`mulInto`/`addInPlace` 维度不匹配返回 `false`；`get` 越界返回 `0.0`、`set` 越界返回 `false`（刻意采用库级静默策略而非触发切片 `101` 陷阱）。

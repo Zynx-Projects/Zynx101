@@ -2,7 +2,7 @@
 
 [← Previous](03-fixed-width-and-casts.md) | [Home](../README.en.md) | [Next →](05-enums-match-and-any.md)
 
-## 1. Learning Objectives and Prerequisites
+## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: [Chapter 2](02-values-types-and-expressions.md), [Chapter 3](03-fixed-width-and-casts.md).
 - **Goals**:
@@ -13,7 +13,7 @@
 
 ---
 
-## 2. Core Model: Statements vs Expressions
+## 2. Core Model: Statements vs Expressions `Core` { #core-model }
 
 Zynx has **no ternary operator `?:`**. Instead, `if`, `match`, and `{ ... }` blocks are themselves expressions:
 
@@ -30,7 +30,7 @@ flowchart TD
 
 ---
 
-## 3. Progressive Hands-On
+## 3. Progressive Hands-On `Core` { #hands-on }
 
 ### Example 1: Expression Blocks and `if`/`else if`/`else`
 
@@ -58,6 +58,12 @@ fn main() => int {
     printf("adjusted={} grade={}\n", adjusted, gradeOf(adjusted + 35));
     return 0;
 }
+```
+
+Expected output:
+
+```text
+adjusted=50 grade=B
 ```
 
 ### Example 2: All Four Loop Forms
@@ -107,6 +113,12 @@ fn main() => int {
 }
 ```
 
+Expected output:
+
+```text
+sum=55 oddSum=36 n=16 byteTotal=198
+```
+
 ### Example 3: Intra-Function `goto` and Labels
 
 ```zynx
@@ -136,9 +148,15 @@ fn main() => int {
 }
 ```
 
+Expected output:
+
+```text
+found=607
+```
+
 ---
 
-## 4. Under the Hood
+## 4. Under the Hood `Deep Dive` { #under-the-hood }
 
 - **Valid `goto` rules**:
   - Forward or backward jumps **within the same function** only.
@@ -150,7 +168,7 @@ fn main() => int {
 
 ---
 
-## 5. Common Errors & Debugging
+## 5. Common Errors & Debugging `Core` { #common-errors }
 
 ```text
 error[E0214]: 'break' outside of loop
@@ -169,7 +187,7 @@ error[E0218]: goto crosses defer registration
 
 ---
 
-## 6. Tiered Exercises
+## 6. Tiered Exercises `Optional` { #exercises }
 
 1. **Starter**: Write `sign(int x) => int` using an expression `if`/`else if`/`else` with no `return`.
 2. **Intermediate**: Print row 7 of a multiplication table with C-style `for`, then rewrite with `loop` + `break`.
@@ -185,7 +203,7 @@ error[E0218]: goto crosses defer registration
 
 ---
 
-## 7. Cheat Sheet
+## 7. Cheat Sheet `Core` { #cheat-sheet }
 
 | Syntax | Behavior |
 | --- | --- |
@@ -199,7 +217,7 @@ error[E0218]: goto crosses defer registration
 
 [← Previous](03-fixed-width-and-casts.md) | [Home](../README.en.md) | [Next: Enums, Exhaustive match and Boxed any →](05-enums-match-and-any.md)
 
-## Additional Boundaries
+## Additional Boundaries `Deep Dive` { #supplement-notes }
 
 - **`loop`/`while` are statements** (not expressions); `break;` does **not** carry a value.
 - **Range-`for` element semantics**: `for x : slice` copies each element by value; use `for *T p : slice` or indexing `slice[i]` to mutate elements in place.

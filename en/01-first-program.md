@@ -1,8 +1,10 @@
 # Chapter 1: First Program and Execution Model
 
-[Home](../README.en.md) | [Next →](02-values-types-and-expressions.md)
+[← Ch 0: Quick Start](00-quick-start.md) | [Home](../README.en.md) | [Next →](02-values-types-and-expressions.md)
 
-## 1. Learning Objectives and Prerequisites
+> **Reading guide**: Sections are tagged `Core` (must read first), `Deep Dive` (compiler internals & boundaries), or `Optional` (comparisons & extra exercises). Need a shorter start? Try the [8-lesson Fast Track](../README.en.md#fast-track).
+
+## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: Ability to open a terminal and edit UTF-8 text files; no prior C, assembly, or compiler background required.
 - **Goals**:
@@ -11,9 +13,11 @@
   3. Master the four output helpers (`println`, `print`, `eprintln`, `eprint`) and the three forms of `printf`.
   4. Read your first compiler diagnostic and distinguish exit codes `0`, `1`, `2`, `3`, and `101`.
 
+> **New terms in this chapter**: [Compiler](glossary.md#compiler) · [Native binary](glossary.md#native-binary) · [`std/`](glossary.md#std-dir) · [Exit code](glossary.md#exit-code) · [UTF-8 BOM](glossary.md#bom)
+
 ---
 
-## 2. Core Model: From Source Directly to Native Machine Code
+## 2. Core Model: From Source Directly to Native Machine Code `Deep Dive` { #core-model }
 
 Many languages hide a multi-tool pipeline underneath (`cc → as → ld` in C, or a VM in Java/Python). Zynx `0.2.3` translates `.zx` source directly into native machine code and emits the executable headers itself:
 
@@ -40,7 +44,7 @@ flowchart LR
 
 ---
 
-## 3. Progressive Hands-On
+## 3. Progressive Hands-On `Core` { #hands-on }
 
 ### Step 1: Minimal Hello World
 
@@ -93,6 +97,15 @@ fn main() => int {
 }
 ```
 
+Expected output (stdout + stderr):
+
+```text
+95
+Hello, Ada! score = 95
+Ada{key}: 95 -> 3.14 (98.50%)
+[stderr] diagnostic message goes to stderr
+```
+
 > Key details:
 > - Multi-argument `printf(fmt, ...)` requires a **compile-time constant** format string (literal or constant `val str`; otherwise `E0202`). Print dynamic strings with `print(s)`, `println(s)`, or `printf("{}", s)`.
 > - `{name}`, `{{}}`, `{}`, `{%.2}`, and bare `%spec` may appear together, provided explicit arguments **exactly match** positional slots (fewer or extra args trigger `E0206`, e.g., `printf("hi {name}", x)` fails). Mixing `{name}` and `{}` **without** `%` specifiers emits warning `W0201` (prefer `{name}`).
@@ -102,10 +115,10 @@ fn main() => int {
 
 An executable must define a unique `main` returning one of:
 1. `fn main() => int`: exit code returned directly (`0` means success).
-   - `Result<int, E>`: `Ok(code)` exits with `code`; `Err(e)` prints the error to `stderr` and exits with `1`. Note `zynxc run` writes `_zynxc_run_tmp[.exe]` in the current directory (avoid concurrent runs or read-only dirs; use `build -o <path>` instead).
-   - Need to install `zynxc` first? See [Installing Zynx on the home page](../README.en.md#installing-zynx-first-run) (release archives, SHA-256 verification, `std/` layout, and gitignored `bootstrap/stage0/` cold-checkout note).
 2. `fn main() => void`: exits with `0` automatically.
-3. `fn main() => Result<int, E>`: `Ok(code)` exits with `code`; `Err(_)` prints to stderr and exits with `1` (Chapter 6).
+3. `fn main() => Result<int, E>`: `Ok(code)` exits with `code`; `Err(e)` prints the error summary to `stderr` and exits with `1` (Chapter 6).
+
+> **Tip**: Haven't installed `zynxc` yet? Start with [Chapter 0 (3-Minute Quick Start)](00-quick-start.md) or [Installing Zynx](../README.en.md#install). `zynxc run` writes `_zynxc_run_tmp[.exe]` in the current directory; in read-only or concurrent directories, use `build -o <path>`.
 
 ```zynx
 import "std/console";
@@ -115,24 +128,30 @@ fn main() => void {
 }
 ```
 
+Expected output:
+
+```text
+void main exits with 0 automatically
+```
+
 ---
 
-## 4. Under the Hood
+## 4. Under the Hood `Deep Dive` { #under-the-hood }
 
 1. **Why must you `import "std/console";` for `println`?**  
    The compiler core has **no built-in I/O keywords**. Console output ultimately calls `print`/`eprint`/`read_byte` among roughly 40 `@extern("native")` primitives; `println`, `printf`, and `input` live in pure-Zynx `std/console.zx`.
 2. **UTF-8 BOM**: The CLI strips UTF-8 BOM (`EF BB BF`) when reading the entry file, though the library-level lexer does not; prefer BOM-less UTF-8.
 3. **Exit codes**:
 
-   - `0`: success.
-   - `1`: compiler diagnostic error or explicit failure (`std/os::panic`).
-   - `2`: CLI usage error or unsupported host/target pair.
-   - `3`: input read or output write failure.
-   - `101`: runtime safety trap (bounds error, divide-by-zero, `INT_MIN / -1`, failed `!!`).
+    - `0`: success.
+    - `1`: compiler diagnostic error or explicit failure (`std/os::panic`).
+    - `2`: CLI usage error or unsupported host/target pair.
+    - `3`: input read or output write failure.
+    - `101`: runtime safety trap (bounds error, divide-by-zero, `INT_MIN / -1`, failed `!!`).
 
 ---
 
-## 5. Common Errors & Debugging
+## 5. Common Errors & Debugging `Core` { #common-errors }
 
 ```text
 error[E0200]: undeclared identifier 'println'
@@ -150,9 +169,22 @@ error: unknown command 'hello'
 ```
 - **Cause**: Omitted the `.zx` suffix in `zynxc run hello`.
 
+```text
+'zynxc' is not recognized as an internal or external command  (Windows)
+bash: zynxc: command not found                                (Linux / macOS)
+```
+- **Cause**: The directory containing `zynxc` is not in `PATH` (or the terminal was not reopened after editing `PATH`).
+- **Fix**: Add it to `PATH` and reopen your terminal, or invoke it with its full path (e.g. `./zynxc run hello.zx`).
+
+```text
+error[E0107]: module 'std/console' not found
+```
+- **Cause**: `zynxc` was moved without keeping `std/` beside it.
+- **Fix**: Keep `std/` next to `zynxc`, or pass `--std-dir <path>` / set `ZYNX_STD_DIR`.
+
 ---
 
-## 6. Comparison & Design Trade-offs
+## 6. Comparison & Design Trade-offs `Optional` { #comparison }
 
 | Aspect | Zynx | C | Python |
 | --- | --- | --- | --- |
@@ -163,7 +195,7 @@ error: unknown command 'hello'
 
 ---
 
-## 7. Best Practices & Pitfalls
+## 7. Best Practices & Pitfalls `Optional` { #best-practices }
 
 - Write normal output with `printf` / `println` and errors with `eprintln` (stderr).
 - Do not pass program arguments to `zynxc run`; build first and execute the binary directly.
@@ -171,7 +203,7 @@ error: unknown command 'hello'
 
 ---
 
-## 8. Tiered Exercises
+## 8. Tiered Exercises `Optional` { #exercises }
 
 1. **Starter**: Create `intro.zx` using `println` and all three `printf` forms, printing literal `{demo}`.
 2. **Intermediate**: Return `42` from `main` and inspect the exit code (`$LASTEXITCODE` on Windows, `echo $?` on POSIX).
@@ -187,7 +219,7 @@ error: unknown command 'hello'
 
 ---
 
-## 9. Cheat Sheet
+## 9. Cheat Sheet `Core` { #cheat-sheet }
 
 | Item | Usage |
 | --- | --- |

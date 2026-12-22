@@ -2,7 +2,7 @@
 
 [← Previous](19-os-fs-dir-process-and-time.md) | [Home](../README.en.md) | [Next →](21-concurrency-threads-and-async.md)
 
-## 1. Learning Objectives and Prerequisites
+## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: [Chapter 19](19-os-fs-dir-process-and-time.md).
 - **Goals**:
@@ -13,7 +13,7 @@
 
 ---
 
-## 2. Core Model: Two Interop Paths
+## 2. Core Model: Two Interop Paths `Deep Dive` { #core-model }
 
 ```mermaid
 flowchart LR
@@ -28,7 +28,7 @@ flowchart LR
 
 ---
 
-## 3. Progressive Hands-On
+## 3. Progressive Hands-On `Core` { #hands-on }
 
 ### Example 1: `@export("c") pub` and `@repr(C)`
 
@@ -80,6 +80,8 @@ fn main() => int {
 }
 ```
 
+Runtime note: Dynamic loading returns non-null only on Windows/macOS when the target shared library exists; on Linux static ELF64 `openLib` returns `null`.
+
 On Windows x64:
 ```zynx
 // no-compile: Windows x64 example calling kernel32.dll
@@ -101,7 +103,7 @@ fn main() => int {
 
 ---
 
-## 4. Platform ABI Matrix & Honest Boundaries
+## 4. Platform ABI Matrix & Honest Boundaries `Deep Dive` { #under-the-hood }
 
 | Platform | `ffi_call6` Convention | `dl_open` Backend | Executable Format |
 | --- | --- | --- | --- |
@@ -115,7 +117,7 @@ fn main() => int {
 
 ---
 
-## 5. Error Codes & Cheat Sheet
+## 5. Error Codes & Cheat Sheet `Core` { #errors-and-cheat-sheet }
 
 | Code | Meaning |
 | --- | --- |
@@ -138,7 +140,7 @@ fn main() => int {
 
 [← Previous](19-os-fs-dir-process-and-time.md) | [Home](../README.en.md) | [Next: Concurrency, Atomics, Threads and Cooperative Executor →](21-concurrency-threads-and-async.md)
 
-## Supplement: `ffiCall` Limits, Aliases & Static Lib Notes
+## Supplement: `ffiCall` Limits, Aliases & Static Lib Notes `Deep Dive` { #supplement-notes }
 
 - **Unsupported by `ffiCall0..5` / `ffi_call6`**: Integer/pointer arguments and return values only (up to 6 args); **no floats and no struct-by-value** (pass `@repr(C)` structs via `*Vec2C`).
 - **Aliases**: `openLib`=`dl_open`, `loadSym`=`dl_sym`, `closeLib`=`dl_close`.

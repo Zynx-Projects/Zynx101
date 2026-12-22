@@ -2,7 +2,7 @@
 
 [← 上一课](02-values-types-and-expressions.md) | [目录](../README.md) | [下一课 →](04-control-flow-and-expressions.md)
 
-## 1. 学习目标与前置知识
+## 1. 学习目标与前置知识 `必学` { #goals }
 
 - **前置知识**：[第 2 课](02-values-types-and-expressions.md)。
 - **本课目标**：
@@ -10,9 +10,11 @@
   2. 熟练使用 `as` 显式类型转换并理解符号扩展 vs 零扩展。
   3. 掌握位运算（`&` `|` `^` `~` `<<` `>>`）及位掩码、标志位、字节序打包等系统编程常见惯用法。
 
+> **本课新词（点开看人话解释）**：[定宽类型](glossary.md#fixed-width)
+
 ---
 
-## 2. 核心原理：为什么系统语言必须有定宽类型
+## 2. 核心原理：为什么系统语言必须有定宽类型 `深入` { #core-model }
 
 网络协议头、文件格式、硬件寄存器和 C ABI 结构体都不会只用 64 位 `int`。一个 IPv4 端口号占 **16 位无符号整数（`u16`）**，一个音频采样或 GPU 权重常用 **32 位单精度浮点（`f32`）**。
 
@@ -33,7 +35,7 @@
 
 ---
 
-## 3. 渐进式实战
+## 3. 渐进式实战 `必学` { #hands-on }
 
 ### 示例 1：定宽类型、`sizeof` 与字面量范围校验
 
@@ -57,6 +59,13 @@ fn main() => int {
         temp as int, delta as int, port as int, offset as int, ipv4 as int, big as int, z as float);
     return 0;
 }
+```
+
+预计输出：
+
+```text
+sizes: i8=1 i16=2 u16=2 i32=4 u32=4 u64=8 f32=4
+vals: -12 -1234 8080 -100000 3000000000 4000000000 3.75
 ```
 
 ### 示例 2：位标志与大端序（Network Byte Order）编码
@@ -91,9 +100,15 @@ fn main() => int {
 }
 ```
 
+预计输出：
+
+```text
+canRead=true canExec=false perms=4 hi=31 lo=144 decoded=8080
+```
+
 ---
 
-## 4. 底层原理与编译器视角
+## 4. 底层原理与编译器视角 `深入` { #under-the-hood }
 
 - **符号扩展 vs 零扩展**：x86-64 与 ARM64 寄存器都是 64 位。加载 `i8`/`i16`/`i32` 时，后端使用带符号扩展指令（`movsx` / `movsxd`），负数高位全补 `1`；加载 `u8`/`u16`/`u32` 时使用零扩展指令（`movzx` / 32 位写入自动清零高 32 位），确保 `3000000000 as u32` 转成 `int` 时仍为正数 `3000000000` 而非负数。
 - **`f32` 计算路径与中间精度**：`f32` 在内存中占 4 字节；双目算术运算会先提升为 `f64`（`cvtss2sd` / `fcvt`）计算，写回 `f32` 槽时再舍入窄化为 4 字节，极端舍入场景与纯 `f32` 中间值可能略有差异。
@@ -103,7 +118,7 @@ fn main() => int {
 
 ---
 
-## 5. 常见报错与排查实录
+## 5. 常见报错与排查实录 `必学` { #common-errors }
 
 ```text
 error[E0202]: integer literal out of range for i8
@@ -118,7 +133,7 @@ error[E0202]: bitwise operator requires integer operands
 
 ---
 
-## 6. 横向对比与设计取舍
+## 6. 横向对比与设计取舍 `选学` { #comparison }
 
 | 语言 | 隐式窄化转换 | 定宽类型名 | 按位与 vs `==` 优先级 |
 | --- | --- | --- | --- |
@@ -128,14 +143,14 @@ error[E0202]: bitwise operator requires integer operands
 
 ---
 
-## 7. 性能与安全提示
+## 7. 性能与安全提示 `深入` { #safety-and-pitfalls }
 
 - 只有在需要 **紧凑内存布局（协议头/大数组/FFI）** 时才选 `i32`/`u16`/`f32`；普通循环计数器与下标统一用 64 位 `int`，能直接命中寄存器提升并避免反复窄化扩展。
 - 检查某个位标志是否为真，**务必给 `(perms & FLAG) != 0` 加括号**。
 
 ---
 
-## 8. 分级练习
+## 8. 分级练习 `选学` { #exercises }
 
 1. **入门**：定义 `u32 color = 0x11223344;`，用移位与 `& 0xFF` 分别提取 4 个字节并打印。
 2. **进阶**：写两个函数 `packRgb(u8 r, u8 g, u8 b) => u32` 与 `unpackRed(u32 c) => u8`，往返校验颜色值。
@@ -151,7 +166,7 @@ error[E0202]: bitwise operator requires integer operands
 
 ---
 
-## 9. 本课速查卡
+## 9. 本课速查卡 `必学` { #cheat-sheet }
 
 | 类别 | 写法 |
 | --- | --- |

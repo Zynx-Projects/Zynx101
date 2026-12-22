@@ -2,7 +2,7 @@
 
 [← Previous](06-option-result-and-try.md) | [Home](../README.en.md) | [Next →](08-generics-and-monomorphization.md)
 
-## 1. Learning Objectives and Prerequisites
+## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: [Chapter 6](06-option-result-and-try.md).
 - **Goals**:
@@ -11,9 +11,11 @@
   3. Apply default arguments, **colon `:`** named call arguments, and tuple destructuring `val (a, b) = f();`.
   4. Pass and invoke bare function pointers `fn(T1, T2) => R`.
 
+> **New terms in this chapter**: [Overload](glossary.md#overload)
+
 ---
 
-## 2. Core Model: Zero-Cost Compile-Time Rewriting
+## 2. Core Model: Zero-Cost Compile-Time Rewriting `Core` { #core-model }
 
 ```text
 Source:
@@ -28,7 +30,7 @@ Defaults, named arguments, overload resolution, and destructuring all vanish dur
 
 ---
 
-## 3. Progressive Hands-On
+## 3. Progressive Hands-On `Core` { #hands-on }
 
 ### Example 1: Single-Expression Functions, Inference, and Overloading
 
@@ -49,6 +51,13 @@ fn main() => int {
 }
 ```
 
+Expected output:
+
+```text
+double=10 square=25
+add2=3 add3=6 addf=4
+```
+
 ### Example 2: Default Parameters and Named Arguments (Colon `:`)
 
 > Important: named arguments at call sites use a **colon `:`** (`scaleAdd(bonus: 1, base: 4)`), matching struct literals—not `=`.
@@ -67,6 +76,15 @@ fn main() => int {
     printf("{}\n", scaleAdd(5, bonus: 3, factor: 4)); // 23
     return 0;
 }
+```
+
+Expected output:
+
+```text
+8
+12
+9
+23
 ```
 
 ### Example 3: Variadics `...T` and Tuple Destructuring
@@ -98,6 +116,14 @@ fn main() => int {
 }
 ```
 
+Expected output:
+
+```text
+sum0=10 sum3=16
+q=3 r=2
+q2=5 r2=3
+```
+
 ### Example 4: Bare Function Pointers `fn(T) => R`
 
 ```zynx
@@ -116,9 +142,15 @@ fn main() => int {
 }
 ```
 
+Expected output:
+
+```text
+inc2=7 triple2=18
+```
+
 ---
 
-## 4. Under the Hood & Disambiguation
+## 4. Under the Hood & Disambiguation `Deep Dive` { #under-the-hood }
 
 - **Double arrow `=>`**: `fn pair() => (int, bool) => (1, true);` returns a tuple; `fn identity() => (int) => int { ... }` returns a function type. Prefer block bodies for complex signatures.
 - **Recursive functions** must specify an explicit return type (`E0222` otherwise).
@@ -135,7 +167,7 @@ fn main() => int {
 
 ---
 
-## 5. Common Errors & Debugging
+## 5. Common Errors & Debugging `Core` { #common-errors }
 
 ```text
 error[E0222]: recursive call to function while inferring its return type
@@ -149,7 +181,7 @@ error[E0206]: invalid call / argument count mismatch
 
 ---
 
-## 6. Comparison & Exercises
+## 6. Comparison & Exercises `Optional` { #comparison-and-exercises }
 
 | Feature | Zynx `0.2.3` | Kotlin | C |
 | --- | --- | --- | --- |
@@ -173,7 +205,7 @@ error[E0206]: invalid call / argument count mismatch
 
 ---
 
-## 7. Cheat Sheet
+## 7. Cheat Sheet `Core` { #cheat-sheet }
 
 | Action | Syntax |
 | --- | --- |

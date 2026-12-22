@@ -2,7 +2,7 @@
 
 [← Previous](02-values-types-and-expressions.md) | [Home](../README.en.md) | [Next →](04-control-flow-and-expressions.md)
 
-## 1. Learning Objectives and Prerequisites
+## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: [Chapter 2](02-values-types-and-expressions.md).
 - **Goals**:
@@ -10,9 +10,11 @@
   2. Apply explicit `as` casts correctly and understand sign vs zero extension.
   3. Master bitwise operators (`&`, `|`, `^`, `~`, `<<`, `>>`), bit flags, and network byte order encoding.
 
+> **New terms in this chapter**: [Fixed-width type](glossary.md#fixed-width)
+
 ---
 
-## 2. Core Model: Exact Widths for Real-World Layouts
+## 2. Core Model: Exact Widths for Real-World Layouts `Deep Dive` { #core-model }
 
 Protocol headers, file formats, hardware registers, and C ABI structs need exact widths—not just 64-bit `int`.
 
@@ -33,7 +35,7 @@ Protocol headers, file formats, hardware registers, and C ABI structs need exact
 
 ---
 
-## 3. Progressive Hands-On
+## 3. Progressive Hands-On `Core` { #hands-on }
 
 ### Example 1: Fixed-Width Types and `sizeof`
 
@@ -57,6 +59,13 @@ fn main() => int {
         temp as int, delta as int, port as int, offset as int, ipv4 as int, big as int, z as float);
     return 0;
 }
+```
+
+Expected output:
+
+```text
+sizes: i8=1 i16=2 u16=2 i32=4 u32=4 u64=8 f32=4
+vals: -12 -1234 8080 -100000 3000000000 4000000000 3.75
 ```
 
 ### Example 2: Bit Flags and Big-Endian Port Encoding
@@ -87,9 +96,15 @@ fn main() => int {
 }
 ```
 
+Expected output:
+
+```text
+canRead=true canExec=false perms=4 hi=31 lo=144 decoded=8080
+```
+
 ---
 
-## 4. Under the Hood
+## 4. Under the Hood `Deep Dive` { #under-the-hood }
 
 - **Sign vs zero extension**: Registers are 64-bit. Loading `i8`/`i16`/`i32` sign-extends (`movsx`/`movsxd`); loading `u8`/`u16`/`u32` zero-extends (`movzx`), keeping `3000000000 as u32` positive when widened to `int`.
 - **`f32` arithmetic**: Stored as 4 bytes in memory, promoted for arithmetic (`cvtss2sd`/`fcvt`), and narrowed back on store.
@@ -98,7 +113,7 @@ fn main() => int {
 
 ---
 
-## 5. Common Errors & Debugging
+## 5. Common Errors & Debugging `Core` { #common-errors }
 
 ```text
 error[E0202]: integer literal out of range for i8
@@ -112,7 +127,7 @@ error[E0202]: bitwise operator requires integer operands
 
 ---
 
-## 6. Comparison
+## 6. Comparison `Optional` { #comparison }
 
 | Language | Implicit narrowing | Fixed-width names | `&` vs `==` precedence |
 | --- | --- | --- | --- |
@@ -122,14 +137,14 @@ error[E0202]: bitwise operator requires integer operands
 
 ---
 
-## 7. Performance & Safety Notes
+## 7. Performance & Safety Notes `Deep Dive` { #safety-and-pitfalls }
 
 - Reserve `i32`/`u16`/`f32` for compact storage (headers, large arrays, FFI). Use 64-bit `int` for loop counters and indices to hit register promotion directly.
 - Always parenthesize `(perms & FLAG) != 0`.
 
 ---
 
-## 8. Tiered Exercises
+## 8. Tiered Exercises `Optional` { #exercises }
 
 1. **Starter**: Extract all 4 bytes of `u32 color = 0x11223344;` with shifts and `& 0xFF`.
 2. **Intermediate**: Write `packRgb(u8 r, u8 g, u8 b) => u32` and `unpackRed(u32 c) => u8`.
@@ -145,7 +160,7 @@ error[E0202]: bitwise operator requires integer operands
 
 ---
 
-## 9. Cheat Sheet
+## 9. Cheat Sheet `Core` { #cheat-sheet }
 
 | Category | Syntax |
 | --- | --- |
@@ -159,7 +174,7 @@ error[E0202]: bitwise operator requires integer operands
 
 [← Previous](02-values-types-and-expressions.md) | [Home](../README.en.md) | [Next: Control Flow, Expression Blocks and goto Rules →](04-control-flow-and-expressions.md)
 
-## Precision, `u64` Range, and `E0202` Notes
+## Precision, `u64` Range, and `E0202` Notes `Deep Dive` { #supplement-notes }
 
 - **`f32` intermediate precision**: `f32` values are stored as 4 bytes in memory, widened to `f64` (`cvtss2sd` / `fcvt`) for arithmetic, and narrowed back to `f32` on store.
 - **Large `u64` values**: Decimal integer literals top out at `i64::MAX`. Construct larger `u64` bit patterns using `0x...` hex or arithmetic/shifts; `u64 as int` reinterprets the 64-bit pattern in two's complement.

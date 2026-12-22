@@ -2,7 +2,7 @@
 
 [← Previous](09-structs-pointers-and-layout.md) | [Home](../README.en.md) | [Next →](11-closures-and-scope-helpers.md)
 
-## 1. Learning Objectives and Prerequisites
+## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: [Chapter 9](09-structs-pointers-and-layout.md).
 - **Goals**:
@@ -11,9 +11,11 @@
   3. Tell borrowed (note: on Windows `env_get` allocates an internal UTF-8 buffer that leaks on repeated calls) `str` values apart from heap-owned `str` values that require `str_free` or `String.adoptOwned`.
   4. Prefer RAII `std/string::String` and `StringBuilder` to eliminate manual string frees.
 
+> **New terms in this chapter**: [Slice](glossary.md#slice) · [Fat pointer](glossary.md#fat-pointer) · [Move-Only](glossary.md#move-only)
+
 ---
 
-## 2. Core Model: Three Pointer-Like Layouts
+## 2. Core Model: Three Pointer-Like Layouts `Core` { #core-model }
 
 ```text
 *T    (8B) : [ ptr ]                                   no length, unchecked
@@ -32,7 +34,7 @@ str   (16B): [ ptr (8B) | len (8B) ]                   UTF-8 byte view (no cap)
 
 ---
 
-## 3. Progressive Hands-On
+## 3. Progressive Hands-On `Core` { #hands-on }
 
 ### Example 1: Slice Literals and `sliceFromParts`
 
@@ -62,6 +64,13 @@ fn main() => int {
     free(raw as *u8);
     return 0;
 }
+```
+
+Expected output:
+
+```text
+nums_len=4 sum=100 empty_len=0
+view_sum=18
 ```
 
 ### Example 2: UTF-8 Byte Length vs Scalar Count
@@ -98,6 +107,13 @@ fn main() => int {
 }
 ```
 
+Expected output:
+
+```text
+bytes=7 chars=3
+trimmed='zynx lang' starts=true ends=true has=true
+```
+
 ### Example 3: RAII `String` (Recommended)
 
 ```zynx
@@ -118,11 +134,18 @@ fn main() => int {
 }
 ```
 
+Expected output:
+
+```text
+len=17 text=hello, Zynx 2026!
+empty=true
+```
+
 > Safety note: `s.view()` is invalidated by subsequent `append`/`adoptOwned` reallocations or when `s` leaves scope.
 
 ---
 
-## 4. Under the Hood & Traps
+## 4. Under the Hood & Traps `Deep Dive` { #under-the-hood }
 
 - **No `+` string concatenation** (prevents hidden heap allocations).
 - `str == str` and slice equality compare contents byte-by-byte.
@@ -131,7 +154,7 @@ fn main() => int {
 
 ---
 
-## 5. Common Errors & Debugging
+## 5. Common Errors & Debugging `Core` { #common-errors }
 
 ```text
 error[E0203]: empty slice literal requires explicit type context
@@ -141,7 +164,7 @@ error[E0203]: empty slice literal requires explicit type context
 
 ---
 
-## 6. Comparison & Exercises
+## 6. Comparison & Exercises `Optional` { #comparison-and-exercises }
 
 | Concept | Zynx `0.2.3` | Rust | C |
 | --- | --- | --- | --- |
@@ -163,7 +186,7 @@ error[E0203]: empty slice literal requires explicit type context
 
 ---
 
-## 7. Cheat Sheet
+## 7. Cheat Sheet `Core` { #cheat-sheet }
 
 | Action | Syntax |
 | --- | --- |
@@ -178,7 +201,7 @@ error[E0203]: empty slice literal requires explicit type context
 
 [← Previous](09-structs-pointers-and-layout.md) | [Home](../README.en.md) | [Next: Closures, this Extension Functions and std/scope →](11-closures-and-scope-helpers.md)
 
-## `str + str`, Ownership & Slice Boundaries
+## `str + str`, Ownership & Slice Boundaries `Deep Dive` { #supplement-notes }
 
 - **`str + str` IS supported**: Concatenation calls the runtime helper and returns a **newly heap-allocated owned `str`** (free non-empty results with `str_free`). Prefer `String` / `StringBuilder` inside loops.
 - **`str_trim` is borrowed**: Returns a slice view into the input string—do **not** `str_free` it.

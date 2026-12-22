@@ -2,7 +2,7 @@
 
 [← Previous](23-diagnostics-and-capstone.md) | [Home](../README.en.md) | [Appendix A →](appendix-a-grammar-and-cli.md)
 
-## 1. Learning Objectives and Prerequisites
+## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: [Chapter 23](23-diagnostics-and-capstone.md).
 - **Goals**:
@@ -12,7 +12,7 @@
 
 ---
 
-## 2. Standalone Toolchain Overview
+## 2. Standalone Toolchain Overview `Core` { #toolchain-overview }
 
 | Tool | Purpose | Key Commands |
 | --- | --- | --- |
@@ -42,7 +42,7 @@ zxpkg init mytool && zxpkg build --dir mytool && zxpkg verify --lock mytool/zynx
 
 ---
 
-## 3. Recommended Naming & Zero Style-Errors Policy
+## 3. Recommended Naming & Zero Style-Errors Policy `Core` { #code-style }
 
 | Construct | Recommended Style | Example |
 | --- | --- | --- |
@@ -62,7 +62,7 @@ Style rules are conventions and optional lints—the compiler never rejects vali
 
 ---
 
-## 4. 4 Comment Tiers & `zxdoc` Contract
+## 4. 4 Comment Tiers & `zxdoc` Contract `Optional` { #zxdoc-comments }
 
 | Syntax | Purpose | Extracted? |
 | --- | --- | --- |
@@ -98,6 +98,8 @@ fn main() => int {
 }
 ```
 
+Expected output: *(no stdout; exits with `0` — this example demonstrates `zxdoc` comment tiers)*
+
 ### Engineering Markers (`--check-markers`)
 - `// SAFETY: ...` — justify raw pointer derefs, `@extern` calls, manual `free`/`delete`, or `--unchecked` assumptions.
 - `// BOOTSTRAP: ...` — explain seed-compiler compatibility workarounds.
@@ -106,7 +108,7 @@ fn main() => int {
 
 ---
 
-## 5. You Completed All 24 Chapters!
+## 5. You Completed All 24 Chapters! `Optional` { #wrap-up }
 
 Keep the self-contained appendices handy:
 - [Appendix A: Grammar, Keywords, Precedence and CLI Reference](appendix-a-grammar-and-cli.md)
@@ -118,7 +120,7 @@ Keep the self-contained appendices handy:
 
 [← Previous](23-diagnostics-and-capstone.md) | [Home](../README.en.md) | [Appendix A: Grammar, Keywords, Precedence and CLI Reference →](appendix-a-grammar-and-cli.md)
 
-## Supplement: Toolchain Maturity, Install, Naming & Next Steps
+## Supplement: Toolchain Maturity, Install, Naming & Next Steps `Deep Dive` { #supplement-notes }
 
 | Tool | Maturity / Current Limits |
 | --- | --- |

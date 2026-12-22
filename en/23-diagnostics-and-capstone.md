@@ -2,7 +2,7 @@
 
 [← Previous](22-networking-with-std-net.md) | [Home](../README.en.md) | [Next →](24-toolchain-style-and-docs.md)
 
-## 1. Learning Objectives and Prerequisites
+## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: [Chapter 22](22-networking-with-std-net.md).
 - **Goals**:
@@ -12,7 +12,7 @@
 
 ---
 
-## 2. Core Model: Three-Tier Error Codes
+## 2. Core Model: Three-Tier Error Codes `Core` { #core-model }
 
 | Prefix | Radix | Scope | Typical Exit Code | Status |
 | --- | --- | --- | --- | --- |
@@ -34,7 +34,7 @@ At runtime, call `std/os::panicCode("EU0A3", "bad runtime state");`.
 
 ---
 
-## 3. 4-Step Debugging Workflow
+## 3. 4-Step Debugging Workflow `Core` { #debugging-workflow }
 
 ```mermaid
 flowchart LR
@@ -48,7 +48,7 @@ Exit codes: `0` ok, `1` diagnostic/`panic`/`Result::Err`, `2` CLI usage/target e
 
 ---
 
-## 4. Capstone: Word Frequency Counter & JSON Reporter
+## 4. Capstone: Word Frequency Counter & JSON Reporter `Core` { #hands-on }
 
 ```zynx
 import "std/console";
@@ -138,9 +138,15 @@ fn main() => Result<int, str> {
 }
 ```
 
+Expected output:
+
+```text
+report={"totalWords":13,"uniqueWords":10,"zynx":3,"code":2,"valid":true}
+```
+
 ---
 
-## 5. Pitfall & Exercises
+## 5. Pitfall & Exercises `Optional` { #exercises }
 
 - Never return `jb_as_str(&jb)` directly from a function that calls `defer jb_free(&jb);`—copy into an owning RAII `String` first as shown above.
 
@@ -150,7 +156,7 @@ fn main() => Result<int, str> {
 
 ---
 
-## 6. Cheat Sheet
+## 6. Cheat Sheet `Core` { #cheat-sheet }
 
 | Need | Tool / Syntax |
 | --- | --- |
@@ -164,7 +170,7 @@ fn main() => Result<int, str> {
 
 [← Previous](22-networking-with-std-net.md) | [Home](../README.en.md) | [Next: Standalone Toolchain, Style Guide and zxdoc →](24-toolchain-style-and-docs.md)
 
-## Capstone Notes
+## Capstone Notes `Deep Dive` { #supplement-notes }
 
 - **`@error("EUXXX", ...)`** has been implemented since `0.2.2` (it is an unconditional top-level directive; `E1XXX`/`W1XXX`/`WUXXX` remain planned). The scheme has 3 error prefixes paired with 3 warning prefixes (6 total).
 - **`HashMap<str, int>` keys** borrow slices of the source buffer—keep the input alive while querying the map.

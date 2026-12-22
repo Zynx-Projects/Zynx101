@@ -1,0 +1,48 @@
+{% extends "main.html" %}
+
+{% block content %}
+  <div class="zynx-404">
+    <h1>404 · 页面未找到 / Page Not Found</h1>
+    <p>
+      你访问的地址可能已移动、拼写有误，或使用了旧版 <code>.md</code> 链接。<br>
+      The page may have moved or used an old <code>.md</code> link.
+    </p>
+
+    <form class="zynx-404-search-form" role="search" aria-label="站内搜索 / Site Search">
+      <input
+        type="search"
+        class="zynx-404-search-input"
+        placeholder="输入关键字搜索（如：闭包、指针、Result、ffi） / Search Zynx101..."
+        autocomplete="off"
+      />
+      <button type="submit" class="zynx-cta-primary">搜索 / Search</button>
+    </form>
+
+    <div class="zynx-404-grid">
+      <a class="zynx-404-card" href="{{ '' | url }}">
+        <strong>中文首页</strong>
+        <span>快速上手路线与 24 课总览</span>
+      </a>
+      <a class="zynx-404-card" href="{{ 'README.en/' | url }}">
+        <strong>English Home</strong>
+        <span>Fast-track route &amp; 24-chapter overview</span>
+      </a>
+      <a class="zynx-404-card" href="{{ 'zh-CN/00-quick-start/' | url }}">
+        <strong>第 0 课：快速开始</strong>
+        <span>3 分钟装好编译器并跑通 Hello World</span>
+      </a>
+      <a class="zynx-404-card" href="{{ 'en/00-quick-start/' | url }}">
+        <strong>00 Quick Start</strong>
+        <span>Install &amp; run Hello World in 3 steps</span>
+      </a>
+      <a class="zynx-404-card" href="{{ 'SUMMARY/' | url }}">
+        <strong>总目录 / SUMMARY</strong>
+        <span>中英文全部章节与附录链接</span>
+      </a>
+      <a class="zynx-404-card" href="{{ 'zh-CN/glossary/' | url }}">
+        <strong>术语表 / Glossary</strong>
+        <span>高频术语一句话人话解释</span>
+      </a>
+    </div>
+  </div>
+{% endblock %}

@@ -1,44 +1,81 @@
 {% extends "base.html" %}
 
 {% block announce %}
-  {% if page and page.file and page.file.src_uri.startswith("en/") or (page and page.file and page.file.src_uri == "README.en.md") %}
-    <strong>Version Notice (2026-12-22):</strong> This tutorial tracks <strong>Zynx 0.2.3</strong> (mainline ahead), while the latest public Release is <a href="https://github.com/Zynx-Projects/Zynx/releases"><strong>v0.2.2</strong></a>. Differences are tagged <code>0.2.3+</code>.
+  {% if page and page.file and (page.file.src_uri.startswith("en/") or page.file.src_uri == "README.en.md") %}
+    <strong>Zynx 0.2.3 Released (2026-12-22):</strong> This tutorial is aligned with public Release <a href="https://github.com/Zynx-Projects/Zynx/releases"><strong>v0.2.3</strong></a> (<code>W0202</code>, branch-merged <code>delete</code> checks, and uniform Linux <code>mmap</code> OOM returning <code>null</code>).
   {% else %}
-    <strong>版本提示（2026-12-22）：</strong>本教程先行覆盖 <strong>Zynx 0.2.3</strong>（源码主线），公开 Release 当前为 <a href="https://github.com/Zynx-Projects/Zynx/releases"><strong>v0.2.2</strong></a>；新增/变更行为均已标注 <code>0.2.3</code>。
+    <strong>Zynx 0.2.3 已发布（2026-12-22）：</strong>本教程已与公开 Release <a href="https://github.com/Zynx-Projects/Zynx/releases"><strong>v0.2.3</strong></a> 对齐（含 <code>W0202</code>、跨分支 <code>delete</code> 检查与 Linux <code>mmap</code> OOM 统一返回 <code>null</code>）。
   {% endif %}
-{% endblock %}
-
-{% block extrahead %}
-  {{ super() }}
-  <style>
-    .zynx-lang-bar {
-      font-size: 0.78rem;
-      margin-bottom: 0.75rem;
-      text-align: right;
-    }
-    .zynx-lang-bar a {
-      display: inline-block;
-      padding: 0.15rem 0.55rem;
-      border: 1px solid var(--md-default-fg-color--lightest);
-      border-radius: 999px;
-      text-decoration: none;
-    }
-  </style>
 {% endblock %}
 
 {% block content %}
   {% if page and page.file %}
     {% set uri = page.file.src_uri %}
-    {% if uri.startswith("zh-CN/") %}
-      {% set pair_url = ("en/" + uri[6:]) | url %}
-      <div class="zynx-lang-bar"><a href="{{ pair_url }}">English version of this page →</a></div>
-    {% elif uri.startswith("en/") %}
-      {% set pair_url = ("zh-CN/" + uri[3:]) | url %}
-      <div class="zynx-lang-bar"><a href="{{ pair_url }}">查看本页中文版 →</a></div>
+    {% set is_en = uri.startswith("en/") or uri == "README.en.md" %}
+    {% set slug = uri.split("/")[-1] %}
+    {% set num_str = slug[:2] %}
+    {% set is_lesson = (slug|length > 3) and (slug[2] == "-") and (num_str in [
+      "01","02","03","04","05","06","07","08","09","10","11","12",
+      "13","14","15","16","17","18","19","20","21","22","23","24"
+    ]) %}
+    {% set lesson_no = (num_str | int) if is_lesson else 0 %}
+    {% if is_lesson %}
+      {% if lesson_no <= 4 %}
+        {% set part_zh, part_en = "Part I · 起步与值模型", "Part I · Foundations" %}
+      {% elif lesson_no <= 10 %}
+        {% set part_zh, part_en = "Part II · 类型与抽象", "Part II · Type System" %}
+      {% elif lesson_no <= 13 %}
+        {% set part_zh, part_en = "Part III · 资源与 OOP", "Part III · Resources & OOP" %}
+      {% elif lesson_no <= 17 %}
+        {% set part_zh, part_en = "Part IV · 内存与容器", "Part IV · Memory & Collections" %}
+      {% elif lesson_no <= 22 %}
+        {% set part_zh, part_en = "Part V · 模块与系统", "Part V · Modules & Systems" %}
+      {% else %}
+        {% set part_zh, part_en = "Part VI · 工程实战", "Part VI · Engineering" %}
+      {% endif %}
+    {% endif %}
+
+    {% set pair_url = "" %}
+    {% set pair_label = "" %}
+    {% if uri.startswith("zh-CN/") and uri.endswith(".md") %}
+      {% set pair_url = ("en/" + uri[6:-3] + "/") | url %}
+      {% set pair_label = "English version of this page →" %}
+    {% elif uri.startswith("en/") and uri.endswith(".md") %}
+      {% set pair_url = ("zh-CN/" + uri[3:-3] + "/") | url %}
+      {% set pair_label = "查看本页中文版 →" %}
     {% elif uri == "README.md" %}
-      <div class="zynx-lang-bar"><a href="{{ 'README.en.md' | url }}">English home →</a></div>
+      {% set pair_url = "README.en/" | url %}
+      {% set pair_label = "English home →" %}
     {% elif uri == "README.en.md" %}
-      <div class="zynx-lang-bar"><a href="{{ 'README.md' | url }}">中文首页 →</a></div>
+      {% set pair_url = "" | url %}
+      {% set pair_label = "中文首页 →" %}
+    {% endif %}
+
+    {% if pair_url or is_lesson %}
+      <div class="zynx-meta-bar">
+        <div class="zynx-meta-left">
+          {% if is_lesson %}
+            <span class="zynx-progress-badge">
+              {% if is_en %}
+                Lesson {{ lesson_no }} / 24 · {{ part_en }}
+              {% else %}
+                第 {{ lesson_no }} / 24 课 · {{ part_zh }}
+              {% endif %}
+            </span>
+          {% elif slug == "00-quick-start.md" %}
+            <span class="zynx-progress-badge">
+              {% if is_en %}Start Here · 3-Minute Quick Start{% else %}入门起点 · 第 0 课快速上手{% endif %}
+            </span>
+          {% elif slug == "glossary.md" %}
+            <span class="zynx-progress-badge">
+              {% if is_en %}Reference · Plain-Language Glossary{% else %}速查参考 · 新手术语表{% endif %}
+            </span>
+          {% endif %}
+        </div>
+        {% if pair_url %}
+          <div class="zynx-lang-bar"><a href="{{ pair_url }}">{{ pair_label }}</a></div>
+        {% endif %}
+      </div>
     {% endif %}
   {% endif %}
   {{ super() }}

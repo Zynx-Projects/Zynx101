@@ -2,7 +2,7 @@
 
 [← 附录 A](appendix-a-grammar-and-cli.md) | [目录](../README.md) | [附录 C →](appendix-c-less-common-syntax.md)
 
-本附录收录 Zynx `0.2.3`（源码主线；公开 Release 当前为 `v0.2.2`）的当前诊断码表与全部 26 个 `.zx` 标准库模块（含 `std.zm` 共 27 个文件）速查矩阵（具体函数签名与示例请回到对应章节查看）。
+本附录收录 Zynx `v0.2.3` 的当前诊断码表与全部 26 个 `.zx` 标准库模块（含 `std.zm` 共 27 个文件）速查矩阵（具体函数签名与示例请回到对应章节查看）。
 
 ---
 

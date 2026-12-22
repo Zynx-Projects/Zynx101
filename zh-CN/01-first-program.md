@@ -1,8 +1,10 @@
 # 第 1 课：第一个程序与运行机制
 
-[目录](../README.md) | [下一课 →](02-values-types-and-expressions.md)
+[← 第 0 课：快速开始](00-quick-start.md) | [目录](../README.md) | [下一课 →](02-values-types-and-expressions.md)
 
-## 1. 学习目标与前置知识
+> **阅读提示**：小节标题标注了 `必学`（主线必看）、`深入`（底层与边界）与 `选学`（对比与拓展练习）。想更快跑通？可走首页 [8 课快速上手路线](../README.md#fast-track)。
+
+## 1. 学习目标与前置知识 `必学` { #goals }
 
 - **前置知识**：会打开终端、创建纯文本文件即可；不需要懂 C、汇编或编译器。
 - **本课目标**：
@@ -11,9 +13,11 @@
   3. 分清 `println`、`print`、`eprintln`、`eprint` 四种输出函数与 `printf` 的三种调用形态。
   4. 学会读懂第一条编译器诊断与区分退出码 `0` / `1` / `2` / `3` / `101`。
 
+> **本课新词（点开看人话解释）**：[编译器](glossary.md#compiler) · [原生二进制](glossary.md#native-binary) · [标准库 `std/`](glossary.md#std-dir) · [退出码](glossary.md#exit-code) · [UTF-8 BOM](glossary.md#bom)
+
 ---
 
-## 2. 核心原理：源码如何直接变成机器码
+## 2. 核心原理：源码如何直接变成机器码 `深入` { #core-model }
 
 许多语言背后藏着一整条工具链（例如 C 的 `cc → as → ld`，或 Java/Python 的虚拟机）。Zynx `0.2.3` 不同：`zynxc` 直接把 `.zx` 源码翻译为目标平台原生机器码，并自己封装可执行文件头与系统入口。
 
@@ -42,7 +46,7 @@ flowchart LR
 
 ---
 
-## 3. 渐进式实战
+## 3. 渐进式实战 `必学` { #hands-on }
 
 ### 步骤 1：最小 Hello World
 
@@ -95,6 +99,15 @@ fn main() => int {
 }
 ```
 
+预计输出（含 stdout 与 stderr）：
+
+```text
+95
+Hello, Ada! score = 95
+Ada{key}: 95 -> 3.14 (98.50%)
+[stderr] diagnostic message goes to stderr
+```
+
 > 关键细节：
 > - 多参 `printf(fmt, ...)` 的格式串**必须是编译期常量**（字符串字面量或常量 `val str`），否则报 `E0202`；打印运行时动态文本请用 `print(s)`、`println(s)` 或 `printf("{}", s)`。
 > - `{name}`、`{{}}`、`{}`、`{%.2}` 与裸 `%spec` 可按需组合；但**位置占位符个数必须严格等于显式实参个数**（少传或多传均报 `E0206`，例如 `printf("hi {name}", x)` 会报错）。在**未使用 `%`** 的前提下混用 `{name}` 与 `{}` 会发出警告 `W0201`，推荐统一写成 `{name}`。
@@ -105,10 +118,10 @@ fn main() => int {
 可执行程序的入口必须唯一，支持三种返回类型：
 
 1. `fn main() => int`：返回值直接作为进程退出码（`0` 表示成功）。
-   - 若返回 `Result<int, E>`：`Ok(code)` 以 `code` 退出；`Err(e)` 向 `stderr` 打印错误摘要并以 `1` 退出（`run` 子命令会在当前目录生成临时文件 `_zynxc_run_tmp[.exe]`，只读目录或并发运行同一目录时会冲突，建议改用 `build -o <path>`）。
-   - 若尚未安装 `zynxc`：请先按 [首页「获取 Zynx」](../README.md#install) 下载对应平台 Release 包、校验 SHA-256 并保留同级 `std/` 目录（冷检出源码构建需先放置 `bootstrap/stage0/zynxc-<target>`）。
 2. `fn main() => void`：结束时默认以 `0` 退出。
-3. `fn main() => Result<int, E>`：返回 `Ok(code)` 以 `code` 退出；返回 `Err(_)` 打印错误到 stderr 并以 `1` 退出（详见第 6 课）。
+3. `fn main() => Result<int, E>`：返回 `Ok(code)` 以 `code` 退出；返回 `Err(e)` 向 `stderr` 打印错误摘要并以 `1` 退出（详见第 6 课）。
+
+> **提示**：还没装 `zynxc`？先走 [第 0 课（3 分钟快速开始）](00-quick-start.md) 或看 [首页「获取 Zynx」](../README.md#install)。`zynxc run` 会在当前目录创建临时文件 `_zynxc_run_tmp[.exe]`，在只读目录或并发运行时建议改用 `build -o <path>`。
 
 ```zynx
 import "std/console";
@@ -118,24 +131,30 @@ fn main() => void {
 }
 ```
 
+预计输出：
+
+```text
+void main exits with 0 automatically
+```
+
 ---
 
-## 4. 底层原理与编译器视角
+## 4. 底层原理与编译器视角 `深入` { #under-the-hood }
 
 1. **为什么 `println` 需要 `import "std/console";`？**  
    Zynx 编译器核心**不内置任何 I/O 关键字**。控制台写操作最终调用约 40 个 `@extern("native")` 原生原语中的 `print`/`eprint`/`read_byte`，而 `println`、`printf`、`input` 全部用纯 Zynx 写在外部 `std/console.zx` 中。好处是标准库可在不重编编译器的前提下独立演进，且不强迫裸机/极简程序带上格式化代码。
 2. **UTF-8 BOM 处理**：CLI 读取入口文件时会自动剥离 UTF-8 BOM（`EF BB BF`），但库级词法器本身不处理 BOM；建议编辑器统一保存为无 BOM 的 UTF-8。
 3. **进程退出码分层**：
 
-   - `0`：成功。
-   - `1`：编译诊断错误，或程序主动失败（如 `std/os::panic`）。
-   - `2`：CLI 参数用法错误或不支持的主机/目标组合。
-   - `3`：输入文件读取或输出文件写入失败。
-   - `101`：编译器生成的运行时安全陷阱（越界、除零、`INT_MIN / -1`、空解包 `!!`）。
+    - `0`：成功。
+    - `1`：编译诊断错误，或程序主动失败（如 `std/os::panic`）。
+    - `2`：CLI 参数用法错误或不支持的主机/目标组合。
+    - `3`：输入文件读取或输出文件写入失败。
+    - `101`：编译器生成的运行时安全陷阱（越界、除零、`INT_MIN / -1`、空解包 `!!`）。
 
 ---
 
-## 5. 常见报错与排查实录
+## 5. 常见报错与排查实录 `必学` { #common-errors }
 
 ```text
 error[E0200]: undeclared identifier 'println'
@@ -156,9 +175,22 @@ error: unknown command 'hello'
 - **原因**：执行了 `zynxc run hello`，漏掉了 `.zx` 后缀。
 - **修复**：写成 `zynxc run hello.zx`。
 
+```text
+'zynxc' is not recognized as an internal or external command  (Windows)
+bash: zynxc: command not found                                (Linux / macOS)
+```
+- **原因**：解压后的 `zynxc` 所在目录不在 `PATH` 中，或修改 `PATH` 后尚未重开终端。
+- **修复**：把解压目录加入 `PATH` 并重启终端，或暂时用全路径执行（如 `./zynxc run hello.zx`）。
+
+```text
+error[E0107]: module 'std/console' not found
+```
+- **原因**：移动了 `zynxc` 可执行文件但没有保留同级 `std/` 目录，导致编译器找不到标准库。
+- **修复**：把 `std/` 放回 `zynxc` 同级目录，或显式传 `--std-dir <path>` / 设置环境变量 `ZYNX_STD_DIR`。
+
 ---
 
-## 6. 横向对比与设计取舍
+## 6. 横向对比与设计取舍 `选学` { #comparison }
 
 | 维度 | Zynx | C | Python |
 | --- | --- | --- | --- |
@@ -169,7 +201,7 @@ error: unknown command 'hello'
 
 ---
 
-## 7. 最佳实践与常见陷阱
+## 7. 最佳实践与常见陷阱 `选学` { #best-practices }
 
 - 始终优先用 `printf("...\n", ...)` 输出结构化信息；错误消息写入 `eprintln`（stderr），避免污染管道 stdout。
 - 不要在 `zynxc run` 后面拼接程序自己的参数——需要 `argv` 时先 `zynxc build` 再直接运行生成的二进制。
@@ -177,7 +209,7 @@ error: unknown command 'hello'
 
 ---
 
-## 8. 分级练习
+## 8. 分级练习 `选学` { #exercises }
 
 1. **入门**：新建 `intro.zx`，用 `println`、`printf`（三种写法各一次）打印你的名字、整数与字面量 `{demo}`。
 2. **进阶**：把 `main` 改为 `fn main() => int` 并返回 `42`，在终端分别查看 Windows (`$LASTEXITCODE`) 或 Linux/macOS (`echo $?`) 的退出码。
@@ -193,7 +225,7 @@ error: unknown command 'hello'
 
 ---
 
-## 9. 本课速查卡
+## 9. 本课速查卡 `必学` { #cheat-sheet }
 
 | 项目 | 写法 / 说明 |
 | --- | --- |

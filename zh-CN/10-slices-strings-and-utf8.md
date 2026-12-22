@@ -2,7 +2,7 @@
 
 [← 上一课](09-structs-pointers-and-layout.md) | [目录](../README.md) | [下一课 →](11-closures-and-scope-helpers.md)
 
-## 1. 学习目标与前置知识
+## 1. 学习目标与前置知识 `必学` { #goals }
 
 - **前置知识**：[第 9 课](09-structs-pointers-and-layout.md)。
 - **本课目标**：
@@ -11,9 +11,11 @@
   3. 明确区分 **借用 `str`**（字面量、`arg_get`/`env_get`、`String.view()`）与 **堆拥有 `str`**（`read_file`、`try_read_file`、`run_capture` 返回值）。
   4. 优先使用 RAII `std/string::String` 和 `StringBuilder` 来消除手动 `str_free`。
 
+> **本课新词（点开看人话解释）**：[切片](glossary.md#slice) · [胖指针](glossary.md#fat-pointer) · [Move-Only](glossary.md#move-only)
+
 ---
 
-## 2. 核心原理：三个“看起来像指针/字符串”的布局
+## 2. 核心原理：三个“看起来像指针/字符串”的布局 `必学` { #core-model }
 
 ```text
 *T    (8B) : [ ptr ]                                   无长度、无界检查
@@ -34,7 +36,7 @@ str   (16B): [ ptr (8B) | len (8B) ]                   UTF-8 字节只读视图 
 
 ---
 
-## 3. 渐进式实战
+## 3. 渐进式实战 `必学` { #hands-on }
 
 ### 示例 1：切片字面量、越界语义与 `sliceFromParts`
 
@@ -67,6 +69,13 @@ fn main() => int {
     free(raw as *u8);
     return 0;
 }
+```
+
+预计输出：
+
+```text
+nums_len=4 sum=100 empty_len=0
+view_sum=18
 ```
 
 ### 示例 2：UTF-8 字节长度与转义 `\xNN`
@@ -106,6 +115,13 @@ fn main() => int {
 }
 ```
 
+预计输出：
+
+```text
+bytes=7 chars=3
+trimmed='zynx lang' starts=true ends=true has=true
+```
+
 ### 示例 3：RAII `String`（推荐）与 `StringBuilder`
 
 `String` 是 `std/string` 提供的拥有型 UTF-8 缓冲区，离开作用域自动 `free` 内部字节数组，并支持 `adoptOwned(s)` 零拷贝接管 `try_read_file` 返回的堆字符串。
@@ -129,11 +145,18 @@ fn main() => int {
 }
 ```
 
+预计输出：
+
+```text
+len=17 text=hello, Zynx 2026!
+empty=true
+```
+
 > 安全提醒：`s.view()` 返回的 `str` 只是借用指针。在 `s.append(...)` 触发扩容重分配、`s.adoptOwned(...)` 或 `s` 离开作用域后，旧的 `view` 会变为悬垂指针，切勿长期保存！
 
 ---
 
-## 4. 底层原理与陷阱
+## 4. 底层原理与陷阱 `深入` { #under-the-hood }
 
 - **支持 `str + str` 拼接（会堆分配）**：语言层通过运行时辅助函数 `xrt_str_concat_rt` 支持 `a + b` 并返回**新的堆拥有 `str`**（非空结果用完须 `str_free`）。在循环里反复拼接会产生大量临时分配，高频场景请优先使用 RAII `String` / `StringBuilder`！
 - **`str == str` 与切片比较**：由原生运行时按字节长度与内容逐字节比较。
@@ -142,7 +165,7 @@ fn main() => int {
 
 ---
 
-## 5. 常见报错与排查实录
+## 5. 常见报错与排查实录 `必学` { #common-errors }
 
 ```text
 error[E0203]: empty slice literal requires explicit type context
@@ -154,7 +177,7 @@ error[E0203]: empty slice literal requires explicit type context
 
 ---
 
-## 6. 横向对比与分级练习
+## 6. 横向对比与分级练习 `选学` { #comparison-and-exercises }
 
 | 概念 | Zynx `0.2.3` | Rust | C |
 | --- | --- | --- | --- |
@@ -177,7 +200,7 @@ error[E0203]: empty slice literal requires explicit type context
 
 ---
 
-## 7. 本课速查卡
+## 7. 本课速查卡 `必学` { #cheat-sheet }
 
 | 操作 | 写法 |
 | --- | --- |
@@ -193,7 +216,7 @@ error[E0203]: empty slice literal requires explicit type context
 
 [← 上一课](09-structs-pointers-and-layout.md) | [目录](../README.md) | [下一课：闭包、`this` 扩展函数与 `std/scope` →](11-closures-and-scope-helpers.md)
 
-## 补充所有权与切片边界
+## 补充所有权与切片边界 `深入` { #supplement-notes }
 
 - **`str_trim` 等函数所有权**：`std/string::str_trim` 返回**原输入串的借用切片**（`str_from_parts`），**切勿 `str_free`**（释放会破坏原串）；`str_starts_with`/`str_ends_with`/`str_contains` 仅返回 `bool`。
 - **`String` 拷贝语义**：`String` / `StringBuilder` 为 **Move-Only** RAII 类（暂未实现显式拷贝构造），按值复制会导致双重 `free`；请用 `*String` 传参或 `.view()` 借用只读视图。

@@ -2,7 +2,7 @@
 
 [← Previous](21-concurrency-threads-and-async.md) | [Home](../README.en.md) | [Next →](23-diagnostics-and-capstone.md)
 
-## 1. Learning Objectives and Prerequisites
+## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: [Chapter 21](21-concurrency-threads-and-async.md).
 - **Goals**:
@@ -13,7 +13,7 @@
 
 ---
 
-## 2. Core Model: One API, Three Platform Backends
+## 2. Core Model: One API, Three Platform Backends `Deep Dive` { #core-model }
 
 ```text
 User code: TcpListener / TcpStream / UdpSocket / parseHttpRequestLine
@@ -31,7 +31,7 @@ User code: TcpListener / TcpStream / UdpSocket / parseHttpRequestLine
 
 ---
 
-## 3. Progressive Hands-On
+## 3. Progressive Hands-On `Core` { #hands-on }
 
 ### Example 1: Parsing an HTTP/1.1 Request Line
 
@@ -49,6 +49,12 @@ fn main() => int {
     }
     return 0;
 }
+```
+
+Expected output:
+
+```text
+method=GET target=/api/v1/health
 ```
 
 ### Example 2: Multi-Threaded Loopback TCP Echo
@@ -112,6 +118,8 @@ fn main() => int {
 }
 ```
 
+Runtime note: Requires a local TCP peer/port; output depends on socket arrival and OS scheduling (see the TCP byte-stream supplement below).
+
 ### Example 3: UDP Datagram Send
 
 ```zynx
@@ -131,9 +139,15 @@ fn main() => int {
 }
 ```
 
+Expected output:
+
+```text
+udp_sent=6
+```
+
 ---
 
-## 4. Under the Hood & Boundaries
+## 4. Under the Hood & Boundaries `Deep Dive` { #under-the-hood }
 
 - `encodeSockAddrV4` matches Windows/Linux (`u16 sin_family`) vs macOS/BSD (`u8 sin_len = 16, u8 sin_family = 2`) using `os_id()`.
 - Concurrency model: **thread-per-connection** (no `epoll`/`IOCP`/`kqueue` event loop yet).
@@ -142,7 +156,7 @@ fn main() => int {
 
 ---
 
-## 5. Performance Notes & Exercises
+## 5. Performance Notes & Exercises `Optional` { #exercises }
 
 `tcp_echo` (1,000 loopback round-trips): Windows x64 ~18–22 ms; Linux x64 VM ~35–50 ms.
 
@@ -163,7 +177,7 @@ fn main() => int {
 
 [← Previous](21-concurrency-threads-and-async.md) | [Home](../README.en.md) | [Next: Diagnostics, Debugging Methodology and Capstone CLI →](23-diagnostics-and-capstone.md)
 
-## Supplement: TCP Byte-Stream Semantics, Return Codes & Limits
+## Supplement: TCP Byte-Stream Semantics, Return Codes & Limits `Deep Dive` { #supplement-notes }
 
 - **TCP is a byte stream**: The short examples use a single `recv`/`send` call for brevity. In real networking, loop until all expected bytes are sent/received (partial reads/writes happen!).
 - **Return codes & blocking**: `recv` returns `> 0` (bytes read), `0` (EOF / peer closed), or `-1` (error). `send` returns bytes written or `-1`. `acceptFd` blocks with no timeout (`-1` on error).

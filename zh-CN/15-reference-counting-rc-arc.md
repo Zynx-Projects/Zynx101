@@ -2,7 +2,7 @@
 
 [← 上一课](14-memory-alloc-and-arena.md) | [目录](../README.md) | [下一课 →](16-collections-and-json.md)
 
-## 1. 学习目标与前置知识
+## 1. 学习目标与前置知识 `必学` { #goals }
 
 - **前置知识**：[第 14 课](14-memory-alloc-and-arena.md)。
 - **本课目标**：
@@ -11,9 +11,11 @@
   3. 明确知道 `Arc<T>` 只保证**引用计数本身**线程安全，内部数据 `T` 的并发修改仍需 `Mutex` / `AtomicInt`。
   4. 规避循环引用泄漏（当前版本刻意不包含弱引用与环回收）。
 
+> **本课新词（点开看人话解释）**：[`Rc<T>` / `Arc<T>`](glossary.md#rc-arc) · [析构函数](glossary.md#destructor)
+
 ---
 
-## 2. 核心原理：控制块 + 确定性引用计数
+## 2. 核心原理：控制块 + 确定性引用计数 `深入` { #core-model }
 
 ```text
 RcBox<T> / ArcBox<T>（堆上控制块）：
@@ -30,7 +32,7 @@ RcBox<T> / ArcBox<T>（堆上控制块）：
 
 ---
 
-## 3. 渐进式实战
+## 3. 渐进式实战 `必学` { #hands-on }
 
 ### 示例 1：单线程共享 `Rc<T>` 与作用域计数变化
 
@@ -58,6 +60,14 @@ fn main() => int {
 } // ~c1 将引用计数减至 0 并自动 free(RcBox)
 ```
 
+预计输出：
+
+```text
+start count=1 port=8080
+inner count=2
+after inner count=1 port=9090
+```
+
 ### 示例 2：跨线程原子计数 `Arc<T>`
 
 ```zynx
@@ -77,11 +87,19 @@ fn main() => int {
 }
 ```
 
+预计输出：
+
+```text
+arc start count=1 val=100
+arc peak count=3
+arc end count=1
+```
+
 > 为什么不能写成 `r.clone()`？因为 Zynx `0.2.3` 中泛型类的方法签名不能递归引用自身（`class Rc<T>` 里写 `fn clone() => Rc<T>` 会报 `E0212`）。`share()` 返回原始 `*RcBox<T>` 并把计数加 1，再由外层 `Rc<T>(...)` 接管所有权，零编译器改动实现同样语义。
 
 ---
 
-## 4. 底层原理与边界
+## 4. 底层原理与边界 `深入` { #under-the-hood }
 
 1. **必须立即包裹**：调用 `rcNewBox<T>(v)`、`arcNewBox<T>(v)` 或 `.share()` 后，必须立刻交给 `Rc<T>(...)` / `Arc<T>(...)` 托管。如果丢弃了返回的控制块指针，就会泄漏一份强引用，导致控制块永不释放。
 2. **不包含 `Weak<T>` 和环检测**：如果 `A` 内部保存了指向 `B` 的 `Rc`，而 `B` 内部又保存了指向 `A` 的 `Rc`，引用计数永远不会归零。遇到图/双向链表结构，推荐改用 [第 14 课](14-memory-alloc-and-arena.md) 的 `Arena` 或使用索引句柄。
@@ -90,14 +108,14 @@ fn main() => int {
 
 ---
 
-## 5. 常见报错与排查实录
+## 5. 常见报错与排查实录 `必学` { #common-errors }
 
 - **误用 `Rc<T>` 跨线程**：会导致非原子 `--` 竞争，出现重复释放或永不释放。跨线程一律换用 `Arc<T>`！
 - **长期缓存 `r.get()` 返回的 `*T`**：当所有 `Rc`/`Arc` 离开作用域后，控制块已释放，缓存下来的裸指针变成悬垂指针。
 
 ---
 
-## 6. 横向对比与分级练习
+## 6. 横向对比与分级练习 `选学` { #comparison-and-exercises }
 
 | 特性 | Zynx `std/rc` | Rust `std::rc` / `std::sync` | C++ `shared_ptr` |
 | --- | --- | --- | --- |
@@ -120,7 +138,7 @@ fn main() => int {
 
 ---
 
-## 7. 本课速查卡
+## 7. 本课速查卡 `必学` { #cheat-sheet }
 
 | 操作 | 写法 |
 | --- | --- |
@@ -135,7 +153,7 @@ fn main() => int {
 
 [← 上一课](14-memory-alloc-and-arena.md) | [目录](../README.md) | [下一课：泛型容器与 JSON 处理 →](16-collections-and-json.md)
 
-## 补充：`Rc<T>` / `Arc<T>` 拷贝规则、并发与嵌套析构陷阱
+## 补充：`Rc<T>` / `Arc<T>` 拷贝规则、并发与嵌套析构陷阱 `深入` { #supplement-notes }
 
 - **严格克隆规则**：`Rc<T> b = a;` 是**错误的浅拷贝**（会导致控制块引用计数双重递减释放）！克隆共享所有权必须写 `Rc<T>(a.share())` / `Arc<T>(a.share())`；传递请优先传 `*Rc<T>`/`*Arc<T>`。
 - **嵌套析构直接泄漏**：当计数归零时，控制块仅释放 `T` 自身的内存槽，**不会递归调用 `T` 内部字段（如 `Vec<int>`/`String`）的析构函数**；请勿把拥有堆缓冲的 RAII 类直接嵌套在 `Rc<T>`/`Arc<T>` 中。

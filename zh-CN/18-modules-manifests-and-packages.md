@@ -2,7 +2,7 @@
 
 [← 上一课](17-math-complex-and-matrix.md) | [目录](../README.md) | [下一课 →](19-os-fs-dir-process-and-time.md)
 
-## 1. 学习目标与前置知识
+## 1. 学习目标与前置知识 `必学` { #goals }
 
 - **前置知识**：[第 17 课](17-math-complex-and-matrix.md)。
 - **本课目标**：
@@ -13,7 +13,7 @@
 
 ---
 
-## 2. 核心原理：全局 AST 展开 + 单次规范路径加载
+## 2. 核心原理：全局 AST 展开 + 单次规范路径加载 `深入` { #core-model }
 
 Zynx 的模块加载器在解析阶段把所有被 `import` 的文件**按依赖后序**递归展开并追加到同一个全局 AST 中；每个文件按规范路径去重只解析一次，出现循环导入立即报 `E0107`。
 
@@ -23,14 +23,14 @@ flowchart TD
     B -- "std/..." --> C["5 级 std/ 确定性查找"]
     B -- "./ 或 ../" --> D["当前文件相对路径"]
     B -- "其他 spec" --> E["先查 std/ → 再查 dep 别名 → 再查 .zp 包 → 最后相对路径"]
-    C --> F["先 &lt;mod&gt;.zx，再 &lt;mod&gt;/mod.zm"]
+    C --> F["先 #lt;mod#gt;.zx，再 #lt;mod#gt;/mod.zm"]
     D --> F
     E --> F
 ```
 
 ---
 
-## 3. `std/` 5 级确定性查找顺序
+## 3. `std/` 5 级确定性查找顺序 `深入` { #std-search-order }
 
 当源码写 `import "std/<mod>";` 时，编译器按以下**唯一顺序**查找 `<mod>.zx` 或 `<mod>/mod.zm`：
 
@@ -48,7 +48,7 @@ flowchart TD
 
 ---
 
-## 4. `.zm` 清单语法与多文件项目实战
+## 4. `.zm` 清单语法与多文件项目实战 `必学` { #zm-manifests }
 
 `.zm` 指令关键字只在解析 `.zm` 文件时识别，**不占用 `.zx` 的 43 个关键字表**。
 
@@ -117,7 +117,7 @@ zynxc build my_app/zynx.zm -o my_app/app
 
 ---
 
-## 5. `.zp` 原生包（`ZPX1` 格式）与 `zxpkg`
+## 5. `.zp` 原生包（`ZPX1` 格式）与 `zxpkg` `深入` { #zp-packages }
 
 使用 `zynxc build --lib=zp entry.zx -o foo.zp` 或 `zxpkg pack entry.zx -o foo.zp` 可以打包 `.zp` 文件：
 - **查找位置**：`-L <dir>`、`<入口目录>/libs/`、`<入口目录>/` 下的 `<spec>.zp`。
@@ -128,7 +128,7 @@ zynxc build my_app/zynx.zm -o my_app/app
 
 ---
 
-## 6. 常见报错与排查实录
+## 6. 常见报错与排查实录 `必学` { #common-errors }
 
 ```text
 error[E0107]: module / manifest error
@@ -145,7 +145,7 @@ error[E0108]: invalid or corrupted .zp package
 
 ---
 
-## 7. 练习与速查卡
+## 7. 练习与速查卡 `必学` { #errors-and-cheat-sheet }
 
 ### 练习
 1. **入门**：在本地新建 `demo/zynx.zm` + `demo/src/main.zx`，用 `zynxc build demo/zynx.zm` 编译运行。
@@ -165,7 +165,7 @@ error[E0108]: invalid or corrupted .zp package
 
 [← 上一课](17-math-complex-and-matrix.md) | [目录](../README.md) | [下一课：文件系统、目录、路径、进程与时间 →](19-os-fs-dir-process-and-time.md)
 
-## 补充：`std_hash` 信任边界、命名空间与遮蔽风险
+## 补充：`std_hash` 信任边界、命名空间与遮蔽风险 `深入` { #supplement-notes }
 
 - **`std_hash` 校验边界**：`bootstrap/bootstrap.lock` 中的 `std_hash` 仅在**自举脚本与 CI** 中强制校验；**直接调用 `zynxc` 二进制时不会嵌入或校验 `std_hash`**，用户显式传入 `--std-dir`、`ZYNX_STD_DIR` 或 `zynx.zm` `std "..."` 时由调用方自行负责信任边界。
 - **全局合并、无命名空间**：所有 `import` 的 `.zx` 声明按依赖后序合并进同一全局 AST，**无模块级命名空间**；跨模块同名符号会冲突（非函数重载直接报 `E0201`），`pub` 仅作为文档/封装约定（部分类成员可见性检查 `E0232` 除外）。

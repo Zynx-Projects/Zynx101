@@ -2,7 +2,7 @@
 
 [← Previous](12-defer-and-raii-lifetime.md) | [Home](../README.en.md) | [Next →](14-memory-alloc-and-arena.md)
 
-## 1. Learning Objectives and Prerequisites
+## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: [Chapter 12](12-defer-and-raii-lifetime.md).
 - **Goals**:
@@ -11,9 +11,11 @@
   3. Distinguish stack RAII instances from heap-allocated `new T(...)` / `delete ptr;` and understand `E0244`/`E0245`.
   4. Prevent object slicing (`E0230`) and visibility/override errors (`E0232`–`E0234`).
 
+> **New terms in this chapter**: [Destructor](glossary.md#destructor) · [vtable](glossary.md#vtable) · [Fat pointer](glossary.md#fat-pointer) · [Move-Only](glossary.md#move-only)
+
 ---
 
-## 2. Core Model: `struct` vs `class`
+## 2. Core Model: `struct` vs `class` `Deep Dive` { #core-model }
 
 - **`struct`**: Passive value aggregate (no ctors, dtors, or vtable).
 - **`class`**: Supports encapsulation, RAII `~Class()`, single inheritance, interfaces, and virtual dispatch. Stack instances run `~Class()` automatically on scope exit; heap instances (`new T(...)`) require `delete p;`.
@@ -27,7 +29,7 @@ Assigning a derived **value** to a base **value** is forbidden (`E0230` object s
 
 ---
 
-## 3. Progressive Hands-On
+## 3. Progressive Hands-On `Core` { #hands-on }
 
 ### Example 1: Encapsulation, `static` Fields, and Stack RAII
 
@@ -61,6 +63,13 @@ fn main() => int {
     printf("value={} created={}\n", c.get(), Counter::created);
     return 0;
 } // ~Counter(15) runs automatically
+```
+
+Expected output:
+
+```text
+value=15 created=1
+~Counter(15)
 ```
 
 ### Example 2: Inheritance, `virtual`/`override`, `interface`, `is`, and `new`/`delete`
@@ -99,9 +108,15 @@ fn main() => int {
 }
 ```
 
+Expected output:
+
+```text
+speak=woof tag=Rex isDog=true
+```
+
 ---
 
-## 4. Under the Hood: Conservative `delete` Diagnostics
+## 4. Under the Hood: Conservative `delete` Diagnostics `Deep Dive` { #under-the-hood }
 
 Starting in `0.2.0` (and expanded across branches in `0.2.3`), `sema` runs conservative `may-be-freed` tracking for class pointers:
 - **`E0244`**: Double `delete` of the same pointer variable on a straight-line path or after merging reachable `if`/`else`/`match` branches.
@@ -112,7 +127,7 @@ Starting in `0.2.0` (and expanded across branches in `0.2.3`), `sema` runs conse
 
 ---
 
-## 5. Common Errors & Debugging
+## 5. Common Errors & Debugging `Core` { #common-errors }
 
 | Code | Meaning | Fix |
 | --- | --- | --- |
@@ -126,7 +141,7 @@ Starting in `0.2.0` (and expanded across branches in `0.2.3`), `sema` runs conse
 
 ---
 
-## 6. Comparison & Exercises
+## 6. Comparison & Exercises `Optional` { #comparison-and-exercises }
 
 | Feature | Zynx `0.2.3` | C++ | Kotlin |
 | --- | --- | --- | --- |
@@ -149,7 +164,7 @@ Starting in `0.2.0` (and expanded across branches in `0.2.3`), `sema` runs conse
 
 ---
 
-## 7. Cheat Sheet
+## 7. Cheat Sheet `Core` { #cheat-sheet }
 
 | Action | Syntax |
 | --- | --- |
@@ -165,7 +180,7 @@ Starting in `0.2.0` (and expanded across branches in `0.2.3`), `sema` runs conse
 
 [← Previous](12-defer-and-raii-lifetime.md) | [Home](../README.en.md) | [Next: Layered Memory Control, Alignment and Arena →](14-memory-alloc-and-arena.md)
 
-## Supplement: Virtual Destructors, Interface Fat Pointers & Move-Only Rules
+## Supplement: Virtual Destructors, Interface Fat Pointers & Move-Only Rules `Deep Dive` { #supplement-notes }
 
 - **Virtual destructor on `delete`**: Deleting a polymorphic `*Base` dispatches through `__vptr[1]` (`dtor_fn`) to invoke the derived destructor before `free`. Non-polymorphic classes invoke `~Class()` statically.
 - **Zero `__vptr` for non-polymorphic classes**: `class Plain { pub int x; }` is `8` bytes (no `__vptr`); only polymorphic classes carry an 8B `__vptr` at offset `0`.

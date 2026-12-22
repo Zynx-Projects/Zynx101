@@ -2,7 +2,7 @@
 
 [← 上一课](22-networking-with-std-net.md) | [目录](../README.md) | [下一课 →](24-toolchain-style-and-docs.md)
 
-## 1. 学习目标与前置知识
+## 1. 学习目标与前置知识 `必学` { #goals }
 
 - **前置知识**：[第 22 课](22-networking-with-std-net.md)（整合前 22 课的核心特性）。
 - **本课目标**：
@@ -12,7 +12,7 @@
 
 ---
 
-## 2. 核心原理：三段制错误码与对应警告体系（共 6 类前缀）
+## 2. 核心原理：三段制错误码与对应警告体系（共 6 类前缀） `必学` { #core-model }
 
 | 前缀 | 进制 | 定位 | 典型退出码 | 状态 |
 | --- | --- | --- | --- | --- |
@@ -38,7 +38,7 @@ fn main() => int => 0;
 
 ---
 
-## 3. 排查方法论：遇到问题按这 4 步定位
+## 3. 排查方法论：遇到问题按这 4 步定位 `必学` { #debugging-workflow }
 
 ```mermaid
 flowchart LR
@@ -57,7 +57,7 @@ flowchart LR
 
 ---
 
-## 4. 综合实战：单词频率统计与 JSON 报告器
+## 4. 综合实战：单词频率统计与 JSON 报告器 `必学` { #hands-on }
 
 下面这个单文件 CLI 工具完整串联了教程前 22 课的核心特性：
 - `std/arena::Arena`（为切分出的临时统计逻辑提供高速区域内存）
@@ -155,18 +155,24 @@ fn main() => Result<int, str> {
 }
 ```
 
+预计输出：
+
+```text
+report={"totalWords":13,"uniqueWords":10,"zynx":3,"code":2,"valid":true}
+```
+
 > 挑战扩展：加上 `std/io::readTextInto` 与 `std/os::arg_get`，即可把它升级为真实的命令行文件分析器（读取任意 `.txt` / `.md` 路径并输出 JSON 报告）！
 
 ---
 
-## 5. 常见报错与排查实录
+## 5. 常见报错与排查实录 `必学` { #common-errors }
 
 - **误把 `buildJsonReport` 返回值写成 `str`**：如果返回 `jb_as_str(&jb)`，函数末尾的 `defer jb_free(&jb)` 会在返回前释放缓冲区，导致悬垂指针！**正确的做法是上例中用 `String(jb_as_str(&jb))` 深拷贝一份进 RAII `String` 再返回！**
 - **忘记 `import "std/option"`**：使用 `unwrapOr` 前记得导入 `std/option`。
 
 ---
 
-## 6. 分级练习
+## 6. 分级练习 `选学` { #exercises }
 
 1. **入门**：给上面的 `countWords` 加一个大小写折叠步骤（存入 `Arena` 的新缓冲中转为小写再计数）。
 2. **进阶**：增加 `std/os::arg_or(1, "")`，若传入文件路径则调用 `readTextInto` 读取真实文件，否则回退到内置 `sample`。
@@ -174,7 +180,7 @@ fn main() => Result<int, str> {
 
 ---
 
-## 7. 本课速查卡
+## 7. 本课速查卡 `必学` { #cheat-sheet }
 
 | 场景 | 工具 / 做法 |
 | --- | --- |
@@ -189,7 +195,7 @@ fn main() => Result<int, str> {
 
 [← 上一课](22-networking-with-std-net.md) | [目录](../README.md) | [下一课：独立工具链、代码风格与 `zxdoc` 注释规范 →](24-toolchain-style-and-docs.md)
 
-## 综合案例补充说明
+## 综合案例补充说明 `深入` { #supplement-notes }
 
 - **`HashMap<str, int>` 键寿命**：词频表的键直接借用输入文本切片，确保源字符串在 `HashMap` 使用期间保持存活。
 - **`totalWords` 与分词限制**：示例中的 `totalWords` 仅统计满足 `minLen` 过滤的词，且按 ASCII 字节边界分词（非 Unicode 词边界）。`Arena` 仅作可选临时内存演示。

@@ -2,7 +2,7 @@
 
 [← Previous](08-generics-and-monomorphization.md) | [Home](../README.en.md) | [Next →](10-slices-strings-and-utf8.md)
 
-## 1. Learning Objectives and Prerequisites
+## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: [Chapter 8](08-generics-and-monomorphization.md).
 - **Goals**:
@@ -11,9 +11,11 @@
   3. Understand natural field alignment/padding and lock binary layout with `@repr(C)`.
   4. Avoid dangling stack pointers and untyped `null` errors (`E0203`).
 
+> **New terms in this chapter**: [Stack & heap](glossary.md#stack-heap) · [Raw pointer `*T`](glossary.md#raw-pointer) · [Shallow copy](glossary.md#shallow-copy) · [Alignment & `@repr(C)`](glossary.md#alignment) · [UB](glossary.md#ub)
+
 ---
 
-## 2. Core Model: Contiguous Bytes with Alignment Rules
+## 2. Core Model: Contiguous Bytes with Alignment Rules `Core` { #core-model }
 
 ```text
 struct Padded { u8 a; int b; u8 c; }
@@ -38,7 +40,7 @@ Reordering to `{ int b; u8 a; u8 c; }` shrinks the struct from **24 B** to **16 
 
 ---
 
-## 3. Progressive Hands-On
+## 3. Progressive Hands-On `Core` { #hands-on }
 
 ### Example 1: Struct Values, Auto-Dereference, and Linked Nodes
 
@@ -62,6 +64,12 @@ fn main() => int {
     printf("head={} tail={} next_val={}\n", head.value, tail.value, head.next.value);
     return 0;
 }
+```
+
+Expected output:
+
+```text
+head=15 tail=20 next_val=20
 ```
 
 ### Example 2: `@repr(C)` and `sizeof(Type)`
@@ -96,6 +104,12 @@ fn main() => int {
 }
 ```
 
+Expected output:
+
+```text
+PacketHeader=8 Loose=24 Tight=16
+```
+
 ### Example 3: Pointer Indexing
 
 ```zynx
@@ -115,11 +129,17 @@ fn main() => int {
 }
 ```
 
+Expected output:
+
+```text
+mid=22 next=33
+```
+
 > `sizeof` accepts a **type** only (`sizeof(Node)`), not an expression.
 
 ---
 
-## 4. Under the Hood & Disambiguation
+## 4. Under the Hood & Disambiguation `Deep Dive` { #under-the-hood }
 
 1. **Struct literals in `if`/`while`/`match` conditions**: wrap them in parentheses (`if (Point { x: 1, y: 2 }.x == 1) { ... }`).
 2. **No infinite by-value recursion** and **no empty structs** (`E0212`).
@@ -128,7 +148,7 @@ fn main() => int {
 
 ---
 
-## 5. Common Errors & Debugging
+## 5. Common Errors & Debugging `Core` { #common-errors }
 
 ```text
 error[E0203]: `null` requires explicit type context
@@ -142,7 +162,7 @@ error[E0210]: invalid struct literal
 
 ---
 
-## 6. Comparison & Exercises
+## 6. Comparison & Exercises `Optional` { #comparison-and-exercises }
 
 | Feature | Zynx `0.2.3` | C | Rust |
 | --- | --- | --- | --- |
@@ -165,7 +185,7 @@ error[E0210]: invalid struct literal
 
 ---
 
-## 7. Cheat Sheet
+## 7. Cheat Sheet `Core` { #cheat-sheet }
 
 | Action | Syntax |
 | --- | --- |
@@ -180,7 +200,7 @@ error[E0210]: invalid struct literal
 
 [← Previous](08-generics-and-monomorphization.md) | [Home](../README.en.md) | [Next: Slices, UTF-8 Strings and Ownership →](10-slices-strings-and-utf8.md)
 
-## Pointer & `@repr(C)` Boundaries
+## Pointer & `@repr(C)` Boundaries `Deep Dive` { #supplement-notes }
 
 - **`@repr(C)` vs default layout**: Currently both use declaration-order natural alignment, but `@repr(C)` locks the C ABI contract and is required for FFI structs crossing `@extern("c")`/`@export("c")`.
 - **Taking address of `val`**: Raw pointers bypass `val` immutability checks—never mutate through a pointer to a `val` binding.

@@ -2,7 +2,7 @@
 
 [← Previous](13-classes-interfaces-and-oop.md) | [Home](../README.en.md) | [Next →](15-reference-counting-rc-arc.md)
 
-## 1. Learning Objectives and Prerequisites
+## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: [Chapter 13](13-classes-interfaces-and-oop.md).
 - **Goals**:
@@ -11,24 +11,26 @@
   3. Master `std/arena::Arena` bump allocation, `reset()`, and single-pass scope destruction.
   4. Never mix `allocBytesAligned` with plain `free()` (back-pointer layout).
 
+> **New terms in this chapter**: [Stack & heap](glossary.md#stack-heap) · [`Arena`](glossary.md#arena) · [Dangling pointer](glossary.md#dangling-pointer)
+
 ---
 
-## 2. Core Model: Choose the Simplest Layer That Fits
+## 2. Core Model: Choose the Simplest Layer That Fits `Deep Dive` { #core-model }
 
 ```mermaid
 flowchart TD
     Q["Need dynamic memory"] --> A{"Scoped to one owner?"}
     A -- "Yes" --> A1["Default: stack / Vec / String / Matrix (RAII)"]
     A -- "No: shared ownership" --> B{"Cross-thread?"}
-    B -- "No" --> B1["std/rc::Rc&lt;T&gt; (Chapter 15)"]
-    B -- "Yes" --> B2["std/rc::Arc&lt;T&gt; (Chapter 15)"]
+    B -- "No" --> B1["std/rc::Rc#lt;T#gt; (Chapter 15)"]
+    B -- "Yes" --> B2["std/rc::Arc#lt;T#gt; (Chapter 15)"]
     A -- "Yes: high-churn small objects" --> C1["std/arena::Arena (reset / bulk free)"]
     A -- "Protocols / SIMD align" --> D1["std/mem::allocBytesAligned / allocZeroed"]
 ```
 
 ---
 
-## 3. Progressive Hands-On
+## 3. Progressive Hands-On `Core` { #hands-on }
 
 ### Example 1: `std/mem` L2 Typed, Resized, and Aligned Allocations
 
@@ -53,6 +55,13 @@ fn main() => int {
     freeAligned(aligned);
     return 0;
 }
+```
+
+Expected output:
+
+```text
+n0=10 n3=40 n7=80
+mod64=0
 ```
 
 ### Example 2: `std/arena::Arena` Batch Allocation and `reset()`
@@ -84,9 +93,16 @@ fn main() => int {
 } // ~Arena() frees all chunks automatically
 ```
 
+Expected output:
+
+```text
+id0=1 z7=0 aligned=0 used=256
+after_reset_used=0
+```
+
 ---
 
-## 4. Under the Hood: `allocBytesAligned` Back-Pointer Layout
+## 4. Under the Hood: `allocBytesAligned` Back-Pointer Layout `Deep Dive` { #under-the-hood }
 
 ```text
 raw = alloc(size + effAlign + 8):
@@ -100,7 +116,7 @@ Passing `aligned` to plain `free()` corrupts the heap because it skips the store
 
 ---
 
-## 5. Safety Pitfalls Checklist
+## 5. Safety Pitfalls Checklist `Deep Dive` { #safety-and-pitfalls }
 
 | Pitfall | Risk | Correct Pattern |
 | --- | --- | --- |
@@ -112,7 +128,7 @@ Passing `aligned` to plain `free()` corrupts the heap because it skips the store
 
 ---
 
-## 6. Comparison & Exercises
+## 6. Comparison & Exercises `Optional` { #comparison-and-exercises }
 
 | Layer | Zynx API | Release | Ideal Use |
 | --- | --- | --- | --- |
@@ -135,7 +151,7 @@ Passing `aligned` to plain `free()` corrupts the heap because it skips the store
 
 ---
 
-## 7. Cheat Sheet
+## 7. Cheat Sheet `Core` { #cheat-sheet }
 
 | Action | Syntax |
 | --- | --- |
@@ -150,9 +166,9 @@ Passing `aligned` to plain `free()` corrupts the heap because it skips the store
 
 [← Previous](13-classes-interfaces-and-oop.md) | [Home](../README.en.md) | [Next: Reference Counting with Rc<T> and Arc<T> →](15-reference-counting-rc-arc.md)
 
-## Supplement: Allocation Contracts & `Arena` Boundaries
+## Supplement: Allocation Contracts & `Arena` Boundaries `Deep Dive` { #supplement-notes }
 
-- **OOM version boundary**: In `0.2.2` (latest public Release), Linux x64 `mmap` failure could return an invalid address; starting in `0.2.3`, all three targets return `null` uniformly. Always check allocated pointers for `null` in production code (the short demo snippets omit some checks for brevity).
+- **OOM version boundary**: In older `0.2.2`, Linux x64 `mmap` failure could return an invalid address; starting in `0.2.3` (current Release), all three targets return `null` uniformly. Always check allocated pointers for `null` in production code (the short demo snippets omit some checks for brevity).
 - **`reallocArray` failure**: On `null`, the original buffer remains valid and unfreed—assign to a temporary before replacing `p`.
 - **`Arena` rules**: Treat `Arena` as Move-Only. `reset()` and `~Arena()` do **not** run element destructors `~T()`, and chunks stay resident after `reset()`.
 - **`count <= 0` / overflow**: `allocArray<T>`/`allocZeroed<T>` return `null` when `count <= 0`; guard `count * sizeof(T)` against overflow.

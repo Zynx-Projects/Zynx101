@@ -2,7 +2,7 @@
 
 [← 上一课](20-ffi-and-c-abi.md) | [目录](../README.md) | [下一课 →](22-networking-with-std-net.md)
 
-## 1. 学习目标与前置知识
+## 1. 学习目标与前置知识 `必学` { #goals }
 
 - **前置知识**：[第 20 课](20-ffi-and-c-abi.md)。
 - **本课目标**：
@@ -13,7 +13,7 @@
 
 ---
 
-## 2. 核心原理：两类并发工具箱
+## 2. 核心原理：两类并发工具箱 `深入` { #core-model }
 
 ```text
 抢占式真并行（多核）：
@@ -27,7 +27,7 @@
 
 ---
 
-## 3. 渐进式实战
+## 3. 渐进式实战 `必学` { #hands-on }
 
 ### 示例 1：`AtomicInt`、RAII `Lock` 守卫与多线程 `WaitGroup`
 
@@ -81,6 +81,12 @@ fn main() => int {
 }
 ```
 
+预计输出：
+
+```text
+atomic=2000 guarded=2000 ORDER_SEQ_CST=3
+```
+
 ### 示例 2：`IntChannel` 与协作式 `Executor`
 
 ```zynx
@@ -123,9 +129,19 @@ fn main() => int {
 }
 ```
 
+预计输出：
+
+```text
+ch=(true,10) (true,20) (false,0)
+task 1 rem=2
+task 2 rem=2
+task 1 rem=1
+task 2 rem=1
+```
+
 ---
 
-## 4. 底层原理与平台实现
+## 4. 底层原理与平台实现 `深入` { #under-the-hood }
 
 - **三端线程后端**：
   - Windows x64：`CreateThread` + `WaitForSingleObject`
@@ -139,14 +155,14 @@ fn main() => int {
 
 ---
 
-## 5. 常见报错与排查实录
+## 5. 常见报错与排查实录 `必学` { #common-errors }
 
 - **死锁**：在同一线程里嵌套创建两个 `Lock(&m)` 指向同一 `Mutex`（当前 `Mutex` 非可重入）。
 - **栈上上下文悬垂**：在子函数里创建 `SharedState` 并 `spawn_thread` 后**不 `join_thread` 就直接返回**——子线程会读到已销毁的栈帧！务必 `wg_wait` + `join_thread`（或用 `Arc<T>` 托管堆状态）。
 
 ---
 
-## 6. 横向对比与分级练习
+## 6. 横向对比与分级练习 `选学` { #comparison-and-exercises }
 
 ### 练习
 1. **入门**：用 `atomicCompareExchange(&a, 0, 42)` 实现“仅初始化一次”，验证第二次 CAS 返回 `false`。
@@ -162,7 +178,7 @@ fn main() => int {
 
 ---
 
-## 7. 本课速查卡
+## 7. 本课速查卡 `必学` { #cheat-sheet }
 
 | 操作 | 写法 |
 | --- | --- |
@@ -177,7 +193,7 @@ fn main() => int {
 
 [← 上一课](20-ffi-and-c-abi.md) | [目录](../README.md) | [下一课：三端 TCP/UDP 网络编程与 HTTP 解析 →](22-networking-with-std-net.md)
 
-## 补充：`IntChannel`、`Executor`、`Mutex` 与线程失败边界
+## 补充：`IntChannel`、`Executor`、`Mutex` 与线程失败边界 `深入` { #supplement-notes }
 
 - **`IntChannel`（`std/async.zx`）**：`chan_new(cap)` 将 `cap < 1` 钳制为 `1`；`chan_send` 满时以 `sleep_ms(1)` 轮询阻塞，通道关闭后返回 `false`；`chan_recv` 在 `chan_close` 后仍会**先排空剩余缓冲元素**，队列空后才返回 `(false, 0)`。
 - **`Executor`**：`exec_run` 持续轮询直到所有任务返回 `true`（若任务永不返回 `true` 则死循环）；运行期间允许任务调用 `exec_spawn` 追加新任务；任务内部 `panic` 会直接结束进程。

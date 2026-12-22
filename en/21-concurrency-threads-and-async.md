@@ -2,7 +2,7 @@
 
 [← Previous](20-ffi-and-c-abi.md) | [Home](../README.en.md) | [Next →](22-networking-with-std-net.md)
 
-## 1. Learning Objectives and Prerequisites
+## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: [Chapter 20](20-ffi-and-c-abi.md).
 - **Goals**:
@@ -13,7 +13,7 @@
 
 ---
 
-## 2. Core Model: Two Concurrency Models
+## 2. Core Model: Two Concurrency Models `Deep Dive` { #core-model }
 
 ```text
 Preemptive multi-core threads:
@@ -27,7 +27,7 @@ Cooperative single-thread scheduling (no async/await keyword):
 
 ---
 
-## 3. Progressive Hands-On
+## 3. Progressive Hands-On `Core` { #hands-on }
 
 ### Example 1: `AtomicInt`, RAII `Lock`, and `WaitGroup`
 
@@ -81,6 +81,12 @@ fn main() => int {
 }
 ```
 
+Expected output:
+
+```text
+atomic=2000 guarded=2000 ORDER_SEQ_CST=3
+```
+
 ### Example 2: `IntChannel` and Cooperative `Executor`
 
 ```zynx
@@ -121,9 +127,19 @@ fn main() => int {
 }
 ```
 
+Expected output:
+
+```text
+ch=(true,10) (true,20) (false,0)
+task 1 rem=2
+task 2 rem=2
+task 1 rem=1
+task 2 rem=1
+```
+
 ---
 
-## 4. Under the Hood & Notes
+## 4. Under the Hood & Notes `Deep Dive` { #under-the-hood }
 
 - **OS backends**: Win64 `CreateThread` / `WaitForSingleObject`; macOS `pthread_create` / `pthread_join`; Linux `clone` (`0x250F00`, including `CLONE_SYSVSEM`) + `futex`.
 - **`ORDER_*` constants**: `ORDER_RELAXED`/`ACQUIRE`/`RELEASE`/`SEQ_CST` are exported; current atomic functions take no order parameter and all provide sequentially consistent semantics.
@@ -132,7 +148,7 @@ fn main() => int {
 
 ---
 
-## 5. Exercises & Cheat Sheet
+## 5. Exercises & Cheat Sheet `Core` { #errors-and-cheat-sheet }
 
 1. **Starter**: Implement one-shot initialization using `atomicCompareExchange(&a, 0, 42)`.
 2. **Intermediate**: Spawn a producer pushing `1..5` into `IntChannel`, close it, and sum in `main`.
@@ -150,7 +166,7 @@ fn main() => int {
 
 [← Previous](20-ffi-and-c-abi.md) | [Home](../README.en.md) | [Next: Cross-Platform TCP/UDP Networking and HTTP Parsing →](22-networking-with-std-net.md)
 
-## Supplement: Data Races, Memory Orders, Channels & Executor
+## Supplement: Data Races, Memory Orders, Channels & Executor `Deep Dive` { #supplement-notes }
 
 - **No data-race checking**: Zynx has no `Send`/`Sync` traits and **does not prevent data races at compile time**. Guard shared mutable state explicitly with `AtomicInt` or `Mutex`/`Lock`.
 - **`ORDER_*` constants**: `std/sync` exports `ORDER_RELAXED`/`ACQUIRE`/`RELEASE`/`SEQ_CST`, but **none of the atomic functions accept an order parameter**—all ops use sequentially consistent `atomic_add`/`atomic_cas`.

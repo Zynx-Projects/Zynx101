@@ -2,7 +2,7 @@
 
 [← 上一课](19-os-fs-dir-process-and-time.md) | [目录](../README.md) | [下一课 →](21-concurrency-threads-and-async.md)
 
-## 1. 学习目标与前置知识
+## 1. 学习目标与前置知识 `必学` { #goals }
 
 - **前置知识**：[第 19 课](19-os-fs-dir-process-and-time.md)。
 - **本课目标**：
@@ -13,7 +13,7 @@
 
 ---
 
-## 2. 核心原理：两套互操作路径
+## 2. 核心原理：两套互操作路径 `深入` { #core-model }
 
 ```mermaid
 flowchart LR
@@ -28,7 +28,7 @@ flowchart LR
 
 ---
 
-## 3. 渐进式实战
+## 3. 渐进式实战 `必学` { #hands-on }
 
 ### 示例 1：`@export("c") pub` 与 `@repr(C)`
 
@@ -87,6 +87,8 @@ fn main() => int {
 }
 ```
 
+运行说明：动态加载仅在 Windows/macOS 且目标动态库存在时成功；Linux 静态 ELF64 下 `openLib` 恒返回 `null`。
+
 在 Windows x64 上，你可以像 `std/net` 一样动态加载任意系统或第三方 DLL（零 PE IAT 改动）：
 
 ```zynx
@@ -109,7 +111,7 @@ fn main() => int {
 
 ---
 
-## 4. 底层原理与三平台 ABI 矩阵
+## 4. 底层原理与三平台 ABI 矩阵 `深入` { #under-the-hood }
 
 | 平台 | `ffi_call6` 调用约定 | `dl_open` 后端 | `binfmt.zx` 可执行文件 |
 | --- | --- | --- | --- |
@@ -125,7 +127,7 @@ fn main() => int {
 
 ---
 
-## 5. 常见报错与排查实录
+## 5. 常见报错与排查实录 `必学` { #common-errors }
 
 | 错误码 | 含义 |
 | --- | --- |
@@ -137,7 +139,7 @@ fn main() => int {
 
 ---
 
-## 6. 横向对比与分级练习
+## 6. 横向对比与分级练习 `选学` { #comparison-and-exercises }
 
 ### 练习
 1. **入门**：打印 `C_INT_SIZE`、`C_SIZE_T_BYTES` 与 `sizeof(i32)`、`sizeof(u64)` 并比对。
@@ -153,7 +155,7 @@ fn main() => int {
 
 ---
 
-## 7. 本课速查卡
+## 7. 本课速查卡 `必学` { #cheat-sheet }
 
 | 操作 | 写法 |
 | --- | --- |
@@ -168,7 +170,7 @@ fn main() => int {
 
 [← 上一课](19-os-fs-dir-process-and-time.md) | [目录](../README.md) | [下一课：并发、原子原语、线程与协作式执行器 →](21-concurrency-threads-and-async.md)
 
-## 补充：`ffiCall` 限制、回调与静态库边界
+## 补充：`ffiCall` 限制、回调与静态库边界 `深入` { #supplement-notes }
 
 - **`ffiCall0..5` / `ffi_call6` 不支持清单**：仅支持**最多 6 个整数/指针参数与整数/指针返回值**（`int`/`*T`）；**不支持浮点参数/返回值（XMM/V 寄存器）与结构体按值传参/返回**（示例中的 `@repr(C) Vec2C` 须通过 `*Vec2C` 指针传递）。
 - **别名对应关系**：`openLib` = `dl_open`、`loadSym` = `dl_sym`、`closeLib` = `dl_close`（`camelCase` L2 别名）。

@@ -2,7 +2,7 @@
 
 [← Previous](10-slices-strings-and-utf8.md) | [Home](../README.en.md) | [Next →](12-defer-and-raii-lifetime.md)
 
-## 1. Learning Objectives and Prerequisites
+## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: [Chapter 10](10-slices-strings-and-utf8.md).
 - **Goals**:
@@ -10,9 +10,11 @@
   2. Write zero-overhead `this` extension functions.
   3. Compose readable pipelines with `std/scope::{let, also, run}`.
 
+> **New terms in this chapter**: [Closure `Fn`](glossary.md#closure) · [Fat pointer](glossary.md#fat-pointer)
+
 ---
 
-## 2. Core Model: 8B Function Pointer vs 16B Closure Fat Pointer
+## 2. Core Model: 8B Function Pointer vs 16B Closure Fat Pointer `Deep Dive` { #core-model }
 
 ```text
 fn(int) => int  (8B) : [ code_ptr ]                      stateless, C-compatible
@@ -23,7 +25,7 @@ Fn(int) => int  (16B): [ code_ptr (8B) | env_ptr (8B) ]  captures outer locals
 
 ---
 
-## 3. Progressive Hands-On
+## 3. Progressive Hands-On `Core` { #hands-on }
 
 ### Example 1: Lambdas, `Fn` Closures, and Bare `fn`
 
@@ -50,6 +52,12 @@ fn main() => int {
 }
 ```
 
+Expected output:
+
+```text
+r1=25 r2=42 r3=130
+```
+
 ### Example 2: `this` Extension Functions
 
 ```zynx
@@ -73,6 +81,13 @@ fn main() => int {
     printf("scaled_normSq={}\n", b.normSq()); // 100
     return 0;
 }
+```
+
+Expected output:
+
+```text
+normSq=25
+scaled_normSq=100
 ```
 
 `sema` statically rewrites `a.normSq()` into `normSq(a)`—zero vtable, zero runtime overhead, zero new keywords.
@@ -102,9 +117,16 @@ fn main() => int {
 }
 ```
 
+Expected output:
+
+```text
+[debug] seed=25
+doubled=50
+```
+
 ---
 
-## 4. Under the Hood & Boundaries
+## 4. Under the Hood & Boundaries `Deep Dive` { #under-the-hood }
 
 - Capturing closures passed to bare `fn(...) => R` slots (C ABI, `HashMap`, `spawn_thread`) fail with `E0217`. Pack state into a `*Ctx` struct instead.
 - **Escaping `this` capture warning (`W0202`, `0.2.3`)**: Returning a `this`-capturing closure (directly or via a local variable), storing it into a field/index/global/outer variable, or placing it in a composite literal emits `warning[W0202]` (exit code `0`) to warn against calling it after the stack receiver is destroyed.
@@ -112,7 +134,7 @@ fn main() => int {
 
 ---
 
-## 5. Common Errors & Debugging
+## 5. Common Errors & Debugging `Core` { #common-errors }
 
 ```text
 error[E0217]: capturing closure cannot convert to bare function pointer
@@ -121,7 +143,7 @@ error[E0217]: capturing closure cannot convert to bare function pointer
 
 ---
 
-## 6. Comparison & Exercises
+## 6. Comparison & Exercises `Optional` { #comparison-and-exercises }
 
 | Feature | Zynx `0.2.3` | Kotlin | Rust |
 | --- | --- | --- | --- |
@@ -143,7 +165,7 @@ error[E0217]: capturing closure cannot convert to bare function pointer
 
 ---
 
-## 7. Cheat Sheet
+## 7. Cheat Sheet `Core` { #cheat-sheet }
 
 | Action | Syntax |
 | --- | --- |
@@ -158,7 +180,7 @@ error[E0217]: capturing closure cannot convert to bare function pointer
 
 [← Previous](10-slices-strings-and-utf8.md) | [Home](../README.en.md) | [Next: defer and Deterministic RAII Cleanup →](12-defer-and-raii-lifetime.md)
 
-## Supplement: Capture Semantics & `env_ptr` Lifetime
+## Supplement: Capture Semantics & `env_ptr` Lifetime `Deep Dive` { #supplement-notes }
 
 - **Immutable vs mutable captures**: Immutable `val` captures copy bytes into the closure env; mutable captures (`is_boxed == 1`) are boxed into a **shared heap cell** so outer and closure writes are mutually visible.
 - **`env_ptr` release caveat**: Although the env header stores `{ rc=1, drop_fn=0 }`, **current codegen does not yet emit automatic `rc` increment/decrement or freeing**. Avoid creating capturing closures inside unbounded hot loops.

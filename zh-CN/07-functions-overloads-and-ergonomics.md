@@ -2,7 +2,7 @@
 
 [← 上一课](06-option-result-and-try.md) | [目录](../README.md) | [下一课 →](08-generics-and-monomorphization.md)
 
-## 1. 学习目标与前置知识
+## 1. 学习目标与前置知识 `必学` { #goals }
 
 - **前置知识**：[第 6 课](06-option-result-and-try.md)。
 - **本课目标**：
@@ -11,9 +11,11 @@
   3. 正确使用默认参数、**冒号 `:`** 命名参数，以及元组返回值解构 `val (a, b) = f();`。
   4. 了解一等裸函数指针 `fn(T1, T2) => R` 的传递与调用。
 
+> **本课新词（点开看人话解释）**：[重载](glossary.md#overload)
+
 ---
 
-## 2. 核心原理：全部在编译期重写为普通定长调用
+## 2. 核心原理：全部在编译期重写为普通定长调用 `必学` { #core-model }
 
 Zynx 的现代函数人体工学遵循“**零运行时开销**”原则：
 
@@ -30,7 +32,7 @@ Zynx 的现代函数人体工学遵循“**零运行时开销**”原则：
 
 ---
 
-## 3. 渐进式实战
+## 3. 渐进式实战 `必学` { #hands-on }
 
 ### 示例 1：单表达式函数、返回类型推断与重载
 
@@ -55,6 +57,13 @@ fn main() => int {
 }
 ```
 
+预计输出：
+
+```text
+double=10 square=25
+add2=3 add3=6 addf=4
+```
+
 ### 示例 2：默认参数与命名参数（注意使用冒号 `:`）
 
 > 重要语法细节：Zynx 调用点的命名参数使用**冒号 `:`**（如 `scaleAdd(bonus: 1, base: 4)`），不是 `=`！这与结构体字面量字段语法保持一致。
@@ -73,6 +82,15 @@ fn main() => int {
     printf("{}\n", scaleAdd(5, bonus: 3, factor: 4)); // 5 * 4 + 3 = 23
     return 0;
 }
+```
+
+预计输出：
+
+```text
+8
+12
+9
+23
 ```
 
 ### 示例 3：可变参数 `...T` 与多返回值元组解构
@@ -108,6 +126,14 @@ fn main() => int {
 }
 ```
 
+预计输出：
+
+```text
+sum0=10 sum3=16
+q=3 r=2
+q2=5 r2=3
+```
+
 ### 示例 4：裸函数指针 `fn(T) => R`
 
 无捕获的普通函数名可直接作为值传递，类型为 8 字节裸函数指针 `fn(T1, T2) => R`（也可简写为 `(T1, T2) => R`）。
@@ -128,9 +154,15 @@ fn main() => int {
 }
 ```
 
+预计输出：
+
+```text
+inc2=7 triple2=18
+```
+
 ---
 
-## 4. 底层原理与歧义规则
+## 4. 底层原理与歧义规则 `深入` { #under-the-hood }
 
 - **双箭头 `=>` 歧义消解**：
   - `fn pair() => (int, bool) => (1, true);` 返回元组 `(int, bool)`。
@@ -150,7 +182,7 @@ fn main() => int {
 
 ---
 
-## 5. 常见报错与排查实录
+## 5. 常见报错与排查实录 `必学` { #common-errors }
 
 ```text
 error[E0222]: recursive call to function while inferring its return type
@@ -167,7 +199,7 @@ error[E0206]: invalid call / argument count mismatch
 
 ---
 
-## 6. 横向对比与分级练习
+## 6. 横向对比与分级练习 `选学` { #comparison-and-exercises }
 
 | 特性 | Zynx `0.2.3` | Kotlin | C |
 | --- | --- | --- | --- |
@@ -191,7 +223,7 @@ error[E0206]: invalid call / argument count mismatch
 
 ---
 
-## 7. 本课速查卡
+## 7. 本课速查卡 `必学` { #cheat-sheet }
 
 | 操作 | 写法 |
 | --- | --- |

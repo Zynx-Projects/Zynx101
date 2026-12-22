@@ -2,7 +2,7 @@
 
 [← 上一课](07-functions-overloads-and-ergonomics.md) | [目录](../README.md) | [下一课 →](09-structs-pointers-and-layout.md)
 
-## 1. 学习目标与前置知识
+## 1. 学习目标与前置知识 `必学` { #goals }
 
 - **前置知识**：[第 7 课](07-functions-overloads-and-ergonomics.md)。
 - **本课目标**：
@@ -11,17 +11,19 @@
   3. 掌握在没有 trait/interface 约束语法的情况下，如何通过**函数指针参数**实现通用算法（如 `std/collections::HashMap<K, V>`）。
   4. 规避泛型递归引用（`E0212`）与 C ABI 导出限制（`E0216`/`E0225`）。
 
+> **本课新词（点开看人话解释）**：[泛型](glossary.md#generics) · [单态化](glossary.md#monomorphization)
+
 ---
 
-## 2. 核心原理：没有类型擦除，也没有运行时泛型字典
+## 2. 核心原理：没有类型擦除，也没有运行时泛型字典 `深入` { #core-model }
 
 Zynx 走与 C++ / Rust 一致的**单态化**路线：每遇到一组新的具体类型实参，编译器在 `sema` 阶段就会克隆一份专用定义。
 
 ```mermaid
 flowchart LR
-    G["fn pickFirst&lt;T&gt;(T a, T b) =&gt; T"] --> I1["pickFirst&lt;int&gt; (8B)"]
-    G --> I2["pickFirst&lt;str&gt; (16B)"]
-    G --> I3["pickFirst&lt;float&gt; (8B XMM)"]
+    G["fn pickFirst#lt;T#gt;(T a, T b) =#gt; T"] --> I1["pickFirst#lt;int#gt; (8B)"]
+    G --> I2["pickFirst#lt;str#gt; (16B)"]
+    G --> I3["pickFirst#lt;float#gt; (8B XMM)"]
 ```
 
 - **优点**：零装箱、零虚表开销；`Vec<int>` 就是紧凑的 `int` 连续数组，`Option<u8>` 实测占 **`8` 字节**（4B `tag` + 1B 载荷 + 3B 对齐填充，**无 niche 优化**；`Option<int>` 为 16B）。
@@ -29,7 +31,7 @@ flowchart LR
 
 ---
 
-## 3. 渐进式实战
+## 3. 渐进式实战 `必学` { #hands-on }
 
 ### 示例 1：泛型函数、显式类型实参、类型推断与嵌套 `>>`
 
@@ -65,6 +67,15 @@ fn main() => int {
     }
     return 0;
 }
+```
+
+预计输出：
+
+```text
+int=10 str=hi
+explicit=1.5
+right=answer left=42
+nested=99
 ```
 
 ### 示例 2：泛型 `struct<T>`、`enum<T>` 与无 trait 约束的高阶泛型
@@ -118,9 +129,17 @@ fn main() => int {
 }
 ```
 
+预计输出：
+
+```text
+score=95
+right=ok
+max_idx=1 val=19
+```
+
 ---
 
-## 4. 底层原理与限制
+## 4. 底层原理与限制 `深入` { #under-the-hood }
 
 - **支持的泛型位置**：
   - 顶层 `fn name<T, U>(...)`
@@ -135,7 +154,7 @@ fn main() => int {
 
 ---
 
-## 5. 常见报错与排查实录
+## 5. 常见报错与排查实录 `必学` { #common-errors }
 
 ```text
 error[E0212]: invalid recursive type or generic self-reference
@@ -150,7 +169,7 @@ error[E0231]: generic method cannot be virtual or override
 
 ---
 
-## 6. 横向对比与分级练习
+## 6. 横向对比与分级练习 `选学` { #comparison-and-exercises }
 
 | 语言 | 泛型实现 | 约束机制 | 嵌套 `>>` |
 | --- | --- | --- | --- |
@@ -173,7 +192,7 @@ error[E0231]: generic method cannot be virtual or override
 
 ---
 
-## 7. 本课速查卡
+## 7. 本课速查卡 `必学` { #cheat-sheet }
 
 | 操作 | 写法 |
 | --- | --- |
@@ -189,7 +208,7 @@ error[E0231]: generic method cannot be virtual or override
 
 [← 上一课](07-functions-overloads-and-ergonomics.md) | [目录](../README.md) | [下一课：结构体、裸指针、对齐与 `@repr(C)` →](09-structs-pointers-and-layout.md)
 
-## 补充：泛型类 `Box<T>`、推断边界与递归上限
+## 补充：泛型类 `Box<T>`、推断边界与递归上限 `深入` { #supplement-notes }
 
 ```zynx
 class Box<T> {

@@ -2,7 +2,7 @@
 
 [← 上一课](12-defer-and-raii-lifetime.md) | [目录](../README.md) | [下一课 →](14-memory-alloc-and-arena.md)
 
-## 1. 学习目标与前置知识
+## 1. 学习目标与前置知识 `必学` { #goals }
 
 - **前置知识**：[第 12 课](12-defer-and-raii-lifetime.md)。
 - **本课目标**：
@@ -11,9 +11,11 @@
   3. 掌握栈对象（自动 RAII）与堆对象（`new T(...)` / `delete ptr;`）的内存模型及安全诊断（`E0244`、`E0245`）。
   4. 规避对象切片（`E0230`）与可见性/重写错误（`E0232`–`E0234`）。
 
+> **本课新词（点开看人话解释）**：[析构函数](glossary.md#destructor) · [虚表 vtable](glossary.md#vtable) · [胖指针](glossary.md#fat-pointer) · [Move-Only](glossary.md#move-only)
+
 ---
 
-## 2. 核心原理：`struct` vs `class` 对象模型
+## 2. 核心原理：`struct` vs `class` 对象模型 `深入` { #core-model }
 
 - **`struct`**：纯粹的被动数据包，无构造/析构/虚表，直接按值拷贝。
 - **`class`**：支持封装、构造/析构、单继承、接口与虚表动态派发；栈上直接声明（如 `Counter c = Counter(0);`）时离开作用域自动调 `~Counter()`，用 `new Counter(0)` 分配在堆上时则由调用方 `delete p;` 销毁。
@@ -27,7 +29,7 @@
 
 ---
 
-## 3. 渐进式实战
+## 3. 渐进式实战 `必学` { #hands-on }
 
 ### 示例 1：封装、构造/析构、`static` 成员与栈 RAII
 
@@ -61,6 +63,13 @@ fn main() => int {
     printf("value={} created={}\n", c.get(), Counter::created);
     return 0;
 } // 离开 main 时自动触发 ~Counter(15)
+```
+
+预计输出：
+
+```text
+value=15 created=1
+~Counter(15)
 ```
 
 ### 示例 2：继承、`virtual`/`override`、`interface`、`is` 与 `new`/`delete`
@@ -99,11 +108,17 @@ fn main() => int {
 }
 ```
 
+预计输出：
+
+```text
+speak=woof tag=Rex isDog=true
+```
+
 > 注意：`new Dog("Rex")` 返回的是 `*Dog`（堆指针）。离开作用域**不会**自动销毁堆指针，必须显式 `delete d;`（或包装在 RAII 类中管理）。
 
 ---
 
-## 4. 底层原理与编译期 `delete` 静态检查
+## 4. 底层原理与编译期 `delete` 静态检查 `深入` { #under-the-hood }
 
 从 `0.2.0` 起（`0.2.3` 扩展为跨分支合并），编译器在 `sema` 中执行保守的 `may-be-freed` 类指针检查：
 - **`E0244`（Double Delete）**：直线路径或 `if`/`else`/`match` 可达分支合并后，对同一指针变量再次执行 `delete p;`。
@@ -114,7 +129,7 @@ fn main() => int {
 
 ---
 
-## 5. 常见报错与排查实录
+## 5. 常见报错与排查实录 `必学` { #common-errors }
 
 | 错误码 | 含义 | 典型原因与修复 |
 | --- | --- | --- |
@@ -128,7 +143,7 @@ fn main() => int {
 
 ---
 
-## 6. 横向对比与分级练习
+## 6. 横向对比与分级练习 `选学` { #comparison-and-exercises }
 
 | 特性 | Zynx `0.2.3` | C++ | Kotlin |
 | --- | --- | --- | --- |
@@ -151,7 +166,7 @@ fn main() => int {
 
 ---
 
-## 7. 本课速查卡
+## 7. 本课速查卡 `必学` { #cheat-sheet }
 
 | 操作 | 写法 |
 | --- | --- |
@@ -167,7 +182,7 @@ fn main() => int {
 
 [← 上一课](12-defer-and-raii-lifetime.md) | [目录](../README.md) | [下一课：分层内存控制、对齐分配与 `Arena` →](14-memory-alloc-and-arena.md)
 
-## 补充：虚析构、Interface 胖指针与 Move-Only 规则
+## 补充：虚析构、Interface 胖指针与 Move-Only 规则 `深入` { #supplement-notes }
 
 - **基类指针 `delete` 与虚析构**：对**多态类指针**（含 `virtual` 方法或实现接口的类）执行 `delete basePtr;` 时，编译器生成的指令会通过 `__vptr[1]`（`dtor_fn` 槽）调用**派生类的虚析构函数**，再释放整块内存；非多态类则直接静态调用 `~Class()`。
 - **非多态类零 `__vptr`**：实测 `class Plain { pub int x; }` 占 `8` 字节（无 `__vptr`，布局同 `struct`）；只有多态类才在偏移 `0` 处存放 8B `__vptr`。

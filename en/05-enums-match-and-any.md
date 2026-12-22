@@ -2,7 +2,7 @@
 
 [← Previous](04-control-flow-and-expressions.md) | [Home](../README.en.md) | [Next →](06-option-result-and-try.md)
 
-## 1. Learning Objectives and Prerequisites
+## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: [Chapter 4](04-control-flow-and-expressions.md).
 - **Goals**:
@@ -10,9 +10,11 @@
   2. Master all 4 `match` patterns and compiler-enforced exhaustiveness (`E0213`).
   3. Understand the 24-byte `any` runtime box, supported boxed types, and runtime type matching.
 
+> **New terms in this chapter**: [`enum` / Sum type](glossary.md#enum) · [Exhaustive `match`](glossary.md#match) · [Boxed `any`](glossary.md#any)
+
 ---
 
-## 2. Core Model: Sum Types and Tagged Unions
+## 2. Core Model: Sum Types and Tagged Unions `Deep Dive` { #core-model }
 
 In C, representing "nil, integer, or string" requires a manual `struct { int kind; int n; char* s; }`, inviting mismatched reads. Zynx binds the tag and at most one payload together and checks every `match` exhaustively:
 
@@ -31,7 +33,7 @@ any box (fixed 24 bytes):
 
 ---
 
-## 3. Progressive Hands-On
+## 3. Progressive Hands-On `Core` { #hands-on }
 
 ### Example 1: Payload `enum` and Exhaustive `match`
 
@@ -63,6 +65,15 @@ fn main() => int {
     printf("{}\n", describe(Token::Flag(true)));
     return 0;
 }
+```
+
+Expected output:
+
+```text
+end of input
+zero
+zynx
+true-flag
 ```
 
 ### Example 2: Literal Matching, Wildcard `_`, and `any` Unboxing
@@ -103,6 +114,13 @@ fn main() => int {
 }
 ```
 
+Expected output:
+
+```text
+pos-int hello byte float yes
+runtime-trap
+```
+
 > Exhaustiveness rules:
 > - `enum`: cover every variant, or include `_`.
 > - `any`: cover all 5 types (`int`, `u8`, `float`, `bool`, `str`), or include `_`.
@@ -110,7 +128,7 @@ fn main() => int {
 
 ---
 
-## 4. Under the Hood & Limits
+## 4. Under the Hood & Limits `Deep Dive` { #under-the-hood }
 
 - **4 pattern kinds**:
   1. `_` wildcard
@@ -123,7 +141,7 @@ fn main() => int {
 
 ---
 
-## 5. Common Errors & Debugging
+## 5. Common Errors & Debugging `Core` { #common-errors }
 
 ```text
 error[E0213]: non-exhaustive match expression
@@ -137,7 +155,7 @@ error[E0211]: invalid enum constructor
 
 ---
 
-## 6. Comparison & Exercises
+## 6. Comparison & Exercises `Optional` { #comparison-and-exercises }
 
 | Language | Sum Type | Exhaustiveness | `any` Unboxing |
 | --- | --- | --- | --- |
@@ -159,7 +177,7 @@ error[E0211]: invalid enum constructor
 
 ---
 
-## 7. Cheat Sheet
+## 7. Cheat Sheet `Core` { #cheat-sheet }
 
 | Action | Syntax |
 | --- | --- |
@@ -173,7 +191,7 @@ error[E0211]: invalid enum constructor
 
 [← Previous](04-control-flow-and-expressions.md) | [Home](../README.en.md) | [Next: Option<T>, Result<T, E>, try and !! →](06-option-result-and-try.md)
 
-## Enum Layout & `match` Pattern Traps
+## Enum Layout & `match` Pattern Traps `Deep Dive` { #supplement-notes }
 
 - **Exact `enum` layout**: 32-bit `tag` at offset `0`, payload at `align_up(4, payload_align)`. Measured sizes (no niche optimization): unit enum `4B`, `Option<u8>` `8B`, `Option<int>` `16B`, `Result<int, str>` `24B`.
 - **Bare `IDENT` typo trap**: If a pattern `IDENT` does not match a known variant (or the scrutinee is not an enum), it silently binds the whole value instead of erroring. Double-check variant spelling!

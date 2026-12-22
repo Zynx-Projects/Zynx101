@@ -2,7 +2,7 @@
 
 [← Previous](14-memory-alloc-and-arena.md) | [Home](../README.en.md) | [Next →](16-collections-and-json.md)
 
-## 1. Learning Objectives and Prerequisites
+## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: [Chapter 14](14-memory-alloc-and-arena.md).
 - **Goals**:
@@ -11,9 +11,11 @@
   3. Understand that `Arc<T>` synchronizes the **refcount only**—mutating `T` concurrently still requires `Mutex`/`AtomicInt`.
   4. Avoid reference cycles (weak refs and cycle collection are intentionally omitted).
 
+> **New terms in this chapter**: [`Rc<T>` / `Arc<T>`](glossary.md#rc-arc) · [Destructor](glossary.md#destructor)
+
 ---
 
-## 2. Core Model: Heap Control Block + Deterministic Drop
+## 2. Core Model: Heap Control Block + Deterministic Drop `Deep Dive` { #core-model }
 
 ```text
 RcBox<T> / ArcBox<T>:
@@ -28,7 +30,7 @@ Each wrapper owns one strong reference. When `~Rc()` / `~Arc()` brings the count
 
 ---
 
-## 3. Progressive Hands-On
+## 3. Progressive Hands-On `Core` { #hands-on }
 
 ### Example 1: Single-Threaded `Rc<T>`
 
@@ -54,6 +56,14 @@ fn main() => int {
 } // ~c1 drops count to 0 and frees the box
 ```
 
+Expected output:
+
+```text
+start count=1 port=8080
+inner count=2
+after inner count=1 port=9090
+```
+
 ### Example 2: Thread-Safe Atomic `Arc<T>`
 
 ```zynx
@@ -73,11 +83,19 @@ fn main() => int {
 }
 ```
 
+Expected output:
+
+```text
+arc start count=1 val=100
+arc peak count=3
+arc end count=1
+```
+
 > Why not `r.clone()`? Generic classes in Zynx `0.2.3` cannot recursively mention their own type in method signatures (`E0212`). `share()` increments the count and returns `*RcBox<T>` for `Rc<T>(r.share())`.
 
 ---
 
-## 4. Under the Hood & Boundaries
+## 4. Under the Hood & Boundaries `Deep Dive` { #under-the-hood }
 
 1. **Wrap immediately**: Never drop the pointer returned by `rcNewBox`, `arcNewBox`, or `.share()` without wrapping it in `Rc<T>(...)` / `Arc<T>(...)`.
 2. **No `Weak<T>` or cycle collector**: Avoid cyclic graphs of `Rc`/`Arc`; prefer `Arena` or integer indices.
@@ -86,14 +104,14 @@ fn main() => int {
 
 ---
 
-## 5. Common Errors & Debugging
+## 5. Common Errors & Debugging `Core` { #common-errors }
 
 - Never share `Rc<T>` across OS threads (non-atomic decrement causes races). Use `Arc<T>`.
 - Never cache the raw `*T` returned by `.get()` past the lifetime of all owning handles.
 
 ---
 
-## 6. Comparison & Exercises
+## 6. Comparison & Exercises `Optional` { #comparison-and-exercises }
 
 | Feature | Zynx `std/rc` | Rust | C++ `shared_ptr` |
 | --- | --- | --- | --- |
@@ -116,7 +134,7 @@ fn main() => int {
 
 ---
 
-## 7. Cheat Sheet
+## 7. Cheat Sheet `Core` { #cheat-sheet }
 
 | Action | Syntax |
 | --- | --- |
@@ -130,7 +148,7 @@ fn main() => int {
 
 [← Previous](14-memory-alloc-and-arena.md) | [Home](../README.en.md) | [Next: Generic Collections and JSON →](16-collections-and-json.md)
 
-## Supplement: Cloning, Concurrency & Nested-Drop Traps
+## Supplement: Cloning, Concurrency & Nested-Drop Traps `Deep Dive` { #supplement-notes }
 
 - **Cloning rule**: Plain `Rc<T> b = a;` is a shallow copy that causes double-decrement! Always write `Rc<T>(a.share())` / `Arc<T>(a.share())`, and pass `*Rc<T>`/`*Arc<T>` by pointer.
 - **Nested destructors leak**: Dropping an `Rc<T>`/`Arc<T>` frees `T`'s storage without invoking destructors of fields inside `T` (e.g., `Vec`/`String`).

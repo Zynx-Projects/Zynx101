@@ -2,7 +2,7 @@
 
 [← Previous](15-reference-counting-rc-arc.md) | [Home](../README.en.md) | [Next →](17-math-complex-and-matrix.md)
 
-## 1. Learning Objectives and Prerequisites
+## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: [Chapter 15](15-reference-counting-rc-arc.md).
 - **Goals**:
@@ -12,7 +12,7 @@
 
 ---
 
-## 2. Core Model: RAII Containers
+## 2. Core Model: RAII Containers `Deep Dive` { #core-model }
 
 | Container | Module | Design | Complexity |
 | --- | --- | --- | --- |
@@ -26,7 +26,7 @@
 
 ---
 
-## 3. Progressive Hands-On
+## 3. Progressive Hands-On `Core` { #hands-on }
 
 ### Example 1: `Vec<T>`, `Deque<T>`, `RingBuf<T>`, and `BitSet`
 
@@ -66,6 +66,16 @@ fn main() => int {
 }
 ```
 
+Expected output:
+
+```text
+vec len=2 get1=20 pop=20
+dq front=1 back=3
+rb push1=true push2=true push3=false
+rb peek=100 pop=100
+bs test1=true test9=false count=2
+```
+
 ### Example 2: `HashMap<K, V>`
 
 ```zynx
@@ -88,6 +98,13 @@ fn main() => int {
     printf("removed={} afterLen={}\n", removed, scores.len());
     return 0;
 }
+```
+
+Expected output:
+
+```text
+len=2 alice=98 hasBob=true
+removed=true afterLen=1
 ```
 
 ### Example 3: `std/json` Builder and Field Extractors
@@ -128,9 +145,16 @@ fn main() => int {
 }
 ```
 
+Expected output:
+
+```text
+json={"name":"zynx","ver":2,"ok":true}
+name=(true, zynx) ver=(true, 2) ok=(true, true)
+```
+
 ---
 
-## 4. Under the Hood & Boundaries
+## 4. Under the Hood & Boundaries `Deep Dive` { #under-the-hood }
 
 - **`HashMap`**: Deletions write tombstone state `2` to preserve linear probing chains. Rehashes when `(count + tombstones + 1) * 8 >= cap * 5`. Keys/values stored by value are not individually destroyed.
 - **`std/json`**: `json_get_str`/`json_get_int` inspect top-level object keys only; for nested objects, slice with `json_find_raw` first.
@@ -138,7 +162,7 @@ fn main() => int {
 
 ---
 
-## 5. Common Errors & Debugging
+## 5. Common Errors & Debugging `Core` { #common-errors }
 
 - Calling `v.isEmpty()` on `Vec<T>` (use `v.is_empty()`).
 - Forgetting `defer jb_free(&b);` on `JsonBuf`.
@@ -146,7 +170,7 @@ fn main() => int {
 
 ---
 
-## 6. Exercises
+## 6. Exercises `Optional` { #exercises }
 
 1. **Starter**: Count element frequencies in `[1, 2, 1, 3, 2, 1]` using `HashMap<int, int>(hashInt, eqInt)`.
 2. **Intermediate**: Implement a palindrome check using `Deque<int>`.
@@ -161,7 +185,7 @@ fn main() => int {
 
 ---
 
-## 7. Cheat Sheet
+## 7. Cheat Sheet `Core` { #cheat-sheet }
 
 | Type | Key Methods |
 | --- | --- |
@@ -177,7 +201,7 @@ fn main() => int {
 
 [← Previous](15-reference-counting-rc-arc.md) | [Home](../README.en.md) | [Next: Math, Complex Numbers and Matrix →](17-math-complex-and-matrix.md)
 
-## Supplement: `json_get_str`, Container Ownership & Bounds
+## Supplement: `json_get_str`, Container Ownership & Bounds `Deep Dive` { #supplement-notes }
 
 - **`json_get_str` ownership**: When `json_get_str` (not `json_get_int`) returns `(true, s)`, `s` is heap-allocated and **must be released with `str_free(s)`**. Conversely, `jb_as_str(&b)` borrows `JsonBuf`'s internal buffer and is invalidated by `jb_free(&b)` or buffer growth.
 - **Containers are Move-Only**: Pass `Vec<T>`, `Deque<T>`, `RingBuf<T>`, `BitSet`, and `HashMap<K, V>` by pointer—value copies double-free.

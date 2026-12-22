@@ -2,7 +2,7 @@
 
 [← Previous](05-enums-match-and-any.md) | [Home](../README.en.md) | [Next →](07-functions-overloads-and-ergonomics.md)
 
-## 1. Learning Objectives and Prerequisites
+## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: [Chapter 5](05-enums-match-and-any.md).
 - **Goals**:
@@ -11,17 +11,19 @@
   3. Use postfix `!!` safely with `Option<T>`, `*T`, and `[]T`.
   4. Understand `fn main() => Result<int, E>` exit semantics.
 
+> **New terms in this chapter**: [`Option` / `Result`](glossary.md#option-result) · [`try` & `!!`](glossary.md#try-unwrap)
+
 ---
 
-## 2. Core Model: No Exceptions, Explicit Control Flow
+## 2. Core Model: No Exceptions, Explicit Control Flow `Core` { #core-model }
 
 Zynx has no `throw` / `try-catch` stack unwinding. Failures fall cleanly into two paths:
 
 ```mermaid
 flowchart TD
     A["Operation may fail"] --> B{"Recoverable?"}
-    B -- "Yes: value may be absent" --> C["Option&lt;T&gt; (Some / None)"]
-    B -- "Yes: carries error reason" --> D["Result&lt;T, E&gt; (Ok / Err) + try"]
+    B -- "Yes: value may be absent" --> C["Option#lt;T#gt; (Some / None)"]
+    B -- "Yes: carries error reason" --> D["Result#lt;T, E#gt; (Ok / Err) + try"]
     B -- "No: violated contract/bug" --> E["!! trap (101) or std/os::panic (1)"]
     D --> F["On Err: runs defer/dtors LIFO, then returns"]
     E --> G["Prints to stderr & exits immediately (no defer/dtors)"]
@@ -33,7 +35,7 @@ Every point that can exit early is visibly marked with `try` or `!!`.
 
 ---
 
-## 3. Progressive Hands-On
+## 3. Progressive Hands-On `Core` { #hands-on }
 
 ### Example 1: `Option<T>` and `std/option` Helpers
 
@@ -57,6 +59,13 @@ fn main() => int {
     printf("mustX={}\n", mustX);
     return 0;
 }
+```
+
+Expected output:
+
+```text
+x_some=true x_val=7 y_none=true y_or=-99
+mustX=7
 ```
 
 ### Example 2: `Result<T, E>`, `try`, and `main() => Result<int, E>`
@@ -101,6 +110,13 @@ fn main() => Result<int, MathErr> {
 }
 ```
 
+Expected output:
+
+```text
+ratio=40
+caught DivByZero
+```
+
 ### Example 3: Postfix `!!` on `*T`, `[]T`, and `Option<T>`
 
 ```zynx
@@ -121,9 +137,16 @@ fn main() => int {
 }
 ```
 
+Expected output:
+
+```text
+ptr=42
+msg=ready
+```
+
 ---
 
-## 4. Under the Hood & Boundaries
+## 4. Under the Hood & Boundaries `Deep Dive` { #under-the-hood }
 
 - **`try` lowering**: Evaluates operand, extracts `Ok(v)`, or runs registered `defer`s and destructors in LIFO order before returning `Result::Err(e)`.
 - **`main() => Result<int, E>`**: `Ok(code)` exits with `code`; `Err(_)` prints an error to stderr and exits with `1`.
@@ -140,7 +163,7 @@ fn main() => int {
 
 ---
 
-## 5. Common Errors & Debugging
+## 5. Common Errors & Debugging `Core` { #common-errors }
 
 ```text
 error[E0240]: `try` used outside a function returning Result<_, E>
@@ -159,7 +182,7 @@ error[E0242]: error type mismatch in `try`
 
 ---
 
-## 6. Comparison & Exercises
+## 6. Comparison & Exercises `Optional` { #comparison-and-exercises }
 
 | Language | Absent Value | Recoverable Error | Propagation | Assert Unwrap |
 | --- | --- | --- | --- | --- |
@@ -182,7 +205,7 @@ error[E0242]: error type mismatch in `try`
 
 ---
 
-## 7. Cheat Sheet
+## 7. Cheat Sheet `Core` { #cheat-sheet }
 
 | Action | Syntax |
 | --- | --- |
@@ -198,7 +221,7 @@ error[E0242]: error type mismatch in `try`
 
 [← Previous](05-enums-match-and-any.md) | [Home](../README.en.md) | [Next: Functions, Overloads, Variadics, Default/Named Args and Destructuring →](07-functions-overloads-and-ergonomics.md)
 
-## Layout & `--unchecked` Boundaries
+## Layout & `--unchecked` Boundaries `Deep Dive` { #supplement-notes }
 
 - **Measured layout (no niche optimization)**: `sizeof(Option<u8>) == 8`, `sizeof(Option<int>) == 16`, `sizeof(Result<int, str>) == 24`.
 - **`!!` ignores `--unchecked`**: Postfix `!!` always traps (exit `101`) on `None`/`null` even under `--unchecked`. On slices `[]T`, `!!` only checks `ptr != null` (not `len > 0`).

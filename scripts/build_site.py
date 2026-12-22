@@ -14,7 +14,7 @@ SITE_DIR = ROOT / "site"
 CNAME = ROOT / "CNAME"
 
 STAGE_FILES = ["README.md", "README.en.md", "SUMMARY.md", "LICENSE"]
-STAGE_DIRS = ["zh-CN", "en"]
+STAGE_DIRS = ["zh-CN", "en", "assets"]
 
 
 def main() -> int:

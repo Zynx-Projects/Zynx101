@@ -2,7 +2,7 @@
 
 [← 上一课](03-fixed-width-and-casts.md) | [目录](../README.md) | [下一课 →](05-enums-match-and-any.md)
 
-## 1. 学习目标与前置知识
+## 1. 学习目标与前置知识 `必学` { #goals }
 
 - **前置知识**：[第 2 课](02-values-types-and-expressions.md)、[第 3 课](03-fixed-width-and-casts.md)。
 - **本课目标**：
@@ -13,7 +13,7 @@
 
 ---
 
-## 2. 核心原理：语句 vs 表达式
+## 2. 核心原理：语句 vs 表达式 `必学` { #core-model }
 
 在 C 里，`if` 是语句，要想按条件初始化一个不可变变量，必须借用三元运算符 `cond ? a : b`。Zynx **没有三元运算符**，取而代之的是更统一、更可读的模型：**`if`、`match` 和代码块 `{ ... }` 本身都是表达式**。
 
@@ -30,7 +30,7 @@ flowchart TD
 
 ---
 
-## 3. 渐进式实战
+## 3. 渐进式实战 `必学` { #hands-on }
 
 ### 示例 1：表达式块与 `if`/`else if`/`else`
 
@@ -58,6 +58,12 @@ fn main() => int {
     printf("adjusted={} grade={}\n", adjusted, gradeOf(adjusted + 35));
     return 0;
 }
+```
+
+预计输出：
+
+```text
+adjusted=50 grade=B
 ```
 
 ### 示例 2：四种循环形态
@@ -112,6 +118,12 @@ fn main() => int {
 }
 ```
 
+预计输出：
+
+```text
+sum=55 oddSum=36 n=16 byteTotal=198
+```
+
 ### 示例 3：函数内 `goto` 与标签（系统级跳出场景）
 
 Zynx 保留 C 风格的 `label:` 与 `goto label;`（例如从多层嵌套循环一次性跳到清理出口），但会静态拦截危险跳转：
@@ -143,9 +155,15 @@ fn main() => int {
 }
 ```
 
+预计输出：
+
+```text
+found=607
+```
+
 ---
 
-## 4. 底层原理与编译器视角
+## 4. 底层原理与编译器视角 `深入` { #under-the-hood }
 
 - **合法 `goto` 规则**：
   - 只允许在**同一函数内**前向/后向跳转。
@@ -157,7 +175,7 @@ fn main() => int {
 
 ---
 
-## 5. 常见报错与排查实录
+## 5. 常见报错与排查实录 `必学` { #common-errors }
 
 ```text
 error[E0214]: 'break' outside of loop
@@ -176,7 +194,7 @@ error[E0218]: goto crosses defer registration
 
 ---
 
-## 6. 最佳实践与分级练习
+## 6. 最佳实践与分级练习 `选学` { #comparison-and-exercises }
 
 - 普通控制流优先用 `if`/`else`/`while`/`for`/`break`；只有深层嵌套提前退出且没有 `Result` 场景时才考虑 `goto`。
 - `if` 作为表达式使用时，记得检查**每个分支末尾都不加分号**。
@@ -196,7 +214,7 @@ error[E0218]: goto crosses defer registration
 
 ---
 
-## 7. 本课速查卡
+## 7. 本课速查卡 `必学` { #cheat-sheet }
 
 | 语法 | 特点 |
 | --- | --- |
@@ -210,7 +228,7 @@ error[E0218]: goto crosses defer registration
 
 [← 上一课](03-fixed-width-and-casts.md) | [目录](../README.md) | [下一课：枚举、穷尽 `match` 与 `any` 动态箱 →](05-enums-match-and-any.md)
 
-## 补充边界说明
+## 补充边界说明 `深入` { #supplement-notes }
 
 - **`loop`/`while` 均为语句**（不是表达式），`break;` 当前**不支持**带返回值。
 - **范围 `for` 元素语义**：`for x : slice` 默认**按值复制**元素；若需原地修改切片元素，使用指针形式 `for *T p : slice` 或索引下标 `slice[i]`。

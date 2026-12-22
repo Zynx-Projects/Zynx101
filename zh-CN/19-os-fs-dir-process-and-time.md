@@ -2,7 +2,7 @@
 
 [← 上一课](18-modules-manifests-and-packages.md) | [目录](../README.md) | [下一课 →](20-ffi-and-c-abi.md)
 
-## 1. 学习目标与前置知识
+## 1. 学习目标与前置知识 `必学` { #goals }
 
 - **前置知识**：[第 18 课](18-modules-manifests-and-packages.md)。
 - **本课目标**：
@@ -12,7 +12,7 @@
 
 ---
 
-## 2. 核心原理：L0/L1/L2 分层覆盖系统交互
+## 2. 核心原理：L0/L1/L2 分层覆盖系统交互 `必学` { #core-model }
 
 | 模块 | L1 底层原语（直接映射运行时） | L2 推荐封装（RAII + `Result`） |
 | --- | --- | --- |
@@ -30,7 +30,7 @@
 
 ---
 
-## 3. 渐进式实战
+## 3. 渐进式实战 `必学` { #hands-on }
 
 ### 示例 1：`std/os`、`std/path` 与 `std/time`
 
@@ -64,6 +64,14 @@ fn main() => int {
     printf("elapsed_ns={}\n", dtNs);
     return 0;
 }
+```
+
+预计输出（示例，`platform` 与 `elapsed_ns` 随宿主与运行时刻变化）：
+
+```text
+platform=windows-x64 args=1
+join=src/core/main.zx dir=src/core base=main.zx ext=zx abs=false
+elapsed_ns=38300
 ```
 
 ### 示例 2：`std/io` 安全读写与 `std/process::runProcessInto`
@@ -115,9 +123,11 @@ fn main() => int {
 }
 ```
 
+预计输出：（随本地目录状态变化；示例会创建并清理临时目录，请勿在重要目录直接运行。）
+
 ---
 
-## 4. 底层原理与平台差异
+## 4. 底层原理与平台差异 `深入` { #under-the-hood }
 
 - **`read_file` 为何需要 `try_read_file` / `readTextInto`**：底层 `read_file` 在文件为空和多数错误情况下都返回空串；`try_read_file` 先查 `file_size(path)`（不存在时 `< 0`）再读文件，消除了常见歧义。
 - **`std/dir` 的符号链接行为**：`is_dir` 和 `is_file` **不会**跟随符号链接（防止递归删除误穿系统目录）；`read_dir` 返回的 `DirEntries` 必须调用 `dir_entries_free(&entries)` 逐项释放！
@@ -131,7 +141,7 @@ fn main() => int {
 
 ---
 
-## 5. 常见报错与排查实录
+## 5. 常见报错与排查实录 `必学` { #common-errors }
 
 - **写死 `C:\Windows\Temp` 或 `/tmp` 失败**：在受限容器或 Windows 沙箱里建议始终读取 `env_or("TEMP", env_or("TMP", "."))`。
 - **忘记 `dir_entries_free(&entries)`**：`read_dir` / `dir_list` 返回的 `DirEntries` 是普通 `struct`，不是 RAII `class`，请配对 `defer dir_entries_free(&entries);`。
@@ -139,7 +149,7 @@ fn main() => int {
 
 ---
 
-## 6. 横向对比与分级练习
+## 6. 横向对比与分级练习 `选学` { #comparison-and-exercises }
 
 | 操作 | Zynx `std/` | 备注 |
 | --- | --- | --- |
@@ -162,7 +172,7 @@ fn main() => int {
 
 ---
 
-## 7. 本课速查卡
+## 7. 本课速查卡 `必学` { #cheat-sheet }
 
 | 操作 | 写法 |
 | --- | --- |
