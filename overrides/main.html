@@ -39,16 +39,16 @@
     {% set pair_label = "" %}
     {% if uri.startswith("zh-CN/") and uri.endswith(".md") %}
       {% set pair_url = ("en/" + uri[6:-3] + "/") | url %}
-      {% set pair_label = "English version of this page →" %}
+      {% set pair_label = "English →" %}
     {% elif uri.startswith("en/") and uri.endswith(".md") %}
       {% set pair_url = ("zh-CN/" + uri[3:-3] + "/") | url %}
-      {% set pair_label = "查看本页中文版 →" %}
+      {% set pair_label = "中文 →" %}
     {% elif uri == "README.md" %}
       {% set pair_url = "README.en/" | url %}
-      {% set pair_label = "English home →" %}
+      {% set pair_label = "English →" %}
     {% elif uri == "README.en.md" %}
       {% set pair_url = "" | url %}
-      {% set pair_label = "中文首页 →" %}
+      {% set pair_label = "中文 →" %}
     {% endif %}
 
     {% if pair_url or is_lesson %}

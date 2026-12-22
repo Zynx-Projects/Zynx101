@@ -1,22 +1,22 @@
-/* ===== Meta bar (lesson progress + language switcher) ===== */
+/* ===== Quiet top meta bar (progress eyebrow + subtle language link) ===== */
 .zynx-meta-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  margin-bottom: 0.85rem;
-  font-size: 0.78rem;
+  margin-bottom: 1.05rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--md-default-fg-color--lightest);
+  font-size: 0.76rem;
+  line-height: 1.2;
 }
 
 .zynx-progress-badge {
   display: inline-block;
-  padding: 0.18rem 0.65rem;
-  border-radius: 999px;
-  background: var(--md-accent-fg-color--transparent);
-  color: var(--md-accent-fg-color);
+  color: var(--md-default-fg-color--light);
   font-weight: 600;
-  border: 1px solid color-mix(in srgb, var(--md-accent-fg-color) 35%, transparent);
+  letter-spacing: 0.02em;
 }
 
 .zynx-lang-bar {
@@ -25,17 +25,74 @@
 
 .zynx-lang-bar a {
   display: inline-block;
-  padding: 0.18rem 0.65rem;
-  border: 1px solid var(--md-default-fg-color--lighter);
-  border-radius: 999px;
+  color: var(--md-default-fg-color--light);
   text-decoration: none;
-  color: var(--md-default-fg-color);
-  transition: background-color 0.15s, border-color 0.15s;
+  font-weight: 500;
+  padding: 0.12rem 0.2rem;
+  transition: color 0.15s ease;
 }
 
 .zynx-lang-bar a:hover {
-  border-color: var(--md-accent-fg-color);
-  background: var(--md-accent-fg-color--transparent);
+  color: var(--md-primary-fg-color);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ===== Crisp typography & quiet under-H1 breadcrumb line ===== */
+.md-typeset {
+  line-height: 1.72;
+}
+
+.md-typeset h1 {
+  font-weight: 700;
+  font-size: 1.82rem;
+  letter-spacing: -0.02em;
+  color: var(--md-default-fg-color);
+  margin: 0 0 0.65rem;
+}
+
+.md-typeset h2 {
+  font-weight: 650;
+  font-size: 1.32rem;
+  letter-spacing: -0.01em;
+  margin: 2.1rem 0 0.8rem;
+  padding-bottom: 0.32rem;
+  border-bottom: 1px solid var(--md-default-fg-color--lightest);
+}
+
+.md-typeset .zynx-crumb-row {
+  font-size: 0.78rem;
+  color: var(--md-default-fg-color--light);
+  margin: -0.15rem 0 1.3rem;
+}
+
+.md-typeset .zynx-crumb-row a {
+  color: var(--md-default-fg-color--light);
+  text-decoration: none;
+}
+
+.md-typeset .zynx-crumb-row a:hover {
+  color: var(--md-primary-fg-color);
+  text-decoration: underline;
+}
+
+/* Refined blockquotes */
+.md-typeset blockquote {
+  margin: 1.1rem 0;
+  padding: 0.7rem 1rem;
+  border-left: 3px solid color-mix(in srgb, var(--md-primary-fg-color) 55%, transparent);
+  border-radius: 0 0.35rem 0.35rem 0;
+  background: var(--md-code-bg-color);
+  color: var(--md-default-fg-color);
+  font-size: 0.9em;
+}
+
+.md-typeset blockquote > :first-child {
+  margin-top: 0;
+}
+
+.md-typeset blockquote > :last-child {
+  margin-bottom: 0;
 }
 
 /* ===== Home hero CTA buttons ===== */
@@ -44,7 +101,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.7rem;
-  margin: 1rem 0 0.6rem;
+  margin: 1.1rem 0 0.7rem;
 }
 
 .zynx-cta-primary,
@@ -52,10 +109,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.55rem 1.2rem;
-  border-radius: 0.45rem;
+  padding: 0.56rem 1.25rem;
+  border-radius: 0.4rem;
   font-weight: 600;
-  font-size: 0.92rem;
+  font-size: 0.88rem;
   text-decoration: none !important;
   cursor: pointer;
   border: 1px solid transparent;
@@ -65,95 +122,87 @@
 .zynx-cta-primary {
   background: var(--md-primary-fg-color);
   color: var(--md-primary-bg-color) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 }
 
 .zynx-cta-primary:hover {
-  opacity: 0.9;
+  opacity: 0.92;
   transform: translateY(-1px);
 }
 
 .zynx-cta-secondary {
   background: transparent;
-  color: var(--md-primary-fg-color) !important;
-  border-color: var(--md-primary-fg-color);
-}
-
-[data-md-color-scheme="slate"] .zynx-cta-secondary {
-  color: var(--md-accent-fg-color) !important;
-  border-color: var(--md-accent-fg-color);
+  color: var(--md-default-fg-color) !important;
+  border-color: var(--md-default-fg-color--lighter);
 }
 
 .zynx-cta-secondary:hover {
-  background: var(--md-accent-fg-color--transparent);
+  border-color: var(--md-primary-fg-color);
+  color: var(--md-primary-fg-color) !important;
+  background: color-mix(in srgb, var(--md-primary-fg-color) 6%, transparent);
 }
 
-.zynx-hero-links {
-  font-size: 0.86rem;
-  color: var(--md-default-fg-color--light);
-  margin: 0.35rem 0 1.2rem;
-}
-
-/* ===== Section tier badges (必学 / 深入 / 选学) ===== */
-h2 code.zynx-tier,
-h3 code.zynx-tier {
+/* ===== Subtle micro tier badges (必学 / 深入 / 选学) ===== */
+.md-typeset code.zynx-tier {
   font-family: var(--md-text-font-family);
-  font-size: 0.62em;
+  font-size: 0.72em;
   font-weight: 600;
-  vertical-align: middle;
-  margin-left: 0.45rem;
-  padding: 0.14rem 0.5rem;
+  padding: 0.08rem 0.42rem;
   border-radius: 999px;
   border: 1px solid transparent;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
 }
 
-h2 code.zynx-tier-core,
-h3 code.zynx-tier-core {
-  background: rgba(16, 185, 129, 0.14);
+.md-typeset h2 code.zynx-tier,
+.md-typeset h3 code.zynx-tier {
+  font-size: 0.5em;
+  vertical-align: 0.24em;
+  margin-left: 0.42rem;
+  padding: 0.1rem 0.46rem;
+}
+
+.md-typeset code.zynx-tier-core {
+  background: rgba(16, 185, 129, 0.1);
   color: #047857;
-  border-color: rgba(16, 185, 129, 0.35);
+  border-color: rgba(16, 185, 129, 0.26);
 }
 
-[data-md-color-scheme="slate"] h2 code.zynx-tier-core,
-[data-md-color-scheme="slate"] h3 code.zynx-tier-core {
-  background: rgba(52, 211, 153, 0.16);
+[data-md-color-scheme="slate"] .md-typeset code.zynx-tier-core {
+  background: rgba(52, 211, 153, 0.13);
   color: #6ee7b7;
-  border-color: rgba(52, 211, 153, 0.38);
+  border-color: rgba(52, 211, 153, 0.28);
 }
 
-h2 code.zynx-tier-deep,
-h3 code.zynx-tier-deep {
-  background: rgba(59, 130, 246, 0.14);
-  color: #1d4ed8;
-  border-color: rgba(59, 130, 246, 0.35);
+.md-typeset code.zynx-tier-deep {
+  background: rgba(63, 81, 181, 0.1);
+  color: #3949ab;
+  border-color: rgba(63, 81, 181, 0.24);
 }
 
-[data-md-color-scheme="slate"] h2 code.zynx-tier-deep,
-[data-md-color-scheme="slate"] h3 code.zynx-tier-deep {
-  background: rgba(96, 165, 250, 0.16);
-  color: #93c5fd;
-  border-color: rgba(96, 165, 250, 0.38);
+[data-md-color-scheme="slate"] .md-typeset code.zynx-tier-deep {
+  background: rgba(121, 134, 203, 0.16);
+  color: #9fa8da;
+  border-color: rgba(121, 134, 203, 0.3);
 }
 
-h2 code.zynx-tier-opt,
-h3 code.zynx-tier-opt {
-  background: rgba(107, 114, 128, 0.14);
-  color: #4b5563;
-  border-color: rgba(107, 114, 128, 0.32);
+.md-typeset code.zynx-tier-opt {
+  background: rgba(100, 116, 139, 0.1);
+  color: #475569;
+  border-color: rgba(100, 116, 139, 0.22);
 }
 
-[data-md-color-scheme="slate"] h2 code.zynx-tier-opt,
-[data-md-color-scheme="slate"] h3 code.zynx-tier-opt {
-  background: rgba(156, 163, 175, 0.18);
-  color: #d1d5db;
-  border-color: rgba(156, 163, 175, 0.35);
+[data-md-color-scheme="slate"] .md-typeset code.zynx-tier-opt {
+  background: rgba(148, 163, 184, 0.14);
+  color: #cbd5e1;
+  border-color: rgba(148, 163, 184, 0.26);
 }
 
-/* ===== Sidebar sticky overlap fix & active highlights ===== */
+/* ===== Sidebar sticky overlap fix & refined active highlights ===== */
 .md-sidebar--primary .md-nav__title,
 .md-sidebar--secondary .md-nav__title {
   background-color: var(--md-default-bg-color) !important;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
   z-index: 4;
 }
 
@@ -162,27 +211,87 @@ h3 code.zynx-tier-opt {
   z-index: 1;
 }
 
-.md-sidebar--primary .md-nav__link--active,
-.md-sidebar--primary .md-nav__item--active > .md-nav__link {
-  background: var(--md-accent-fg-color--transparent);
-  border-left: 3px solid var(--md-accent-fg-color);
-  border-radius: 0 0.3rem 0.3rem 0;
-  padding-left: 0.5rem;
+.md-sidebar--primary .md-nav__link {
+  font-size: 0.69rem;
+  line-height: 1.4;
+}
+
+/* Keep sticky section/lifted headers neutral (no active pill, no bleed-through) */
+.md-sidebar--primary .md-nav__item--section > .md-nav__link,
+.md-sidebar--primary .md-nav--lifted > .md-nav__list > .md-nav__item--active > .md-nav__link,
+.md-sidebar--primary label.md-nav__link {
+  background: var(--md-default-bg-color) !important;
+  border-left: none !important;
+  border-radius: 0 !important;
+  box-shadow: 0 4px 6px -2px var(--md-default-bg-color) !important;
+  color: var(--md-default-fg-color--light) !important;
+  font-weight: 700;
+  z-index: 3;
+}
+
+@media screen and (min-width: 76.25em) {
+  .md-sidebar--primary label.md-nav__link[for="__toc"] {
+    display: none !important;
+  }
+}
+
+/* Highlight only the actual active page link */
+.md-sidebar--primary a.md-nav__link--active {
+  background: color-mix(in srgb, var(--md-primary-fg-color) 8%, transparent);
+  border-left: 2px solid var(--md-primary-fg-color);
+  border-radius: 0 0.28rem 0.28rem 0;
+  padding: 0.22rem 0.45rem 0.22rem 0.5rem;
+  margin-left: -0.5rem;
   font-weight: 600;
-  color: var(--md-accent-fg-color) !important;
+  color: var(--md-primary-fg-color) !important;
+}
+
+[data-md-color-scheme="slate"] .md-sidebar--primary a.md-nav__link--active {
+  background: rgba(121, 134, 203, 0.14);
+  border-left-color: #9fa8da;
+  color: #c5cae9 !important;
 }
 
 .md-sidebar--secondary .md-nav__link--active {
-  border-left: 3px solid var(--md-accent-fg-color);
+  border-left: 2px solid var(--md-primary-fg-color);
   padding-left: 0.5rem;
-  margin-left: -0.68rem;
-  font-weight: 700;
-  color: var(--md-accent-fg-color) !important;
+  margin-left: -0.62rem;
+  font-weight: 600;
+  color: var(--md-primary-fg-color) !important;
 }
 
-/* ===== Always-visible copy button & readable code blocks ===== */
+[data-md-color-scheme="slate"] .md-sidebar--secondary .md-nav__link--active {
+  border-left-color: #9fa8da;
+  color: #c5cae9 !important;
+}
+
+/* ===== Refined <details> collapsible blocks ===== */
+.md-typeset details {
+  border: 1px solid var(--md-default-fg-color--lightest) !important;
+  border-radius: 0.45rem !important;
+  box-shadow: none !important;
+  background: var(--md-default-bg-color) !important;
+}
+
+.md-typeset details > summary {
+  background-color: var(--md-code-bg-color) !important;
+  border-bottom: 1px solid transparent;
+  font-weight: 600;
+  font-size: 0.86rem;
+  color: var(--md-default-fg-color) !important;
+}
+
+.md-typeset details[open] > summary {
+  border-bottom-color: var(--md-default-fg-color--lightest);
+}
+
+.md-typeset details > :not(summary) {
+  font-size: 0.88rem;
+}
+
+/* ===== Always-visible copy button & clean single-border code blocks ===== */
 .md-typeset .md-clipboard {
-  opacity: 0.72 !important;
+  opacity: 0.5 !important;
   transition: opacity 0.15s ease, color 0.15s ease;
 }
 
@@ -191,47 +300,96 @@ h3 code.zynx-tier-opt {
   opacity: 1 !important;
 }
 
-.md-typeset .highlight,
-.md-typeset .highlighttable {
+.md-typeset .highlight {
   border-radius: 0.45rem;
   border: 1px solid var(--md-default-fg-color--lightest);
   overflow: hidden;
+  background-color: var(--md-code-bg-color);
 }
 
 .md-typeset .highlighttable {
-  display: block;
-  overflow-x: auto;
-  scrollbar-width: thin;
+  display: flow-root;
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
 }
 
 .md-typeset .highlighttable > tbody {
-  display: table;
-  min-width: 100%;
+  display: block;
+}
+
+.md-typeset .highlighttable tr {
+  display: flex;
+  align-items: stretch;
 }
 
 .md-typeset .highlighttable td.linenos {
-  border-right: 1px solid var(--md-default-fg-color--lightest);
+  flex: 0 0 auto;
+  padding: 0;
+  border-right: none;
+  background-color: var(--md-code-bg-color);
   user-select: none;
-  opacity: 0.65;
-  padding: 0 0.55rem;
 }
 
-.md-typeset .highlight pre,
-.md-typeset pre > code {
-  font-size: 0.84rem;
-  line-height: 1.55;
+.md-typeset .highlighttable .linenodiv {
+  height: 100%;
+  box-shadow: -1px 0 var(--md-default-fg-color--lightest) inset;
+}
+
+.md-typeset .highlighttable .linenodiv pre {
+  margin: 0;
+  padding: 0.72rem 0 0.72rem 0.6rem;
+  font-size: 0.8rem;
+  line-height: 1.58;
+  color: var(--md-default-fg-color--light);
+  text-align: right;
+  opacity: 0.55;
+}
+
+.md-typeset .highlighttable td.code {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
+}
+
+.md-typeset .highlighttable td.code pre {
+  margin: 0;
+}
+
+.md-typeset .highlighttable td.code pre > code {
+  padding: 0.72rem 2.6rem 0.72rem 0.9rem;
+  font-size: 0.8rem;
+  line-height: 1.58;
+  border-radius: 0;
   scrollbar-width: thin;
 }
 
-.md-typeset pre > code::-webkit-scrollbar,
-.md-typeset .highlighttable::-webkit-scrollbar {
-  height: 7px;
+.md-typeset .highlight > pre > code {
+  font-size: 0.8rem;
+  line-height: 1.58;
+  scrollbar-width: thin;
 }
 
-.md-typeset pre > code::-webkit-scrollbar-thumb,
-.md-typeset .highlighttable::-webkit-scrollbar-thumb {
+.md-typeset pre > code::-webkit-scrollbar {
+  height: 6px;
+}
+
+.md-typeset pre > code::-webkit-scrollbar-thumb {
   background: var(--md-default-fg-color--lighter);
   border-radius: 999px;
+}
+
+/* Clean table styling */
+.md-typeset table:not([class]) {
+  border-radius: 0.45rem;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  box-shadow: none;
+  font-size: 0.84rem;
+}
+
+.md-typeset table:not([class]) th {
+  background: var(--md-code-bg-color);
+  font-weight: 600;
 }
 
 /* Tuned Pygments token colors for dark mode readability */
@@ -275,7 +433,7 @@ h3 code.zynx-tier-opt {
 .md-typeset pre.mermaid,
 .md-typeset div.mermaid {
   text-align: center;
-  margin: 1rem 0;
+  margin: 1.2rem 0;
   overflow-x: auto;
 }
 
@@ -328,7 +486,7 @@ h3 code.zynx-tier-opt {
   flex: 1 1 16rem;
   padding: 0.55rem 0.85rem;
   border: 1px solid var(--md-default-fg-color--lighter);
-  border-radius: 0.45rem;
+  border-radius: 0.4rem;
   font-size: 0.92rem;
   background: var(--md-default-bg-color);
   color: var(--md-default-fg-color);
@@ -345,7 +503,7 @@ h3 code.zynx-tier-opt {
   flex-direction: column;
   gap: 0.2rem;
   padding: 0.85rem 1rem;
-  border-radius: 0.5rem;
+  border-radius: 0.45rem;
   border: 1px solid var(--md-default-fg-color--lightest);
   text-decoration: none !important;
   color: var(--md-default-fg-color) !important;
@@ -353,8 +511,8 @@ h3 code.zynx-tier-opt {
 }
 
 .zynx-404-card:hover {
-  border-color: var(--md-accent-fg-color);
-  background: var(--md-accent-fg-color--transparent);
+  border-color: var(--md-primary-fg-color);
+  background: color-mix(in srgb, var(--md-primary-fg-color) 6%, transparent);
 }
 
 .zynx-404-card span {

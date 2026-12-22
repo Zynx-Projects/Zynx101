@@ -12,7 +12,7 @@
   };
 
   function decorateTierBadges() {
-    var nodes = document.querySelectorAll(".md-content h2 code, .md-content h3 code");
+    var nodes = document.querySelectorAll(".md-content h2 code, .md-content h3 code, .md-content blockquote code, .md-content td code, .md-content p code");
     nodes.forEach(function (el) {
       var label = (el.textContent || "").trim();
       var cls = TIER_MAP[label];
@@ -20,6 +20,24 @@
         el.classList.add("zynx-tier", cls);
       }
     });
+
+    // Keep the right TOC clean by stripping trailing tier words from entries.
+    var tocLabels = document.querySelectorAll(".md-sidebar--secondary .md-ellipsis");
+    var tierSuffixRe = /\s+(?:必学|深入|选学|Core|Deep Dive|Optional)\s*$/;
+    tocLabels.forEach(function (el) {
+      if (el.children.length === 0 && tierSuffixRe.test(el.textContent || "")) {
+        el.textContent = (el.textContent || "").replace(tierSuffixRe, "");
+      }
+    });
+
+    // Quietly style the inline pipe breadcrumb row directly under H1.
+    var h1 = document.querySelector(".md-content article h1");
+    if (h1 && h1.nextElementSibling && h1.nextElementSibling.tagName === "P") {
+      var p = h1.nextElementSibling;
+      if (p.querySelectorAll("a").length >= 2 && (p.textContent || "").indexOf("|") !== -1) {
+        p.classList.add("zynx-crumb-row");
+      }
+    }
   }
 
   // 2. Language-filtered search results (zero extra MkDocs plugins).

@@ -29,20 +29,21 @@ theme:
     - media: "(prefers-color-scheme: light)"
       scheme: default
       primary: indigo
-      accent: teal
+      accent: indigo
       toggle:
         icon: material/brightness-7
         name: 切换到深色模式
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
       primary: indigo
-      accent: teal
+      accent: indigo
       toggle:
         icon: material/brightness-4
         name: 切换到浅色模式
 
 hooks:
   - hooks/zynx_pygments.py
+  - hooks/zynx_details.py
 
 extra_css:
   - assets/extra.css
@@ -62,6 +63,7 @@ markdown_extensions:
   - attr_list
   - def_list
   - footnotes
+  - md_in_html
   - tables
   - toc:
       permalink: true
@@ -97,82 +99,81 @@ extra:
       name: Zynx101 Tutorial Repository
 
 nav:
-  - 首页: README.md
   - 中文教程:
-      - 总览: README.md
-      - 00 快速开始（3 分钟跑通）: zh-CN/00-quick-start.md
+      - 首页 / 总览: README.md
+      - 00 快速开始: zh-CN/00-quick-start.md
       - Part I · 起步与值模型:
-          - 01 第一个程序与运行机制: zh-CN/01-first-program.md
-          - 02 值、原始类型、字面量与表达式: zh-CN/02-values-types-and-expressions.md
-          - 03 定宽数值类型、显式转换与位运算: zh-CN/03-fixed-width-and-casts.md
-          - 04 控制流、表达式块与 goto 边界: zh-CN/04-control-flow-and-expressions.md
+          - 01 第一个程序: zh-CN/01-first-program.md
+          - 02 值、类型与表达式: zh-CN/02-values-types-and-expressions.md
+          - 03 定宽类型与位运算: zh-CN/03-fixed-width-and-casts.md
+          - 04 控制流与 goto: zh-CN/04-control-flow-and-expressions.md
       - Part II · 类型系统与抽象:
-          - 05 枚举、穷尽 match 与 any 动态箱: zh-CN/05-enums-match-and-any.md
-          - 06 Option<T>、Result<T, E>、try 与 !!: zh-CN/06-option-result-and-try.md
-          - 07 函数、重载、变参、默认/命名参数与解构: zh-CN/07-functions-overloads-and-ergonomics.md
-          - 08 泛型与编译期单态化: zh-CN/08-generics-and-monomorphization.md
-          - 09 结构体、裸指针、对齐与 @repr(C): zh-CN/09-structs-pointers-and-layout.md
-          - 10 切片、UTF-8 字符串与拥有语义: zh-CN/10-slices-strings-and-utf8.md
+          - 05 枚举、match 与 any: zh-CN/05-enums-match-and-any.md
+          - 06 Option、Result 与 try: zh-CN/06-option-result-and-try.md
+          - 07 函数、重载与参数: zh-CN/07-functions-overloads-and-ergonomics.md
+          - 08 泛型与单态化: zh-CN/08-generics-and-monomorphization.md
+          - 09 结构体、指针与对齐: zh-CN/09-structs-pointers-and-layout.md
+          - 10 切片与 UTF-8 字符串: zh-CN/10-slices-strings-and-utf8.md
       - Part III · 资源、OOP 与函数式:
-          - 11 闭包、this 扩展函数与 std/scope: zh-CN/11-closures-and-scope-helpers.md
-          - 12 defer 与 RAII 确定性清理: zh-CN/12-defer-and-raii-lifetime.md
-          - 13 类、接口、多态与 new/delete: zh-CN/13-classes-interfaces-and-oop.md
+          - 11 闭包与 std/scope: zh-CN/11-closures-and-scope-helpers.md
+          - 12 defer 与 RAII: zh-CN/12-defer-and-raii-lifetime.md
+          - 13 类、接口与多态: zh-CN/13-classes-interfaces-and-oop.md
       - Part IV · 内存、容器与数值:
-          - 14 分层内存控制、对齐分配与 Arena: zh-CN/14-memory-alloc-and-arena.md
-          - 15 引用计数 Rc<T> 与 Arc<T>: zh-CN/15-reference-counting-rc-arc.md
-          - 16 泛型容器与 JSON 处理: zh-CN/16-collections-and-json.md
-          - 17 数学库、复数与 Matrix: zh-CN/17-math-complex-and-matrix.md
+          - 14 内存分配与 Arena: zh-CN/14-memory-alloc-and-arena.md
+          - 15 引用计数 Rc / Arc: zh-CN/15-reference-counting-rc-arc.md
+          - 16 泛型容器与 JSON: zh-CN/16-collections-and-json.md
+          - 17 数学、复数与 Matrix: zh-CN/17-math-complex-and-matrix.md
       - Part V · 模块、系统、并发与网络:
-          - 18 模块、.zm 清单与 .zp 包: zh-CN/18-modules-manifests-and-packages.md
-          - 19 文件系统、目录、路径、进程与时间: zh-CN/19-os-fs-dir-process-and-time.md
-          - 20 C ABI、链接输出与 std/ffi 动态加载: zh-CN/20-ffi-and-c-abi.md
-          - 21 并发、原子原语、线程与协作式执行器: zh-CN/21-concurrency-threads-and-async.md
-          - 22 三端 TCP/UDP 网络编程与 HTTP 解析: zh-CN/22-networking-with-std-net.md
+          - 18 模块、.zm 与 .zp: zh-CN/18-modules-manifests-and-packages.md
+          - 19 文件、路径与进程: zh-CN/19-os-fs-dir-process-and-time.md
+          - 20 C ABI 与 std/ffi: zh-CN/20-ffi-and-c-abi.md
+          - 21 并发、原子与执行器: zh-CN/21-concurrency-threads-and-async.md
+          - 22 TCP/UDP 网络编程: zh-CN/22-networking-with-std-net.md
       - Part VI · 工程实战与工具链:
-          - 23 错误码体系、排查方法论与综合 CLI 项目: zh-CN/23-diagnostics-and-capstone.md
-          - 24 独立工具链、代码风格与 zxdoc 注释规范: zh-CN/24-toolchain-style-and-docs.md
-      - 附录:
-          - 术语表 · 高频术语速查: zh-CN/glossary.md
-          - 附录 A · 形式文法、关键字、优先级与 CLI 全表: zh-CN/appendix-a-grammar-and-cli.md
-          - 附录 B · 错误码总表与标准库能力矩阵: zh-CN/appendix-b-errors-and-stdlib-matrix.md
-          - 附录 C · 不常用语法与 C 式编程自由边界: zh-CN/appendix-c-less-common-syntax.md
-          - 附录 D · 0.2.3 编译器内部机制与性能优化实战: zh-CN/appendix-d-internals-and-perf.md
+          - 23 错误码与 CLI 实战: zh-CN/23-diagnostics-and-capstone.md
+          - 24 工具链、风格与 zxdoc: zh-CN/24-toolchain-style-and-docs.md
+      - 附录与参考:
+          - 术语表: zh-CN/glossary.md
+          - 附录 A · 文法与 CLI: zh-CN/appendix-a-grammar-and-cli.md
+          - 附录 B · 错误码与标准库: zh-CN/appendix-b-errors-and-stdlib-matrix.md
+          - 附录 C · 冷门语法边界: zh-CN/appendix-c-less-common-syntax.md
+          - 附录 D · 内部机制与性能: zh-CN/appendix-d-internals-and-perf.md
   - English:
       - Overview: README.en.md
-      - 00 Quick Start (3 Minutes): en/00-quick-start.md
-      - Part I · Foundations & Value Model:
-          - 01 First Program and Execution Model: en/01-first-program.md
-          - 02 Values, Primitive Types, Literals and Expressions: en/02-values-types-and-expressions.md
-          - 03 Fixed-Width Numeric Types, Casts and Bitwise Ops: en/03-fixed-width-and-casts.md
-          - 04 Control Flow, Expression Blocks and goto Rules: en/04-control-flow-and-expressions.md
-      - Part II · Type System & Abstraction:
-          - 05 Enums, Exhaustive match and Boxed any: en/05-enums-match-and-any.md
-          - 06 Option<T>, Result<T, E>, try and !!: en/06-option-result-and-try.md
-          - 07 Functions, Overloads, Variadics, Default/Named Args and Destructuring: en/07-functions-overloads-and-ergonomics.md
-          - 08 Generics and Compile-Time Monomorphization: en/08-generics-and-monomorphization.md
-          - 09 Structs, Raw Pointers, Alignment and @repr(C): en/09-structs-pointers-and-layout.md
-          - 10 Slices, UTF-8 Strings and Ownership: en/10-slices-strings-and-utf8.md
-      - Part III · Resources, OOP & Functional:
-          - 11 Closures, this Extension Functions and std/scope: en/11-closures-and-scope-helpers.md
-          - 12 defer and Deterministic RAII Cleanup: en/12-defer-and-raii-lifetime.md
-          - 13 Classes, Interfaces, Polymorphism and new/delete: en/13-classes-interfaces-and-oop.md
-      - Part IV · Memory, Collections & Math:
-          - 14 Layered Memory Control, Alignment and Arena: en/14-memory-alloc-and-arena.md
-          - 15 Reference Counting with Rc<T> and Arc<T>: en/15-reference-counting-rc-arc.md
-          - 16 Generic Collections and JSON: en/16-collections-and-json.md
-          - 17 Math, Complex Numbers and Matrix: en/17-math-complex-and-matrix.md
-      - Part V · Modules, OS, Concurrency & Net:
-          - 18 Modules, .zm Manifests and .zp Packages: en/18-modules-manifests-and-packages.md
-          - 19 Files, Directories, Paths, Processes and Time: en/19-os-fs-dir-process-and-time.md
-          - 20 C ABI, Link Outputs and std/ffi Dynamic Loading: en/20-ffi-and-c-abi.md
-          - 21 Concurrency, Atomics, Threads and Cooperative Executor: en/21-concurrency-threads-and-async.md
-          - 22 Cross-Platform TCP/UDP Networking and HTTP Parsing: en/22-networking-with-std-net.md
-      - Part VI · Engineering & Toolchain:
-          - 23 Diagnostics, Debugging Methodology and Capstone CLI: en/23-diagnostics-and-capstone.md
-          - 24 Standalone Toolchain, Style Guide and zxdoc: en/24-toolchain-style-and-docs.md
-      - Appendices:
-          - Glossary · Plain-Language Terms: en/glossary.md
-          - Appendix A · Grammar, Keywords, Precedence and CLI: en/appendix-a-grammar-and-cli.md
-          - Appendix B · Error Codes and Stdlib Matrix: en/appendix-b-errors-and-stdlib-matrix.md
-          - Appendix C · Less Common Syntax and C-Style Freedom: en/appendix-c-less-common-syntax.md
-          - Appendix D · 0.2.3 Compiler Internals and Performance: en/appendix-d-internals-and-perf.md
+      - 00 Quick Start: en/00-quick-start.md
+      - Part I · Foundations:
+          - 01 First Program: en/01-first-program.md
+          - 02 Values & Expressions: en/02-values-types-and-expressions.md
+          - 03 Fixed-Width & Bitwise: en/03-fixed-width-and-casts.md
+          - 04 Control Flow & goto: en/04-control-flow-and-expressions.md
+      - Part II · Type System:
+          - 05 Enums, match & any: en/05-enums-match-and-any.md
+          - 06 Option, Result & try: en/06-option-result-and-try.md
+          - 07 Functions & Overloads: en/07-functions-overloads-and-ergonomics.md
+          - 08 Generics & Monomorph: en/08-generics-and-monomorphization.md
+          - 09 Structs & Raw Pointers: en/09-structs-pointers-and-layout.md
+          - 10 Slices & UTF-8 Strings: en/10-slices-strings-and-utf8.md
+      - Part III · Resources & OOP:
+          - 11 Closures & std/scope: en/11-closures-and-scope-helpers.md
+          - 12 defer & RAII: en/12-defer-and-raii-lifetime.md
+          - 13 Classes & Interfaces: en/13-classes-interfaces-and-oop.md
+      - Part IV · Memory & Math:
+          - 14 Memory & Arena: en/14-memory-alloc-and-arena.md
+          - 15 Rc<T> & Arc<T>: en/15-reference-counting-rc-arc.md
+          - 16 Collections & JSON: en/16-collections-and-json.md
+          - 17 Math, Complex & Matrix: en/17-math-complex-and-matrix.md
+      - Part V · Modules & Systems:
+          - 18 Modules, .zm & .zp: en/18-modules-manifests-and-packages.md
+          - 19 Files, Process & Time: en/19-os-fs-dir-process-and-time.md
+          - 20 C ABI & std/ffi: en/20-ffi-and-c-abi.md
+          - 21 Concurrency & Async: en/21-concurrency-threads-and-async.md
+          - 22 Networking (std/net): en/22-networking-with-std-net.md
+      - Part VI · Engineering:
+          - 23 Diagnostics & Capstone: en/23-diagnostics-and-capstone.md
+          - 24 Toolchain & zxdoc: en/24-toolchain-style-and-docs.md
+      - Reference & Appendices:
+          - Glossary: en/glossary.md
+          - Appendix A · Grammar & CLI: en/appendix-a-grammar-and-cli.md
+          - Appendix B · Errors & Stdlib: en/appendix-b-errors-and-stdlib-matrix.md
+          - Appendix C · Less Common: en/appendix-c-less-common-syntax.md
+          - Appendix D · Internals & Perf: en/appendix-d-internals-and-perf.md
