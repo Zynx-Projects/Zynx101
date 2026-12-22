@@ -179,3 +179,11 @@ error[E0210]: invalid struct literal
 ---
 
 [← Previous](08-generics-and-monomorphization.md) | [Home](../README.en.md) | [Next: Slices, UTF-8 Strings and Ownership →](10-slices-strings-and-utf8.md)
+
+## Pointer & `@repr(C)` Boundaries
+
+- **`@repr(C)` vs default layout**: Currently both use declaration-order natural alignment, but `@repr(C)` locks the C ABI contract and is required for FFI structs crossing `@extern("c")`/`@export("c")`.
+- **Taking address of `val`**: Raw pointers bypass `val` immutability checks—never mutate through a pointer to a `val` binding.
+- **Struct copy & equality**: Structs with pointer fields are **shallow-copied**; there is no automatic fieldwise `==`.
+- **Pointer ops**: `*T[i]` indexing is **unchecked**; `==`/`!=` with pointers and `null` are supported; explicit byte offsets use `(p as int) + offset`.
+- **`allocArray` OOM**: On `0.2.2`, Linux `mmap` failure could return an invalid address; starting in `0.2.3`, all three targets return `null`. Check returned pointers for `null`.

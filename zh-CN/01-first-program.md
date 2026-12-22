@@ -8,7 +8,7 @@
 - **本课目标**：
   1. 理解 `.zx` / `.zm` / `.zp` 文件角色与 Zynx “零外部工具链”的编译模型。
   2. 写出并运行最小程序，掌握 `main` 的全部三种合法签名。
-  3. 分清 `println`、`print`、`eprintln` 与 `printf` 的三种调用形态。
+  3. 分清 `println`、`print`、`eprintln`、`eprint` 四种输出函数与 `printf` 的三种调用形态。
   4. 学会读懂第一条编译器诊断与区分退出码 `0` / `1` / `2` / `3` / `101`。
 
 ---
@@ -105,6 +105,8 @@ fn main() => int {
 可执行程序的入口必须唯一，支持三种返回类型：
 
 1. `fn main() => int`：返回值直接作为进程退出码（`0` 表示成功）。
+   - 若返回 `Result<int, E>`：`Ok(code)` 以 `code` 退出；`Err(e)` 向 `stderr` 打印错误摘要并以 `1` 退出（`run` 子命令会在当前目录生成临时文件 `_zynxc_run_tmp[.exe]`，只读目录或并发运行同一目录时会冲突，建议改用 `build -o <path>`）。
+   - 若尚未安装 `zynxc`：请先按 [首页「获取 Zynx」](../README.md#install) 下载对应平台 Release 包、校验 SHA-256 并保留同级 `std/` 目录（冷检出源码构建需先放置 `bootstrap/stage0/zynxc-<target>`）。
 2. `fn main() => void`：结束时默认以 `0` 退出。
 3. `fn main() => Result<int, E>`：返回 `Ok(code)` 以 `code` 退出；返回 `Err(_)` 打印错误到 stderr 并以 `1` 退出（详见第 6 课）。
 
@@ -124,6 +126,7 @@ fn main() => void {
    Zynx 编译器核心**不内置任何 I/O 关键字**。控制台写操作最终调用约 40 个 `@extern("native")` 原生原语中的 `print`/`eprint`/`read_byte`，而 `println`、`printf`、`input` 全部用纯 Zynx 写在外部 `std/console.zx` 中。好处是标准库可在不重编编译器的前提下独立演进，且不强迫裸机/极简程序带上格式化代码。
 2. **UTF-8 BOM 处理**：CLI 读取入口文件时会自动剥离 UTF-8 BOM（`EF BB BF`），但库级词法器本身不处理 BOM；建议编辑器统一保存为无 BOM 的 UTF-8。
 3. **进程退出码分层**：
+
    - `0`：成功。
    - `1`：编译诊断错误，或程序主动失败（如 `std/os::panic`）。
    - `2`：CLI 参数用法错误或不支持的主机/目标组合。

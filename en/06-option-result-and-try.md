@@ -197,3 +197,9 @@ error[E0242]: error type mismatch in `try`
 ---
 
 [← Previous](05-enums-match-and-any.md) | [Home](../README.en.md) | [Next: Functions, Overloads, Variadics, Default/Named Args and Destructuring →](07-functions-overloads-and-ergonomics.md)
+
+## Layout & `--unchecked` Boundaries
+
+- **Measured layout (no niche optimization)**: `sizeof(Option<u8>) == 8`, `sizeof(Option<int>) == 16`, `sizeof(Result<int, str>) == 24`.
+- **`!!` ignores `--unchecked`**: Postfix `!!` always traps (exit `101`) on `None`/`null` even under `--unchecked`. On slices `[]T`, `!!` only checks `ptr != null` (not `len > 0`).
+- **Exercise 3 note**: `fs_read_file` lives in `std/result` (covered in Chapter 19); always write full generic arguments like `Result<int, IoError>` in signatures.

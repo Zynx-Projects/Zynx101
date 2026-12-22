@@ -210,3 +210,9 @@ error[E0242]: error type mismatch in `try`
 ---
 
 [← 上一课](05-enums-match-and-any.md) | [目录](../README.md) | [下一课：函数、重载、变参、默认/命名参数与解构 →](07-functions-overloads-and-ergonomics.md)
+
+## 布局与 `--unchecked` 边界
+
+- **实测布局（无 niche 优化）**：`sizeof(Option<u8>) == 8`、`sizeof(Option<int>) == 16`、`sizeof(Result<int, str>) == 24`（32 位 `tag` @ `0`，载荷对齐偏移 `align_up(4, payload_align)`）。
+- **`!!` 不受 `--unchecked` 影响**：即使传入 `zynxc build --unchecked`，`!!` 仍会在 `None`/`null` 时触发安全陷阱（退出码 `101`）；对切片 `[]T` 执行 `!!` **仅检查 `ptr != null`**，不保证 `len > 0`（`cap` 仅用于记录底层容量，运行时不自动扩容）。
+- **练习 3 提示**：`fs_read_file` 定义在 `std/result`（详见第 19 课），返回类型签名请写完整 `Result<int, IoError>`（勿省略泛型实参 `<...>`）。

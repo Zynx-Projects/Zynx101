@@ -129,3 +129,10 @@ fn main() => int {
 ---
 
 [← Previous](14-memory-alloc-and-arena.md) | [Home](../README.en.md) | [Next: Generic Collections and JSON →](16-collections-and-json.md)
+
+## Supplement: Cloning, Concurrency & Nested-Drop Traps
+
+- **Cloning rule**: Plain `Rc<T> b = a;` is a shallow copy that causes double-decrement! Always write `Rc<T>(a.share())` / `Arc<T>(a.share())`, and pass `*Rc<T>`/`*Arc<T>` by pointer.
+- **Nested destructors leak**: Dropping an `Rc<T>`/`Arc<T>` frees `T`'s storage without invoking destructors of fields inside `T` (e.g., `Vec`/`String`).
+- **`Arc<T>` concurrency**: Uses seq-cst atomics; `strongCount()` is only a snapshot estimate under contention. When passing across `spawn_thread`, hand the `*ArcBox<T>` inside your context struct and wrap it in `Arc<T>(box)` on the worker thread.
+- **Cascading drops & panic window**: Deep chains can pause during cascading frees; returning/panicking between `rcNewBox` and wrapping it in `Rc<T>(...)` leaks the box.

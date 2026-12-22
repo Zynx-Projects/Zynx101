@@ -33,15 +33,18 @@ flowchart TD
 ## 3. Deterministic 5-Level `std/` Search Order
 
 For `import "std/<mod>";`:
+
 1. CLI `--std-dir <dir>`
 2. Environment variable `ZYNX_STD_DIR`
 3. Project manifest `zynx.zm` directive `std "<dir>";` (relative to manifest directory)
 4. Compiler executable directory and up to 4 parent directories (`std/`, up to 5 candidates)
 5. Current working directory `./std`
 
-- `zynx.zm` is discovered by walking up at most **6 levels** from the entry file directory.
-- **Security invariant**: Zynx deliberately does **not** scan ancestor directories of an arbitrary `.zx` source file for `std/`, preventing stdlib hijacking.
-- Missing `std/` fails with `E0107`.
+> **Notes**:
+>
+> - `zynx.zm` is discovered by walking up at most **6 levels** from the entry file directory.
+> - **Security invariant**: Zynx deliberately does **not** scan ancestor directories of an arbitrary `.zx` source file for `std/`, preventing stdlib hijacking.
+> - Missing `std/` fails with `E0107`.
 
 ---
 
@@ -101,3 +104,10 @@ Package with `zynxc build --lib=zp entry.zx -o foo.zp` or `zxpkg pack entry.zx -
 ---
 
 [← Previous](17-math-complex-and-matrix.md) | [Home](../README.en.md) | [Next: Files, Directories, Paths, Processes and Time →](19-os-fs-dir-process-and-time.md)
+
+## Supplement: `std_hash` Trust Boundary, Namespaces & Shadowing
+
+- **`std_hash` trust boundary**: Enforced by bootstrap/CI scripts only; direct `zynxc` invocations with `--std-dir`, `ZYNX_STD_DIR`, or `zynx.zm` `std "..."` do **not** verify `bootstrap.lock` (caller-controlled).
+- **No module namespaces**: Imported declarations merge post-order into one global AST; collisions report `E0201` (unless valid function overloads).
+- **Shadowing & `dep` order**: Bare `import "foo";` searches `std/` **before** `dep` aliases, so a `std/` module shadows a matching `dep`. For `dep alias "<dir>"`, `<dir>/mod.zm` is checked before `<dir>.zx`.
+- **`zxpkg` cache granularity**: `zxpkg build` hashes `zynx.pkg.json` + **entry file** + `target` only (whole-build skip cache, not per-module incremental compilation).

@@ -23,7 +23,7 @@ float (8B): [ b0 b1 b2 b3 b4 b5 b6 b7 ]   IEEE-754 double precision
 u8    (1B): [ b0 ]                        0..255 unsigned byte
 bool  (1B): [ 00 or 01 ]                  boolean truth value
 str  (16B): [ ptr: *u8 (8B) | len: int (8B) ]   UTF-8 byte slice view
-any  (24B): [ tag (8B) | payload (16B) ]        tagged runtime box
+any  (24B): [ tag (8B) | payload (16B) ]  (covered in Chapter 5)        tagged runtime box
 ```
 
 - `int` `+`, `-`, `*`, and shifts wrap in two's complement (no overflow trap).
@@ -41,7 +41,7 @@ fn main() => int {
     int qty = 3;                 // explicit type, mutable
     val int unitPrice = 12;      // explicit type, immutable
     val tax = 2;                 // inferred type, immutable
-    subtotal = qty * unitPrice;  // implicit local (allowed by default; E0243 under --strict)
+    int subtotal = qty * unitPrice;  // preferred explicit decl; omitting type fails under --strict (E0243)  // implicit local (allowed by default; E0243 under --strict)
 
     qty = qty + 1;               // OK: mutable
     subtotal += tax;             // compound assignment
@@ -164,3 +164,10 @@ panic: division by zero
 ---
 
 [← Previous](01-first-program.md) | [Home](../README.en.md) | [Next: Fixed-Width Numeric Types, Casts and Bitwise Ops →](03-fixed-width-and-casts.md)
+
+## Additional Semantic Notes (Nested Implicit Decls, `++`/`--`, Shifts, Float Specials)
+
+- **Implicit declarations in nested blocks**: Writing `x = 1;` searches enclosing scopes first—**if `x` already exists in an outer scope it mutates it; only when absent does it declare a new local in the inner block**. Prefer explicit types and `--strict` (`E0243`).
+- **Prefix/postfix `++` and `--`**: Require a mutable lvalue (`E0204` on `val`, `E0205` on non-lvalue). They appear in `std/` internals; prefer `i += 1;` in app code.
+- **Shift amounts**: Shifting a 64-bit integer by `< 0` or `>= 64` is unchecked at runtime (hardware-defined). Keep shift counts in `0..63`.
+- **Float overflow / `NaN` / `inf`**: Non-finite literals such as `1e999` are rejected; runtime float overflow or div-by-zero yields IEEE-754 `inf`/`NaN` (`NaN != NaN` is `true`).

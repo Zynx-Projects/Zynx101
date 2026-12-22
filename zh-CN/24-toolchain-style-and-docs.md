@@ -6,8 +6,8 @@
 
 - **前置知识**：[第 23 课](23-diagnostics-and-capstone.md)。
 - **本课目标**：
-  1. 熟练使用 Zynx 自带的 5 个纯自举配套工具：`zxfmt`、`zxdoc`、`zxdb`、`zxprof`、`zxpkg`（以及测试器 `zxtest`）。
-  2. 掌握 Zynx 的推荐命名规范与 **“风格永不报错”** 自由边界。
+  1. 了解并选用 Zynx 配套的 **7 个工具**（含编译器 `zynxc` + 6 个独立工具：`zxfmt`、`zxdoc`、`zxdb`、`zxprof`、`zxpkg`、`zxtest`）及其当前成熟度。
+  2. 掌握 Zynx 的推荐命名规范与默认自由边界（注意 opt-in 门禁如 `--strict` `E0243` 与 `zxfmt --check` 会按需报错）。
   3. 掌握 4 类注释契约（`//`、`/* */`、`///`、`//!`）、结构化文档小节与工程标记规则（严禁裸 `TODO`/`FIXME`）。
 
 ---
@@ -139,3 +139,19 @@ fn main() => int {
 ---
 
 [← 上一课](23-diagnostics-and-capstone.md) | [目录](../README.md) | [附录 A：形式文法、关键字、优先级与 CLI 全表 →](appendix-a-grammar-and-cli.md)
+
+## 补充：工具成熟度、安装方式、命名迁移与下一步
+
+| 工具 | 成熟度 / 当前边界 |
+| --- | --- |
+| `zynxc` | 核心自举工具（三端 PE32+ / 静态 ELF64 / Mach-O） |
+| `zxtest` | 稳定用于仓库验收（含 `--fixed-point` 与 `///` doctest） |
+| `zxfmt` | 可用（无损 CST，`--check`/`--write`/`--verify`） |
+| `zxdoc` | 可用（`--check-markers .` 可直接接入 CI 门禁） |
+| `zxdb` | 早期可用（DWARF v4 检查/`addr2line`/基础 `run` 与 DAP） |
+| `zxprof` | 早期可用（`flamegraph` 输出 folded 文本，需外部工具渲染 SVG） |
+| `zxpkg` | 早期可用（无中心注册表与依赖求解；整包缓存仅哈希清单+入口+target） |
+
+- **安装与命名过渡**：7 个工具均随 Release 压缩包同目录发布（或自举构建至 `target/bootstrap-native/`）。新 L2 API 采用 `camelCase`（如 `isEmpty`），历史 L0/L1 原语（如 `read_file`、`is_empty`）保持兼容并存。
+- **CI 接入示例**：在 CI 中执行 `zxdoc --check-markers .` 与 `zxfmt --check <files>` 作为质量门禁。
+- **下一步**：前往 [Zynx 仓库](https://github.com/Zynx-Projects/Zynx) 查看更新日志/参与反馈，或在 [Zynx101 Issues](https://github.com/Zynx-Projects/Zynx101/issues) 报告教程问题。

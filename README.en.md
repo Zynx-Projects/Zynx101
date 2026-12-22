@@ -1,62 +1,74 @@
 # Zynx101
 
-[中文](README.md) | [English](README.en.md) | [SUMMARY](SUMMARY.md)
+[中文](README.md) | [English](README.en.md) | [SUMMARY](SUMMARY.md) | [Start at Chapter 1 →](en/01-first-program.md)
 
-**Zynx101** is a **fully standalone, self-contained** deep-dive tutorial for Zynx `0.2.3` (CC-BY-4.0). It requires no frontend build toolchain and no external main-repository links, taking you from your first binary to **memory byte layouts, monomorphization, RAII/LIFO cleanup, lock-free atomics, raw syscall networking, C ABI trampolines, and compiler optimization case studies**.
+> **Version Notice (2026-12-22)**: This tutorial tracks **Zynx `0.2.3`** (source mainline), while the latest public Release download is **`v0.2.2`**. Behaviors introduced in `0.2.3` (uniform Linux `mmap` OOM returning `null`, branch-merged `delete` checking, and escaping-`this` warning `W0202`) are explicitly tagged wherever they appear.
 
-## What Makes This Tutorial Different
+**Zynx101** is a systems programming tutorial for Zynx (CC-BY-4.0) with no dependencies beyond the `zynxc` compiler and its external `std/` directory. It walks from your first native binary to memory byte layouts, monomorphization, `defer`/RAII, atomics and threads, raw syscall networking, C ABI trampolines, and compiler optimization case studies.
 
-- **Not just “how to type it”, but “what happens underneath”**: every chapter pairs core principles, ASCII/Mermaid memory diagrams, step-by-step execution traces, compiler perspectives, and design comparisons (vs C / Rust / Kotlin).
-- **Complete coverage of Zynx `0.2.3`**: **6 parts, 24 chapters, and 4 self-contained reference appendices** covering all 43 keywords, fixed-width types, `@repr(C)`, generics, `try`, `!!`, default/named args, `this` extension functions, `Fn` closures, OOP/vtable, `Arena`, `Rc`/`Arc`, `Deque`/`RingBuf`/`BitSet`/`HashMap`, `Complex`/`Matrix`, `std/ffi`, `std/net`, `zxdoc` conventions, and the `matmul_1024` speedup investigation.
-- **Verified code examples**: includes `scripts/check_docs.{ps1,sh}` to compile every complete ```` ```zynx ```` block, verify 1:1 bilingual parity, and guard against broken links.
+- **Links**: [Zynx Compiler Repo](https://github.com/Zynx-Projects/Zynx) · [Releases](https://github.com/Zynx-Projects/Zynx/releases) · [Zynx101 Repo](https://github.com/Zynx-Projects/Zynx101) · [Report an Issue](https://github.com/Zynx-Projects/Zynx101/issues)
 
-## Complete Contents (English)
+## Installing Zynx (First Run)
 
-### Part I: Foundations & Value Model
-1. [Chapter 1: First Program and Execution Model](en/01-first-program.md)
-2. [Chapter 2: Values, Primitive Types, Literals and Expressions](en/02-values-types-and-expressions.md)
-3. [Chapter 3: Fixed-Width Numeric Types, Casts and Bitwise Ops](en/03-fixed-width-and-casts.md)
-4. [Chapter 4: Control Flow, Expression Blocks and `goto` Rules](en/04-control-flow-and-expressions.md)
+This tutorial repository does not bundle compiler binaries.
 
-### Part II: Type System & Abstraction
-5. [Chapter 5: Enums, Exhaustive `match` and Boxed `any`](en/05-enums-match-and-any.md)
-6. [Chapter 6: `Option<T>`, `Result<T, E>`, `try` and `!!`](en/06-option-result-and-try.md)
-7. [Chapter 7: Functions, Overloads, Variadics, Default/Named Args and Destructuring](en/07-functions-overloads-and-ergonomics.md)
-8. [Chapter 8: Generics and Compile-Time Monomorphization](en/08-generics-and-monomorphization.md)
-9. [Chapter 9: Structs, Raw Pointers, Alignment and `@repr(C)`](en/09-structs-pointers-and-layout.md)
-10. [Chapter 10: Slices, UTF-8 Strings and Ownership](en/10-slices-strings-and-utf8.md)
+1. Download the archive for your platform (plus `SHA256SUMS.txt`) from [Zynx Releases](https://github.com/Zynx-Projects/Zynx/releases):
+   - Windows x64: `zynx-<ver>-windows-x64.zip`
+   - Linux x64: `zynx-<ver>-linux-x64.tar.gz`
+   - macOS Apple Silicon (ARM64): `zynx-<ver>-macos-arm64.tar.gz`
+2. Verify SHA-256 (recommended):
+   - Windows: `Get-FileHash zynx-<ver>-windows-x64.zip -Algorithm SHA256`
+   - Linux / macOS: `sha256sum -c SHA256SUMS.txt` (or `shasum -a 256`)
+3. Extract keeping `std/` beside `zynxc` (and `zxtest`/`zxfmt`/`zxdoc`/`zxdb`/`zxprof`/`zxpkg`), then add the directory to `PATH`; if `std/` lives elsewhere, pass `--std-dir <dir>` or set `ZYNX_STD_DIR`.
+4. **Cold-checkout source bootstrap note**: `bootstrap/stage0/` binaries are gitignored and not committed. To bootstrap from source, download `stage0-zynxc-<target>` from Releases into `bootstrap/stage0/` (or pass `--stage0 <path>` / `ZYNX_STAGE0`).
+5. Verify:
 
-### Part III: Resources, OOP & Functional Patterns
-11. [Chapter 11: Closures, `this` Extension Functions and `std/scope`](en/11-closures-and-scope-helpers.md)
-12. [Chapter 12: `defer` and Deterministic RAII Cleanup](en/12-defer-and-raii-lifetime.md)
-13. [Chapter 13: Classes, Interfaces, Polymorphism and `new`/`delete`](en/13-classes-interfaces-and-oop.md)
+```text
+zynxc --version
+zynxc run hello.zx
+```
 
-### Part IV: Memory, Collections & Math
-14. [Chapter 14: Layered Memory Control, Alignment and `Arena`](en/14-memory-alloc-and-arena.md)
-15. [Chapter 15: Reference Counting with `Rc<T>` and `Arc<T>`](en/15-reference-counting-rc-arc.md)
-16. [Chapter 16: Generic Collections and JSON](en/16-collections-and-json.md)
-17. [Chapter 17: Math, Complex Numbers and `Matrix`](en/17-math-complex-and-matrix.md)
+## Version Matrix
 
-### Part V: Modules, OS, Concurrency & Networking
-18. [Chapter 18: Modules, `.zm` Manifests and `.zp` Packages](en/18-modules-manifests-and-packages.md)
-19. [Chapter 19: Files, Directories, Paths, Processes and Time](en/19-os-fs-dir-process-and-time.md)
-20. [Chapter 20: C ABI, Link Outputs and `std/ffi` Dynamic Loading](en/20-ffi-and-c-abi.md)
-21. [Chapter 21: Concurrency, Atomics, Threads and Cooperative Executor](en/21-concurrency-threads-and-async.md)
-22. [Chapter 22: Cross-Platform TCP/UDP Networking and HTTP Parsing](en/22-networking-with-std-net.md)
+| Tutorial Revision | Target Compiler | Public Release | Key Differences |
+| --- | --- | --- | --- |
+| `2026-12-22` (current) | `0.2.3` (mainline ahead) | `v0.2.2` | `0.2.3` adds `W0202`, branch-merged `delete` checking, and Linux `mmap` OOM returning `null`; `0.2.2` already includes `std/net`, `std/ffi`, `@error("EUXXX")`, unified `printf`, and `W0201` |
 
-### Part VI: Engineering & Toolchain
-23. [Chapter 23: Diagnostics, Debugging Methodology and Capstone CLI](en/23-diagnostics-and-capstone.md)
-24. [Chapter 24: Standalone Toolchain, Style Guide and `zxdoc`](en/24-toolchain-style-and-docs.md)
+## What This Tutorial Covers & Verification Scope
 
-### Appendices (Self-Contained)
-- [Appendix A: Grammar, Keywords, Precedence and CLI Reference](en/appendix-a-grammar-and-cli.md)
-- [Appendix B: Complete Error Codes and Stdlib Matrix](en/appendix-b-errors-and-stdlib-matrix.md)
-- [Appendix C: Less Common Syntax and C-Style Freedom](en/appendix-c-less-common-syntax.md)
-- [Appendix D: `0.2.3` Compiler Internals and Performance Case Study](en/appendix-d-internals-and-perf.md)
+- **Under-the-hood view & comparisons**: Most chapters include diagrams (ASCII/Mermaid), execution traces, troubleshooting tables, and C / Rust / Kotlin comparisons. Appendix A is a core grammar summary; the authoritative full grammar lives in the compiler repo's `docs/grammar.md`.
+- **Coverage**: **6 parts, 24 chapters, and 4 reference appendices** covering all 43 keywords, fixed-width types, `@repr(C)`, generics, `try`, `!!`, default/named args, `this` extension functions, `Fn` closures, `class`/`interface`/vtable, `Arena`, `Rc`/`Arc`, generic collections, `std/ffi`, `std/net`, toolchain maturity, and the `matmul_1024` speedup case study.
+- **Verification scope**: `scripts/check_docs.{ps1,sh}` checks 1:1 bilingual file parity, relative links, and compiles every **complete ```` ```zynx ```` block containing `fn main(`** (partial snippets, exercise prompts, and intentional error examples are excluded).
+
+## Value Semantics & Move-Only Types
+
+Zynx does **not** currently implement explicit copy constructors or a Rust-style borrow checker. Assignment, passing, and returning copy values byte-for-byte, so heap/handle-owning types follow these rules:
+
+| Type | Copy / Assign / Pass | Element / Env Drop | Safety Rule |
+| --- | --- | --- | --- |
+| `int` / `u8` / `i8`–`u64` / `f32` / `float` / `bool` / plain `struct` | Value copy | None | Freely copyable |
+| `struct` containing `*T` | **Shallow copy** (copies pointer value) | None | Keep pointee alive and avoid double `free` |
+| `str` (16B `{ptr, len}`) | Shallow slice-view copy | No auto-free | Distinguish borrowed (literals, `arg_get`, `str_trim`, `String.view()`) vs heap-owned (`read_file`/`try_read_file`/`str + str`/`json_get_str`); Windows `env_get` allocates & leaks on each call |
+| `[]T` (24B `{ptr, len, cap}`) | Shallow slice-header copy | No auto-free | `!!` checks `ptr != null` only |
+| `Fn(...) => R` (16B closure fat pointer) | Shallow copy of `{code_ptr, env_ptr}` | Current codegen does **not** decrement/free `env_ptr` yet (`rc=1`, `drop_fn=0`) | Immutable captures copy bytes; mutable captures box into a shared heap cell; escaping `this` warns `W0202` |
+| Classes with `~Class()` (`String`, `StringBuilder`, `Vec<T>`, `Deque<T>`, `RingBuf<T>`, `HashMap<K, V>`, `Matrix`, `Arena`, `TcpStream`, `TcpListener`, `UdpSocket`, `Lock`) | **Treat as Move-Only** (compiler does not yet reject value copies—copying causes double-free!) | Frees main buffer/handle only; **`Vec`/`Deque`/`RingBuf`/`HashMap`/`Arena` do NOT invoke element `~T()`** | Pass/share by `*T` pointer; do not copy by value |
+| `Rc<T>` / `Arc<T>` | **Clone via `Rc<T>(r.share())` / `Arc<T>(a.share())` only** | Frees `T` bytes only; **does NOT run nested destructors inside `T`** | Plain `Rc<T> b = a;` causes double decrement; do not store owning RAII fields directly inside `T` |
+
+## Learning Path (Start at Chapter 1)
+
+| Part | Chapters | Audience | Est. Time | Topics |
+| --- | --- | --- | --- | --- |
+| **Part I: Foundations & Value Model** | [01](en/01-first-program.md)–[04](en/04-control-flow-and-expressions.md) | Beginners / coming from C, Rust, Go | 2–3 hrs | Install & `main`, primitive/fixed-width types, precedence traps, control flow & `goto` |
+| **Part II: Type System & Abstraction** | [05](en/05-enums-match-and-any.md)–[10](en/10-slices-strings-and-utf8.md) | After Part I | 4–5 hrs | `enum`/`match`/`any`, `Option`/`Result`/`try`/`!!`, overloads & named args, generics, `@repr(C)`, slices & UTF-8 |
+| **Part III: Resources, OOP & Functional** | [11](en/11-closures-and-scope-helpers.md)–[13](en/13-classes-interfaces-and-oop.md) | Managing lifetimes | 2–3 hrs | Closure captures & `W0202`, `defer`/RAII, `class`/interfaces/`virtual`/branch `delete` checks |
+| **Part IV: Memory, Collections & Math** | [14](en/14-memory-alloc-and-arena.md)–[17](en/17-math-complex-and-matrix.md) | Systems & numeric devs | 3–4 hrs | L0–L2 memory & `Arena`, `Rc`/`Arc`, generic collections & JSON, `Complex`/`Matrix` |
+| **Part V: Modules, OS, Concurrency & Net** | [18](en/18-modules-manifests-and-packages.md)–[22](en/22-networking-with-std-net.md) | Apps & services | 4–5 hrs | `.zm`/`std_hash`, files/process/time, `std/ffi`, threads/atomics/data races, TCP streams & UDP |
+| **Part VI: Engineering & Toolchain** | [23](en/23-diagnostics-and-capstone.md)–[24](en/24-toolchain-style-and-docs.md) | End-to-end engineering | 2–3 hrs | Error codes, `@error`, CLI word-count capstone, 7-tool maturity & `zxdoc` |
+| **Appendices (Reference)** | [A](en/appendix-a-grammar-and-cli.md)–[D](en/appendix-d-internals-and-perf.md) | Quick lookup | On demand | Core grammar/CLI, error/stdlib matrix, less common syntax/C-style freedom, internals & benchmarks |
 
 ## Verifying Examples Locally
 
-Requires a local `zynxc` (`0.2.3`) binary and matching `std/` directory:
+Requires a local `zynxc` binary and matching `std/` directory:
 
 ```powershell
 # Windows

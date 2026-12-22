@@ -1,74 +1,76 @@
 # Zynx101
 
-[中文](README.md) | [English](README.en.md) | [总目录 / SUMMARY](SUMMARY.md)
+[中文](README.md) | [English](README.en.md) | [总目录 / SUMMARY](SUMMARY.md) | [从第 1 课开始 →](zh-CN/01-first-program.md)
 
-**Zynx101** 是一套**完全独立、自包含**的 Zynx `0.2.3` 系统编程深度教程（CC-BY-4.0）。本教程不依赖外部前端构建工具，不依赖外部主仓库文档跳转，从零基础一路深入到**内存字节布局、单态化机制、RAII/LIFO 析构、无锁原子、原生 syscall 网络、C ABI 跳板与编译器性能优化实战**。
+> **版本提示（2026-12-22）**：本教程先行覆盖 **Zynx `0.2.3`**（源码主线），而公开 Release 下载包当前为 **`v0.2.2`**。涉及 `0.2.3` 新增/修复的行为（Linux `mmap` OOM 统一返回 `null`、`delete` 跨分支 `may-be-freed` 合并、逃逸 `this` 警告 `W0202`）均已在对应章节标注版本门槛。
 
-## 这套教程有什么不同
+**Zynx101** 是一套除编译器 `zynxc` 与外置 `std/` 外无其他依赖的 Zynx 系统编程教程（CC-BY-4.0），从第一个可执行文件逐步讲到内存布局、单态化、`defer`/RAII、原子与线程、原生 syscall 网络、C ABI 跳板与性能优化案例。
 
-- **不止教你“怎么写”，更讲透“底层发生什么”**：每课配齐核心原理、ASCII/Mermaid 内存布局图、逐步执行追踪、编译器视角与设计取舍（对比 C / Rust / Kotlin）。
-- **覆盖 Zynx `0.2.3` 全部语言与标准库特性**：共 **6 卷 24 章 + 4 篇自包含参考附录**，涵盖 43 个关键字、定宽类型、`@repr(C)`、泛型、`try`、`!!`、命名/默认参数、`this` 扩展函数、闭包 `Fn`、OOP/vtable、`Arena`、`Rc`/`Arc`、`Deque`/`RingBuf`/`BitSet`/`HashMap`、`Complex`/`Matrix`、`std/ffi`、`std/net`、`zxdoc` 注释规范以及 `matmul_1024` 性能优化拆解。
-- **全量可编译校验**：自带 `scripts/check_docs.{ps1,sh}`，提取并编译全部完整 ```` ```zynx ```` 代码块，同时校验双语文件 1:1 对齐与零死链。
+- **仓库与反馈**：[Zynx 编译器仓库](https://github.com/Zynx-Projects/Zynx) · [Release 下载](https://github.com/Zynx-Projects/Zynx/releases) · [Zynx101 教程仓库](https://github.com/Zynx-Projects/Zynx101) · [反馈问题](https://github.com/Zynx-Projects/Zynx101/issues)
 
-## 学习路径
+<a id="install"></a>
+## 获取 Zynx（安装与首次运行）
 
-| 卷 | 章节 | 你将彻底掌握 |
-| --- | --- | --- |
-| **Part I：起步与值模型** | [01](zh-CN/01-first-program.md)–[04](zh-CN/04-control-flow-and-expressions.md) | 零工具链构建、`main` 签名、原始/定宽类型、补码与位运算、表达式控制流与 `goto` 边界 |
-| **Part II：类型系统与抽象** | [05](zh-CN/05-enums-match-and-any.md)–[10](zh-CN/10-slices-strings-and-utf8.md) | `enum`/`match`/`any`、`Option`/`Result`/`try`/`!!`、重载/默认与命名参数/变参/解构、泛型单态化、结构体与 `@repr(C)`、切片与 UTF-8 所有权 |
-| **Part III：资源、OOP 与函数式** | [11](zh-CN/11-closures-and-scope-helpers.md)–[13](zh-CN/13-classes-interfaces-and-oop.md) | `fn` vs `Fn` 闭包、`this` 扩展函数、`std/scope`、`defer`+RAII 交织顺序、`class`/`interface`/vtable 与 `E0244`/`E0245` |
-| **Part IV：内存、容器与数值** | [14](zh-CN/14-memory-alloc-and-arena.md)–[17](zh-CN/17-math-complex-and-matrix.md) | L0/L1/L2 内存分层、对齐分配与 `Arena`、`Rc<T>`/`Arc<T>`、`Vec`/`Deque`/`RingBuf`/`BitSet`/`HashMap`/`std/json`、`Complex` 与 `Matrix` |
-| **Part V：模块、系统、并发与网络** | [18](zh-CN/18-modules-manifests-and-packages.md)–[22](zh-CN/22-networking-with-std-net.md) | `.zm` 清单与 `std_hash`、`fs`/`io`/`dir`/`path`/`os`/`process`/`time`、`std/ffi` 与 C ABI、`thread`/`sync`/`async`、三端 `std/net` |
-| **Part VI：工程实战与工具链** | [23](zh-CN/23-diagnostics-and-capstone.md)–[24](zh-CN/24-toolchain-style-and-docs.md) | 三段制错误码、`@error`/`panicCode`、完整 CLI 综合项目、7 工具工作流、风格红线与 `zxdoc` 规范 |
-| **参考附录（完全自包含）** | [A](zh-CN/appendix-a-grammar-and-cli.md)–[D](zh-CN/appendix-d-internals-and-perf.md) | 完整文法/关键字/优先级/CLI、完整错误码与标准库矩阵、冷门语法与 C 式自由、内部架构与 `matmul_1024` 提速实战 |
+本教程依赖对应平台的 `zynxc` 编译器和 `std/` 目录（教程仓库本身不包含二进制）。
 
-## 完整目录（中文）
+1. 前往 [Zynx Releases](https://github.com/Zynx-Projects/Zynx/releases) 下载对应平台压缩包（及 `SHA256SUMS.txt`）：
+   - Windows x64：`zynx-<ver>-windows-x64.zip`
+   - Linux x64：`zynx-<ver>-linux-x64.tar.gz`
+   - macOS Apple Silicon（ARM64）：`zynx-<ver>-macos-arm64.tar.gz`
+2. 校验 SHA-256（可选但推荐）：
+   - Windows：`Get-FileHash zynx-<ver>-windows-x64.zip -Algorithm SHA256`
+   - Linux / macOS：`sha256sum -c SHA256SUMS.txt`（或 `shasum -a 256`）
+3. 解压后保留 `std/` 目录与 `zynxc`（及 `zxtest`/`zxfmt`/`zxdoc`/`zxdb`/`zxprof`/`zxpkg`）同级，并把解压目录加入 `PATH`；若把 `std/` 放到别处，运行时显式传 `--std-dir <dir>` 或设 `ZYNX_STD_DIR`。
+4. **冷检出源码自举提示**：`bootstrap/stage0/` 下的种子二进制被 `.gitignore` 忽略、不随源码提交；若要从源码自举，需先从 Release 下载 `stage0-zynxc-<target>` 放入 `bootstrap/stage0/`（或传 `--stage0 <path>` / `ZYNX_STAGE0`）。
+5. 验证安装：
 
-### Part I：起步与值模型
-1. [第 1 课：第一个程序与运行机制](zh-CN/01-first-program.md)
-2. [第 2 课：值、原始类型、字面量与表达式](zh-CN/02-values-types-and-expressions.md)
-3. [第 3 课：定宽数值类型、显式转换与位运算](zh-CN/03-fixed-width-and-casts.md)
-4. [第 4 课：控制流、表达式块与 `goto` 边界](zh-CN/04-control-flow-and-expressions.md)
+```text
+zynxc --version
+zynxc run hello.zx
+```
 
-### Part II：类型系统与抽象
-5. [第 5 课：枚举、穷尽 `match` 与 `any` 动态箱](zh-CN/05-enums-match-and-any.md)
-6. [第 6 课：`Option<T>`、`Result<T, E>`、`try` 与 `!!`](zh-CN/06-option-result-and-try.md)
-7. [第 7 课：函数、重载、变参、默认/命名参数与解构](zh-CN/07-functions-overloads-and-ergonomics.md)
-8. [第 8 课：泛型与编译期单态化](zh-CN/08-generics-and-monomorphization.md)
-9. [第 9 课：结构体、裸指针、对齐与 `@repr(C)`](zh-CN/09-structs-pointers-and-layout.md)
-10. [第 10 课：切片、UTF-8 字符串与拥有语义](zh-CN/10-slices-strings-and-utf8.md)
+## 版本对照表
 
-### Part III：资源、OOP 与函数式
-11. [第 11 课：闭包、`this` 扩展函数与 `std/scope`](zh-CN/11-closures-and-scope-helpers.md)
-12. [第 12 课：`defer` 与 RAII 确定性清理](zh-CN/12-defer-and-raii-lifetime.md)
-13. [第 13 课：类、接口、多态与 `new`/`delete`](zh-CN/13-classes-interfaces-and-oop.md)
+| 教程修订 | 目标编译器 | 公开 Release | 关键差异 |
+| --- | --- | --- | --- |
+| `2026-12-22`（当前） | `0.2.3`（主线先行） | `v0.2.2` | `0.2.3` 新增 `W0202`、跨分支 `delete` 合并、Linux `mmap` OOM 返回 `null`；`0.2.2` 已含 `std/net`、`std/ffi`、`@error("EUXXX")`、`printf` 统一格式与 `W0201` |
 
-### Part IV：内存、容器与数值
-14. [第 14 课：分层内存控制、对齐分配与 `Arena`](zh-CN/14-memory-alloc-and-arena.md)
-15. [第 15 课：引用计数 `Rc<T>` 与 `Arc<T>`](zh-CN/15-reference-counting-rc-arc.md)
-16. [第 16 课：泛型容器与 JSON 处理](zh-CN/16-collections-and-json.md)
-17. [第 17 课：数学库、复数与 `Matrix`](zh-CN/17-math-complex-and-matrix.md)
+## 本教程特色与校验范围
 
-### Part V：模块、系统、并发与网络
-18. [第 18 课：模块、`.zm` 清单与 `.zp` 包](zh-CN/18-modules-manifests-and-packages.md)
-19. [第 19 课：文件系统、目录、路径、进程与时间](zh-CN/19-os-fs-dir-process-and-time.md)
-20. [第 20 课：C ABI、链接输出与 `std/ffi` 动态加载](zh-CN/20-ffi-and-c-abi.md)
-21. [第 21 课：并发、原子原语、线程与协作式执行器](zh-CN/21-concurrency-threads-and-async.md)
-22. [第 22 课：三端 TCP/UDP 网络编程与 HTTP 解析](zh-CN/22-networking-with-std-net.md)
+- **底层视角与对照**：多数章节配备核心原理图（ASCII/Mermaid）、执行追踪、常见报错与 C / Rust / Kotlin 对比（附录 A 另列核心文法速览，完整权威文法以编译器仓库 `docs/grammar.md` 为准）。
+- **核心覆盖范围**：**6 卷 24 章 + 4 篇参考附录**，覆盖 43 个关键字、定宽类型、`@repr(C)`、泛型、`try`、`!!`、命名/默认参数、`this` 扩展函数、`Fn` 闭包、`class`/`interface`/vtable、`Arena`、`Rc`/`Arc`、泛型容器、`std/ffi`、`std/net`、工具链与 `matmul_1024` 调优拆解。
+- **示例编译校验边界**：自带 `scripts/check_docs.{ps1,sh}`，校验中英文件 1:1 对齐、相对链接，并提取编译全部**含 `fn main(` 的完整 ```` ```zynx ```` 代码块**（不含局部代码片段、练习答案或故意报错示例）。
 
-### Part VI：工程实战与工具链
-23. [第 23 课：错误码体系、排查方法论与综合 CLI 项目](zh-CN/23-diagnostics-and-capstone.md)
-24. [第 24 课：独立工具链、代码风格与 `zxdoc` 注释规范](zh-CN/24-toolchain-style-and-docs.md)
+<a id="value-semantics"></a>
+## 值语义与 Move-Only 类型总表
 
-### 附录（自包含速查）
-- [附录 A：形式文法、关键字、优先级与 CLI 全表](zh-CN/appendix-a-grammar-and-cli.md)
-- [附录 B：错误码总表与标准库能力矩阵](zh-CN/appendix-b-errors-and-stdlib-matrix.md)
-- [附录 C：不常用语法与 C 式编程自由边界](zh-CN/appendix-c-less-common-syntax.md)
-- [附录 D：`0.2.3` 编译器内部机制与性能优化实战](zh-CN/appendix-d-internals-and-perf.md)
+Zynx 当前**未实现显式拷贝构造函数**，也没有 Rust 式借用检查器。赋值/传参/返回/存容器均按字节值拷贝，因此管理堆资源或句柄的类型须遵守以下契约：
+
+| 类型 | 拷贝/赋值/传参行为 | 元素/环境析构 | 安全规则 |
+| --- | --- | --- | --- |
+| `int` / `u8` / `i8`–`u64` / `f32` / `float` / `bool` / 纯值 `struct` | 按值深拷贝 | 无析构 | 可自由复制 |
+| 含裸指针 `*T` 的 `struct` | **浅拷贝**（复制指针值） | 无析构 | 自行保证指向内存有效且不重复 `free` |
+| `str`（16B `{ptr, len}`） | 浅拷贝切片视图 | 无自动释放 | 须区分借用（字面量、`arg_get`、`str_trim`、`String.view()`）与堆拥有（`read_file`/`try_read_file`/`str + str`/`json_get_str` 等）；Windows 下 `env_get` 每次调用内部会分配并泄漏 |
+| `[]T`（24B `{ptr, len, cap}`） | 浅拷贝切片头 | 无自动释放 | `!!` 仅检查 `ptr != null` |
+| `Fn(...) => R`（16B 闭包胖指针） | 浅拷贝 `{code_ptr, env_ptr}` | 当前代码生成**不自动递减/释放 `env_ptr`**（`rc=1`, `drop_fn=0`） | 不可变捕获按字节拷贝，可变捕获装箱共享 heap cell；捕获 `this` 逃逸报 `W0202` |
+| 带 `~Class()` 的类（`String` / `StringBuilder` / `Vec<T>` / `Deque<T>` / `RingBuf<T>` / `HashMap<K, V>` / `Matrix` / `Arena` / `TcpStream` / `TcpListener` / `UdpSocket` / `Lock`） | **视为 Move-Only**（编译器暂未禁止按值拷贝，误拷贝会导致双重释放！） | 仅释放自身主缓冲/句柄；**`Vec`/`Deque`/`RingBuf`/`HashMap`/`Arena` 不逐个调用元素 `~T()`** | 通过 `*T` 指针传参/借用，勿随意按值复制或存入容器后依赖自动析构 |
+| `Rc<T>` / `Arc<T>` | **必须用 `Rc<T>(r.share())` / `Arc<T>(a.share())` 显式共享** | 仅释放 `T` 本身字节，**不递归调用 `T` 的嵌套析构函数** | 直接 `Rc<T> b = a;` 会造成双重递减；`T` 内勿嵌套拥有堆缓冲的 RAII 类 |
+
+## 学习路径（建议从第 1 课开始）
+
+| 卷 | 章节 | 适合人群 | 预计时长 | 核心内容 |
+| --- | --- | --- | --- | --- |
+| **Part I：起步与值模型** | [01](zh-CN/01-first-program.md)–[04](zh-CN/04-control-flow-and-expressions.md) | 编程入门 / 转自 C、Rust、Go | 2–3 小时 | 安装与 `main`、原始/定宽类型、优先级陷阱、表达式控制流与 `goto` |
+| **Part II：类型系统与抽象** | [05](zh-CN/05-enums-match-and-any.md)–[10](zh-CN/10-slices-strings-and-utf8.md) | 已掌握 Part I | 4–5 小时 | `enum`/`match`/`any`、`Option`/`Result`/`try`/`!!`、重载与命名参数、泛型、`@repr(C)`、切片与 UTF-8 |
+| **Part III：资源、OOP 与函数式** | [11](zh-CN/11-closures-and-scope-helpers.md)–[13](zh-CN/13-classes-interfaces-and-oop.md) | 需管理生命周期 | 2–3 小时 | 闭包捕获语义与 `W0202`、`defer`/RAII、`class`/接口/`virtual`/`delete` 分支检查 |
+| **Part IV：内存、容器与数值** | [14](zh-CN/14-memory-alloc-and-arena.md)–[17](zh-CN/17-math-complex-and-matrix.md) | 系统与数值开发 | 3–4 小时 | L0–L2 内存与 `Arena`、`Rc`/`Arc`、泛型容器与 JSON、`Complex`/`Matrix` |
+| **Part V：模块、系统、并发与网络** | [18](zh-CN/18-modules-manifests-and-packages.md)–[22](zh-CN/22-networking-with-std-net.md) | 应用与服务端 | 4–5 小时 | `.zm`/`std_hash`、文件/进程/时间、`std/ffi`、线程/原子/数据竞争、TCP 字节流与 UDP |
+| **Part VI：工程实战与工具链** | [23](zh-CN/23-diagnostics-and-capstone.md)–[24](zh-CN/24-toolchain-style-and-docs.md) | 综合实战 | 2–3 小时 | 错误码、`@error`、CLI 词频统计实战、7 工具成熟度与 `zxdoc` 规范 |
+| **附录（速查参考）** | [A](zh-CN/appendix-a-grammar-and-cli.md)–[D](zh-CN/appendix-d-internals-and-perf.md) | 随时查阅 | 按需 | 核心文法/CLI、错误码/标准库矩阵、冷门语法/C 式自由、内部架构与基准方法 |
 
 ## 本地校验教程示例
 
-需要本机已准备好 `zynxc`（`0.2.3`）与对应 `std/` 目录：
+需要本机已准备好 `zynxc` 与对应 `std/` 目录：
 
 ```powershell
 # Windows

@@ -117,3 +117,18 @@ Keep the self-contained appendices handy:
 ---
 
 [← Previous](23-diagnostics-and-capstone.md) | [Home](../README.en.md) | [Appendix A: Grammar, Keywords, Precedence and CLI Reference →](appendix-a-grammar-and-cli.md)
+
+## Supplement: Toolchain Maturity, Install, Naming & Next Steps
+
+| Tool | Maturity / Current Limits |
+| --- | --- |
+| `zynxc` | Core self-hosted compiler (PE32+ / static ELF64 / Mach-O) |
+| `zxtest` | Stable repo runner (`--fixed-point`, `///` doctests) |
+| `zxfmt` | Usable (lossless CST formatter; `--check` works in CI) |
+| `zxdoc` | Usable (`--check-markers .` works as a CI gate) |
+| `zxdb` | Early usable (DWARF v4 inspect, `addr2line`, basic `run`/DAP) |
+| `zxprof` | Early usable (`flamegraph` outputs folded text, not SVG) |
+| `zxpkg` | Early usable (no registry/solver; whole-build hash of manifest+entry+target) |
+
+- **Install & naming**: All 7 tools (`zynxc` + 6 standalone tools) ship inside the Release archive. Opt-in gates (`--strict`, `zxfmt --check`) fail on purpose; default mode keeps C-style freedom. New L2 APIs use `camelCase` alongside legacy `snake_case` L0/L1 APIs.
+- **Next steps**: Track updates at [Zynx](https://github.com/Zynx-Projects/Zynx) or report tutorial fixes at [Zynx101 Issues](https://github.com/Zynx-Projects/Zynx101/issues).

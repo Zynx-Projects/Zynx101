@@ -11,10 +11,12 @@ use_directory_urls: true
 
 theme:
   name: material
+  custom_dir: overrides
   language: zh
   features:
     - navigation.tabs
     - navigation.sections
+    - navigation.path
     - navigation.top
     - navigation.tracking
     - navigation.footer
@@ -64,6 +66,22 @@ markdown_extensions:
           format: !!python/name:pymdownx.superfences.fence_code_format
   - pymdownx.tabbed:
       alternate_style: true
+
+extra:
+  alternate:
+    - name: 中文
+      link: /
+      lang: zh
+    - name: English
+      link: /README.en/
+      lang: en
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/Zynx-Projects/Zynx
+      name: Zynx Compiler Repository
+    - icon: fontawesome/solid/book
+      link: https://github.com/Zynx-Projects/Zynx101
+      name: Zynx101 Tutorial Repository
 
 nav:
   - 首页: README.md

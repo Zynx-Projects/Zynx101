@@ -37,7 +37,7 @@ files += [os.path.join(root, "zh-CN", f) for f in zh]
 files += [os.path.join(root, "en", f) for f in en]
 
 link_re = re.compile(r'\[[^\]]*\]\(([^)]+)\)')
-forbid_re = re.compile(r'(creationwong/Zynx(\.git)?/|/Zynx/|\.\./Zynx)')
+forbid_re = re.compile(r'(creationwong/Zynx(\.git)?/|\.\./Zynx|(?<!github\.com/Zynx-Projects)/Zynx/)')
 errors = 0
 for path in files:
     d = os.path.dirname(path)

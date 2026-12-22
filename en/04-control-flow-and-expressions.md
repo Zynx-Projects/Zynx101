@@ -4,7 +4,7 @@
 
 ## 1. Learning Objectives and Prerequisites
 
-- **Prerequisites**: [Chapter 2](02-values-types-and-expressions.md).
+- **Prerequisites**: [Chapter 2](02-values-types-and-expressions.md), [Chapter 3](03-fixed-width-and-casts.md).
 - **Goals**:
   1. Write expression-oriented `if`/`else` and `{ ... tail }` blocks without unnecessary temporaries.
   2. Master all four loops: `loop`, `while`, C-style `for`, and range `for`.
@@ -145,7 +145,7 @@ fn main() => int {
   - Jumping into a nested block/loop or to an undefined label triggers **`E0214`**.
   - Crossing a `defer` registration point triggers **`E0218`**.
   - Jumping **out** of a block containing `defer` runs the exited block's `defer`s in LIFO order.
-- **Loop performance (`0.2.3` x86-64)**: Call-free, branch-free innermost scalar `while` loops (when not compiling with `-g`) automatically trigger mini-LSRA register promotion, dropping an empty counter loop from `29 ns/it` to `0.12 ns/it`.
+- **Loop performance (`0.2.3` x86-64)**: Call-free, branch-free innermost scalar `while` loops (when not compiling with `-g`) automatically trigger mini-LSRA register promotion, cutting an `N=512` x64 empty counter loop from `3,900 ms` to `16 ms` (~`29 ns/it` to `0.12 ns/it`, x64-only without `-g`; see [Appendix D](appendix-d-internals-and-perf.md) for measurement conditions).
 - **Range `for` `continue`**: Jumps cleanly to the step clause or iterator increment.
 
 ---
@@ -198,3 +198,9 @@ error[E0218]: goto crosses defer registration
 ---
 
 [← Previous](03-fixed-width-and-casts.md) | [Home](../README.en.md) | [Next: Enums, Exhaustive match and Boxed any →](05-enums-match-and-any.md)
+
+## Additional Boundaries
+
+- **`loop`/`while` are statements** (not expressions); `break;` does **not** carry a value.
+- **Range-`for` element semantics**: `for x : slice` copies each element by value; use `for *T p : slice` or indexing `slice[i]` to mutate elements in place.
+- **`E0214` covers two cases**: `break`/`continue` outside loops and invalid `goto` targets (undefined or jumping into a nested block).

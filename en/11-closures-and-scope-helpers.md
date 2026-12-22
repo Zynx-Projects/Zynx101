@@ -157,3 +157,11 @@ error[E0217]: capturing closure cannot convert to bare function pointer
 ---
 
 [← Previous](10-slices-strings-and-utf8.md) | [Home](../README.en.md) | [Next: defer and Deterministic RAII Cleanup →](12-defer-and-raii-lifetime.md)
+
+## Supplement: Capture Semantics & `env_ptr` Lifetime
+
+- **Immutable vs mutable captures**: Immutable `val` captures copy bytes into the closure env; mutable captures (`is_boxed == 1`) are boxed into a **shared heap cell** so outer and closure writes are mutually visible.
+- **`env_ptr` release caveat**: Although the env header stores `{ rc=1, drop_fn=0 }`, **current codegen does not yet emit automatic `rc` increment/decrement or freeing**. Avoid creating capturing closures inside unbounded hot loops.
+- **Why only `this` triggers `W0202`**: Captured locals live inside heap env/cells, whereas `this` is a raw borrowed pointer to a potentially stack-allocated receiver.
+- **`std/thread::spawn_thread`**: Confirmed in `std/thread.zx` to take a bare `fn(*u8) => void` (pack state into `*Ctx`).
+- **Comparison**: Rust has `Fn`/`FnMut`/`FnOnce` with `move`/borrow; Kotlin captures by reference; Zynx copies `val` bytes and boxes mutable locals.

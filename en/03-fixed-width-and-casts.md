@@ -118,7 +118,7 @@ error[E0202]: bitwise operator requires integer operands
 | --- | --- | --- | --- |
 | **Zynx** | Explicit `as` | `i8`–`u64` / `f32` / `f64` | `==` tighter than `&` |
 | **C** | Allowed (promotions) | `int32_t` (`<stdint.h>`) | `==` tighter than `&` |
-| **Rust** | Forbidden (`as` / `TryFrom`) | `i8`–`u128` / `f32` / `f64` | `==` tighter than `&` |
+| **Rust** | Forbidden (`as` / `TryFrom`) | `i8`–`u128` / `f32` / `f64` | **`&` tighter than `==` (opposite of Zynx/C!)** |
 
 ---
 
@@ -158,3 +158,9 @@ error[E0202]: bitwise operator requires integer operands
 ---
 
 [← Previous](02-values-types-and-expressions.md) | [Home](../README.en.md) | [Next: Control Flow, Expression Blocks and goto Rules →](04-control-flow-and-expressions.md)
+
+## Precision, `u64` Range, and `E0202` Notes
+
+- **`f32` intermediate precision**: `f32` values are stored as 4 bytes in memory, widened to `f64` (`cvtss2sd` / `fcvt`) for arithmetic, and narrowed back to `f32` on store.
+- **Large `u64` values**: Decimal integer literals top out at `i64::MAX`. Construct larger `u64` bit patterns using `0x...` hex or arithmetic/shifts; `u64 as int` reinterprets the 64-bit pattern in two's complement.
+- **Literal range checking vs variable conversion**: Literals are range-checked against the target fixed-width type (`E0202` on overflow), whereas typed variables require explicit `as`. Note `E0202` is a broad multi-purpose semantic error code; read the message text. See Chapter 2 for shift-range rules.

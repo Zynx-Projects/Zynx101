@@ -52,6 +52,10 @@
 | 优先级 | 类别 | 运算符 / 形式 | 结合性 |
 | ---: | --- | --- | --- |
 | 13 | 后缀 | `expr(...)` `expr[i]` `expr.field` `expr++` `expr--` `expr!!` `T::member` | 左 |
+
+> 符号集补充：后缀非空/解包运算符写作 `!!`（两个 `!` 令牌）；整数十进制字面量上限为 `i64::MAX`（更高位 `u64` 请用 `0x...` 或位运算构造，`INT_MIN` 写作 `-9223372036854775807 - 1`）；字符串 `\xNN` 表示 **Unicode 标量 U+00NN 的 UTF-8 编码**（非 C 原始字节）。
+> 优先级陷阱示例：`a as int + b` 等价于 `(a as int) + b`；`1 << 2 + 1` 等价于 `1 << (2 + 1)`；`try x as T` 建议加括号写作 `(try x) as T`。
+> **说明**：下方 EBNF 为**核心文法速览**（完整权威文法含 `Block`、`Stmt`、`Expr`、`MatchArm`、`Lambda`、`DeferStmt` 见编译器仓库 `docs/grammar.md`）。
 | 12 | 前缀 / 构造 / 传播 | `-x` `!x` `~x` `*x` `&x` `++x` `--x` `try expr` `sizeof(Type)` `new T(...)` | 右 |
 | 11 | 转换 / 类型检查 | `expr as Type` `expr is Type` | 左 |
 | 10 | 乘除取余 | `*` `/` `%` | 左 |
@@ -123,7 +127,8 @@ zynxc build [--std-dir <dir>] [--target windows-x64|linux-x64|macos-arm64]
             [-g|--debug] [--timings] [--profile <trace>] [--strict] [--unchecked]
             [--emit=obj|--lib=static|--lib=dynamic|--lib=zp]
             [--emit-header <path.h>] [-L <dir>] [-l <lib>] <file.zx|file.zm> [-o <out>]
-zynxc run   [--std-dir <dir>] [--target windows-x64|linux-x64|macos-arm64]
+zynxc run   [--std-dir <dir>] [--target <host-only>]  # 传入非本机目标会报错并以退出码 2 退出；当前不转发程序参数
+# 附注：`--skip-stage0-hash`、`--stage0` 属于自举脚本 scripts/bootstrap_selfhosted.* 参数，非 zynxc 用户 CLI。
             [-g|--debug] [--timings] [-L <dir>] [-l <lib>] <file.zx|file.zm>
 zynxc --help | --version
 ```
@@ -132,7 +137,9 @@ zynxc --help | --version
 - `zynxc run` 仅运行本机目标，不支持 `--strict` / `--unchecked`，也不转发用户 `argv`。
 - 退出码：`0` 成功 / `1` 诊断错误 / `2` 用法或目标错误 / `3` 读写失败 / `101` 运行时安全陷阱。
 
-### 配套工具
+### 配套工具（含编译器共 7 个）
+
+- `zxtest --zynxc <bin> --std-dir <dir> --root <dir> [--fixed-point]`
 ```text
 zxfmt <file.zx> | zxfmt --write <file.zx> | zxfmt --check <file.zx>
 zxdoc <file|dir> -o <out_dir> [--format md|txt|html] [--all]

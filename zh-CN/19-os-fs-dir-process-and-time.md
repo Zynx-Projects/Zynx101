@@ -23,7 +23,10 @@
 | `std/os` | `arg_count` / `arg_get` / `env_get` / `os_id` / `arch_id` | `arg_or` / `env_or` / `panic` / `panicCode` |
 | `std/time` | `clock_monotonic_ns()` | 单调纳秒差 `t2 - t1` |
 
-> 记住一个跨平台铁律：**`arg_get` 与 `env_get` 返回的是借用字符串（进程生命周期），绝不能传给 `str_free`；而 `try_read_file`、`read_dir`、`run_capture` 返回的是拥有型堆资源！**
+> 记住跨平台所有权规则：
+> - **`arg_get` 与 `env_get` 绝不能传给 `str_free`！**（已知缺陷：POSIX 返回环境块借用指针；**Windows 下 `env_get` 每次调用内部会分配 UTF-8 缓冲且无法释放，循环轮询会泄漏**。）
+> - **`path_join(a, b)`**：仅当 `a`、`b` **均非空**时返回新堆缓冲（需 `str_free`）；任一为空时直接返回另一原串，切勿误释放字面量！
+> - `try_read_file`、`read_dir`、`run_capture` 返回拥有型堆资源（用完需释放）。
 
 ---
 
@@ -120,7 +123,11 @@ fn main() => int {
 - **`std/dir` 的符号链接行为**：`is_dir` 和 `is_file` **不会**跟随符号链接（防止递归删除误穿系统目录）；`read_dir` 返回的 `DirEntries` 必须调用 `dir_entries_free(&entries)` 逐项释放！
 - **`run_capture_clean`**：将子进程环境的 `PATH` 置空，专门用于构建/自举脚本等需要防止隐式查找外部工具链的场景。
 - **`panicCode`**：`std/os::panicCode("EU0A3", "bad config")` 会向 `stderr` 打印标准格式的 `error[EU0A3]: bad config` 并以 `1` 立即退出（不执行 `defer` / 析构）。
-- **注意 `path_join` 所有权**：当 `a`、`b` 都非空时，`path_join` 会 `alloc` 新缓冲返回；若其中一个为空则直接返回另一个原串（字面量切勿 `str_free`）。上例中 `baseTmp` 与 `"zynx101_ch19_demo"` 均非空，因此 `defer str_free` 安全。
+- **`try_read_file` / `env_or` / `remove_dir_all` / `runProcessInto` 细节**：
+  - `try_read_file` 依靠 `file_size` 区分空文件与失败，零长度文件的权限错误仍可能被误判为成功。
+  - `env_or(name, fallback)` 无法区分“未设置”和“设为空串”。
+  - `remove_dir_all` 已核实实现（`std/dir.zx`）：**不跟随符号链接**（仅删除链接本身）。
+  - `runProcessInto` / `run_cmd`：Windows 调 `CreateProcessA`，Linux 无空格直调 `execve`/含空格走 `/bin/sh -c`，macOS 固定 `/bin/sh -c`——勿直接拼接不可信用户输入以防命令注入。
 
 ---
 
@@ -169,3 +176,5 @@ fn main() => int {
 ---
 
 [← 上一课](18-modules-manifests-and-packages.md) | [目录](../README.md) | [下一课：C ABI、链接输出与 `std/ffi` 动态加载 →](20-ffi-and-c-abi.md)
+
+> 勘误说明：`std/dir::dir_list(path)` 的实际返回类型是 **`Result<DirEntries, IoError>`**（而非裸 `DirEntries`），解包 `Ok(entries)` 后仍需 `dir_entries_free(&entries)`；错误分支建议返回非零退出码而非静默返回 `0`。

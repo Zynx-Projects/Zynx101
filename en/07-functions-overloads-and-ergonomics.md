@@ -126,9 +126,12 @@ fn main() => int {
 - **Destructuring** supports flat identifier lists only (no `_` placeholder or nesting).
 - Capturing lambdas require `Fn(...) => R` (Chapter 11).
 - **Overload × generic × variadic × default/named-arg resolution**:
-  1. Named/default reordering runs first against **non-variadic, non-generic** candidates in registration order (picking the first match; generic and variadic functions do not currently participate in default/named reordering).
-  2. Remaining candidates are filtered by `<T...>` and arity, then scored with `score = (has_variadic * 2 + any_box) * 10 + (if tp_len > 0 { 1 } else { 0 })` (exact `0` < generic `1` < `any` boxing `10`/`11` < variadic `20+`).
-  3. Zero matches or tied lowest scores emit `E0206`.
+  1. Named/default reordering runs first against **non-variadic, non-generic** candidates in registration order (first match wins; generic and variadic functions do not participate).
+  2. Remaining candidates require exact types apart from `any` boxing (no implicit `int -> float`). See [Appendix D](appendix-d-internals-and-perf.md) for the scoring formula.
+- **Evaluation & lifetime details**:
+  - Avoid side-effect order assumptions across reordered named arguments; keep default expressions simple without referencing earlier parameters.
+  - Variadic `...T xs` packs trailing args into a call-scoped slice `[]T` (no slice-splat syntax).
+  - Tuples `(A, B)` work as return types, locals, and destructuring targets; prefer named `struct`s for long-lived aggregates.
 
 ---
 

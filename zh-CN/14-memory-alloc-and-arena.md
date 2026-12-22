@@ -119,7 +119,7 @@ fn main() => int {
 | 在 `arena.reset()` 后继续读取旧指针 | 悬垂指针 / 静默覆写 | 仅在同一阶段内使用区域指针 |
 | 依赖 `allocArray<T>` 返回值已清零 | macOS 等平台为未初始化脏数据 | 需要零值时显式用 `allocZeroed<T>` / `arenaAllocZeroed<T>` |
 | 忘记检查 `count * sizeof(T)` 溢出 | 分配过小缓冲越界写 | 上层校验 `count >= 0` 与合理上限 |
-| 忽略分配失败返回 `null` | 空指针解引用崩溃 | `0.2.3` 起 Linux `mmap` OOM 与 Windows/macOS 统一返回 `null`（`realloc_bytes` 失败保留原缓冲）；关键路径须判空 |
+| 忽略分配失败返回 `null` | 空指针解引用崩溃 | **`0.2.2`（公开 Release）Linux `mmap` 失败可能返回无效地址**；`0.2.3`（源码主线）起三端统一返回 `null`（`realloc_bytes` 失败保留原缓冲）。关键路径必须判空！ |
 
 ---
 
@@ -160,3 +160,10 @@ fn main() => int {
 ---
 
 [← 上一课](13-classes-interfaces-and-oop.md) | [目录](../README.md) | [下一课：引用计数 `Rc<T>` 与 `Arc<T>` →](15-reference-counting-rc-arc.md)
+
+## 补充：分配契约与 `Arena` 生命周期边界
+
+- **`reallocArray` 失败契约**：失败返回 `null` 时**原缓冲区保持有效未释放**；切勿直接写 `p = reallocArray(p, n);` 覆盖原指针（会导致泄漏），应先存临时变量判空。
+- **`Arena` 重要限制**：`Arena` 是 **Move-Only** RAII 类（勿按值复制）；`reset()` 与 `~Arena()` 仅按块整体归零/释放内存，**不会逐个调用存放在其中的对象 `~T()` 析构函数**，且 `reset()` 后已分配 chunk 仍常驻内存供复用。
+- **负数/溢出契约**：`allocArray<T>(count)` / `allocZeroed<T>(count)` 在 `count <= 0` 时返回 `null`；调用方仍需防范 `count * sizeof(T)` 整数溢出。
+- **L0/L1/L2 分层说明**：L0 = 底层 `@extern("native")` 原语（`alloc`/`realloc_bytes`/`free`），L1 = 薄包装/对齐助手，L2 = 泛型安全封装（`allocArray<T>`、`allocZeroed<T>`、`Arena`）。注意本章演示代码为篇幅简洁省略了部分 `null` 判空，生产代码请一律判空！

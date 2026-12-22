@@ -8,7 +8,7 @@
 - **Goals**:
   1. Use `std/math` constants (`PI`, `E`), scalar helpers (`sqrtFloat`, `powInt`, `clamp*`), and `Complex` arithmetic.
   2. Work with RAII row-major `Matrix` (`set`, `get`, `fill`, `setIdentity`, `scale`, `addInPlace`, `transposeFrom`, `frobeniusNorm`, `mulInto`).
-  3. Understand why `Matrix.mulInto` pairs hoisted row pointers and 4-row blocking with `0.2.3` mini-LSRA (~70×–78× speedup).
+  3. Understand why `Matrix.mulInto` pairs hoisted row pointers and 4-row blocking with `0.2.3` mini-LSRA (69.6×–77.7× speedup on x64 benchmarks; see Appendix D).
 
 ---
 
@@ -89,7 +89,7 @@ fn main() => int {
 
 ## 4. Under the Hood: From 105 s Down to 1.35 s
 
-`Matrix.mulInto` hoists row base pointers (`c0..c3`, `a0..a3`, `bRow`) outside the inner `j` loop and reuses each `bRow[j]` across 4 output rows—cutting `B` reads by **4×**. Combined with x64 mini-LSRA register promotion (non-`-g` builds), `1024×1024` dense matmul dropped from **105,163 ms** to **~1,346–1,561 ms** (**~70×–78×**; see [Appendix D](appendix-d-internals-and-perf.md)).
+`Matrix.mulInto` hoists row base pointers (`c0..c3`, `a0..a3`, `bRow`) outside the inner `j` loop and reuses each `bRow[j]` across 4 output rows—reducing repeated `B` loads (actual bandwidth gain depends on caches/register residency). Combined with x64 mini-LSRA register promotion (non-`-g` builds), `1024×1024` dense matmul dropped from **105,163 ms** to **1,510 ms (Windows) / 1,380 ms (Linux VM)** (**69.6×–77.7×**; see [Appendix D](appendix-d-internals-and-perf.md)).
 
 ---
 
@@ -129,3 +129,10 @@ fn main() => int {
 ---
 
 [← Previous](16-collections-and-json.md) | [Home](../README.en.md) | [Next: Modules, .zm Manifests and .zp Packages →](18-modules-manifests-and-packages.md)
+
+## Supplement: `Matrix` & Scalar Boundaries
+
+- **`Matrix` is Move-Only**: Pass by `*Matrix`; `rawData()` is valid only while the `Matrix` lives.
+- **Dimensions & bounds**: Negative dimensions clamp to `0`; `mulInto`/`addInPlace` return `false` on mismatch; `get` returns `0.0` and `set` returns `false` on OOB (unlike `[]T` trap `101`).
+- **Scalar edges**: `complexDiv` by zero yields IEEE-754 `NaN`/`Inf` (`std/math.zx`); `sqrtFloat(x <= 0.0)` returns `0.0`; `powInt` returns `1` for `exp <= 0` and wraps on overflow.
+- **Benchmark scope**: mini-LSRA is x64-only (no ARM64 parity or macOS `matmul` figure yet); see [Appendix D](appendix-d-internals-and-perf.md) for machine specs and flags.

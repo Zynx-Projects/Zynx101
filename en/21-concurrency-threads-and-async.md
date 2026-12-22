@@ -126,7 +126,7 @@ fn main() => int {
 ## 4. Under the Hood & Notes
 
 - **OS backends**: Win64 `CreateThread` / `WaitForSingleObject`; macOS `pthread_create` / `pthread_join`; Linux `clone` (`0x250F00`, including `CLONE_SYSVSEM`) + `futex`.
-- **`ORDER_*` constants**: `ORDER_RELAXED`/`ACQUIRE`/`RELEASE`/`SEQ_CST` are exported; current hardware backends provide strong sequential-consistency semantics.
+- **`ORDER_*` constants**: `ORDER_RELAXED`/`ACQUIRE`/`RELEASE`/`SEQ_CST` are exported; current atomic functions take no order parameter and all provide sequentially consistent semantics.
 - **`Mutex` & `WaitGroup`**: Spin 64 times, then yield with `sleep_ms(1)`. `Mutex` is non-reentrant—do not lock it twice on the same thread.
 - Always pair `chan_free`/`exec_free` with `defer`, and always `join_thread` before a stack `SharedState` leaves scope.
 
@@ -149,3 +149,10 @@ fn main() => int {
 ---
 
 [← Previous](20-ffi-and-c-abi.md) | [Home](../README.en.md) | [Next: Cross-Platform TCP/UDP Networking and HTTP Parsing →](22-networking-with-std-net.md)
+
+## Supplement: Data Races, Memory Orders, Channels & Executor
+
+- **No data-race checking**: Zynx has no `Send`/`Sync` traits and **does not prevent data races at compile time**. Guard shared mutable state explicitly with `AtomicInt` or `Mutex`/`Lock`.
+- **`ORDER_*` constants**: `std/sync` exports `ORDER_RELAXED`/`ACQUIRE`/`RELEASE`/`SEQ_CST`, but **none of the atomic functions accept an order parameter**—all ops use sequentially consistent `atomic_add`/`atomic_cas`.
+- **`IntChannel`**: `chan_new` clamps `cap < 1` to `1`. `chan_send` polls with `sleep_ms(1)` and returns `false` if closed. `chan_recv` drains remaining items after close, then returns `(false, 0)`.
+- **`Executor` & threads**: `exec_run` loops until all tasks return `true` (dynamic `exec_spawn` is allowed; task panic exits process). `Mutex`/`WaitGroup` spin 64× then `sleep_ms(1)`.

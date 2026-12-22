@@ -173,3 +173,10 @@ error[E0218]: invalid defer statement
 ---
 
 [← Previous](11-closures-and-scope-helpers.md) | [Home](../README.en.md) | [Next: Classes, Interfaces, Polymorphism and new/delete →](13-classes-interfaces-and-oop.md)
+
+## Supplement: Eager Evaluation, Code Size & Loop Note
+
+- **`defer` evaluates arguments eagerly at registration**: Writing `defer free(buf);` before `buf = realloc_bytes(buf, ...);` frees the **old** pointer on exit. Prefer RAII classes when reallocating.
+- **Order on `return expr`**: `expr` is evaluated into the return slot first, then LIFO `defer`/`~Class()` run. Calling `panic`/`exit_proc` inside a `defer` aborts all remaining cleanups.
+- **Code size**: Compile-time expansion avoids runtime unwind tables but duplicates cleanup sequences across multiple exits.
+- **Loop exercise rule**: `defer` is rejected directly inside `if`/`while`/`match` (`E0218`); extract per-iteration cleanup into a helper function.

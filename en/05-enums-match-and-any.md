@@ -172,3 +172,9 @@ error[E0211]: invalid enum constructor
 ---
 
 [← Previous](04-control-flow-and-expressions.md) | [Home](../README.en.md) | [Next: Option<T>, Result<T, E>, try and !! →](06-option-result-and-try.md)
+
+## Enum Layout & `match` Pattern Traps
+
+- **Exact `enum` layout**: 32-bit `tag` at offset `0`, payload at `align_up(4, payload_align)`. Measured sizes (no niche optimization): unit enum `4B`, `Option<u8>` `8B`, `Option<int>` `16B`, `Result<int, str>` `24B`.
+- **Bare `IDENT` typo trap**: If a pattern `IDENT` does not match a known variant (or the scrutinee is not an enum), it silently binds the whole value instead of erroring. Double-check variant spelling!
+- **Unsupported `match` features**: No guards, no nested/range/`|` patterns; float matching uses IEEE-754 equality (do not rely on matching `NaN`).

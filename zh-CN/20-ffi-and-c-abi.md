@@ -167,3 +167,10 @@ fn main() => int {
 ---
 
 [← 上一课](19-os-fs-dir-process-and-time.md) | [目录](../README.md) | [下一课：并发、原子原语、线程与协作式执行器 →](21-concurrency-threads-and-async.md)
+
+## 补充：`ffiCall` 限制、回调与静态库边界
+
+- **`ffiCall0..5` / `ffi_call6` 不支持清单**：仅支持**最多 6 个整数/指针参数与整数/指针返回值**（`int`/`*T`）；**不支持浮点参数/返回值（XMM/V 寄存器）与结构体按值传参/返回**（示例中的 `@repr(C) Vec2C` 须通过 `*Vec2C` 指针传递）。
+- **别名对应关系**：`openLib` = `dl_open`、`loadSym` = `dl_sym`、`closeLib` = `dl_close`（`camelCase` L2 别名）。
+- **示例说明**：示例中的 `addFromC` 仅演示 `@export("c")` 导出签名（未在 `main` 中调用）；Linux 静态 ELF64 下 `openLib` 恒返回 `null`。
+- **C 回调与静态库**：跨 C 边界仅允许裸 `fn(...) => R` 且须保持 FFI-safe 签名（`E0225`），调用方须确保线程安全与生命周期；`--lib=static` 产出 `.a`/`.lib` 目标归档，若包含依赖运行时原语（如 `print`/`alloc`）的 Zynx 代码，宿主链接时需提供对应符号。

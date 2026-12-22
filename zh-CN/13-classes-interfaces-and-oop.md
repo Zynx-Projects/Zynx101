@@ -103,7 +103,7 @@ fn main() => int {
 
 ---
 
-## 4. 底层原理与 Phase G 静态诊断
+## 4. 底层原理与编译期 `delete` 静态检查
 
 从 `0.2.0` 起（`0.2.3` 扩展为跨分支合并），编译器在 `sema` 中执行保守的 `may-be-freed` 类指针检查：
 - **`E0244`（Double Delete）**：直线路径或 `if`/`else`/`match` 可达分支合并后，对同一指针变量再次执行 `delete p;`。
@@ -134,7 +134,7 @@ fn main() => int {
 | --- | --- | --- | --- |
 | 栈 RAII | 默认（`~Class()`） | 默认（`~Class()`） | 无（依赖 GC / `use`） |
 | 堆对象 | `new T(...)` / `delete p;` | `new` / `delete`（推荐智能指针） | 全部托管于 GC |
-| 对象切片防护 | 编译期 `E0230` | 无（静默切片！） | 无值类型切片 |
+| 对象切片防护 | 编译期 `E0230` | 默认不防护（可按值切片） | 无值类型切片 |
 | 继承模型 | 单类继承 + 多接口 | 多类继承 | 单类继承 + 多接口 |
 
 ### 练习
@@ -166,3 +166,12 @@ fn main() => int {
 ---
 
 [← 上一课](12-defer-and-raii-lifetime.md) | [目录](../README.md) | [下一课：分层内存控制、对齐分配与 `Arena` →](14-memory-alloc-and-arena.md)
+
+## 补充：虚析构、Interface 胖指针与 Move-Only 规则
+
+- **基类指针 `delete` 与虚析构**：对**多态类指针**（含 `virtual` 方法或实现接口的类）执行 `delete basePtr;` 时，编译器生成的指令会通过 `__vptr[1]`（`dtor_fn` 槽）调用**派生类的虚析构函数**，再释放整块内存；非多态类则直接静态调用 `~Class()`。
+- **非多态类零 `__vptr`**：实测 `class Plain { pub int x; }` 占 `8` 字节（无 `__vptr`，布局同 `struct`）；只有多态类才在偏移 `0` 处存放 8B `__vptr`。
+- **Interface 胖指针**：接口值为 16B `{ *void data_ptr, *void itable_ptr }`，与单继承类指针 `*Base`（8B）不同。
+- **`delete null` 安全保证**：`delete p` 在 `p == null` 时保证为安全空操作（与 C++ `delete nullptr` 一致）。
+- **带 `~Class()` 类的拷贝/移动语义**：当前**未实现显式拷贝构造函数**；带自定义析构的类按值赋值/传参会产生浅拷贝导致双重释放，务必按 **Move-Only** 使用（通过 `*T` 借用或 `Rc<T>`/`Arc<T>` 共享）。
+- **`as` 向下转型与 `static` 初始化**：`is` 用于运行时类型判定，`as` 可尝试向下转型/接口转换；构造过程中无异常机制，类 `static` 字段在进入 `main` 前按模块顺序单线程初始化。

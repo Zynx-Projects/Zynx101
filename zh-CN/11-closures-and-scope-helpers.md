@@ -84,7 +84,7 @@ fn main() => int {
 }
 ```
 
-编译器在 `sema` 阶段直接将 `a.normSq()` 重写为 `normSq(a)`，**零运行时虚表、零额外字节、零新关键字**。
+编译器在 `sema` 阶段直接将 `a.normSq()` 重写为 `normSq(a)`，**零运行时虚表、零额外堆分配、零新关键字**（若接收者为值类型则按值拷贝传参，大结构体请用 `this *BigS`）。
 
 ### 示例 3：`std/scope` 的 `let`、`also`、`run`
 
@@ -174,3 +174,13 @@ error[E0217]: capturing closure cannot convert to bare function pointer
 ---
 
 [← 上一课](10-slices-strings-and-utf8.md) | [目录](../README.md) | [下一课：`defer` 与 RAII 确定性清理 →](12-defer-and-raii-lifetime.md)
+
+## 补充：捕获语义与 `env_ptr` 生命周期（实测行为）
+
+- **不可变 vs 可变捕获**：
+  - 不可变 `val` 变量按**字节拷贝**进闭包环境块；
+  - 可变局部变量（`is_boxed == 1`）装箱为**共享堆 cell**，闭包与外层函数读写同一份内存（双方互见修改）。
+- **`env_ptr` 释放责任（诚实边界）**：虽然环境头预留了 `{ rc=1, drop_fn=0 }` 字段，但**当前代码生成尚未发出自动 `rc` 递增/递减与释放代码**；因此频繁在长生命周期循环中创建捕获闭包会持续增长堆内存。
+- **为何只警告逃逸 `this`（`W0202`）**：普通捕获局部在堆环境/装箱 cell 上存活，而 `this` 是指向接收者（可能在栈上）的**裸指针**；若接收者销毁后再调用逃逸闭包即属 UB。
+- **`std/thread::spawn_thread` 签名核实**：`std/thread.zx` 确实要求裸函数指针 `fn(*u8) => void`（不支持 `Fn` 捕获闭包）。
+- **捕获方式对比**：Rust 区分 `Fn`/`FnMut`/`FnOnce` 与 `move`/借用；Kotlin 按引用捕获；Zynx 不可变按值、可变共享堆 cell（且无借用检查）。

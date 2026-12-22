@@ -1,4 +1,4 @@
-# Appendix D: `0.2.3` Compiler Internals and Performance Case Study
+# Appendix D: `0.2.3` Compiler Internals and Performance Case Study (Historical Baselines)
 
 [← Appendix C](appendix-c-less-common-syntax.md) | [Home](../README.en.md)
 
@@ -93,3 +93,13 @@ Earlier on `macos-arm64`, hardware bitwise SHA-256 dropped Mach-O ad-hoc signing
 ---
 
 [← Appendix C](appendix-c-less-common-syntax.md) | [Home](../README.en.md)
+
+## 6. Measurement Environment, Disclaimers & Overload Scoring
+
+> **Historical disclaimer**: Numbers in this appendix are dated historical measurements (2026-12-09 / 2026-12-13 / 2026-12-21), **not CI thresholds**.
+
+- **Environment (2026-12-21)**: Windows 11 x64 (Intel Core Ultra 9 275HX, 31.4 GB RAM) and Debian 13 Linux x64 VM (16 vCPU, 15 GiB RAM), median of 3 runs; `compiler_zx/` had **28,391** lines of `.zx` and `std/` had **1,588** lines.
+- **Key ratios**: `matmul_1024` (`--unchecked`) improved from `105,163 ms` to `1,510 ms` (Windows) / `1,380 ms` (Linux VM) = **69.6×–77.7×** (`~1.56 GFLOP/s`). On macOS SHA-256 rewrite (2026-12-13), `emit` dropped `27,541.0 ms -> 220.2 ms` (~**125×**), while **total** build time dropped `28,176.1 ms -> 691.2 ms` (**40.8×**).
+- **mini-LSRA scope**: x86-64 only (no ARM64 parity or macOS `matmul_1024` figure yet).
+- **Reproduce**: `zynxc build --timings --profile out.zprof compiler_zx/zynx.zm -o bench_zynxc` and `zynxc build --unchecked benchmarks/matmul_1024.zx -o matmul`.
+- **Internal overload scoring (from Ch 7)**: `score = (has_variadic * 2 + any_box) * 10 + (if tp_len > 0 { 1 } else { 0 })` (lowest wins; ties report `E0206`).

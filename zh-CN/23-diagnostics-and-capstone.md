@@ -12,7 +12,7 @@
 
 ---
 
-## 2. 核心原理：三段制诊断体系
+## 2. 核心原理：三段制错误码与对应警告体系（共 6 类前缀）
 
 | 前缀 | 进制 | 定位 | 典型退出码 | 状态 |
 | --- | --- | --- | --- | --- |
@@ -25,7 +25,7 @@
 
 ### 编译期 `@error("EUXXX", "message");`
 
-`@error` 是顶层属性声明，适合配合版本/平台契约检查或标记不可编译的废弃模块：
+`@error`（自 `0.2.2` 起已实施；`E1XXX`/`W1XXX`/`WUXXX` 仍为规划中）是**无条件触发**的顶层属性声明，适合标记废弃模块或在条件构建选中该文件时阻断编译：
 
 ```zynx
 // no-compile: 演示编译期立即发出 error[EU0A3]: deprecated module; use v2
@@ -188,3 +188,9 @@ fn main() => Result<int, str> {
 ---
 
 [← 上一课](22-networking-with-std-net.md) | [目录](../README.md) | [下一课：独立工具链、代码风格与 `zxdoc` 注释规范 →](24-toolchain-style-and-docs.md)
+
+## 综合案例补充说明
+
+- **`HashMap<str, int>` 键寿命**：词频表的键直接借用输入文本切片，确保源字符串在 `HashMap` 使用期间保持存活。
+- **`totalWords` 与分词限制**：示例中的 `totalWords` 仅统计满足 `minLen` 过滤的词，且按 ASCII 字节边界分词（非 Unicode 词边界）。`Arena` 仅作可选临时内存演示。
+- **调试/分析工具成熟度**：`zxdb` 与 `zxprof` 当前处于可用早期阶段，具体平台覆盖与限制见第 24 课。

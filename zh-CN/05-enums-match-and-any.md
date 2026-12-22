@@ -20,7 +20,7 @@
 enum Value { Nil, Int(int), Str(str) }
 
 内存布局（按最大载荷对齐）：
-[ tag: int/i32 (辨别器) | payload (最大变体 16B str，Int 只用前 8B) ]
+[ tag: u32/i32 (4B @ 0) | pad (4B) | payload (对齐到 payload_align，最大 16B str) ]  // 无载荷枚举占 4B；Option<u8>=8B、Option<int>=16B、Result<int,str>=24B（无 niche 优化）
 
 any 动态箱（固定 24 字节）：
 [ tag (8B: 类型编号) | payload (16B: int/u8/float/bool/str) ]
@@ -147,7 +147,7 @@ error[E0211]: invalid enum constructor
 | **Rust** | `enum`（多字段/嵌套模式） | 编译期强制 | `Box<dyn Any>` downcast |
 
 ### 练习
-1. **入门**：定义 `enum Expr { Num(int), Neg(int), AddZero(int) }`，用 `match` 实现求值函数。
+1. **入门**：定义 `enum Op { Num(int), Neg(int), Double(int) }`，用 `match` 实现求值函数（若想表达递归 AST 节点，需用 `*Expr` 指针打破按值无限大小环 `E0212`）。
 2. **进阶**：写一个 `printAnyTag(any v)` 函数，打印类型名与对应值（嵌套调用 `printf`）。
 3. **挑战**：写 `enum Shape { Circle(float), Rect(RectSize) }`（先定义 `struct RectSize { float w; float h; }`），计算面积。
 
@@ -173,3 +173,9 @@ error[E0211]: invalid enum constructor
 ---
 
 [← 上一课](04-control-flow-and-expressions.md) | [目录](../README.md) | [下一课：`Option<T>`、`Result<T, E>`、`try` 与 `!!` →](06-option-result-and-try.md)
+
+## `match` 模式陷阱与边界
+
+- **裸标识符拼写陷阱**：当 `match` 的分支模式写作 `IDENT` 且与枚举变体名不匹配（或 scrutinee 不是枚举）时，`sema` 会把它当作**捕获整个值的变量绑定**而不会报错——变体名拼写错误会被静默绑定！写完 `match` 后务必确认分支覆盖符合预期。
+- **不支持的 `match` 特性**：无 guard（`if` 守卫）、无嵌套模式、无范围模式、无 `|` 或模式；重复分支检查不做完整去重保证。
+- **浮点字面量匹配**：按 IEEE-754 位/数值相等语义匹配，请勿依赖匹配 `NaN`（改用显式判定与 `_` 通配分支）。

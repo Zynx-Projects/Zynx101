@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block announce %}
+  {% if page and page.file and page.file.src_uri.startswith("en/") or (page and page.file and page.file.src_uri == "README.en.md") %}
+    <strong>Version Notice (2026-12-22):</strong> This tutorial tracks <strong>Zynx 0.2.3</strong> (mainline ahead), while the latest public Release is <a href="https://github.com/Zynx-Projects/Zynx/releases"><strong>v0.2.2</strong></a>. Differences are tagged <code>0.2.3+</code>.
+  {% else %}
+    <strong>版本提示（2026-12-22）：</strong>本教程先行覆盖 <strong>Zynx 0.2.3</strong>（源码主线），公开 Release 当前为 <a href="https://github.com/Zynx-Projects/Zynx/releases"><strong>v0.2.2</strong></a>；新增/变更行为均已标注 <code>0.2.3</code>。
+  {% endif %}
+{% endblock %}
+
+{% block extrahead %}
+  {{ super() }}
+  <style>
+    .zynx-lang-bar {
+      font-size: 0.78rem;
+      margin-bottom: 0.75rem;
+      text-align: right;
+    }
+    .zynx-lang-bar a {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border: 1px solid var(--md-default-fg-color--lightest);
+      border-radius: 999px;
+      text-decoration: none;
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+  {% if page and page.file %}
+    {% set uri = page.file.src_uri %}
+    {% if uri.startswith("zh-CN/") %}
+      {% set pair_url = ("en/" + uri[6:]) | url %}
+      <div class="zynx-lang-bar"><a href="{{ pair_url }}">English version of this page →</a></div>
+    {% elif uri.startswith("en/") %}
+      {% set pair_url = ("zh-CN/" + uri[3:]) | url %}
+      <div class="zynx-lang-bar"><a href="{{ pair_url }}">查看本页中文版 →</a></div>
+    {% elif uri == "README.md" %}
+      <div class="zynx-lang-bar"><a href="{{ 'README.en.md' | url }}">English home →</a></div>
+    {% elif uri == "README.en.md" %}
+      <div class="zynx-lang-bar"><a href="{{ 'README.md' | url }}">中文首页 →</a></div>
+    {% endif %}
+  {% endif %}
+  {{ super() }}
+{% endblock %}

@@ -8,7 +8,7 @@
 - **Goals**:
   1. Distinguish bounds-checked slices `[]T` (24B) from unchecked pointers `*T` (8B).
   2. Understand `str` (16B `{ *u8 ptr, int len }`) as a UTF-8 **byte view**, not a character count.
-  3. Tell borrowed `str` values apart from heap-owned `str` values that require `str_free` or `String.adoptOwned`.
+  3. Tell borrowed (note: on Windows `env_get` allocates an internal UTF-8 buffer that leaks on repeated calls) `str` values apart from heap-owned `str` values that require `str_free` or `String.adoptOwned`.
   4. Prefer RAII `std/string::String` and `StringBuilder` to eliminate manual string frees.
 
 ---
@@ -177,3 +177,11 @@ error[E0203]: empty slice literal requires explicit type context
 ---
 
 [← Previous](09-structs-pointers-and-layout.md) | [Home](../README.en.md) | [Next: Closures, this Extension Functions and std/scope →](11-closures-and-scope-helpers.md)
+
+## `str + str`, Ownership & Slice Boundaries
+
+- **`str + str` IS supported**: Concatenation calls the runtime helper and returns a **newly heap-allocated owned `str`** (free non-empty results with `str_free`). Prefer `String` / `StringBuilder` inside loops.
+- **`str_trim` is borrowed**: Returns a slice view into the input string—do **not** `str_free` it.
+- **`String` is Move-Only**: Copying a `String` by value causes double-free (no explicit copy constructor yet); pass `*String` or borrow `.view()`.
+- **Slices**: No `s[1..3]` sub-slice syntax and no built-in slice append (use `Vec<T>`). `read_file` cannot distinguish empty files from read errors—prefer `try_read_file` / `fs_read_file`.
+- **UTF-8 counting**: `countUtf8Chars` counts Unicode code points (not grapheme clusters) and does not validate malformed UTF-8.

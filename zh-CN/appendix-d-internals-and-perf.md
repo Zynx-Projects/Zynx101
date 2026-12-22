@@ -2,7 +2,7 @@
 
 [← 附录 C](appendix-c-less-common-syntax.md) | [目录](../README.md)
 
-本附录带你看清 Zynx `0.2.3` **纯自举原生编译器**内部发生了什么，以及两个真实的性能优化案例：**编译器自举提速**与 **`matmul_1024` 70×–78× 提速**。
+本附录带你看清 Zynx `0.2.3` **纯自举原生编译器**内部发生了什么，以及两个真实的性能优化案例：**编译器自举提速**与 **`matmul_1024` 69.6×–77.7× 提速**（以下性能数字均为带日期的历史实测，非 CI 门禁阈值）。
 
 ---
 
@@ -23,7 +23,7 @@ flowchart LR
 
 - **共享词法与 CST**：`lib/zynx_syntax/` 同时驱动编译器 `zynxc`、格式化器 `zxfmt` 与文档工具 `zxdoc`（无损 trivia 保留）。
 - **确定性保障**：生成物不嵌入时间戳、随机数、PID 或绝对路径；PE `TimeDateStamp = 0`，Mach-O 签名确定性生成，AST 与哈希索引遍历严格按注册顺序。
-- **三阶段自举不动点**：`stage0 → zynxc_1 → zynxc_2 → zynxc_3`，校验 `sha256(zynxc_2) == sha256(zynxc_3)` 与 `std_hash` 锁定；三个默认目标（`windows-x64`、`linux-x64`、`macos-arm64`）已实现跨宿主逐字节一致。
+- **三阶段自举不动点**：`stage0 → zynxc_1 → zynxc_2 → zynxc_3`，校验 `sha256(zynxc_2) == sha256(zynxc_3)` 与 `std_hash` 锁定；在 `81b9225` 与 `52dc0d0` 等基线复核中，三个默认目标（`windows-x64`、`linux-x64`、`macos-arm64`）已验证跨宿主 SHA-256 逐字节一致（可用两次 `zynxc build` 比对 SHA-256 复现）。
 
 ---
 
@@ -75,7 +75,7 @@ flowchart LR
 | `codegen` | 1,290.9 ms | **624.5 ms** | **-51.6%（2.07×）** |
 | 总耗时 | 2,317.8 ms | **1,608.3 ms**（mini-LSRA 后 **1,570.5 ms**） | **-30.6%–32.2%** |
 
-早期 `macos-arm64` 上也曾用硬件位运算重写 SHA-256（用于 Mach-O `LC_CODE_SIGNATURE` 逐页签名），把 `emit` 从 `27,541 ms` 降至 `220.2 ms`（整体提速 **40.8×**）。
+早期 `macos-arm64` 上也曾用硬件位运算重写 SHA-256（用于 Mach-O `LC_CODE_SIGNATURE` 逐页签名），把 `emit` 阶段从 `27,541.0 ms` 降至 `220.2 ms`（`emit` 单阶段约 **125×**），编译器自举**总耗时**从 `28,176.1 ms` 降至 `691.2 ms`（整体 **40.8×**）。
 
 ---
 
@@ -103,3 +103,12 @@ flowchart LR
 ---
 
 [← 附录 C](appendix-c-less-common-syntax.md) | [目录](../README.md)
+
+## 6. 测量环境、源码规模与调用决议评分
+
+- **测量环境（2026-12-21）**：Windows 11 x64（Intel Core Ultra 9 275HX，31.4 GB RAM）与 Debian 13 Linux x64 VM（16 vCPU，15 GiB RAM），3 次运行取中位数；当时 `compiler_zx/` 共 **28,391** 行 `.zx`、`std/` 共 **1,588** 行 `.zx`。
+- **架构限制**：当前 mini-LSRA **仅实现于 x86-64 后端**（无 ARM64 对应优化，暂无 macOS `matmul_1024` 数据）。
+- **复现命令**：
+  - `zynxc build --timings --profile out.zprof compiler_zx/zynx.zm -o bench_zynxc`
+  - `zynxc build --unchecked benchmarks/matmul_1024.zx -o matmul && ./matmul`
+- **内部重载打分公式（配合第 7 课）**：`score = (has_variadic * 2 + any_box) * 10 + (if tp_len > 0 { 1 } else { 0 })`（最低分胜出，并列 `> 1` 报 `E0206`；默认/命名参数重排当前仅覆盖非变参非泛型候选）。

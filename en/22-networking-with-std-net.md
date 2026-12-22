@@ -162,3 +162,11 @@ fn main() => int {
 ---
 
 [← Previous](21-concurrency-threads-and-async.md) | [Home](../README.en.md) | [Next: Diagnostics, Debugging Methodology and Capstone CLI →](23-diagnostics-and-capstone.md)
+
+## Supplement: TCP Byte-Stream Semantics, Return Codes & Limits
+
+- **TCP is a byte stream**: The short examples use a single `recv`/`send` call for brevity. In real networking, loop until all expected bytes are sent/received (partial reads/writes happen!).
+- **Return codes & blocking**: `recv` returns `> 0` (bytes read), `0` (EOF / peer closed), or `-1` (error). `send` returns bytes written or `-1`. `acceptFd` blocks with no timeout (`-1` on error).
+- **Missing features**: No DNS resolution, no TLS, no IPv6, and no `epoll`/`kqueue` event loop.
+- **`HttpRequestLine` lifetime**: Slice fields borrow the raw input buffer.
+- **Benchmark note**: Historical `tcp_echo.zx` figures (2026-12-21: Windows host `18–22 ms` vs Linux VM `35–48 ms`, no macOS figure) mix bare metal and VM environments.

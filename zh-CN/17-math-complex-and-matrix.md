@@ -8,7 +8,7 @@
 - **本课目标**：
   1. 掌握 `std/math` 的常量（`PI`、`E`）、标量函数（`sqrtFloat`、`powInt`、`clampInt`/`clampFloat`）与复数 `Complex` 运算。
   2. 熟练使用 RAII 稠密行主序矩阵 `Matrix`（创建、读写、缩放、相加、转置、Frobenius 范数与 `mulInto`）。
-  3. 理解 `Matrix.mulInto` 为何采用**预分配输出 + 行指针外提 + 4 行复用 `bRow[j]`**（它配合 `0.2.3` mini-LSRA 带来了 **~70×–78×** 加速！）。
+  3. 理解 `Matrix.mulInto` 为何采用**预分配输出 + 行指针外提 + 4 行复用 `bRow[j]`**（它配合 `0.2.3` mini-LSRA 在特定 x64 基准上带来了 **69.6×–77.7×** 加速！）。
 
 ---
 
@@ -95,13 +95,13 @@ fn main() => int {
 
 在 `std/math.zx` 的 `Matrix.mulInto` 中，内层循环做了两件关键优化：
 1. **外提行基址指针**：在 `j` 循环外提前计算 `c0..c3`、`a0..a3` 和 `bRow`，避免内层重复做乘法索引。
-2. **4 行分块复用 `bRow[j]`**：每次只加载一次 `bv = bRow[j]`，同时更新 4 行输出 `c0[j]..c3[j]`，把 `B` 的读取流量压缩为原来的 **1/4**。
+2. **4 行分块复用 `bRow[j]`**：每次只加载一次 `bv = bRow[j]`，同时更新 4 行输出 `c0[j]..c3[j]`，降低 `B` 行元素的重复加载次数（实际带宽收益受缓存层级与寄存器驻留影响）。
 
 ```text
 x64 后端 mini-LSRA（非 -g 模式自动启用）：
   - 将无调用、无分支内层标量 while 循环的局部 int / float / 指针提升至物理寄存器
   - 直接生成 SIB [base + idx*8] 与 SSE2 movsd 指令
-  - 结果：1024x1024 稠密矩阵乘从 105,163 ms 降至 ~1,346–1,561 ms (约 70x–78x 加速！)
+  - 结果（`--unchecked`、无 `-g`、仅 x64 mini-LSRA；ARM64 暂未实现）：1024×1024 `f64` 从 105,163 ms 降至 1,510 ms（Windows x64 实机）/ 1,380 ms（Linux x64 VM），加速比 **69.6×–77.7×**（约 `1.56 GFLOP/s`，详见[附录 D](appendix-d-internals-and-perf.md)）。
 ```
 
 > 详见 [附录 D：0.2.3 编译器内部机制与性能优化实战](appendix-d-internals-and-perf.md)。
@@ -152,3 +152,9 @@ x64 后端 mini-LSRA（非 -g 模式自动启用）：
 ---
 
 [← 上一课](16-collections-and-json.md) | [目录](../README.md) | [下一课：模块、`.zm` 清单与 `.zp` 包 →](18-modules-manifests-and-packages.md)
+
+## 补充：`Matrix` 与标量函数边界
+
+- **`Matrix` 为 Move-Only RAII 类**：按值拷贝会触发双重释放，请通过 `*Matrix` 传递；`rawData()` 指针仅在 `Matrix` 存活期间有效。
+- **维度与失败语义**：构造时负数维度被钳制为 `0`；`mulInto`/`addInPlace` 维度不匹配返回 `false`；`get` 越界返回 `0.0`、`set` 越界返回 `false`（刻意采用库级静默策略而非触发切片 `101` 陷阱）。
+- **标量函数边界**：`complexDiv` 除零产生 IEEE-754 `NaN`/`Inf`（`std/math.zx` 明示）；`sqrtFloat(x <= 0.0)` 返回 `0.0`；`powInt(base, exp <= 0)` 返回 `1` 且整数乘法采用补码回绕。

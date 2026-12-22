@@ -2,7 +2,7 @@
 
 [← 附录 A](appendix-a-grammar-and-cli.md) | [目录](../README.md) | [附录 C →](appendix-c-less-common-syntax.md)
 
-本附录内联收录 Zynx `0.2.3` 的完整诊断码表与全部 26 个 `.zx` 标准库模块（含 `std.zm` 共 27 个文件）的能力/所有权/平台矩阵，无需跳转任何外部文档即可查阅。
+本附录收录 Zynx `0.2.3`（源码主线；公开 Release 当前为 `v0.2.2`）的当前诊断码表与全部 26 个 `.zx` 标准库模块（含 `std.zm` 共 27 个文件）速查矩阵（具体函数签名与示例请回到对应章节查看）。
 
 ---
 
@@ -21,7 +21,7 @@
 
 当前警告码：
 - `W0201`（`printf` 在未使用 `%` 说明符时混用 `{name}` 与 `{}`，推荐统一使用 `{name}`）。
-- `W0202`（逃逸闭包捕获 `this` 裸指针；栈对象销毁后调用属未定义行为）。
+- `W0202`（**`0.2.3` 起**：逃逸闭包捕获 `this` 裸指针；栈对象销毁后调用属未定义行为）。
 
 ---
 
@@ -85,8 +85,8 @@
 | `E0241` | `try` 操作数不是 `Result<T, E>` |
 | `E0242` | `try` 的错误类型与外层函数不匹配 |
 | `E0243` | `--strict` 下出现隐式变量声明（附编辑距离 ≤ 2 拼写建议） |
-| `E0244` | 直线路径或 `if`/`else`/`match` 分支合并后重复 `delete` 同一类指针（不含别名） |
-| `E0245` | 直线路径或 `if`/`else`/`match` 分支合并后 `delete` 后解引用/访问字段/下标（不含别名） |
+| `E0244` | 重复 `delete` 同一类指针（`0.2.2` 直线路径；`0.2.3` 起合并 `if`/`else`/`match` 分支，不含别名） |
+| `E0245` | `delete` 后解引用/访问字段/下标（`0.2.2` 直线路径；`0.2.3` 起合并 `if`/`else`/`match` 分支，不含别名） |
 
 ### 原生后端与链接错误（`E04xx`）
 
@@ -97,7 +97,7 @@
 | `E0402` | 原生后端内部不变量（未绑定标签、ARM64 分支超范围等） |
 | `E0410` | 重复强符号（无 COMDAT/弱符号去重） |
 
-> 提示：当前 `zynxc` 不会发出 `E0006`、`E0007`、`E0109`、`E0300`、`E0301`、`E0403` 等历史编号。
+> 保留与退役说明：当前 `zynxc` 不会发出 `E0006`、`E0007`、`E0109`、`E0300`–`E0399`（已退役的历史 C99 后端段）、`E0403` 等编号；未列出的空号（如 `E0209`、`E0219`、`E0221`、`E0223`–`E0229`、`E0235`–`E0239`）为保留位，永不复用。
 
 ---
 
@@ -106,7 +106,7 @@
 | 模块 | 核心类型 / 函数 | 资源释放 / 所有权 | Windows x64 / Linux x64 / macOS ARM64 |
 | --- | --- | --- | --- |
 | `std/console` | `print`/`println`/`eprint`/`eprintln`/`printf`/`read_line_checked`/`input` | `read_line*` 返回 owned `str`（`str_free`） | 全三端 |
-| `std/mem` | `alloc`/`realloc_bytes`/`copy_bytes`/`free`/`str_free`/`zeroBytes`/`allocArray<T>`/`allocZeroed<T>`/`reallocArray<T>`/`allocBytesAligned`/`freeAligned`/`sliceFromParts<T>` | 调用方 `free`（对齐版用 `freeAligned`）；三端分配失败均返回 `null` | 全三端 |
+| `std/mem` | `alloc`/`realloc_bytes`/`copy_bytes`/`free`/`str_free`/`zeroBytes`/`allocArray<T>`/`allocZeroed<T>`/`reallocArray<T>`/`allocBytesAligned`/`freeAligned`/`sliceFromParts<T>` | 调用方 `free`（对齐版用 `freeAligned`）；**`0.2.3` 起**三端分配失败均返回 `null`（`0.2.2` Linux `mmap` 失败可能返回无效地址） | 全三端 |
 | `std/arena` | `Arena(blockSize)`/`allocBytes`/`reset`/`bytesUsed`/`arenaAlloc<T>`/`arenaAllocZeroed<T>` | `~Arena()` 整块释放 | 全三端 |
 | `std/rc` | `RcBox<T>`/`ArcBox<T>`/`rcNewBox`/`arcNewBox`/`Rc<T>`/`Arc<T>` | 计数归零自动 `free`（无弱引用） | 全三端 |
 | `std/option` | `Option<T>`/`isSome`/`isNone`/`unwrapOr`（兼容 `option_*`） | 值语义 | 全三端 |
@@ -121,12 +121,12 @@
 | `std/io` | 重导出 `console` + `fs`；`readTextInto`/`writeText`/`appendText` | `readTextInto` 写入 RAII `String` | 全三端 |
 | `std/dir` | `is_dir`/`is_file`/`is_symlink`/`mkdir`/`rmdir`/`dir_open`/`dir_next`/`read_dir`/`dir_list`/`mkdir_all`/`remove_dir_all`/`getcwd`/`chdir` | `DirEntries` 需 `dir_entries_free` | 全三端 |
 | `std/path` | `path_is_abs`/`path_basename`/`path_dirname`/`path_ext`/`path_join` | `path_join`（双非空）返回 owned `str` | 全三端 |
-| `std/os` | `OS_*`/`ARCH_*`/`arg_count`/`arg_get`/`env_get`/`arg_or`/`env_or`/`os_id`/`arch_id`/`run_cmd`/`exit_proc`/`panic`/`panicCode` | `arg_get`/`env_get` 为**借用**；`panic`/`panicCode` **不展开栈** | 全三端 |
+| `std/os` | `OS_*`/`ARCH_*`/`arg_count`/`arg_get`/`env_get`/`arg_or`/`env_or`/`os_id`/`arch_id`/`run_cmd`/`exit_proc`/`panic`/`panicCode` | `arg_get`/`env_get` 为**借用**（**已知缺陷：Windows 下 `env_get` 每次调用内部会分配并泄漏**）；`panic`/`panicCode` **不展开栈** | 全三端 |
 | `std/process` | `run_capture`/`run_capture_clean`/`proc_run`/`ProcessOutput`/`runProcessInto` | `ProcessOutput` 自动 RAII；`run_capture` 需 `str_free` | 全三端 |
 | `std/time` | `clock_monotonic_ns()` | 值语义 | 全三端 |
 | `std/sync` | `sleep_ms`/`AtomicInt`/`Mutex`/`WaitGroup`/`ORDER_*`/`atomicNew`/`atomicLoad`/`atomicStore`/`atomicFetchAdd`/`atomicCompareExchange`/`Lock` | `Lock` 自动 RAII | 全三端 |
 | `std/thread` | `Thread`/`spawn_thread`/`join_thread` | 显式 `join_thread` | Win64 `CreateThread` / Linux `clone(0x250F00)` / macOS `pthread` |
-| `std/async` | `IntChannel`/`chan_*`/`Executor`/`exec_*` | 需 `chan_free`/`exec_free` | 全三端 |
+| `std/async` | `IntChannel`/`chan_*`/`Executor`/`exec_*`（当前仅特化 `IntChannel`，无泛型 `Channel<T>`） | 需 `chan_free`/`exec_free` | 全三端 |
 | `std/ffi` | `C_INT_SIZE`/`C_SIZE_T_BYTES`/`C_CHAR_SIZE`/`dl_open`/`dl_sym`/`dl_close`/`ffi_call6`/`openLib`/`loadSym`/`closeLib`/`ffiCall0..5` | 显式 `closeLib` | Win64/macOS 完整；Linux 静态 ELF64 `dl_open` 返回 `null` |
 | `std/net` | `AF_INET`/`SOCK_STREAM`/`SOCK_DGRAM`/`IPPROTO_*`/`netInit`/`encodeSockAddrV4`/`TcpStream`/`TcpListener`/`tcpConnectFd`/`UdpSocket`/`HttpRequestLine`/`parseHttpRequestLine` | RAII 自动 `close()` | Win64 `ws2_32` / Linux `linux_syscall6` / macOS `libSystem` |
 | `std/prof` | `prof_reset`/`prof_begin`/`prof_end`/`prof_flush` | 全局缓冲 | 全三端 |
@@ -135,3 +135,12 @@
 ---
 
 [← 附录 A](appendix-a-grammar-and-cli.md) | [目录](../README.md) | [附录 C：不常用语法与 C 式编程自由边界 →](appendix-c-less-common-syntax.md)
+
+## 4. 值语义与 Move-Only 速查
+
+完整的拷贝/赋值/元素析构/env 释放契约见 [首页「值语义与 Move-Only 类型总表」](../README.md#value-semantics)。高频诊断速查：
+
+- `E0202`：多义大类（类型不匹配、字面量越界、`printf` 格式错等），以消息文本为准。
+- `E0214`：循环外 `break`/`continue` 或非法 `goto` 目标。
+- `E0217`：捕获闭包传给裸函数指针 `fn(...) => R`（改用 `Fn(...) => R`）。
+- `E0243`：`--strict` 模式下存在隐式变量声明（显式写类型名或 `val`）。

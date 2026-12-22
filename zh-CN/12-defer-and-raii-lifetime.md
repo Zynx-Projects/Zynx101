@@ -8,7 +8,7 @@
 - **本课目标**：
   1. 掌握 `defer callExpr;` 的词法作用域、**LIFO（后进先出）** 执行顺序与参数即时求值语义。
   2. 理解 `defer` 与类对象析构 `~ClassName()` 如何在同一清理栈中交织执行。
-  3. 明确知道哪些控制流**会**触发清理（块退出、`return`、`try` 提前返回、`goto` 跳出块），哪些**不会**触发清理（`panic`、退出码 `101` 陷阱）。
+  3. 明确知道哪些控制流**会**触发清理（块退出、`return`、`try` 提前返回、`break`/`continue`、`goto` 跳出块），哪些**不会**触发清理（`panic`、退出码 `101` 陷阱、`exit_proc`）。
   4. 规避 `E0218`（非法 `defer` 位置、非调用表达式、`goto` 跨越 `defer`）。
 
 ---
@@ -143,7 +143,7 @@ error[E0218]: invalid defer statement
 ```
 常见触发原因有 3 类：
 1. `defer` 后面写的不是函数调用或析构调用（例如 `defer x = 0;`）。
-2. 把 `defer` 放进禁止位置（当前 `0.2.3` 中 `if` / `while` / `match` 内部禁止直接写 `defer`，报 `E0218`；请放到外层函数或普通独立块 `{ ... }` 中）。
+2. 把 `defer` 放进禁止位置（当前 `if` / `while` / `match` 内部禁止直接写 `defer`，报 `E0218`；请放到外层函数或单独辅助函数体内，若需每轮循环清理请在循环内调用辅助函数）。
 3. `goto` **跨越**了某个 `defer` 注册点（跳进了 `defer` 之后的标签，导致清理状态不确定）。
 
 ---
@@ -185,3 +185,11 @@ error[E0218]: invalid defer statement
 ---
 
 [← 上一课](11-closures-and-scope-helpers.md) | [目录](../README.md) | [下一课：类、接口、多态与 `new`/`delete` →](13-classes-interfaces-and-oop.md)
+
+## 补充：`defer` 参数求值、多出口展开与练习说明
+
+- **`defer` 参数在注册处即时求值**：若先 `defer free(buf);` 再执行 `buf = realloc_bytes(buf, ...);`，退出时 `defer` 释放的仍是**旧指针**（导致悬垂释放/UAF）！涉及 `realloc` 时应改用 RAII 类或手动管理。
+- **`return expr` 顺序**：先将返回值 `expr` 求值写入返回槽，再按 LIFO 执行所有活跃 `defer` 与 `~Class()`；若某个 `defer` 内部调用 `panic` / `exit_proc`，**后续清理会被中断不再执行**。
+- **代码体积权衡**：编译期展开没有运行时栈展开表开销，但多个 `return`/`try` 出口会各自内联一份清理指令序列。
+- **示例预期输出**：示例 2（LIFO 嵌套）与示例 3（`goto done;`）均在离开内层作用域前按注册逆序打印清理标记。
+- **练习 1 提示**：勿在 `while` 循环体内直接写 `defer`（会触发 `E0218`）；请把单轮逻辑抽成 `fn step()` 并在 `step` 内写 `defer`。

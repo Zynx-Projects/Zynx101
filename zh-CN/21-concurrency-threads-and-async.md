@@ -6,7 +6,7 @@
 
 - **前置知识**：[第 20 课](20-ffi-and-c-abi.md)。
 - **本课目标**：
-  1. 掌握 `std/sync` 的原子操作（`AtomicInt`、`atomicLoad`/`Store`/`FetchAdd`/`CompareExchange` 与内存序常量）、`Mutex`、RAII `Lock` 守卫与 `WaitGroup`。
+  1. 掌握 `std/sync` 的原子操作（`AtomicInt`、`atomicLoad`/`Store`/`FetchAdd`/`CompareExchange`；说明已导出的 `ORDER_*` 常量当前不作为函数参数）、`Mutex`、RAII `Lock` 守卫与 `WaitGroup`。
   2. 学会用 `std/thread` 创建原生操作系统线程（`spawn_thread` / `join_thread`），并安全传递上下文结构体 `*Ctx`。
   3. 掌握 `std/async` 的线程安全有界通道 `IntChannel` 与轮询式协作执行器 `Executor`。
   4. 了解三平台原生线程后端（包含 Linux `clone` 的 `CLONE_SYSVSEM` `0x250F00` 修复意义）。
@@ -131,7 +131,8 @@ fn main() => int {
   - Windows x64：`CreateThread` + `WaitForSingleObject`
   - macOS ARM64：`libSystem` `pthread_create` / `pthread_join`
   - Linux x64：直接 `clone` 系统调用（`0.2.3` 补齐了 `CLONE_SYSVSEM`，标志位为 `0x250F00`）+ `futex` 等待
-- **原子与内存序**：`std/sync` 导出了 `ORDER_RELAXED`、`ORDER_ACQUIRE`、`ORDER_RELEASE`、`ORDER_SEQ_CST` 四个常量；当前后端提供的 `atomic_add` / `atomic_cas` 均具备强内存序（顺序一致性）语义。`atomicStore` 底层通过 `atomic_cas` 循环实现。
+- **数据竞争模型（重要）**：Zynx **没有** Rust 的 `Send`/`Sync` 类型检查，**编译器不检测也不防止数据竞争**！跨线程共享可变数据必须由开发者显式使用 `AtomicInt` 或 `Mutex`/`Lock` 保护。
+- **原子与内存序常量（如实说明）**：`std/sync` 导出了 `ORDER_RELAXED`、`ORDER_ACQUIRE`、`ORDER_RELEASE`、`ORDER_SEQ_CST` 四个常量，但**当前 API 不接受内存序参数**——所有原子函数底层均走顺序一致的 `atomic_add`/`atomic_cas`（`atomicStore` 通过 CAS 循环实现）。
 - **`Mutex` 与 `WaitGroup` 策略**：先自旋 `64` 次，若仍未获取到锁/归零则调用 `sleep_ms(1)` 让出 CPU，避免 100% 忙等耗尽核心。
 - **`IntChannel`**：内置 `Mutex` + 环形缓冲 + `closed` 标志。`chan_free` 与 `exec_free` 需手动调用（或配对 `defer`），因为它们是 `struct` 而非 `class`。
 - **注意**：`panic` 或 `101` 陷阱退出时不会释放锁，也不要在 `Lock(&m)` 作用域内递归重复加锁同一把非重入 `Mutex`（会死锁）。
@@ -175,3 +176,10 @@ fn main() => int {
 ---
 
 [← 上一课](20-ffi-and-c-abi.md) | [目录](../README.md) | [下一课：三端 TCP/UDP 网络编程与 HTTP 解析 →](22-networking-with-std-net.md)
+
+## 补充：`IntChannel`、`Executor`、`Mutex` 与线程失败边界
+
+- **`IntChannel`（`std/async.zx`）**：`chan_new(cap)` 将 `cap < 1` 钳制为 `1`；`chan_send` 满时以 `sleep_ms(1)` 轮询阻塞，通道关闭后返回 `false`；`chan_recv` 在 `chan_close` 后仍会**先排空剩余缓冲元素**，队列空后才返回 `(false, 0)`。
+- **`Executor`**：`exec_run` 持续轮询直到所有任务返回 `true`（若任务永不返回 `true` 则死循环）；运行期间允许任务调用 `exec_spawn` 追加新任务；任务内部 `panic` 会直接结束进程。
+- **`Mutex` / `WaitGroup`**：底层采用自旋 64 次后 `sleep_ms(1)` 的等待策略，不保证严格公平性或低尾延迟。
+- **线程边界**：`spawn_thread` 失败返回无效句柄（`<= 0`）；默认使用 OS 线程栈大小；子线程 `panic` 直接终止进程，无错误回传。

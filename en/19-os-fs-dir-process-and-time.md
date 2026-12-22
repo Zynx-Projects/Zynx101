@@ -138,3 +138,11 @@ fn main() => int {
 ---
 
 [← Previous](18-modules-manifests-and-packages.md) | [Home](../README.en.md) | [Next: C ABI, Link Outputs and std/ffi Dynamic Loading →](20-ffi-and-c-abi.md)
+
+## Supplement: Platform Caveats & `dir_list` Signature
+
+- **Windows `env_get` leak**: Never call `str_free` on `env_get`; on POSIX it borrows the env block, while on **Windows each call allocates an internal UTF-8 buffer that leaks if polled repeatedly**. `env_or` cannot distinguish unset vs empty string.
+- **`path_join` ownership warning**: `path_join(a, b)` allocates a new heap string **only when both `a` and `b` are non-empty**; otherwise it returns the other input verbatim (do not `str_free` a literal).
+- **`try_read_file` & `remove_dir_all`**: Zero-length unreadable files may still look like empty success under `try_read_file`; `remove_dir_all` does **not** follow symlinks (`std/dir.zx`).
+- **Command execution**: Windows uses `CreateProcessA`; Linux uses `execve` (no spaces) or `/bin/sh -c` (with spaces); macOS uses `/bin/sh -c`. Never interpolate untrusted input.
+- **`dir_list` return type**: Returns `Result<DirEntries, IoError>`; release `Ok(entries)` with `dir_entries_free(&entries)`.

@@ -24,7 +24,7 @@ flowchart LR
     G --> I3["pickFirst&lt;float&gt; (8B XMM)"]
 ```
 
-- **优点**：零装箱、零虚表开销；`Vec<int>` 就是紧凑的 `int` 连续数组，`Option<u8>` 只占极小空间。
+- **优点**：零装箱、零虚表开销；`Vec<int>` 就是紧凑的 `int` 连续数组，`Option<u8>` 实测占 **`8` 字节**（4B `tag` + 1B 载荷 + 3B 对齐填充，**无 niche 优化**；`Option<int>` 为 16B）。
 - **代价**：同一泛型被很多种不同类型实例化时，代码体积会按实例数量增加。
 
 ---
@@ -105,7 +105,7 @@ fn main() => int {
     Pair<str, int> p = Pair<str, int> { first: "score", second: 95 };
     printf("{}={}\n", p.first, p.second);
 
-    Either<int, str> e = Either::Right("ok");
+    Either<int, str> e = Either::Right("ok"); // 依赖左侧目标类型标注推断 `Either<int, str>`；裸写会失败
     match e {
         Left(n) => printf("left={}\n", n),
         Right(s) => printf("right={}\n", s),
@@ -188,3 +188,16 @@ error[E0231]: generic method cannot be virtual or override
 ---
 
 [← 上一课](07-functions-overloads-and-ergonomics.md) | [目录](../README.md) | [下一课：结构体、裸指针、对齐与 `@repr(C)` →](09-structs-pointers-and-layout.md)
+
+## 补充：泛型类 `Box<T>`、推断边界与递归上限
+
+```zynx
+class Box<T> {
+    pub T value;
+    pub Box(T v) { this.value = v; }
+    pub fn get() => T => this.value;
+}
+```
+
+- **推断边界**：调用泛型函数时可从实参推断 `<T>`；无法仅靠无实参/无标注上下文推断（如 `null`/`[]`）时需显式写出类型实参，否则报 `E0203`/`E0202`。`Either::Right("ok")` 同样依赖目标变量类型标注。
+- **递归实例化上限**：无限递归泛型（如 `struct Bad<T> { Bad<*T> next; }`）超过编译器单态化上限时会报 `E0212`（`generic type recursion limit exceeded`）。

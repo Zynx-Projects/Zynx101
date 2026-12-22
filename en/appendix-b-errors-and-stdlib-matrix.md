@@ -2,7 +2,7 @@
 
 [← Appendix A](appendix-a-grammar-and-cli.md) | [Home](../README.en.md) | [Appendix C →](appendix-c-less-common-syntax.md)
 
-Complete self-contained reference for Zynx `0.2.3` diagnostic codes and all 26 `.zx` `std/` modules (27 files including `std.zm`).
+Quick-reference table for Zynx `0.2.3` (mainline; public Release is `v0.2.2`) diagnostic codes and all 26 `.zx` `std/` modules (27 files including `std.zm`). See chapters for full signatures and examples.
 
 ---
 
@@ -21,7 +21,7 @@ Format: `error[CODE]: message` / `warning[CODE]: message` (optional `--> file:li
 
 Current warning codes:
 - `W0201` (mixing `{name}` and `{}` in `printf` without `%` format specifiers; prefer `{name}`).
-- `W0202` (escaping closure captures raw `this` pointer; calling after object destruction is UB).
+- `W0202` (**`0.2.3+`**: escaping closure captures raw `this` pointer; calling after object destruction is UB).
 
 ---
 
@@ -82,8 +82,8 @@ Current warning codes:
 | `E0241` | `try` operand is not `Result<T, E>` |
 | `E0242` | `try` error type mismatch |
 | `E0243` | Implicit declaration forbidden under `--strict` (with typo suggestions) |
-| `E0244` | Double `delete` on straight-line path or merged `if`/`else`/`match` branches (no alias tracking) |
-| `E0245` | Use/deref/field/index after `delete` on straight-line path or merged `if`/`else`/`match` branches (no alias tracking) |
+| `E0244` | Double `delete` (`0.2.2` straight-line; `0.2.3+` merges `if`/`else`/`match` branches; no alias tracking) |
+| `E0245` | Use/deref/field/index after `delete` (`0.2.2` straight-line; `0.2.3+` merges `if`/`else`/`match` branches; no alias tracking) |
 
 ### Native Backend & Linker (`E04xx`)
 | Code | Meaning |
@@ -100,7 +100,7 @@ Current warning codes:
 | Module | Core APIs | Ownership / Release | Platforms |
 | --- | --- | --- | --- |
 | `std/console` | `print`/`println`/`eprint`/`eprintln`/`printf`/`read_line_checked`/`input` | `read_line*` owned (`str_free`) | All 3 |
-| `std/mem` | `alloc`/`realloc_bytes`/`copy_bytes`/`free`/`str_free`/`zeroBytes`/`allocArray<T>`/`allocZeroed<T>`/`reallocArray<T>`/`allocBytesAligned`/`freeAligned`/`sliceFromParts<T>` | Manual `free` (`freeAligned` for aligned); all 3 targets return `null` on OOM | All 3 |
+| `std/mem` | `alloc`/`realloc_bytes`/`copy_bytes`/`free`/`str_free`/`zeroBytes`/`allocArray<T>`/`allocZeroed<T>`/`reallocArray<T>`/`allocBytesAligned`/`freeAligned`/`sliceFromParts<T>` | Manual `free` (`freeAligned` for aligned); **`0.2.3+`** returns `null` on all 3 targets (`0.2.2` Linux `mmap` failure could return invalid addr) | All 3 |
 | `std/arena` | `Arena(blockSize)`/`allocBytes`/`reset`/`bytesUsed`/`arenaAlloc<T>`/`arenaAllocZeroed<T>` | `~Arena()` bulk free | All 3 |
 | `std/rc` | `RcBox<T>`/`ArcBox<T>`/`rcNewBox`/`arcNewBox`/`Rc<T>`/`Arc<T>` | Refcount drop (no weak refs) | All 3 |
 | `std/option` | `Option<T>`/`isSome`/`isNone`/`unwrapOr` (compat `option_*`) | Value | All 3 |
@@ -115,12 +115,12 @@ Current warning codes:
 | `std/io` | Re-exports `console`+`fs`; `readTextInto`/`writeText`/`appendText` | Writes RAII `String` | All 3 |
 | `std/dir` | `is_dir`/`is_file`/`is_symlink`/`mkdir`/`rmdir`/`dir_open`/`dir_next`/`read_dir`/`dir_list`/`mkdir_all`/`remove_dir_all`/`getcwd`/`chdir` | `dir_entries_free` | All 3 |
 | `std/path` | `path_is_abs`/`path_basename`/`path_dirname`/`path_ext`/`path_join` | `path_join` (both non-empty) owned | All 3 |
-| `std/os` | `OS_*`/`ARCH_*`/`arg_count`/`arg_get`/`env_get`/`arg_or`/`env_or`/`os_id`/`arch_id`/`run_cmd`/`exit_proc`/`panic`/`panicCode` | `arg_get`/`env_get` **borrowed**; `panic`/`panicCode` do **not** unwind | All 3 |
+| `std/os` | `OS_*`/`ARCH_*`/`arg_count`/`arg_get`/`env_get`/`arg_or`/`env_or`/`os_id`/`arch_id`/`run_cmd`/`exit_proc`/`panic`/`panicCode` | `arg_get`/`env_get` **borrowed** (known issue: Windows `env_get` allocates & leaks per call); `panic`/`panicCode` do **not** unwind | All 3 |
 | `std/process` | `run_capture`/`run_capture_clean`/`proc_run`/`ProcessOutput`/`runProcessInto` | `ProcessOutput` RAII; `run_capture` `str_free` | All 3 |
 | `std/time` | `clock_monotonic_ns()` | Value | All 3 |
 | `std/sync` | `sleep_ms`/`AtomicInt`/`Mutex`/`WaitGroup`/`ORDER_*`/`atomicNew`/`Load`/`Store`/`FetchAdd`/`CompareExchange`/`Lock` | `Lock` RAII | All 3 |
 | `std/thread` | `Thread`/`spawn_thread`/`join_thread` | Explicit `join_thread` | Win64 / Linux `clone(0x250F00)` / macOS `pthread` |
-| `std/async` | `IntChannel`/`chan_*`/`Executor`/`exec_*` | `chan_free`/`exec_free` | All 3 |
+| `std/async` | `IntChannel`/`chan_*`/`Executor`/`exec_*` (`IntChannel` only; no generic `Channel<T>`) | `chan_free`/`exec_free` | All 3 |
 | `std/ffi` | `C_INT_SIZE`/`C_SIZE_T_BYTES`/`C_CHAR_SIZE`/`dl_open`/`dl_sym`/`dl_close`/`ffi_call6`/`openLib`/`loadSym`/`closeLib`/`ffiCall0..5` | `closeLib` | Win64 & macOS full; Linux static `dl_open` returns `null` |
 | `std/net` | `AF_INET`/`SOCK_STREAM`/`SOCK_DGRAM`/`IPPROTO_*`/`netInit`/`encodeSockAddrV4`/`TcpStream`/`TcpListener`/`tcpConnectFd`/`UdpSocket`/`HttpRequestLine`/`parseHttpRequestLine` | RAII `close()` | Win64 `ws2_32` / Linux `linux_syscall6` / macOS `libSystem` |
 | `std/prof` | `prof_reset`/`prof_begin`/`prof_end`/`prof_flush` | Global buffer | All 3 |
@@ -129,3 +129,8 @@ Current warning codes:
 ---
 
 [← Appendix A](appendix-a-grammar-and-cli.md) | [Home](../README.en.md) | [Appendix C: Less Common Syntax and C-Style Freedom →](appendix-c-less-common-syntax.md)
+
+## 4. Reserved / Retired Codes & Value Semantics
+
+- **Reserved / retired codes**: Current `zynxc` does **not** emit `E0006`, `E0007`, `E0109`, `E0300`–`E0399` (retired C99 backend), or `E0403`. Gaps (`E0209`, `E0219`, `E0221`, `E0223`–`E0229`, `E0235`–`E0239`) are reserved and never reused.
+- See [Value Semantics & Move-Only Types on the home page](../README.en.md#value-semantics-move-only-types) for ownership and element-drop contracts.

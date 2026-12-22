@@ -26,7 +26,7 @@ str   (16B): [ ptr (8B) | len (8B) ]                   UTF-8 字节只读视图 
 | `str` 来源 | 所有权 | 是否需要释放？ |
 | --- | --- | --- |
 | 字符串字面量 `"hello"` | 静态只读段 | **绝不能 `str_free`!** |
-| `std/os::arg_get` / `env_get` | 进程生命周期借用 | **绝不能 `str_free`!** |
+| `std/os::arg_get` / `env_get` | 借用（**已知限制：Windows 下 `env_get` 每次调用内部会分配 UTF-8 缓冲且无法释放，循环轮询会泄漏**） | **绝不能 `str_free`!** |
 | `String.view()` / `StringBuilder.view()` | 借用内部缓冲区 | **绝不能 `str_free`!** |
 | `str_from_parts(ptr, len)` | 取决于 `ptr` 本身 | 随 `ptr` 所有权决定 |
 | `read_file` / `try_read_file` / `read_line` | 调用方拥有堆缓冲 | 用 `str_free(s)` 或 `String.adoptOwned(s)` |
@@ -93,7 +93,7 @@ fn countUtf8Chars(str s) => int {
 
 fn main() => int {
     str zh = "你好Z";
-    printf("bytes={} chars={}\n", zh.len, countUtf8Chars(zh)); // bytes=7 chars=3
+    printf("bytes={} chars={}\n", zh.len, countUtf8Chars(zh)); // bytes=7 codepoints=3（按码点计数，非字形簇，不校验非法 UTF-8）
 
     str padded = "  zynx lang  \n";
     str trimmed = str_trim(padded);
@@ -135,7 +135,7 @@ fn main() => int {
 
 ## 4. 底层原理与陷阱
 
-- **没有 `+` 字符串拼接运算符**：Zynx 故意禁止 `a + b` 隐式堆分配，拼接请显式使用 `String` / `StringBuilder` 或 `printf` 输出。
+- **支持 `str + str` 拼接（会堆分配）**：语言层通过运行时辅助函数 `xrt_str_concat_rt` 支持 `a + b` 并返回**新的堆拥有 `str`**（非空结果用完须 `str_free`）。在循环里反复拼接会产生大量临时分配，高频场景请优先使用 RAII `String` / `StringBuilder`！
 - **`str == str` 与切片比较**：由原生运行时按字节长度与内容逐字节比较。
 - **越界检查（默认开启）**：访问 `slice[i]` 或 `s[i]` 时，如果 `i < 0 || i >= len`，立即向 `stderr` 打印错误并以退出码 **`101`** 终止；传 `--unchecked` 会跳过该检查以换取极限吞吐。
 - **不支持字面量语法**：不支持字符字面量 `'a'`（请用字节值如 `97` 或 `65 as u8`）和 raw string（`r"..."`）。
@@ -192,3 +192,10 @@ error[E0203]: empty slice literal requires explicit type context
 ---
 
 [← 上一课](09-structs-pointers-and-layout.md) | [目录](../README.md) | [下一课：闭包、`this` 扩展函数与 `std/scope` →](11-closures-and-scope-helpers.md)
+
+## 补充所有权与切片边界
+
+- **`str_trim` 等函数所有权**：`std/string::str_trim` 返回**原输入串的借用切片**（`str_from_parts`），**切勿 `str_free`**（释放会破坏原串）；`str_starts_with`/`str_ends_with`/`str_contains` 仅返回 `bool`。
+- **`String` 拷贝语义**：`String` / `StringBuilder` 为 **Move-Only** RAII 类（暂未实现显式拷贝构造），按值复制会导致双重 `free`；请用 `*String` 传参或 `.view()` 借用只读视图。
+- **切片边界**：切片字面量 `[1, 2, 3]` 仅在当前词法作用域有效（勿返回局部切片头指向栈数组）；`cap` 仅记录底层容量，当前**不支持** `s[1..3]` 子切片语法与内建 `append`（动态增长请用 `Vec<T>`）。
+- **`read_file` 空串歧义**：`read_file` 用空串同时表示“空文件”与“读取失败”，请优先使用 `try_read_file` 或 `std/result::fs_read_file`。

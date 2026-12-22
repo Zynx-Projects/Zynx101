@@ -121,7 +121,8 @@ zynxc build [--std-dir <dir>] [--target windows-x64|linux-x64|macos-arm64]
             [-g|--debug] [--timings] [--profile <trace>] [--strict] [--unchecked]
             [--emit=obj|--lib=static|--lib=dynamic|--lib=zp]
             [--emit-header <path.h>] [-L <dir>] [-l <lib>] <file.zx|file.zm> [-o <out>]
-zynxc run   [--std-dir <dir>] [--target windows-x64|linux-x64|macos-arm64]
+zynxc run   [--std-dir <dir>] [--target <host-only>]  # rejects cross-targets with exit code 2; does not forward argv yet
+# Note: `--skip-stage0-hash` / `--stage0` belong to scripts/bootstrap_selfhosted.*, not `zynxc`.
             [-g|--debug] [--timings] [-L <dir>] [-l <lib>] <file.zx|file.zm>
 zynxc --help | --version
 ```
@@ -144,3 +145,10 @@ zxpkg verify [--lock <file>]
 ---
 
 [← Chapter 24](24-toolchain-style-and-docs.md) | [Home](../README.en.md) | [Appendix B: Complete Error Codes and Stdlib Matrix →](appendix-b-errors-and-stdlib-matrix.md)
+
+## Core Grammar Summary Note & Additional Symbols
+
+- The EBNF above is a **core grammar summary** (see the compiler repo's `docs/grammar.md` for full `Block`/`Stmt`/`Expr`/`MatchArm`/`Lambda`/`DeferStmt` rules).
+- Symbols include postfix unwrap `!!` (two `!` tokens). Decimal integer literals cap at `i64::MAX` (write `INT_MIN` as `-9223372036854775807 - 1`, and high-bit `u64` via `0x...`). `\xNN` encodes Unicode scalar `U+00NN` as UTF-8 (not a raw C byte).
+- Precedence traps: `1 << 2 + 1` parses as `1 << (2 + 1)`; `a as int + b` parses as `(a as int) + b`; write `(try x) as T` explicitly.
+- Companion tools (7 total including `zynxc`): `zxtest`, `zxfmt`, `zxdoc`, `zxdb`, `zxprof`, `zxpkg`.

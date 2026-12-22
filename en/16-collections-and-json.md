@@ -176,3 +176,10 @@ fn main() => int {
 ---
 
 [← Previous](15-reference-counting-rc-arc.md) | [Home](../README.en.md) | [Next: Math, Complex Numbers and Matrix →](17-math-complex-and-matrix.md)
+
+## Supplement: `json_get_str`, Container Ownership & Bounds
+
+- **`json_get_str` ownership**: When `json_get_str` (not `json_get_int`) returns `(true, s)`, `s` is heap-allocated and **must be released with `str_free(s)`**. Conversely, `jb_as_str(&b)` borrows `JsonBuf`'s internal buffer and is invalidated by `jb_free(&b)` or buffer growth.
+- **Containers are Move-Only**: Pass `Vec<T>`, `Deque<T>`, `RingBuf<T>`, `BitSet`, and `HashMap<K, V>` by pointer—value copies double-free.
+- **No element destructors**: `Vec`/`Deque`/`RingBuf`/`HashMap` do **not** run `~T()` on elements on drop or `clear()`.
+- **`HashMap<str, V>`**: Borrows string key slices (keep backing storage alive); worst-case lookup is `O(n)` on hash collisions. `Vec` currently uses `is_empty()` while newer containers use `isEmpty()`.

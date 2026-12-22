@@ -27,7 +27,7 @@
   (零 PE IAT 改动)   (静态 ELF64 可用) (sin_len=16)
 ```
 
-> 在 `0.2.3` 中，三端网络能力已全部拉齐！Linux 端启用了 `SO_REUSEADDR` 和 `MSG_NOSIGNAL`（防止对端关闭连接时触发 `SIGPIPE` 杀进程）。
+> 三端基础 IPv4 TCP/UDP 原语现已可用（Linux 端启用了 `SO_REUSEADDR` 与 `MSG_NOSIGNAL` 防 `SIGPIPE`）；**但当前不含 DNS 解析、TLS、IPv6 或 `epoll`/`kqueue` 事件循环**。
 
 ---
 
@@ -114,7 +114,7 @@ fn main() => int {
 } // ~TcpListener() 自动关闭监听套接字
 ```
 
-### 示例 3：UDP 单播发送（`UdpSocket`）
+### 示例 3：UDP 单播发送（简化单向演示；接收端使用 `recvFrom`）
 
 ```zynx
 import "std/console";
@@ -187,3 +187,23 @@ fn main() => int {
 ---
 
 [← 上一课](21-concurrency-threads-and-async.md) | [目录](../README.md) | [下一课：错误码体系、排查方法论与综合 CLI 项目 →](23-diagnostics-and-capstone.md)
+
+## 补充：TCP 字节流收发、`recv`/`send` 三态与基准说明
+
+- **TCP 是字节流，而非消息包！** 上文示例中单次 `recv(buf, 64)` 与忽略 `send` 返回值仅为演示简化——真实网络中可能只收到/发出部分字节！生产代码请写循环收满/发完：
+
+```zynx
+fn sendAll(*TcpStream s, str data) => bool {
+    int sent = 0;
+    while sent < data.len {
+        int n = s.send(str_from_parts(&data.ptr[sent], data.len - sent));
+        if n <= 0 { return false; }
+        sent += n;
+    }
+    return true;
+}
+```
+
+- **三态返回值与阻塞**：`TcpStream.recv` 返回 `> 0`（读取字节数）、`0`（对端正常关闭 EOF）、`-1`（错误）；`send` 返回写入字节数或 `-1`；`acceptFd` 为**阻塞调用且无超时**，失败返回 `-1`。
+- **`HttpRequestLine` 寿命**：解析结果中的切片字段**借用原始请求缓冲区**，缓冲释放或复用后即悬垂。
+- **基准条件说明**：`benchmarks/tcp_echo.zx` 历史记录（Windows x64 实机 `18–22 ms` vs Linux x64 VM `35–48 ms`，无 macOS 数据，测量日期 2026-12-21）中 VM 与物理机结果不可直接横向对比。

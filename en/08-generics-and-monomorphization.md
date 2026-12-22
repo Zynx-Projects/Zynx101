@@ -172,3 +172,9 @@ error[E0231]: generic method cannot be virtual or override
 ---
 
 [← Previous](07-functions-overloads-and-ergonomics.md) | [Home](../README.en.md) | [Next: Structs, Raw Pointers, Alignment and @repr(C) →](09-structs-pointers-and-layout.md)
+
+## Supplement: Generic `class Box<T>`, Inference & Recursion Limit
+
+- **Measured `Option<u8>` size**: `8` bytes (4B tag + 1B payload + 3B padding; **no niche optimization**). `Option<int>` is `16` bytes.
+- **Generic `class Box<T>`**: generic classes (`class Box<T> { pub T value; ... }`) monomorphize identically to `Vec<T>`/`Rc<T>`, emitting distinct `VTable`/`TypeInfo` per concrete instantiation.
+- **Inference & recursion**: `Either::Right("ok")` relies on the expected target type annotation. Unbounded recursive generic instantiations fail with `E0212`.

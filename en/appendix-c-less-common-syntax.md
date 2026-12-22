@@ -82,3 +82,5 @@ fn main() => int {
 ---
 
 [← Appendix B](appendix-b-errors-and-stdlib-matrix.md) | [Home](../README.en.md) | [Appendix D: 0.2.3 Compiler Internals and Performance Case Study →](appendix-d-internals-and-perf.md)
+
+> **Opt-in gates & safety note**: Default mode keeps C-style freedom, while opt-in checks (`zynxc build --strict` -> `E0243`, `zxfmt --check`) fail on purpose when enabled. Unchecked raw pointer indexing `*T[i]` and `--unchecked` disable bounds/div-zero traps (except `!!`, which always traps with exit `101`).

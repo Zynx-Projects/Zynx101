@@ -47,7 +47,7 @@ $mdFiles += (Get-ChildItem (Join-Path $root "en") -Filter "*.md" | Sort-Object N
 # 3. Check relative links and forbid cross-repo coupling links to Zynx main repo
 $linkErrors = 0
 $linkRegex = [regex]'\[[^\]]*\]\(([^)]+)\)'
-$forbiddenRegex = [regex]'(creationwong/Zynx(\.git)?/|/Zynx/|\.\./Zynx)'
+$forbiddenRegex = [regex]'(creationwong/Zynx(\.git)?/|\.\./Zynx|(?<!github\.com/Zynx-Projects)/Zynx/)'
 foreach ($file in $mdFiles) {
     $dir = Split-Path -Parent $file
     $raw = [System.IO.File]::ReadAllText($file, [System.Text.Encoding]::UTF8)

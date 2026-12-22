@@ -163,3 +163,9 @@ fn main() => Result<int, str> {
 ---
 
 [← Previous](22-networking-with-std-net.md) | [Home](../README.en.md) | [Next: Standalone Toolchain, Style Guide and zxdoc →](24-toolchain-style-and-docs.md)
+
+## Capstone Notes
+
+- **`@error("EUXXX", ...)`** has been implemented since `0.2.2` (it is an unconditional top-level directive; `E1XXX`/`W1XXX`/`WUXXX` remain planned). The scheme has 3 error prefixes paired with 3 warning prefixes (6 total).
+- **`HashMap<str, int>` keys** borrow slices of the source buffer—keep the input alive while querying the map.
+- **`totalWords` & tokenization**: Counts only tokens meeting `minLen` using ASCII boundaries (not Unicode word segmentation).

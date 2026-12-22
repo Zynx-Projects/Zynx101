@@ -136,7 +136,7 @@ fn main() => int {
 
 - **`HashMap` 的墓碑与重哈希**：删除时不能直接把槽清为 `0`（否则会打断线性探测链），而是标为 `2`（墓碑）。当 `(count + tombstones + 1) * 8 >= cap * 5` 时自动触发 `rehash`：若实际存活元素少于一半则原地清墓碑，否则倍增容量。
 - **`HashMap` 的值类型提示**：`~HashMap()` 只释放 `slots` 数组本身，不会逐个销毁存储的 key/value。不要把需要手动释放的裸指针直接存进表里而忘记提前遍历释放。
-- **`std/json` 的边界**：`json_get_str` / `json_get_int` 只扫描对象的**顶层字段**；如需解析嵌套对象，请先用 `json_find_raw` 取出子对象切片再递归调用。`json_get_int` 返回的 `name` 经 `json_unescape_str` 构造时可能持有堆缓冲，长生命周期服务中应留意释放或改用 `Arena`。
+- **`std/json` 的边界**：`json_get_str` / `json_get_int` 只扫描对象的**顶层字段**；如需解析嵌套对象，请先用 `json_find_raw` 取出子对象切片再递归调用。`json_get_str`（成功时 `ok == true`）返回的 `name` 经 `json_unescape_str` 在堆上分配，**用完必须显式调用 `str_free(name)`**（`(false, "")` 时无需释放）！而 `jb_as_str(&b)` 返回的是**借用切片**，一旦后续调用 `jb_free(&b)` 或继续向 `b` 追加引发扩容即失效。
 - **`Vec<T>` 注意方法命名**：旧方法名为 `is_empty()`（蛇形），而新版 `Deque`/`RingBuf`/`HashMap` 为 `isEmpty()`（小驼峰）。
 
 ---
@@ -189,3 +189,10 @@ fn main() => int {
 ---
 
 [← 上一课](15-reference-counting-rc-arc.md) | [目录](../README.md) | [下一课：数学库、复数与 `Matrix` →](17-math-complex-and-matrix.md)
+
+## 补充：容器所有权、元素析构与复杂度边界
+
+- **容器均为 Move-Only**：`Vec<T>`、`Deque<T>`、`RingBuf<T>`、`BitSet`、`HashMap<K, V>` 均带有 `~Class()` 且无拷贝构造函数；按值拷贝会导致双重释放，请用指针传递。
+- **元素析构限制**：**`Vec`/`Deque`/`RingBuf`/`HashMap` 在析构或 `clear()` 时均不会逐个调用元素的 `~T()` 析构函数**，也不要把拥有堆缓冲的类直接放进这些容器指望自动清理。
+- **`HashMap<str, V>` 键所有权**：键仅借用传入的 `str` 切片（不复制字节），底层源字符串必须在 `HashMap` 使用期间保持有效；覆盖旧键时不自动释放旧 `value`。
+- **细节与退化**：`HashMap` 查找均摊 `O(1)`，但哈希碰撞严重时退化为 `O(n)`（取决于自定义哈希质量）；`Vec<T>` 目前为蛇形 `is_empty()`，而 `Deque`/`RingBuf`/`HashMap` 为 `isEmpty()`（过渡期并存）。

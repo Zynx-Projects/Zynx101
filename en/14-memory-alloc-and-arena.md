@@ -149,3 +149,10 @@ Passing `aligned` to plain `free()` corrupts the heap because it skips the store
 ---
 
 [← Previous](13-classes-interfaces-and-oop.md) | [Home](../README.en.md) | [Next: Reference Counting with Rc<T> and Arc<T> →](15-reference-counting-rc-arc.md)
+
+## Supplement: Allocation Contracts & `Arena` Boundaries
+
+- **OOM version boundary**: In `0.2.2` (latest public Release), Linux x64 `mmap` failure could return an invalid address; starting in `0.2.3`, all three targets return `null` uniformly. Always check allocated pointers for `null` in production code (the short demo snippets omit some checks for brevity).
+- **`reallocArray` failure**: On `null`, the original buffer remains valid and unfreed—assign to a temporary before replacing `p`.
+- **`Arena` rules**: Treat `Arena` as Move-Only. `reset()` and `~Arena()` do **not** run element destructors `~T()`, and chunks stay resident after `reset()`.
+- **`count <= 0` / overflow**: `allocArray<T>`/`allocZeroed<T>` return `null` when `count <= 0`; guard `count * sizeof(T)` against overflow.

@@ -132,7 +132,7 @@ Starting in `0.2.0` (and expanded across branches in `0.2.3`), `sema` runs conse
 | --- | --- | --- | --- |
 | Stack RAII | Default (`~Class()`) | Default | None (GC / `use`) |
 | Heap object | `new T(...)` / `delete p;` | `new` / `delete` | GC-managed |
-| Slicing guard | Compile-time `E0230` | Silent slicing | No value slicing |
+| Slicing guard | Compile-time `E0230` | Unchecked by default | No value slicing |
 | Inheritance | Single class + multi interface | Multiple classes | Single class + multi interface |
 
 ### Exercises
@@ -164,3 +164,12 @@ Starting in `0.2.0` (and expanded across branches in `0.2.3`), `sema` runs conse
 ---
 
 [← Previous](12-defer-and-raii-lifetime.md) | [Home](../README.en.md) | [Next: Layered Memory Control, Alignment and Arena →](14-memory-alloc-and-arena.md)
+
+## Supplement: Virtual Destructors, Interface Fat Pointers & Move-Only Rules
+
+- **Virtual destructor on `delete`**: Deleting a polymorphic `*Base` dispatches through `__vptr[1]` (`dtor_fn`) to invoke the derived destructor before `free`. Non-polymorphic classes invoke `~Class()` statically.
+- **Zero `__vptr` for non-polymorphic classes**: `class Plain { pub int x; }` is `8` bytes (no `__vptr`); only polymorphic classes carry an 8B `__vptr` at offset `0`.
+- **Interface fat pointer**: `16B { *void data_ptr, *void itable_ptr }`.
+- **`delete null`**: Guaranteed safe no-op.
+- **Move-Only rule**: Explicit copy constructors are not implemented yet; treat classes with `~Class()` as Move-Only (pass by `*T` or share via `Rc<T>`/`Arc<T>`).
+- **`as` downcast & `static` init**: Use `is` to check and `as` to cast across polymorphic hierarchies; `static` fields initialize single-threaded before `main` in module order.

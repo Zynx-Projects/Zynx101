@@ -8,7 +8,7 @@
 - **Goals**:
   1. Understand `.zx`, `.zm`, and `.zp` file roles and Zynx's zero-external-toolchain compilation model.
   2. Write and run a minimal program and learn all three valid `main` signatures.
-  3. Master `println`, `print`, `eprintln`, and the three forms of `printf`.
+  3. Master the four output helpers (`println`, `print`, `eprintln`, `eprint`) and the three forms of `printf`.
   4. Read your first compiler diagnostic and distinguish exit codes `0`, `1`, `2`, `3`, and `101`.
 
 ---
@@ -102,6 +102,8 @@ fn main() => int {
 
 An executable must define a unique `main` returning one of:
 1. `fn main() => int`: exit code returned directly (`0` means success).
+   - `Result<int, E>`: `Ok(code)` exits with `code`; `Err(e)` prints the error to `stderr` and exits with `1`. Note `zynxc run` writes `_zynxc_run_tmp[.exe]` in the current directory (avoid concurrent runs or read-only dirs; use `build -o <path>` instead).
+   - Need to install `zynxc` first? See [Installing Zynx on the home page](../README.en.md#installing-zynx-first-run) (release archives, SHA-256 verification, `std/` layout, and gitignored `bootstrap/stage0/` cold-checkout note).
 2. `fn main() => void`: exits with `0` automatically.
 3. `fn main() => Result<int, E>`: `Ok(code)` exits with `code`; `Err(_)` prints to stderr and exits with `1` (Chapter 6).
 
@@ -121,6 +123,7 @@ fn main() => void {
    The compiler core has **no built-in I/O keywords**. Console output ultimately calls `print`/`eprint`/`read_byte` among roughly 40 `@extern("native")` primitives; `println`, `printf`, and `input` live in pure-Zynx `std/console.zx`.
 2. **UTF-8 BOM**: The CLI strips UTF-8 BOM (`EF BB BF`) when reading the entry file, though the library-level lexer does not; prefer BOM-less UTF-8.
 3. **Exit codes**:
+
    - `0`: success.
    - `1`: compiler diagnostic error or explicit failure (`std/os::panic`).
    - `2`: CLI usage error or unsupported host/target pair.

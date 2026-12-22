@@ -4,7 +4,7 @@
 
 ## 1. 学习目标与前置知识
 
-- **前置知识**：[第 2 课](02-values-types-and-expressions.md)。
+- **前置知识**：[第 2 课](02-values-types-and-expressions.md)、[第 3 课](03-fixed-width-and-casts.md)。
 - **本课目标**：
   1. 用表达式化思维编写 `if`/`else` 与 `{ ... tail }` 块表达式（消除临时变量）。
   2. 掌握全部四种循环：`loop`、`while`、C 式 `for`、范围 `for`。
@@ -152,7 +152,7 @@ fn main() => int {
   - 跳入嵌套块或循环体内、或目标标签不存在，报 **`E0214`**。
   - 跨越 `defer` 注册点，报 **`E0218`**。
   - 从包含 `defer` 的内层块向外跳出时，编译器会按 LIFO 顺序插入被退出块的 `defer` 清理代码。
-- **循环性能提示（`0.2.3` x86-64）**：无调用、无分支、无 `break`/`continue`/`goto` 的最内层标量 `while` 循环（且未使用 `-g` 调试编译）会被 x64 后端的 mini-LSRA 自动把局部变量提升进通用/XMM 寄存器，空计数循环可从 `29 ns/it` 降至 `0.12 ns/it`。因此数值热循环优先写简单直白的 `while`。
+- **循环性能提示（`0.2.3` x86-64）**：无调用、无分支、无 `break`/`continue`/`goto` 的最内层标量 `while` 循环（且未使用 `-g` 调试编译）会被 x64 后端的 mini-LSRA 自动把局部变量提升进通用/XMM 寄存器，在 `performance.md` 的特定 x64 基准（`N=512`、无 `-g`）中空计数循环从 `3,900 ms` 降至 `16 ms`（约 `29 ns/it → 0.12 ns/it`，仅反映消除栈槽内存访问开销，ARM64 暂未实现 mini-LSRA；详见[附录 D](appendix-d-internals-and-perf.md)）。
 - **范围 `for` 步进**：`for` 中的 `continue` 总是先跳往步进子句（`k += 1`）或迭代器递增，不会造成死循环。
 
 ---
@@ -209,3 +209,9 @@ error[E0218]: goto crosses defer registration
 ---
 
 [← 上一课](03-fixed-width-and-casts.md) | [目录](../README.md) | [下一课：枚举、穷尽 `match` 与 `any` 动态箱 →](05-enums-match-and-any.md)
+
+## 补充边界说明
+
+- **`loop`/`while` 均为语句**（不是表达式），`break;` 当前**不支持**带返回值。
+- **范围 `for` 元素语义**：`for x : slice` 默认**按值复制**元素；若需原地修改切片元素，使用指针形式 `for *T p : slice` 或索引下标 `slice[i]`。
+- **`E0214` 一码两义**：循环外 `break`/`continue` 与非法 `goto` 目标（未定义或跳入嵌套块）均使用 `E0214`，排查时请查看错误消息。

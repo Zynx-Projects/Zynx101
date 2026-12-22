@@ -137,3 +137,10 @@ fn main() => int {
 ---
 
 [← Previous](19-os-fs-dir-process-and-time.md) | [Home](../README.en.md) | [Next: Concurrency, Atomics, Threads and Cooperative Executor →](21-concurrency-threads-and-async.md)
+
+## Supplement: `ffiCall` Limits, Aliases & Static Lib Notes
+
+- **Unsupported by `ffiCall0..5` / `ffi_call6`**: Integer/pointer arguments and return values only (up to 6 args); **no floats and no struct-by-value** (pass `@repr(C)` structs via `*Vec2C`).
+- **Aliases**: `openLib`=`dl_open`, `loadSym`=`dl_sym`, `closeLib`=`dl_close`.
+- **Linux note**: `openLib`/`dl_open` always returns `null` in static ELF64 binaries; `addFromC` in the example illustrates export syntax only.
+- **Callbacks & static libs**: Only FFI-safe bare `fn(...) => R` may cross C boundaries (`E0225`). `--lib=static` outputs an object archive without bundling a full external C runtime.
