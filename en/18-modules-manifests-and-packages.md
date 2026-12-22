@@ -1,0 +1,103 @@
+# Chapter 18: Modules, `.zm` Manifests and `.zp` Packages
+
+[← Previous](17-math-complex-and-matrix.md) | [Home](../README.en.md) | [Next →](19-os-fs-dir-process-and-time.md)
+
+## 1. Learning Objectives and Prerequisites
+
+- **Prerequisites**: [Chapter 17](17-math-complex-and-matrix.md).
+- **Goals**:
+  1. Understand `import` resolution (`std/*`, relative `./`/`../`, `dep` aliases, and `.zp` packages).
+  2. Memorize the **5-level deterministic `std/` search order** and why ancestor source scanning is intentionally forbidden.
+  3. Author `zynx.zm` and `mod.zm` manifests using all 6 directives.
+  4. Understand `ZPX1` (`.zp`) packaging, integrity checks, and current import behavior.
+
+---
+
+## 2. Core Model: Post-Order AST Expansion
+
+The module loader recursively expands every imported file in dependency post-order into one global AST arena. Each canonical path loads exactly once; circular imports fail with `E0107`.
+
+```mermaid
+flowchart TD
+    A["Entry file.zx or zynx.zm"] --> B{"import spec"}
+    B -- "std/..." --> C["5-level std/ deterministic search"]
+    B -- "./ or ../" --> D["Relative to current file"]
+    B -- "Other spec" --> E["std/ → dep alias → .zp package → relative"]
+    C --> F["Try &lt;mod&gt;.zx then &lt;mod&gt;/mod.zm"]
+    D --> F
+    E --> F
+```
+
+---
+
+## 3. Deterministic 5-Level `std/` Search Order
+
+For `import "std/<mod>";`:
+1. CLI `--std-dir <dir>`
+2. Environment variable `ZYNX_STD_DIR`
+3. Project manifest `zynx.zm` directive `std "<dir>";` (relative to manifest directory)
+4. Compiler executable directory and up to 4 parent directories (`std/`, up to 5 candidates)
+5. Current working directory `./std`
+
+- `zynx.zm` is discovered by walking up at most **6 levels** from the entry file directory.
+- **Security invariant**: Zynx deliberately does **not** scan ancestor directories of an arbitrary `.zx` source file for `std/`, preventing stdlib hijacking.
+- Missing `std/` fails with `E0107`.
+
+---
+
+## 4. `.zm` Manifest Directives & Layout
+
+Manifest keywords are parsed only inside `.zm` files and do not consume the 43 `.zx` keywords.
+
+| Directive | Files | Meaning |
+| --- | --- | --- |
+| `module IDENT;` | All `.zm` | Module/package name |
+| `version STRING;` | All `.zm` | Version string (e.g. `"0.2.3"`) |
+| `entry STRING;` | `zynx.zm` | Default entry path |
+| `std STRING;` | `zynx.zm` | Project `std/` override (priority 3) |
+| `dep IDENT STRING;` | `zynx.zm` | Local dependency alias |
+| `import STRING;` | `mod.zm` / `.zm` | Re-export submodule |
+
+```text
+my_app/
+├── zynx.zm
+├── src/
+│   ├── main.zx
+│   └── greet.zx
+└── libs/helper/
+    ├── mod.zm
+    └── text.zx
+```
+
+Build directly from the manifest:
+```text
+zynxc build my_app/zynx.zm -o my_app/app
+```
+
+---
+
+## 5. `.zp` Native Packages (`ZPX1`)
+
+Package with `zynxc build --lib=zp entry.zx -o foo.zp` or `zxpkg pack entry.zx -o foo.zp`:
+- Searched in `-L <dir>`, `<entry_dir>/libs/`, and `<entry_dir>/`.
+- Verified for `ZPX1` magic, ABI version, target ID, compiler version string, interface digest, and **SHA-256** (`E0108` on corruption/mismatch).
+- **Honest status in `0.2.3`**: `import` validates `ZPX1` and SHA-256, then parses and recompiles the **source payload** inside the `.zp` rather than directly linking prebuilt object code.
+
+---
+
+## 6. Common Errors & Cheat Sheet
+
+- `E0107`: missing `std/`, missing module, unknown `.zm` directive, or circular import.
+- `E0108`: corrupt/truncated `.zp` package, bad magic, or incompatible ABI version.
+
+| Action | Syntax |
+| --- | --- |
+| Stdlib import | `import "std/console";` |
+| Relative import | `import "./helper";` |
+| Alias import | `dep foo "../foo";` → `import "foo/bar";` |
+| Pack `.zp` | `zynxc build --lib=zp entry.zx -o foo.zp` |
+| Next | [Chapter 19: Files, Directories, Paths, Processes and Time](19-os-fs-dir-process-and-time.md) |
+
+---
+
+[← Previous](17-math-complex-and-matrix.md) | [Home](../README.en.md) | [Next: Files, Directories, Paths, Processes and Time →](19-os-fs-dir-process-and-time.md)

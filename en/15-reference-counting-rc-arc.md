@@ -1,0 +1,131 @@
+# Chapter 15: Reference Counting with `Rc<T>` and `Arc<T>`
+
+[← Previous](14-memory-alloc-and-arena.md) | [Home](../README.en.md) | [Next →](16-collections-and-json.md)
+
+## 1. Learning Objectives and Prerequisites
+
+- **Prerequisites**: [Chapter 14](14-memory-alloc-and-arena.md).
+- **Goals**:
+  1. Choose between single-threaded `Rc<T>` and atomic cross-thread `Arc<T>` in `std/rc`.
+  2. Master `rcNewBox`/`arcNewBox` and the `Rc<T>(r.share())` clone idiom (and why `E0212` requires it).
+  3. Understand that `Arc<T>` synchronizes the **refcount only**—mutating `T` concurrently still requires `Mutex`/`AtomicInt`.
+  4. Avoid reference cycles (weak refs and cycle collection are intentionally omitted).
+
+---
+
+## 2. Core Model: Heap Control Block + Deterministic Drop
+
+```text
+RcBox<T> / ArcBox<T>:
++---------------+-----------+
+| count: int    | value: T  |
++---------------+-----------+
+       ▲               ▲
+   Rc r1 (count=2)   Rc r2 = Rc<T>(r1.share())
+```
+
+Each wrapper owns one strong reference. When `~Rc()` / `~Arc()` brings the count to `0`, the control block is freed immediately—zero GC pauses.
+
+---
+
+## 3. Progressive Hands-On
+
+### Example 1: Single-Threaded `Rc<T>`
+
+```zynx
+import "std/console";
+import "std/rc";
+
+struct Config {
+    int port;
+    bool debug;
+}
+
+fn main() => int {
+    Rc<Config> c1 = Rc<Config>(rcNewBox<Config>(Config { port: 8080, debug: true }));
+    printf("start count={} port={}\n", c1.strongCount(), c1.get().port);
+    {
+        Rc<Config> c2 = Rc<Config>(c1.share());
+        printf("inner count={}\n", c1.strongCount());
+        c2.get().port = 9090;
+    } // ~c2 drops count back to 1
+    printf("after inner count={} port={}\n", c1.strongCount(), c1.get().port);
+    return 0;
+} // ~c1 drops count to 0 and frees the box
+```
+
+### Example 2: Thread-Safe Atomic `Arc<T>`
+
+```zynx
+import "std/console";
+import "std/rc";
+
+fn main() => int {
+    Arc<int> shared = Arc<int>(arcNewBox<int>(100));
+    printf("arc start count={} val={}\n", shared.strongCount(), *shared.get());
+    {
+        Arc<int> clone1 = Arc<int>(shared.share());
+        Arc<int> clone2 = Arc<int>(shared.share());
+        printf("arc peak count={}\n", shared.strongCount()); // 3
+    }
+    printf("arc end count={}\n", shared.strongCount()); // 1
+    return 0;
+}
+```
+
+> Why not `r.clone()`? Generic classes in Zynx `0.2.3` cannot recursively mention their own type in method signatures (`E0212`). `share()` increments the count and returns `*RcBox<T>` for `Rc<T>(r.share())`.
+
+---
+
+## 4. Under the Hood & Boundaries
+
+1. **Wrap immediately**: Never drop the pointer returned by `rcNewBox`, `arcNewBox`, or `.share()` without wrapping it in `Rc<T>(...)` / `Arc<T>(...)`.
+2. **No `Weak<T>` or cycle collector**: Avoid cyclic graphs of `Rc`/`Arc`; prefer `Arena` or integer indices.
+3. **Concurrent mutation**: Guard mutable fields inside `Arc<T>` with `std/sync::Mutex` or `AtomicInt` (Chapter 21).
+4. **Destructor scope**: `~Rc()` / `~Arc()` calls `free()` on the control block directly; it does not run nested class destructors inside `value`.
+
+---
+
+## 5. Common Errors & Debugging
+
+- Never share `Rc<T>` across OS threads (non-atomic decrement causes races). Use `Arc<T>`.
+- Never cache the raw `*T` returned by `.get()` past the lifetime of all owning handles.
+
+---
+
+## 6. Comparison & Exercises
+
+| Feature | Zynx `std/rc` | Rust | C++ `shared_ptr` |
+| --- | --- | --- | --- |
+| Clone | `Rc<T>(a.share())` | `Rc::clone(&a)` | Copy ctor |
+| Thread-safe | `Arc<T>` | `Arc<T>` | `shared_ptr` |
+| Weak refs | None | `Weak<T>` | `weak_ptr` |
+| Data-race guard | Convention (`Mutex`) | `Send` / `Sync` | Convention |
+
+### Exercises
+1. **Starter**: Wrap `rcNewBox<int>(7)` in `Rc<int>` and clone across 3 nested blocks, printing `strongCount()` at each level.
+2. **Intermediate**: Write `inspectShared(*ArcBox<int> box)` wrapping `box` in `Arc<int>` and verify the caller's count restores after return.
+3. **Challenge**: Store `{ Mutex lock; int count; }` inside `Arc<SharedCounter>`.
+
+<details>
+<summary>Hints (click to expand)</summary>
+
+- Pass `shared.share()` at the call site to `inspectShared`.
+
+</details>
+
+---
+
+## 7. Cheat Sheet
+
+| Action | Syntax |
+| --- | --- |
+| Create `Rc` | `Rc<T> r = Rc<T>(rcNewBox<T>(val));` |
+| Clone `Rc` | `Rc<T> r2 = Rc<T>(r.share());` |
+| Create / clone `Arc` | `Arc<T>(arcNewBox<T>(val))` / `Arc<T>(a.share())` |
+| Access / count | `r.get()` (`*T`) / `r.strongCount()` |
+| Next | [Chapter 16: Generic Collections and JSON](16-collections-and-json.md) |
+
+---
+
+[← Previous](14-memory-alloc-and-arena.md) | [Home](../README.en.md) | [Next: Generic Collections and JSON →](16-collections-and-json.md)

@@ -1,0 +1,164 @@
+# Chapter 22: Cross-Platform TCP/UDP Networking and HTTP Parsing
+
+[← Previous](21-concurrency-threads-and-async.md) | [Home](../README.en.md) | [Next →](23-diagnostics-and-capstone.md)
+
+## 1. Learning Objectives and Prerequisites
+
+- **Prerequisites**: [Chapter 21](21-concurrency-threads-and-async.md).
+- **Goals**:
+  1. Understand how `std/net` runs on Windows x64, Linux x64 (static ELF64), and macOS ARM64 with zero external toolchains.
+  2. Use RAII `TcpListener`, `TcpStream`, `UdpSocket`, and `tcpConnectFd`.
+  3. Parse HTTP/1.1 request lines via `parseHttpRequestLine` (`HttpRequestLine { method, target }`).
+  4. Apply the thread-per-connection concurrency model safely.
+
+---
+
+## 2. Core Model: One API, Three Platform Backends
+
+```text
+User code: TcpListener / TcpStream / UdpSocket / parseHttpRequestLine
+                         │
+              std/net::netInit() (lazy init)
+        ┌────────────────┼────────────────┐
+        ▼                ▼                ▼
+  Windows x64       Linux x64        macOS ARM64
+  dl_open(ws2_32)   linux_syscall6   dl_open(libSystem)
+  WSAStartup(0x0202) direct syscalls  BSD sockets
+  (no PE IAT edits) (static ELF64)   (sin_len=16)
+```
+
+> On Linux x64, `std/net` enables `SO_REUSEADDR` and `MSG_NOSIGNAL` (preventing `SIGPIPE` on closed peers).
+
+---
+
+## 3. Progressive Hands-On
+
+### Example 1: Parsing an HTTP/1.1 Request Line
+
+`HttpRequestLine` contains only two borrowed fields: `str method;` and `str target;` (no `version` field).
+
+```zynx
+import "std/console";
+import "std/net";
+
+fn main() => int {
+    str raw = "GET /api/v1/health HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n";
+    match parseHttpRequestLine(raw) {
+        Ok(req) => printf("method={} target={}\n", req.method, req.target),
+        Err(_) => printf("bad request line\n"),
+    }
+    return 0;
+}
+```
+
+### Example 2: Multi-Threaded Loopback TCP Echo
+
+```zynx
+import "std/console";
+import "std/mem";
+import "std/net";
+import "std/thread";
+
+struct EchoClientCtx {
+    int port;
+    bool ok;
+}
+
+fn clientThread(*u8 raw) => void {
+    *EchoClientCtx ctx = raw as *EchoClientCtx;
+    match tcpConnectFd(127, 0, 0, 1, ctx.port) {
+        Ok(fd) => {
+            TcpStream sock = TcpStream(fd);
+            sock.send("ping");
+            *u8 buf = allocZeroed<u8>(64);
+            int n = sock.recv(buf, 64);
+            if n == 4 {
+                str reply = str_from_parts(buf, n);
+                ctx.ok = reply == "ping";
+            }
+            free(buf);
+        },
+        Err(_) => { ctx.ok = false; },
+    }
+}
+
+fn main() => int {
+    int port = 18765;
+    TcpListener listener = TcpListener();
+    match listener.bindAndListen(127, 0, 0, 1, port, 8) {
+        Ok(_) => {},
+        Err(_) => {
+            printf("bind failed\n");
+            return 1;
+        },
+    }
+
+    EchoClientCtx ctx = EchoClientCtx { port: port, ok: false };
+    Thread ct = spawn_thread(clientThread, (&ctx) as *u8);
+
+    int cfd = listener.acceptFd();
+    if cfd >= 0 {
+        TcpStream conn = TcpStream(cfd);
+        *u8 buf = allocZeroed<u8>(64);
+        int n = conn.recv(buf, 64);
+        if n > 0 {
+            conn.send(str_from_parts(buf, n));
+        }
+        free(buf);
+    }
+    join_thread(ct);
+    printf("echo_ok={}\n", ctx.ok);
+    return 0;
+}
+```
+
+### Example 3: UDP Datagram Send
+
+```zynx
+import "std/console";
+import "std/net";
+
+fn main() => int {
+    UdpSocket udp = UdpSocket();
+    match udp.bind(127, 0, 0, 1, 0) {
+        Ok(_) => {
+            int sent = udp.sendTo("hi-udp", 127, 0, 0, 1, 18766);
+            printf("udp_sent={}\n", sent);
+        },
+        Err(_) => printf("udp bind failed\n"),
+    }
+    return 0;
+}
+```
+
+---
+
+## 4. Under the Hood & Boundaries
+
+- `encodeSockAddrV4` matches Windows/Linux (`u16 sin_family`) vs macOS/BSD (`u8 sin_len = 16, u8 sin_family = 2`) using `os_id()`.
+- Concurrency model: **thread-per-connection** (no `epoll`/`IOCP`/`kqueue` event loop yet).
+- DNS resolution, TLS, and full HTTP header/body parsing are not yet included in `std/net`.
+- Always wrap raw descriptors from `acceptFd()` / `tcpConnectFd()` immediately in `TcpStream(fd)`.
+
+---
+
+## 5. Performance Notes & Exercises
+
+`tcp_echo` (1,000 loopback round-trips): Windows x64 ~18–22 ms; Linux x64 VM ~35–50 ms.
+
+1. **Starter**: Test `parseHttpRequestLine` on `"POST /submit HTTP/1.1\r\n"` and malformed `"BAD"`.
+2. **Intermediate**: Return `"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok"` from Example 2's server.
+3. **Challenge**: Accept 3 connections sequentially, handling each on its own thread and joining all threads before exit.
+
+| Action | Syntax |
+| --- | --- |
+| Listen | `TcpListener l = TcpListener(); l.bindAndListen(127, 0, 0, 1, 8080, 16);` |
+| Accept / Connect | `TcpStream(l.acceptFd())` / `tcpConnectFd(127, 0, 0, 1, 8080)` |
+| Send / Recv | `s.send(str)` / `s.recv(buf, cap)` |
+| UDP | `UdpSocket u = UdpSocket(); u.bind(...); u.sendTo(...);` |
+| HTTP | `parseHttpRequestLine(raw)` → `{ method, target }` |
+| Next | [Chapter 23: Diagnostics, Debugging Methodology and Capstone CLI](23-diagnostics-and-capstone.md) |
+
+---
+
+[← Previous](21-concurrency-threads-and-async.md) | [Home](../README.en.md) | [Next: Diagnostics, Debugging Methodology and Capstone CLI →](23-diagnostics-and-capstone.md)

@@ -1,0 +1,177 @@
+# 第 21 课：并发、原子原语、线程与协作式执行器
+
+[← 上一课](20-ffi-and-c-abi.md) | [目录](../README.md) | [下一课 →](22-networking-with-std-net.md)
+
+## 1. 学习目标与前置知识
+
+- **前置知识**：[第 20 课](20-ffi-and-c-abi.md)。
+- **本课目标**：
+  1. 掌握 `std/sync` 的原子操作（`AtomicInt`、`atomicLoad`/`Store`/`FetchAdd`/`CompareExchange` 与内存序常量）、`Mutex`、RAII `Lock` 守卫与 `WaitGroup`。
+  2. 学会用 `std/thread` 创建原生操作系统线程（`spawn_thread` / `join_thread`），并安全传递上下文结构体 `*Ctx`。
+  3. 掌握 `std/async` 的线程安全有界通道 `IntChannel` 与轮询式协作执行器 `Executor`。
+  4. 了解三平台原生线程后端（包含 Linux `clone` 的 `CLONE_SYSVSEM` `0x250F00` 修复意义）。
+
+---
+
+## 2. 核心原理：两类并发工具箱
+
+```text
+抢占式真并行（多核）：
+  std/thread (CreateThread / clone / pthread)
+    + std/sync (AtomicInt, Mutex, RAII Lock, WaitGroup)
+    + std/async::IntChannel (线程安全有界环形队列)
+
+单线程协作式调度（无 async/await 关键字）：
+  std/async::Executor (轮询 poll(ctx) => bool，返回 true 完成 / false 让出)
+```
+
+---
+
+## 3. 渐进式实战
+
+### 示例 1：`AtomicInt`、RAII `Lock` 守卫与多线程 `WaitGroup`
+
+注意：`spawn_thread` 接受的是**裸函数指针** `fn(*u8) => void` 和一个 `*u8` 参数（不支持捕获闭包 `Fn`）。共享状态请放在外层寿命长于子线程的 `struct` 中并传地址！
+
+```zynx
+import "std/console";
+import "std/sync";
+import "std/thread";
+
+struct SharedState {
+    AtomicInt atomicTotal;
+    Mutex lock;
+    int guardedTotal;
+    WaitGroup wg;
+}
+
+fn workerMain(*u8 rawCtx) => void {
+    *SharedState s = rawCtx as *SharedState;
+    int i = 0;
+    while i < 1000 {
+        atomicFetchAdd(&s.atomicTotal, 1);
+        {
+            // RAII Lock：构造加锁，离开本块作用域时自动解锁，避免忘 unlock！
+            Lock guard = Lock(&s.lock);
+            s.guardedTotal += 1;
+        }
+        i += 1;
+    }
+    wg_done(&s.wg);
+}
+
+fn main() => int {
+    SharedState st = SharedState {
+        atomicTotal: atomicNew(0),
+        lock: mutex_new(),
+        guardedTotal: 0,
+        wg: wg_new(),
+    };
+    wg_add(&st.wg, 2);
+
+    Thread t1 = spawn_thread(workerMain, (&st) as *u8);
+    Thread t2 = spawn_thread(workerMain, (&st) as *u8);
+    wg_wait(&st.wg);
+    join_thread(t1);
+    join_thread(t2);
+
+    printf("atomic={} guarded={} ORDER_SEQ_CST={}\n",
+           atomicLoad(&st.atomicTotal), st.guardedTotal, ORDER_SEQ_CST);
+    return 0;
+}
+```
+
+### 示例 2：`IntChannel` 与协作式 `Executor`
+
+```zynx
+import "std/console";
+import "std/async";
+
+struct StepTask {
+    int id;
+    int remaining;
+}
+
+fn pollStep(*u8 raw) => bool {
+    *StepTask t = raw as *StepTask;
+    printf("task {} rem={}\n", t.id, t.remaining);
+    t.remaining -= 1;
+    return t.remaining <= 0;
+}
+
+fn main() => int {
+    // 1. 线程安全有界通道
+    IntChannel ch = chan_new(4);
+    defer chan_free(&ch);
+    chan_try_send(&ch, 10);
+    chan_try_send(&ch, 20);
+    chan_close(&ch);
+    val (ok1, v1) = chan_recv(&ch);
+    val (ok2, v2) = chan_recv(&ch);
+    val (ok3, v3) = chan_recv(&ch);
+    printf("ch=({},{}) ({},{}) ({},{})\n", ok1, v1, ok2, v2, ok3, v3);
+
+    // 2. 协作式轮询执行器（无 async/await 语法糖）
+    Executor ex = exec_new();
+    defer exec_free(&ex);
+    StepTask a = StepTask { id: 1, remaining: 2 };
+    StepTask b = StepTask { id: 2, remaining: 2 };
+    exec_spawn(&ex, pollStep, (&a) as *u8);
+    exec_spawn(&ex, pollStep, (&b) as *u8);
+    exec_run(&ex);
+    return 0;
+}
+```
+
+---
+
+## 4. 底层原理与平台实现
+
+- **三端线程后端**：
+  - Windows x64：`CreateThread` + `WaitForSingleObject`
+  - macOS ARM64：`libSystem` `pthread_create` / `pthread_join`
+  - Linux x64：直接 `clone` 系统调用（`0.2.3` 补齐了 `CLONE_SYSVSEM`，标志位为 `0x250F00`）+ `futex` 等待
+- **原子与内存序**：`std/sync` 导出了 `ORDER_RELAXED`、`ORDER_ACQUIRE`、`ORDER_RELEASE`、`ORDER_SEQ_CST` 四个常量；当前后端提供的 `atomic_add` / `atomic_cas` 均具备强内存序（顺序一致性）语义。`atomicStore` 底层通过 `atomic_cas` 循环实现。
+- **`Mutex` 与 `WaitGroup` 策略**：先自旋 `64` 次，若仍未获取到锁/归零则调用 `sleep_ms(1)` 让出 CPU，避免 100% 忙等耗尽核心。
+- **`IntChannel`**：内置 `Mutex` + 环形缓冲 + `closed` 标志。`chan_free` 与 `exec_free` 需手动调用（或配对 `defer`），因为它们是 `struct` 而非 `class`。
+- **注意**：`panic` 或 `101` 陷阱退出时不会释放锁，也不要在 `Lock(&m)` 作用域内递归重复加锁同一把非重入 `Mutex`（会死锁）。
+
+---
+
+## 5. 常见报错与排查实录
+
+- **死锁**：在同一线程里嵌套创建两个 `Lock(&m)` 指向同一 `Mutex`（当前 `Mutex` 非可重入）。
+- **栈上上下文悬垂**：在子函数里创建 `SharedState` 并 `spawn_thread` 后**不 `join_thread` 就直接返回**——子线程会读到已销毁的栈帧！务必 `wg_wait` + `join_thread`（或用 `Arc<T>` 托管堆状态）。
+
+---
+
+## 6. 横向对比与分级练习
+
+### 练习
+1. **入门**：用 `atomicCompareExchange(&a, 0, 42)` 实现“仅初始化一次”，验证第二次 CAS 返回 `false`。
+2. **进阶**：启动一个生产者线程向 `IntChannel` 发送 `1..5` 后 `chan_close`，主线程循环 `chan_recv` 求和并 `join_thread`。
+3. **挑战**：在 `Executor` 里注册 3 个倒计时任务，观察轮询交错执行顺序。
+
+<details>
+<summary>参考思路（点击展开）</summary>
+
+- 进阶题中生产者退出前调 `chan_close(&ch)`，主线程 `while true { val (ok, v) = chan_recv(&ch); if !ok { break; } sum += v; }`。
+
+</details>
+
+---
+
+## 7. 本课速查卡
+
+| 操作 | 写法 |
+| --- | --- |
+| 原子变量 | `atomicNew`/`atomicLoad`/`atomicStore`/`atomicFetchAdd`/`atomicCompareExchange` |
+| RAII 锁 | `Lock guard = Lock(&mutex);` |
+| 线程 | `Thread t = spawn_thread(fnPtr, ctxPtr); join_thread(t);` |
+| 通道 | `chan_new`/`chan_send`/`chan_try_send`/`chan_recv`/`chan_close`/`chan_free` |
+| 协作执行器 | `exec_new`/`exec_spawn`/`exec_run`/`exec_free` |
+| 下一步 | [第 22 课：三端 TCP/UDP 网络编程与 HTTP 解析](22-networking-with-std-net.md) |
+
+---
+
+[← 上一课](20-ffi-and-c-abi.md) | [目录](../README.md) | [下一课：三端 TCP/UDP 网络编程与 HTTP 解析 →](22-networking-with-std-net.md)

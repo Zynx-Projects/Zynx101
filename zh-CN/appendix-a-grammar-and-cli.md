@@ -1,0 +1,151 @@
+# 附录 A：形式文法、关键字、优先级与 CLI 全表
+
+[← 第 24 课](24-toolchain-style-and-docs.md) | [目录](../README.md) | [附录 B →](appendix-b-errors-and-stdlib-matrix.md)
+
+本附录完全自包含，提供 Zynx `0.2.3` 的 43 个关键字、字面量、13 级运算符优先级、核心 EBNF 文法与全部 CLI 工具速查。
+
+---
+
+## 1. 关键字全表（43 个保留字）
+
+- **核心关键字（28 个）**：
+  `import` `fn` `struct` `enum` `match` `defer` `return`
+  `if` `else` `loop` `while` `for` `goto` `break` `continue`
+  `val` `true` `false` `null` `as` `sizeof`
+  `int` `u8` `float` `bool` `str` `void` `any`
+- **OOP / 链接 / 错误传播关键字（15 个）**：
+  `class` `interface` `pub` `private` `protected`
+  `virtual` `override` `static` `this` `super`
+  `new` `delete` `is` `link` `try`
+
+**不是保留字**但具有特殊语义的名字：
+- 定宽类型（语义层内建解析）：`i8` `i16` `i32` `i64` `u16` `u32` `u64` `f32` `f64`
+- 属性标识符（配合 `@` 使用）：`extern` `export` `repr` `error`
+- 捕获闭包类型（仅类型位置）：`Fn`
+- 标准库函数名：`let` `also` `run`（`std/scope`）
+
+---
+
+## 2. 字面量与词法规则
+
+| 类别 | 规则 |
+| --- | --- |
+| 源文件 | UTF-8（CLI 自动剥离入口 BOM）；最大 4 GiB（`u32` span） |
+| 标识符 | ASCII `[A-Za-z_][A-Za-z0-9_]*` |
+| 注释 | `//` 单行；`/* ... */` **任意深度嵌套**块注释；`///` 外部文档；`//!` 模块文档 |
+| 整数 | 十进制或 `0x`/`0X` 十六进制，支持 `_` 分隔，范围 `0 ..= i64::MAX`（无 `0b`/`0o`） |
+| 浮点 | 十进制小数（`1.5`）或指数（`1e9`、`1.5e-3`），必须有限 |
+| 字符串 | 双引号 UTF-8，支持 `\\` `\"` `\'` `\n` `\r` `\t` `\0` `\xNN`，禁裸换行，无 `'a'` 或 raw string |
+
+符号集：
+```text
+(  )  {  }  [  ]  ,  ;  .  ...  :  ::  =>  @
++  -  ++  --  *  /  %  ~  &  |  ^  <<  >>
+=  ==  !=  <  <=  >  >=  &&  ||  !
++=  -=  *=  /=  %=  &=  |=  ^=  <<=  >>=
+```
+
+---
+
+## 3. 完整运算符优先级表（由高到低）
+
+| 优先级 | 类别 | 运算符 / 形式 | 结合性 |
+| ---: | --- | --- | --- |
+| 13 | 后缀 | `expr(...)` `expr[i]` `expr.field` `expr++` `expr--` `expr!!` `T::member` | 左 |
+| 12 | 前缀 / 构造 / 传播 | `-x` `!x` `~x` `*x` `&x` `++x` `--x` `try expr` `sizeof(Type)` `new T(...)` | 右 |
+| 11 | 转换 / 类型检查 | `expr as Type` `expr is Type` | 左 |
+| 10 | 乘除取余 | `*` `/` `%` | 左 |
+| 9 | 加减 | `+` `-` | 左 |
+| 8 | 移位 | `<<` `>>` | 左 |
+| 7 | 关系比较 | `<` `<=` `>` `>=` | 左 |
+| 6 | 相等比较 | `==` `!=` | 左 |
+| 5 | 按位与 | `&` | 左 |
+| 4 | 按位异或 | `^` | 左 |
+| 3 | 按位或 | `\|` | 左 |
+| 2 | 逻辑与 | `&&` | 左 |
+| 1 | 逻辑或 | `\|\|` | 左 |
+
+赋值（`=` `+=` `-=` `*=` `/=` `%=` `&=` `|=` `^=` `<<=` `>>=`）与 `delete expr;` 属于**语句层**，不产生值。
+
+---
+
+## 4. 核心 EBNF 文法速览
+
+```ebnf
+Program        := TopLevelItem* EOF
+TopLevelItem   := ImportDecl | LinkDecl | ErrorAttrDecl
+                | ExternFnDecl | ExportFnDecl | FnDecl
+                | StructDecl | EnumDecl | ClassDecl | InterfaceDecl
+                | GlobalVarDecl
+
+ErrorAttrDecl  := "@" "error" "(" STRING "," STRING ")" ";"
+ExternFnDecl   := "@" "extern" "(" STRING ")" ("link" STRING)? "fn" IDENT
+                  "(" ParamList? ")" ("=>" Type)? ";"
+ExportFnDecl   := "@" "export" "(" STRING ")" "pub" FnDecl
+FnDecl         := Vis? "fn" IDENT TypeParams? "(" ParamList? ")"
+                  ("=>" Type (Block | "=>" Expr ";") | Block | "=>" Expr ";")
+Param          := "..."? "this"? Type IDENT ("=" Expr)?
+StructDecl     := ("@" "repr" "(" "C" ")")? Vis? "struct" IDENT TypeParams? "{" FieldDecl* "}"
+EnumDecl       := Vis? "enum" IDENT TypeParams? "{" (EnumVariant ",")* EnumVariant? "}"
+ClassDecl      := Vis? "class" IDENT TypeParams? (":" Type ("," Type)*)? "{" ClassMember* "}"
+InterfaceDecl  := Vis? "interface" IDENT (":" Type ("," Type)*)? "{" InterfaceMethod* "}"
+
+Type           := "int" | "u8" | "float" | "bool" | "str" | "void" | "any"
+                | IDENT ("<" TypeList ">")? | "*" Type | "[" "]" Type
+                | "fn"? "(" TypeList? ")" "=>" Type
+                | "Fn" "(" TypeList? ")" "=>" Type
+                | "(" Type "," Type ("," Type)* ")"
+
+LetStmtNoSemi  := "val" "(" IDENT ("," IDENT)+ ")" "=" Expr
+                | "val" Type IDENT "=" Expr
+                | "val" IDENT "=" Expr
+                | Type IDENT "=" Expr
+Arg            := (IDENT ":")? Expr
+Pattern        := "_" | Type IDENT | IDENT ("(" IDENT ")")? | Literal
+```
+
+### `=>` 符号 5 种用途
+1. 函数返回类型：`fn add(int a, int b) => int { ... }`
+2. 单表达式函数体：`fn double(int x) => int => x * 2;`
+3. 函数 / 闭包类型：`fn(int) => int`、`Fn(int) => int`
+4. Lambda 表达式：`(int x) => int => x * k`
+5. `match` 分支：`Some(v) => v,`
+
+---
+
+## 5. CLI 命令与退出码全表
+
+### `zynxc`
+```text
+zynxc lex   <file.zx>
+zynxc parse <file.zx>
+zynxc build [--std-dir <dir>] [--target windows-x64|linux-x64|macos-arm64]
+            [-g|--debug] [--timings] [--profile <trace>] [--strict] [--unchecked]
+            [--emit=obj|--lib=static|--lib=dynamic|--lib=zp]
+            [--emit-header <path.h>] [-L <dir>] [-l <lib>] <file.zx|file.zm> [-o <out>]
+zynxc run   [--std-dir <dir>] [--target windows-x64|linux-x64|macos-arm64]
+            [-g|--debug] [--timings] [-L <dir>] [-l <lib>] <file.zx|file.zm>
+zynxc --help | --version
+```
+
+- 源码参数必须带 `.zx` 或 `.zm` 后缀。
+- `zynxc run` 仅运行本机目标，不支持 `--strict` / `--unchecked`，也不转发用户 `argv`。
+- 退出码：`0` 成功 / `1` 诊断错误 / `2` 用法或目标错误 / `3` 读写失败 / `101` 运行时安全陷阱。
+
+### 配套工具
+```text
+zxfmt <file.zx> | zxfmt --write <file.zx> | zxfmt --check <file.zx>
+zxdoc <file|dir> -o <out_dir> [--format md|txt|html] [--all]
+zxdoc <file|dir> --symbol <name> [--format txt|md|html]
+zxdoc --check <file|dir> | --deny-missing <file|dir> | --check-markers <file|dir>
+zxdb  inspect <bin> | symbols <bin> | addr2line <bin> <hex> | run <bin> [--break <sym>] | dap
+zxprof chrome <trace> | flamegraph <trace> | summary <trace>
+zxpkg init <name> [--dir <dir>]
+zxpkg build [--dir <dir>] [--zynxc <bin>] [--std-dir <dir>]
+zxpkg pack <entry.zx> -o <out.zp> [--zynxc <bin>] [--std-dir <dir>] [--lock <file>]
+zxpkg verify [--lock <file>]
+```
+
+---
+
+[← 第 24 课](24-toolchain-style-and-docs.md) | [目录](../README.md) | [附录 B：错误码总表与标准库能力矩阵 →](appendix-b-errors-and-stdlib-matrix.md)

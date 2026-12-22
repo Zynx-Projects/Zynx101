@@ -1,0 +1,179 @@
+# Chapter 10: Slices, UTF-8 Strings and Ownership
+
+[← Previous](09-structs-pointers-and-layout.md) | [Home](../README.en.md) | [Next →](11-closures-and-scope-helpers.md)
+
+## 1. Learning Objectives and Prerequisites
+
+- **Prerequisites**: [Chapter 9](09-structs-pointers-and-layout.md).
+- **Goals**:
+  1. Distinguish bounds-checked slices `[]T` (24B) from unchecked pointers `*T` (8B).
+  2. Understand `str` (16B `{ *u8 ptr, int len }`) as a UTF-8 **byte view**, not a character count.
+  3. Tell borrowed `str` values apart from heap-owned `str` values that require `str_free` or `String.adoptOwned`.
+  4. Prefer RAII `std/string::String` and `StringBuilder` to eliminate manual string frees.
+
+---
+
+## 2. Core Model: Three Pointer-Like Layouts
+
+```text
+*T    (8B) : [ ptr ]                                   no length, unchecked
+[]T   (24B): [ ptr (8B) | len (8B) | cap (8B) ]        bounds-trapping (101)
+str   (16B): [ ptr (8B) | len (8B) ]                   UTF-8 byte view (no cap)
+```
+
+| `str` source | Ownership | Free required? |
+| --- | --- | --- |
+| String literal `"hello"` | Static read-only segment | **Never `str_free`!** |
+| `std/os::arg_get` / `env_get` | Borrowed process-lifetime | **Never `str_free`!** |
+| `String.view()` / `StringBuilder.view()` | Borrowed internal buffer | **Never `str_free`!** |
+| `str_from_parts(ptr, len)` | Mirrors `ptr` | Mirrors `ptr` |
+| `read_file` / `try_read_file` / `read_line` | Heap-owned by caller | `str_free(s)` or `String.adoptOwned(s)` |
+| `run_capture` / `run_capture_clean` | Heap-owned stdout/stderr | `str_free` or use `runProcessInto` |
+
+---
+
+## 3. Progressive Hands-On
+
+### Example 1: Slice Literals and `sliceFromParts`
+
+```zynx
+import "std/console";
+import "std/mem";
+
+fn sumSlice([]int xs) => int {
+    int acc = 0;
+    for (val x : xs) {
+        acc += x;
+    }
+    return acc;
+}
+
+fn main() => int {
+    []int nums = [10, 20, 30, 40];
+    []int empty = []; // explicit type required (otherwise E0203)
+    printf("nums_len={} sum={} empty_len={}\n", nums.len, sumSlice(nums), empty.len);
+
+    *int raw = allocArray<int>(3);
+    raw[0] = 5;
+    raw[1] = 6;
+    raw[2] = 7;
+    []int view = sliceFromParts<int>(raw, 3);
+    printf("view_sum={}\n", sumSlice(view));
+    free(raw as *u8);
+    return 0;
+}
+```
+
+### Example 2: UTF-8 Byte Length vs Scalar Count
+
+```zynx
+import "std/console";
+import "std/string";
+
+fn countUtf8Chars(str s) => int {
+    int count = 0;
+    int i = 0;
+    while i < s.len {
+        int b = s[i] as int;
+        if (b & 0xC0) != 0x80 {
+            count += 1;
+        }
+        i += 1;
+    }
+    return count;
+}
+
+fn main() => int {
+    str zh = "你好Z";
+    printf("bytes={} chars={}\n", zh.len, countUtf8Chars(zh)); // bytes=7 chars=3
+
+    str padded = "  zynx lang  \n";
+    str trimmed = str_trim(padded);
+    printf("trimmed='{}' starts={} ends={} has={}\n",
+           trimmed,
+           str_starts_with(trimmed, "zy"),
+           str_ends_with(trimmed, "ng"),
+           str_contains(trimmed, "x l"));
+    return 0;
+}
+```
+
+### Example 3: RAII `String` (Recommended)
+
+```zynx
+import "std/console";
+import "std/string";
+
+fn main() => int {
+    String s = String("hello");
+    s.append(", ");
+    s.append("Zynx ");
+    s.appendInt(2026);
+    s.appendByte(33);
+    printf("len={} text={}\n", s.len(), s.view());
+
+    s.clear();
+    printf("empty={}\n", s.isEmpty());
+    return 0;
+}
+```
+
+> Safety note: `s.view()` is invalidated by subsequent `append`/`adoptOwned` reallocations or when `s` leaves scope.
+
+---
+
+## 4. Under the Hood & Traps
+
+- **No `+` string concatenation** (prevents hidden heap allocations).
+- `str == str` and slice equality compare contents byte-by-byte.
+- Out-of-bounds `slice[i]` or `s[i]` traps with exit code **`101`** unless built with `--unchecked`.
+- No `'a'` char literals or raw strings (`r"..."`).
+
+---
+
+## 5. Common Errors & Debugging
+
+```text
+error[E0203]: empty slice literal requires explicit type context
+```
+- Annotate explicitly: `[]u8 empty = [];`.
+- Never pass literals or `env_get` results to `str_free` or `String.adoptOwned`.
+
+---
+
+## 6. Comparison & Exercises
+
+| Concept | Zynx `0.2.3` | Rust | C |
+| --- | --- | --- | --- |
+| Borrowed view | `str` (16B) | `&str` | `const char*` |
+| Owned buffer | `std/string::String` | `String` | `char*` + `free` |
+| Indexing unit | `u8` byte | Byte slice | `char` |
+
+### Exercises
+1. **Starter**: Build `"row-0,row-1,row-2,row-3"` using `String` and print its length and text.
+2. **Intermediate**: Implement `strEqualIgnoreAsciiCase(str a, str b) => bool`.
+3. **Challenge**: Write `splitFirstByte(str s, u8 sep) => (bool, str, str)` with zero heap allocation via `str_from_parts`.
+
+<details>
+<summary>Hints (click to expand)</summary>
+
+- Split at index `i` using `str_from_parts(s.ptr, i)` and `str_from_parts(&s.ptr[i + 1], s.len - i - 1)`.
+
+</details>
+
+---
+
+## 7. Cheat Sheet
+
+| Action | Syntax |
+| --- | --- |
+| Slices | `[]int a = [1, 2];` / `[]u8 e = [];` |
+| Wrap raw pointer | `sliceFromParts<T>(ptr, count)` |
+| Owned string | `String s = String("a"); s.append("b");` |
+| Adopt heap `str` | `s.adoptOwned(ownedStr);` |
+| Helpers | `str_starts_with` / `str_ends_with` / `str_contains` / `str_trim` |
+| Next | [Chapter 11: Closures, this Extension Functions and std/scope](11-closures-and-scope-helpers.md) |
+
+---
+
+[← Previous](09-structs-pointers-and-layout.md) | [Home](../README.en.md) | [Next: Closures, this Extension Functions and std/scope →](11-closures-and-scope-helpers.md)

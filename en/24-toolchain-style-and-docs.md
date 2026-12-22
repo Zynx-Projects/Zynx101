@@ -1,0 +1,119 @@
+# Chapter 24: Standalone Toolchain, Style Guide and `zxdoc`
+
+[← Previous](23-diagnostics-and-capstone.md) | [Home](../README.en.md) | [Appendix A →](appendix-a-grammar-and-cli.md)
+
+## 1. Learning Objectives and Prerequisites
+
+- **Prerequisites**: [Chapter 23](23-diagnostics-and-capstone.md).
+- **Goals**:
+  1. Use all bundled pure-Zynx tools: `zxfmt`, `zxdoc`, `zxdb`, `zxprof`, `zxpkg`, and `zxtest`.
+  2. Follow Zynx's recommended naming conventions while respecting the "style never breaks compilation" rule.
+  3. Write structured `//!`/`///` doc comments and tagged engineering markers (`// SAFETY:`, `// BOOTSTRAP:`, `// TODO(phase-X):`).
+
+---
+
+## 2. Standalone Toolchain Overview
+
+| Tool | Purpose | Key Commands |
+| --- | --- | --- |
+| **`zynxc`** | Compiler / runner / packer | `build`, `run`, `lex`, `parse` |
+| **`zxfmt`** | Lossless CST formatter | `zxfmt <file.zx>`, `--write`, `--check` (**single** path per call) |
+| **`zxdoc`** | Doc extractor, exporter & marker checker | `zxdoc <file\|dir> -o <out> [--format md\|txt\|html] [--all]`, `--symbol <name>`, `--check`, `--deny-missing`, `--check-markers` (**single** path per call) |
+| **`zxdb`** | DWARF v4 debugger / symbolizer | `inspect`, `symbols`, `addr2line`, `run [--break <sym>]`, `dap` |
+| **`zxprof`** | `ZPROF1` trace analyzer | `chrome`, `flamegraph`, `summary` |
+| **`zxpkg`** | Packages & incremental cache | `init`, `build`, `pack`, `verify` |
+| **`zxtest`** | Test suite & `///` doctest runner | `zxtest [--fixed-point]` |
+
+### Typical Daily Workflow
+
+```text
+zynxc build --strict -g --timings --profile app.zprof src/main.zx -o app
+zxprof summary app.zprof
+zxprof flamegraph app.zprof > app.folded
+zxdb inspect app
+zxdb addr2line app 0x401230
+zxfmt --check src/main.zx
+zxdoc --check src
+zxdoc --check-markers src
+zxdoc src -o docs_api --format html
+zxdoc std/arena.zx --symbol Arena::reset
+zxpkg init mytool && zxpkg build --dir mytool && zxpkg verify --lock mytool/zynx.lock
+```
+
+---
+
+## 3. Recommended Naming & Zero Style-Errors Policy
+
+| Construct | Recommended Style | Example |
+| --- | --- | --- |
+| Locals, params, fields | `camelCase` | `byteCount`, `readyFlag` |
+| Functions, methods | `camelCase` | `readTextInto`, `allocArray` |
+| Constants (global `val`) | `UPPER_SNAKE` | `OS_WINDOWS`, `MAX_RETRY` |
+| `class` / `interface` / `struct` / `enum` / variant | `PascalCase` | `StringBuilder`, `IoError::NotFound` |
+| Type parameters | Single uppercase or short `PascalCase` | `T`, `K`, `V`, `Elem` |
+| Files / modules | `snake_case` | `std/arena`, `my_app` |
+
+Style rules are conventions and optional lints—the compiler never rejects valid code for naming or formatting.
+
+### L0 / L1 / L2 Layering
+- **L0**: ~40 built-in `@extern("native")` primitives.
+- **L1**: Thin 1:1 wrappers preserving C-level precision.
+- **L2**: Ergonomic helpers returning `Result<T, E>` or RAII classes.
+
+---
+
+## 4. 4 Comment Tiers & `zxdoc` Contract
+
+| Syntax | Purpose | Extracted? |
+| --- | --- | --- |
+| `// ...` | Line comment (explain *why*, not *what*) | No (preserved by `zxfmt`) |
+| `/* ... */` | Block comment (arbitrary **nesting**; `E0002` if unclosed) | No (preserved by `zxfmt`) |
+| `/// ...` / `/** ... */` | Outer doc comment (immediately above decl, **no blank line**) | **Yes** |
+| `//! ...` | Module doc comment (at top of file) | **Yes** |
+
+- `////`+ lines, `/*** ... ***/` banners, and empty `/**/` blocks are treated as ordinary comments, not docs.
+- Standard Markdown H1 sections: `# Parameters`, `# Returns`, `# Traps`, `# Safety`, `# Ownership`, `# ABI`, `# Example`.
+
+```zynx
+//! Minimal math helper module demonstrating zxdoc conventions.
+
+/// Computes the inclusive midpoint between `lo` and `hi` without signed overflow.
+///
+/// # Parameters
+/// - `lo`: lower bound (`lo <= hi` expected).
+/// - `hi`: upper bound.
+///
+/// # Example
+/// ```zynx
+/// int m = midpoint(10, 20);
+/// if m != 15 { return 1; }
+/// ```
+pub fn midpoint(int lo, int hi) => int {
+    // Avoid `(lo + hi) / 2` overflowing for large positive integers.
+    return lo + (hi - lo) / 2;
+}
+
+fn main() => int {
+    return if midpoint(10, 20) == 15 { 0 } else { 1 };
+}
+```
+
+### Engineering Markers (`--check-markers`)
+- `// SAFETY: ...` — justify raw pointer derefs, `@extern` calls, manual `free`/`delete`, or `--unchecked` assumptions.
+- `// BOOTSTRAP: ...` — explain seed-compiler compatibility workarounds.
+- `// TODO(phase-X): ...` — **bare `TODO` is forbidden**; attach a roadmap tag and clear it when closing the phase.
+- `// FIXME(tag): ...` — **bare `FIXME` is forbidden**; same rule.
+
+---
+
+## 5. You Completed All 24 Chapters!
+
+Keep the self-contained appendices handy:
+- [Appendix A: Grammar, Keywords, Precedence and CLI Reference](appendix-a-grammar-and-cli.md)
+- [Appendix B: Complete Error Codes and Stdlib Matrix](appendix-b-errors-and-stdlib-matrix.md)
+- [Appendix C: Less Common Syntax and C-Style Freedom](appendix-c-less-common-syntax.md)
+- [Appendix D: 0.2.3 Compiler Internals and Performance Case Study](appendix-d-internals-and-perf.md)
+
+---
+
+[← Previous](23-diagnostics-and-capstone.md) | [Home](../README.en.md) | [Appendix A: Grammar, Keywords, Precedence and CLI Reference →](appendix-a-grammar-and-cli.md)

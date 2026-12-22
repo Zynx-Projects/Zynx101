@@ -1,0 +1,189 @@
+# 第 22 课：三端 TCP/UDP 网络编程与 HTTP 解析
+
+[← 上一课](21-concurrency-threads-and-async.md) | [目录](../README.md) | [下一课 →](23-diagnostics-and-capstone.md)
+
+## 1. 学习目标与前置知识
+
+- **前置知识**：[第 21 课](21-concurrency-threads-and-async.md)。
+- **本课目标**：
+  1. 理解 `std/net` 在 Windows x64、Linux x64（静态 ELF64）与 macOS ARM64 上的三种零外部工具链实现。
+  2. 掌握 RAII `TcpListener`、`TcpStream`、`UdpSocket` 与 `tcpConnectFd` 的完整收发流程。
+  3. 学会使用 `parseHttpRequestLine` 解析 HTTP/1.1 请求行（注意字段只有 `method` 与 `target`）。
+  4. 了解“线程每连接”并发模型与回环自测写法。
+
+---
+
+## 2. 核心原理：一套 API，三套平台原语
+
+```text
+用户代码：TcpListener / TcpStream / UdpSocket / parseHttpRequestLine
+                         │
+              std/net::netInit() (惰性初始化)
+        ┌────────────────┼────────────────┐
+        ▼                ▼                ▼
+  Windows x64       Linux x64        macOS ARM64
+  dl_open(ws2_32)   linux_syscall6   dl_open(libSystem)
+  WSAStartup(0x0202) 直连内核 syscall BSD sockets
+  (零 PE IAT 改动)   (静态 ELF64 可用) (sin_len=16)
+```
+
+> 在 `0.2.3` 中，三端网络能力已全部拉齐！Linux 端启用了 `SO_REUSEADDR` 和 `MSG_NOSIGNAL`（防止对端关闭连接时触发 `SIGPIPE` 杀进程）。
+
+---
+
+## 3. 渐进式实战
+
+### 示例 1：HTTP/1.1 请求行解析（纯内存，零端口依赖）
+
+`HttpRequestLine` 结构体只有两个借用字段：`str method;` 和 `str target;`（**没有 `version` 字段**！）。
+
+```zynx
+import "std/console";
+import "std/net";
+
+fn main() => int {
+    str raw = "GET /api/v1/health HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n";
+    match parseHttpRequestLine(raw) {
+        Ok(req) => printf("method={} target={}\n", req.method, req.target),
+        Err(_) => printf("bad request line\n"),
+    }
+    return 0;
+}
+```
+
+### 示例 2：多线程本地回环 TCP 回显（Echo）
+
+这是一个完整的单文件服务端+客户端自测程序：主线程绑定 `127.0.0.1:18765`，子线程连接并发送 `"ping"`，服务端接收并原样回传。
+
+```zynx
+import "std/console";
+import "std/mem";
+import "std/net";
+import "std/thread";
+
+struct EchoClientCtx {
+    int port;
+    bool ok;
+}
+
+fn clientThread(*u8 raw) => void {
+    *EchoClientCtx ctx = raw as *EchoClientCtx;
+    match tcpConnectFd(127, 0, 0, 1, ctx.port) {
+        Ok(fd) => {
+            TcpStream sock = TcpStream(fd);
+            sock.send("ping");
+            *u8 buf = allocZeroed<u8>(64);
+            int n = sock.recv(buf, 64);
+            if n == 4 {
+                str reply = str_from_parts(buf, n);
+                ctx.ok = reply == "ping";
+            }
+            free(buf);
+        },
+        Err(_) => { ctx.ok = false; },
+    }
+}
+
+fn main() => int {
+    int port = 18765;
+    TcpListener listener = TcpListener();
+    match listener.bindAndListen(127, 0, 0, 1, port, 8) {
+        Ok(_) => {},
+        Err(_) => {
+            printf("bind failed\n");
+            return 1;
+        },
+    }
+
+    EchoClientCtx ctx = EchoClientCtx { port: port, ok: false };
+    Thread ct = spawn_thread(clientThread, (&ctx) as *u8);
+
+    int cfd = listener.acceptFd();
+    if cfd >= 0 {
+        TcpStream conn = TcpStream(cfd);
+        *u8 buf = allocZeroed<u8>(64);
+        int n = conn.recv(buf, 64);
+        if n > 0 {
+            conn.send(str_from_parts(buf, n));
+        }
+        free(buf);
+    }
+    join_thread(ct);
+    printf("echo_ok={}\n", ctx.ok);
+    return 0;
+} // ~TcpListener() 自动关闭监听套接字
+```
+
+### 示例 3：UDP 单播发送（`UdpSocket`）
+
+```zynx
+import "std/console";
+import "std/net";
+
+fn main() => int {
+    UdpSocket udp = UdpSocket();
+    match udp.bind(127, 0, 0, 1, 0) {
+        Ok(_) => {
+            int sent = udp.sendTo("hi-udp", 127, 0, 0, 1, 18766);
+            printf("udp_sent={}\n", sent);
+        },
+        Err(_) => printf("udp bind failed\n"),
+    }
+    return 0;
+}
+```
+
+---
+
+## 4. 底层原理与设计边界
+
+- **`encodeSockAddrV4` 字节序差异**：Windows/Linux 的 `sockaddr_in` 前 2 字节是 16 位小端 `AF_INET`（`[2, 0]`）；macOS/BSD 前 2 字节是 `u8 sin_len = 16, u8 sin_family = 2`（`[16, 2]`）。`std/net` 自动按 `os_id()` 处理！
+- **并发模型**：当前 `std/net` 采用**线程每连接**（配合 `std/thread`），尚无 `epoll` / `IOCP` / `kqueue` 异步事件循环。在 C10K 级别的高并发场景需自行规划连接上限。
+- **尚未内置**：DNS 域名解析、TLS/OpenSSL、完整 HTTP 请求头/请求体解析（`parseHttpRequestLine` 仅解析首行）。
+- **`TcpStream` 所有权**：`tcpConnectFd` 和 `listener.acceptFd()` 返回的是原始 `int fd`；务必立刻包进 `TcpStream(fd)` 让 `~TcpStream()` 在作用域结束时自动 `close()`。
+
+---
+
+## 5. 常见报错与排查实录
+
+- **误读 `req.version`**：`HttpRequestLine` 只有 `method` 和 `target` 两个字段。
+- **端口被占用导致 `bind() failed`**：Windows/Linux 测试时建议换用高位未占用端口，或绑定 `port = 0`（UDP 场景）。
+- **忘记包装 `acceptFd()` 返回值**：裸 `fd` 不会自动关闭，长运行服务端会泄漏文件描述符。
+
+---
+
+## 6. 横向对比与分级练习
+
+| 平台 | `benchmarks/tcp_echo.zx`（1000 次回环往返实测） |
+| --- | --- |
+| Windows x64 | ~18–22 ms |
+| Linux x64（Debian 13 VM） | ~35–50 ms |
+
+### 练习
+1. **入门**：测试 `parseHttpRequestLine` 对 `"POST /submit HTTP/1.1\r\n"` 和畸形串 `"BAD"` 的返回分支。
+2. **进阶**：把示例 2 的服务端改成收到任意请求后返回一个完整的最小 HTTP/1.1 响应：`"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok"`。
+3. **挑战**：写一个循环 `acceptFd()` 的多连接回显服务器（每连接起一个线程处理，处理完退出线程；限定接收 3 个连接后正常退出）。
+
+<details>
+<summary>参考思路（点击展开）</summary>
+
+- 挑战题中为 3 个连接分别保存 `Thread` 句柄并在循环结束后统一 `join_thread`。
+
+</details>
+
+---
+
+## 7. 本课速查卡
+
+| 操作 | 写法 |
+| --- | --- |
+| 监听 | `TcpListener l = TcpListener(); l.bindAndListen(127, 0, 0, 1, 8080, 16);` |
+| 接受/连接 | `TcpStream s = TcpStream(l.acceptFd());` / `tcpConnectFd(127, 0, 0, 1, 8080)` |
+| 收发/关闭 | `s.send(str)` / `s.recv(buf, cap)` / `s.close()`（或 RAII） |
+| UDP | `UdpSocket u = UdpSocket(); u.bind(...); u.sendTo(...);` |
+| HTTP 请求行 | `parseHttpRequestLine(raw)` → `HttpRequestLine { method, target }` |
+| 下一步 | [第 23 课：错误码体系、排查方法论与综合 CLI 项目](23-diagnostics-and-capstone.md) |
+
+---
+
+[← 上一课](21-concurrency-threads-and-async.md) | [目录](../README.md) | [下一课：错误码体系、排查方法论与综合 CLI 项目 →](23-diagnostics-and-capstone.md)

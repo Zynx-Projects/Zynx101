@@ -1,0 +1,70 @@
+name: Deploy Zynx101 to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Privacy audit
+        run: bash .agents/skills/zynx-privacy-audit/scripts/check_privacy.sh --strict
+
+      - name: Bilingual parity check
+        run: |
+          python3 - <<'PY'
+          import os, sys
+          zh = sorted(f for f in os.listdir("zh-CN") if f.endswith(".md"))
+          en = sorted(f for f in os.listdir("en") if f.endswith(".md"))
+          if zh != en:
+              print("zh-CN / en mismatch:", set(zh) ^ set(en), file=sys.stderr)
+              sys.exit(1)
+          print(f"Parity OK: {len(zh)} pages each")
+          PY
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install MkDocs Material
+        run: pip install -r requirements.txt
+
+      - name: Build site (strict)
+        env:
+          NO_MKDOCS_2_WARNING: "1"
+        run: |
+          rm -rf ../zynx101-site site
+          python -m mkdocs build --strict --site-dir ../zynx101-site
+          cp CNAME ../zynx101-site/CNAME
+          mv ../zynx101-site site
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
