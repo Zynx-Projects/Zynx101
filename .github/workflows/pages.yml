@@ -47,11 +47,7 @@ jobs:
       - name: Build site (strict)
         env:
           NO_MKDOCS_2_WARNING: "1"
-        run: |
-          rm -rf ../zynx101-site site
-          python -m mkdocs build --strict --site-dir ../zynx101-site
-          cp CNAME ../zynx101-site/CNAME
-          mv ../zynx101-site site
+        run: python scripts/build_site.py
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

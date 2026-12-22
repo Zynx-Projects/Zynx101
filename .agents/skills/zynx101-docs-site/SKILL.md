@@ -24,8 +24,8 @@ ZYNX_PRIVACY_BLOCK_DOMAINS="<private-host>" bash .agents/skills/zynx-privacy-aud
 # 2. Bilingual parity, relative links, and zynx code block compilation
 bash scripts/check_docs.sh --zynxc <path-to-zynxc> --std-dir <path-to-std>
 
-# 3. Strict MkDocs Material build (zero warnings / broken links)
-python -m mkdocs build --strict
+# 3. Strict MkDocs Material build (stages into temp docs/ -> site/)
+python scripts/build_site.py
 ```
 
 On Windows (`pwsh`):
@@ -33,5 +33,5 @@ On Windows (`pwsh`):
 ```powershell
 pwsh -NoProfile -ExecutionPolicy Bypass -File .agents/skills/zynx-privacy-audit/scripts/check_privacy.ps1 -Strict -BlockDomains "<private-host>"
 pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/check_docs.ps1 -Zynxc <path-to-zynxc.exe> -StdDir <path-to-std>
-python -m mkdocs build --strict
+python scripts/build_site.py
 ```

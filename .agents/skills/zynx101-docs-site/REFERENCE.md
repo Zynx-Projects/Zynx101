@@ -3,7 +3,7 @@
 ## Site Configuration
 
 - **Generator**: `mkdocs-material` (`>=9.5,<10`, see `requirements.txt`).
-- **Source root**: `docs_dir: .` and `site_dir: ../Zynx101-Github-site` (kept outside `docs_dir`, as required by MkDocs) so repository-relative links (`zh-CN/...`, `en/...`, `README.md`, `README.en.md`) work identically on GitHub and in the rendered site without duplicating Markdown files.
+- **Source root**: `docs_dir: docs` and `site_dir: site`. `scripts/build_site.py` stages `README.md`, `README.en.md`, `SUMMARY.md`, `LICENSE`, `zh-CN/`, and `en/` into a temporary gitignored `docs/` sibling directory, runs `mkdocs build --strict`, copies `CNAME` into `site/CNAME`, and cleans up `docs/` so Markdown files stay single-sourced at the repo root.
 - **Excluded paths**: `.agents/`, `.github/`, `scripts/`, `site/`, `LICENSE`, `CNAME`, `mkdocs.yml`, `requirements.txt`, `SUMMARY.md`, and hidden dotfiles.
 - **Custom domain**: `zynx101.arriles.com` (stored in `CNAME` and copied into `site/CNAME` by `.github/workflows/pages.yml`).
 - **Deployment**: GitHub Actions (`.github/workflows/pages.yml`) runs privacy audit, bilingual parity check, and `mkdocs build --strict`, then deploys via `actions/deploy-pages@v4`.
