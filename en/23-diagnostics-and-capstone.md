@@ -1,7 +1,5 @@
 # Chapter 23: Diagnostics, Debugging Methodology and Capstone CLI
 
-[← Previous](22-networking-with-std-net.md) | [Home](../index.en.md) | [Next →](24-toolchain-style-and-docs.md)
-
 ## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: [Chapter 22](22-networking-with-std-net.md).
@@ -167,8 +165,6 @@ report={"totalWords":13,"uniqueWords":10,"zynx":3,"code":2,"valid":true}
 | Next | [Chapter 24: Standalone Toolchain, Style Guide and zxdoc](24-toolchain-style-and-docs.md) |
 
 ---
-
-[← Previous](22-networking-with-std-net.md) | [Home](../index.en.md) | [Next: Standalone Toolchain, Style Guide and zxdoc →](24-toolchain-style-and-docs.md)
 
 ## Capstone Notes `Deep Dive` { #supplement-notes }
 

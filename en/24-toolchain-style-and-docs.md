@@ -1,7 +1,5 @@
 # Chapter 24: Standalone Toolchain, Style Guide and `zxdoc`
 
-[← Previous](23-diagnostics-and-capstone.md) | [Home](../index.en.md) | [Next: Crypto & Rand →](25-crypto-and-rand.md)
-
 ## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: [Chapter 23](23-diagnostics-and-capstone.md).
@@ -121,8 +119,6 @@ Continue to the new pure-Zynx cryptography and randomness modules added in `v0.3
 
 ---
 
-[← Previous](23-diagnostics-and-capstone.md) | [Home](../index.en.md) | [Chapter 25: Cryptography (`std/crypto`) and Randomness (`std/rand`) →](25-crypto-and-rand.md)
-
 ## Supplement: Toolchain Maturity, Install, Naming & Next Steps `Deep Dive` { #supplement-notes }
 
 | Tool | Maturity / Current Limits |
@@ -136,4 +132,21 @@ Continue to the new pure-Zynx cryptography and randomness modules added in `v0.3
 | `zxpkg` | Early usable (no central registry; since `0.5.0`, `ZYNXLOCK2` uses real **SHA-256** and `zxpkg lock` `dep:<alias>=<sha256>`; omitted from default user installs while no official package server exists) |
 
 - **Install & naming**: Native installers (NSIS / `.pkg` / `.deb` / `.rpm`) and portable archives ship the 6 core tools by default (omitting `zxpkg`; all 7 tools remain built from source and tested in CI). Opt-in gates (`--strict`, `zxfmt --check`) fail on purpose; default mode keeps C-style freedom. New L2 APIs use `camelCase` alongside legacy `snake_case` L0/L1 APIs.
+- **CI & CLI examples**:
+
+```bash
+# Multi-path and recursive formatting checks (directory without -r/--recursive exits 2)
+zxfmt --check src/a.zx src/b.zx
+zxfmt --recursive --check src/
+
+# Marker checks, API docs export, and symbol lookup
+zxdoc --check-markers .
+zxdoc std/rc.zx -o build/docs --format md
+zxdoc std/rc.zx --symbol tryGet
+
+# Dependency lock verification (source-built zxpkg)
+zxpkg lock --dir . --lock zynx.lock
+zxpkg verify --dir . --lock zynx.lock
+```
+
 - **Next steps**: Track updates at [Zynx](https://github.com/Zynx-Projects/Zynx) or report tutorial fixes at [Zynx101 Issues](https://github.com/Zynx-Projects/Zynx101/issues).

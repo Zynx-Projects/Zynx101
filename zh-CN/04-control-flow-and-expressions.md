@@ -1,7 +1,5 @@
 # 第 4 课：控制流、表达式块与 `goto` 边界
 
-[← 上一课](03-fixed-width-and-casts.md) | [目录](../index.md) | [下一课 →](05-enums-match-and-any.md)
-
 ## 1. 学习目标与前置知识 `必学` { #goals }
 
 - **前置知识**：[第 2 课](02-values-types-and-expressions.md)、[第 3 课](03-fixed-width-and-casts.md)。
@@ -225,8 +223,6 @@ error[E0218]: goto crosses defer registration
 | 下一步 | [第 5 课：枚举、穷尽 `match` 与 `any` 动态箱](05-enums-match-and-any.md) |
 
 ---
-
-[← 上一课](03-fixed-width-and-casts.md) | [目录](../index.md) | [下一课：枚举、穷尽 `match` 与 `any` 动态箱 →](05-enums-match-and-any.md)
 
 ## 补充边界说明 `深入` { #supplement-notes }
 

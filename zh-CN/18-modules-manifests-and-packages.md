@@ -1,7 +1,5 @@
 # 第 18 课：模块、`.zm` 清单与 `.zp` 包
 
-[← 上一课](17-math-complex-and-matrix.md) | [目录](../index.md) | [下一课 →](19-os-fs-dir-process-and-time.md)
-
 ## 1. 学习目标与前置知识 `必学` { #goals }
 
 - **前置知识**：[第 17 课](17-math-complex-and-matrix.md)。
@@ -124,14 +122,63 @@ zynxc build my_app/zynx.zm -o my_app/app
 - **格式校验**：包含 `ZPX1` magic、ABI 版本、目标 ID、包名、编译器版本串、接口摘要、源码、目标码与 **SHA-256** 校验；损坏或版本不匹配时直接报 `E0108`。
 - **诚实边界**：在 Zynx `0.5.0` 中，`import` 读取 `.zp` 时会校验 `ZPX1` 与 SHA-256，然后**解析包内源码载荷重新编译**，而不是直接跳过前端链接目标码。
 
-> **模块别名、限定名与 `@dep`/`@bind`（`0.4.0` / `0.5.0`）**：
-> - `0.4.0` 起支持 `import "path" as alias;` 与 `alias::fn` / `alias::fn<T>` / `alias::GLOBAL` / `alias::Class`；语义符号表键已改为 `(module_id, name)`，无限定跨模块重名报 `E0206`。
-> - `0.5.0` 起顶层函数支持 `@dep("pkg")`（可重复，硬依赖门控，不可用函数/入口 `main` 调用报 `E0246`）与 `@bind("pkg")`（至多一个，优先级绑定；同名重载不匹配报 `E0247` 不回退；`@bind("local")` 抑制本地遮蔽警告 `W0203`）。
-> - `0.5.0` 起 `zxpkg` 维护 `ZYNXLOCK2` `zynx.lock`（兼容 `ZYNXLOCK1`，**已改为真实 SHA-256** 并支持 `dep:<alias>=<sha256>`，`zynxc --no-dep-lock` 可在开发期临时跳过并打印警告，禁用于 CI/发布）。因尚无官方包服务器，`zxpkg` 默认不随安装包分发到用户电脑（仍保留在源码树构建与 CI 测试）。**缓存粒度**：`zxpkg build` 仍按 `zynx.pkg.json` + **入口文件** + `target` 做整包跳过缓存。
+## 6. 模块别名、限定名与 `@dep` / `@bind`（`0.4.0` / `0.5.0`） `必学` { #aliases-and-dep-bind }
+
+### 6.1 导入别名与限定名（`0.4.0`）
+
+语义符号表键已从全局名字改为 `(module_id, name)`。同一名字出现在多个导入模块时，必须用 `alias::name` 显式消歧（无限定调用报 `E0206`）：
+
+```zynx
+// no-compile: 需配合 ./mod_a.zx 与 ./mod_b.zx 两个模块
+import "./mod_a" as modA;
+import "./mod_b" as modB;
+
+fn main() => int {
+    int x = modA::compute(1);
+    int y = modB::compute(2);
+    return x + y;
+}
+```
+
+### 6.2 `@dep` 与 `@bind`（`0.5.0`）
+
+| 属性 | 可重复 | 语义 | 缺失依赖时 |
+| --- | --- | --- | --- |
+| `@dep("pkg")` | 是 | 硬依赖门控，不改变解析顺序 | 函数不可用；被调用或 `main` 标注时报错 `E0246` |
+| `@bind("pkg")` | 否（至多一个） | 提高指定包的同名解析优先级；同名重载不匹配报 `E0247` 不回退 | 单独标注时回退到正常顺序（软绑定） |
+| `@bind("local")` | 否 | 显式绑定本地实现，抑制遮蔽警告 `W0203` | 始终调用本地实现 |
+
+```zynx
+// no-compile: 需配合可选依赖 dep ui "deps/ui"
+fn draw() { /* 本地 CLI 实现 */ }
+
+@bind("ui")
+fn render() {
+    draw();   // 有 ui 包且含 draw 时优先调用 ui::draw；无 ui 包时回退本地 draw
+}
+
+@dep("ui")
+@bind("ui")
+fn renderStrict() {
+    draw();   // 必须有 ui 包，否则 renderStrict 不可用（调用处报 E0246）
+}
+
+@bind("local")
+fn renderCli() {
+    draw();   // 显式走本地实现，不触发 W0203
+}
+```
+
+### 6.3 `ZYNXLOCK2` 与 `zxpkg` 分发状态（`0.5.0`）
+
+- `zxpkg` 维护 `ZYNXLOCK2` 格式的 `zynx.lock`（兼容 `ZYNXLOCK1`），**已从 FNV-1a 升级为真实 SHA-256**，通过 `zxpkg lock` 写入 `dep:<alias>=<sha256>`。
+- `zynxc build/run --no-dep-lock` 可在开发期临时跳过 `@dep` 哈希校验，但会始终打印警告（禁用于 CI/发布）。
+- 目前尚无官方包服务器，`zxpkg` 默认不随安装包分发到用户电脑（仍保留在源码树构建与 CI 测试）。
+- **缓存粒度**：`zxpkg build` 仍按 `zynx.pkg.json` + 入口文件 + `target` 做整包跳过缓存。
 
 ---
 
-## 6. 常见报错与排查实录 `必学` { #common-errors }
+## 7. 常见报错与排查实录 `必学` { #common-errors }
 
 ```text
 error[E0107]: module / manifest error
@@ -165,8 +212,6 @@ error[E0108]: invalid or corrupted .zp package
 | 下一步 | [第 19 课：文件系统、目录、路径、进程与时间](19-os-fs-dir-process-and-time.md) |
 
 ---
-
-[← 上一课](17-math-complex-and-matrix.md) | [目录](../index.md) | [下一课：文件系统、目录、路径、进程与时间 →](19-os-fs-dir-process-and-time.md)
 
 ## 补充：`std_hash` 信任边界、命名空间与遮蔽风险 `深入` { #supplement-notes }
 

@@ -1,7 +1,5 @@
 # Chapter 7: Functions, Overloads, Variadics, Default/Named Args and Destructuring
 
-[← Previous](06-option-result-and-try.md) | [Home](../index.en.md) | [Next →](08-generics-and-monomorphization.md)
-
 ## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: [Chapter 6](06-option-result-and-try.md).
@@ -216,7 +214,3 @@ error[E0206]: invalid call / argument count mismatch
 | Destructuring | `val (a, b) = makePair();` |
 | Bare fn ptr | `fn(int) => int` (8B) |
 | Next | [Chapter 8: Generics and Compile-Time Monomorphization](08-generics-and-monomorphization.md) |
-
----
-
-[← Previous](06-option-result-and-try.md) | [Home](../index.en.md) | [Next: Generics and Compile-Time Monomorphization →](08-generics-and-monomorphization.md)

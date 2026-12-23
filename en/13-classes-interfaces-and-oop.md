@@ -1,7 +1,5 @@
 # Chapter 13: Classes, Interfaces, Polymorphism and `new`/`delete`
 
-[← Previous](12-defer-and-raii-lifetime.md) | [Home](../index.en.md) | [Next →](14-memory-alloc-and-arena.md)
-
 ## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: [Chapter 12](12-defer-and-raii-lifetime.md).
@@ -177,8 +175,6 @@ Starting in `0.2.0` (and expanded across branches in `0.2.3`), `sema` runs conse
 | Next | [Chapter 14: Layered Memory Control, Alignment and Arena](14-memory-alloc-and-arena.md) |
 
 ---
-
-[← Previous](12-defer-and-raii-lifetime.md) | [Home](../index.en.md) | [Next: Layered Memory Control, Alignment and Arena →](14-memory-alloc-and-arena.md)
 
 ## Supplement: Virtual Destructors, Interface Fat Pointers & Move-Only Rules `Deep Dive` { #supplement-notes }
 

@@ -1,7 +1,5 @@
 # 第 7 课：函数、重载、变参、默认/命名参数与解构
 
-[← 上一课](06-option-result-and-try.md) | [目录](../index.md) | [下一课 →](08-generics-and-monomorphization.md)
-
 ## 1. 学习目标与前置知识 `必学` { #goals }
 
 - **前置知识**：[第 6 课](06-option-result-and-try.md)。
@@ -234,7 +232,3 @@ error[E0206]: invalid call / argument count mismatch
 | 元组解构 | `val (a, b) = makePair();` |
 | 裸函数指针类型 | `fn(int) => int`（8 字节） |
 | 下一步 | [第 8 课：泛型与编译期单态化](08-generics-and-monomorphization.md) |
-
----
-
-[← 上一课](06-option-result-and-try.md) | [目录](../index.md) | [下一课：泛型与编译期单态化 →](08-generics-and-monomorphization.md)

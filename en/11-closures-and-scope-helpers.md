@@ -1,7 +1,5 @@
 # Chapter 11: Closures, `this` Extension Functions and `std/scope`
 
-[← Previous](10-slices-strings-and-utf8.md) | [Home](../index.en.md) | [Next →](12-defer-and-raii-lifetime.md)
-
 ## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: [Chapter 10](10-slices-strings-and-utf8.md).
@@ -177,8 +175,6 @@ error[E0217]: capturing closure cannot convert to bare function pointer
 | Next | [Chapter 12: defer and Deterministic RAII Cleanup](12-defer-and-raii-lifetime.md) |
 
 ---
-
-[← Previous](10-slices-strings-and-utf8.md) | [Home](../index.en.md) | [Next: defer and Deterministic RAII Cleanup →](12-defer-and-raii-lifetime.md)
 
 ## Supplement: Capture Semantics & `env_ptr` Lifetime `Deep Dive` { #supplement-notes }
 

@@ -1,7 +1,5 @@
 # 附录 C：不常用语法与 C 式编程自由边界
 
-[← 附录 B](appendix-b-errors-and-stdlib-matrix.md) | [目录](../index.md) | [附录 D →](appendix-d-internals-and-perf.md)
-
 本附录集中展示 Zynx `0.5.0` 中平时用得少、但在底层系统编程、兼容性或极限精简场景中确实存在的语法与自由边界。
 
 ---
@@ -94,7 +92,3 @@ fn main() => int {
 - 无嵌套模式、范围模式 `1..10`、`|` 或模式
 - 无赋值链 `a = b = c;`（赋值不是表达式）
 - 无 `trait` bound 泛型约束（请用函数指针参数）
-
----
-
-[← 附录 B](appendix-b-errors-and-stdlib-matrix.md) | [目录](../index.md) | [附录 D：0.5.0 编译器内部机制与性能优化实战 →](appendix-d-internals-and-perf.md)

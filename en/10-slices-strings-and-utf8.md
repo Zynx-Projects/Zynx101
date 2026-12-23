@@ -1,7 +1,5 @@
 # Chapter 10: Slices, UTF-8 Strings and Ownership
 
-[← Previous](09-structs-pointers-and-layout.md) | [Home](../index.en.md) | [Next →](11-closures-and-scope-helpers.md)
-
 ## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: [Chapter 9](09-structs-pointers-and-layout.md).
@@ -143,14 +141,51 @@ empty=true
 
 > Safety note: `s.view()` is invalidated by subsequent `append`/`adoptOwned` reallocations or when `s` leaves scope.
 
+### Example 4: `std/string` Helpers (`0.4.0`)
+
+`0.4.0` added `indexOf`, `split`, `join` (with `Vec::asSlice()`), `replace`, `parseInt`, `parseFloat`, and `formatFloat`. `join`, `replace`, and `formatFloat` return heap-owned `str` values that must be released with `str_free`:
+
+```zynx
+import "std/console";
+import "std/mem";
+import "std/result";
+import "std/string";
+import "std/vec";
+
+fn main() => int {
+    int pos = indexOf("hello zynx", "zynx");
+    Vec<str> parts = Vec<str>();
+    split("a,b,c", ",", &parts);
+    str joined = join(parts.asSlice(), "|");
+    str swapped = replace("hi old", "old", "new");
+    str ftxt = formatFloat(3.14159, 2);
+    int n = 0;
+    match parseInt(" -42 ") {
+        Ok(v) => { n = v; },
+        Err(_) => {},
+    }
+    printf("pos={} joined={} swapped={} n={} f={}\n", pos, joined, swapped, n, ftxt);
+    str_free(joined);
+    str_free(swapped);
+    str_free(ftxt);
+    return 0;
+}
+```
+
+Expected output:
+
+```text
+pos=6 joined=a|b|c swapped=hi new n=-42 f=3.14
+```
+
 ---
 
 ## 4. Under the Hood & Traps `Deep Dive` { #under-the-hood }
 
-- **No `+` string concatenation** (prevents hidden heap allocations).
+- **`str + str` allocates on the heap** (free non-empty results with `str_free`; prefer `String`/`StringBuilder` in loops).
 - `str == str` and slice equality compare contents byte-by-byte.
 - Out-of-bounds `slice[i]` or `s[i]` traps with exit code **`101`** unless built with `--unchecked`.
-- No `'a'` char literals or raw strings (`r"..."`).
+- Single-byte ASCII char literals (`'a'`, default `u8`) are supported since `0.5.0`; Unicode `'\u{...}'` and raw strings (`r"..."`) are not supported.
 
 ---
 
@@ -166,7 +201,7 @@ error[E0203]: empty slice literal requires explicit type context
 
 ## 6. Comparison & Exercises `Optional` { #comparison-and-exercises }
 
-| Concept | Zynx `0.3.0` | Rust | C |
+| Concept | Zynx `0.5.0` | Rust | C |
 | --- | --- | --- | --- |
 | Borrowed view | `str` (16B) | `&str` | `const char*` |
 | Owned buffer | `std/string::String` | `String` | `char*` + `free` |
@@ -198,8 +233,6 @@ error[E0203]: empty slice literal requires explicit type context
 | Next | [Chapter 11: Closures, this Extension Functions and std/scope](11-closures-and-scope-helpers.md) |
 
 ---
-
-[← Previous](09-structs-pointers-and-layout.md) | [Home](../index.en.md) | [Next: Closures, this Extension Functions and std/scope →](11-closures-and-scope-helpers.md)
 
 ## `str + str`, Ownership & Slice Boundaries `Deep Dive` { #supplement-notes }
 

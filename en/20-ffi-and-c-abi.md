@@ -1,7 +1,5 @@
 # Chapter 20: C ABI, Link Outputs and `std/ffi` Dynamic Loading
 
-[← Previous](19-os-fs-dir-process-and-time.md) | [Home](../index.en.md) | [Next →](21-concurrency-threads-and-async.md)
-
 ## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: [Chapter 19](19-os-fs-dir-process-and-time.md).
@@ -101,6 +99,33 @@ fn main() => int {
 }
 ```
 
+### Example 2: `openLibResult()` and `lastDlError()` (`0.5.0`)
+
+`0.5.0` adds `Result<*u8, str>` wrappers (`openLibResult` / `loadSymResult`) and `dl_error()` / `lastDlError()` so dynamic-load failures report concrete OS reasons (**note**: `dl_error()` is a process-global static slot and is **not thread-safe**):
+
+```zynx
+import "std/console";
+import "std/ffi";
+import "std/result";
+
+fn main() => int {
+    match openLibResult("nonexistent_zynx_demo_lib.dll") {
+        Ok(h) => {
+            closeLib(h);
+            printf("unexpected ok\n");
+        },
+        Err(msg) => printf("open failed (non-empty={})\n", msg.len > 0),
+    }
+    return 0;
+}
+```
+
+Expected output:
+
+```text
+open failed (non-empty=true)
+```
+
 ---
 
 ## 4. Platform ABI Matrix & Honest Boundaries `Deep Dive` { #under-the-hood }
@@ -137,8 +162,6 @@ fn main() => int {
 | Next | [Chapter 21: Concurrency, Atomics, Threads and Cooperative Executor](21-concurrency-threads-and-async.md) |
 
 ---
-
-[← Previous](19-os-fs-dir-process-and-time.md) | [Home](../index.en.md) | [Next: Concurrency, Atomics, Threads and Cooperative Executor →](21-concurrency-threads-and-async.md)
 
 ## Supplement: `ffiCall` Limits, Aliases & Static Lib Notes `Deep Dive` { #supplement-notes }
 

@@ -1,7 +1,5 @@
 # 第 19 课：文件系统、目录、路径、进程与时间
 
-[← 上一课](18-modules-manifests-and-packages.md) | [目录](../index.md) | [下一课 →](20-ffi-and-c-abi.md)
-
 ## 1. 学习目标与前置知识 `必学` { #goals }
 
 - **前置知识**：[第 18 课](18-modules-manifests-and-packages.md)。
@@ -23,7 +21,8 @@
 | `std/os` | `arg_count` / `arg_get` / `env_get` / `os_id` / `arch_id` | `arg_or` / `env_or` / `panic` / `panicCode` |
 | `std/time` | `clock_monotonic_ns()` | 单调纳秒差 `t2 - t1` |
 
-> 记住跨平台所有权规则：
+> **记住跨平台所有权规则**：
+>
 > - **`arg_get` 与 `env_get` 绝不能传给 `str_free`！**（已知缺陷：POSIX 返回环境块借用指针；**Windows 下 `env_get` 每次调用内部会分配 UTF-8 缓冲且无法释放，循环轮询会泄漏**。）
 > - **`path_join(a, b)`**：仅当 `a`、`b` **均非空**时返回新堆缓冲（需 `str_free`）；任一为空时直接返回另一原串，切勿误释放字面量！
 > - `try_read_file`、`read_dir`、`run_capture` 返回拥有型堆资源（用完需释放）。
@@ -125,6 +124,32 @@ fn main() => int {
 
 预计输出：（随本地目录状态变化；示例会创建并清理临时目录，请勿在重要目录直接运行。）
 
+### 示例 3：`std/time` 单调时钟与 RFC3339 格式化（`0.4.0`）
+
+`monotonicNs()` 用于测量耗时，`unixToUtcDateTime` + `formatRfc3339` 用于生成 UTC ISO-8601 时间戳（返回堆拥有 `str`，需 `str_free`）：
+
+```zynx
+import "std/console";
+import "std/mem";
+import "std/time";
+
+fn main() => int {
+    int t0 = monotonicNs();
+    DateTime dt = unixToUtcDateTime(0, 0);
+    str iso = formatRfc3339(dt);
+    int t1 = monotonicNs();
+    printf("epoch={} mono_ok={}\n", iso, t1 >= t0);
+    str_free(iso);
+    return 0;
+}
+```
+
+预计输出：
+
+```text
+epoch=1970-01-01T00:00:00Z mono_ok=true
+```
+
 ---
 
 ## 4. 底层原理与平台差异 `深入` { #under-the-hood }
@@ -184,7 +209,5 @@ fn main() => int {
 | 下一步 | [第 20 课：C ABI、链接输出与 `std/ffi` 动态加载](20-ffi-and-c-abi.md) |
 
 ---
-
-[← 上一课](18-modules-manifests-and-packages.md) | [目录](../index.md) | [下一课：C ABI、链接输出与 `std/ffi` 动态加载 →](20-ffi-and-c-abi.md)
 
 > 勘误说明：`std/dir::dir_list(path)` 的实际返回类型是 **`Result<DirEntries, IoError>`**（而非裸 `DirEntries`），解包 `Ok(entries)` 后仍需 `dir_entries_free(&entries)`；错误分支建议返回非零退出码而非静默返回 `0`。

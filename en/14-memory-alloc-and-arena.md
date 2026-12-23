@@ -1,7 +1,5 @@
 # Chapter 14: Layered Memory Control, Alignment and `Arena`
 
-[← Previous](13-classes-interfaces-and-oop.md) | [Home](../index.en.md) | [Next →](15-reference-counting-rc-arc.md)
-
 ## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: [Chapter 13](13-classes-interfaces-and-oop.md).
@@ -163,8 +161,6 @@ Passing `aligned` to plain `free()` corrupts the heap because it skips the store
 | Next | [Chapter 15: Reference Counting with Rc<T> and Arc<T>](15-reference-counting-rc-arc.md) |
 
 ---
-
-[← Previous](13-classes-interfaces-and-oop.md) | [Home](../index.en.md) | [Next: Reference Counting with Rc<T> and Arc<T> →](15-reference-counting-rc-arc.md)
 
 ## Supplement: Allocation Contracts & `Arena` Boundaries `Deep Dive` { #supplement-notes }
 

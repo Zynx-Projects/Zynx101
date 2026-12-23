@@ -1,7 +1,5 @@
 # 第 5 课：枚举、穷尽 `match` 与 `any` 动态箱
 
-[← 上一课](04-control-flow-and-expressions.md) | [目录](../index.md) | [下一课 →](06-option-result-and-try.md)
-
 ## 1. 学习目标与前置知识 `必学` { #goals }
 
 - **前置知识**：[第 4 课](04-control-flow-and-expressions.md)。
@@ -121,7 +119,8 @@ pos-int hello byte float yes
 runtime-trap
 ```
 
-> 穷尽性铁律：
+> **穷尽性铁律**：
+>
 > - 匹配 `enum`：必须列出全部变体，或包含 `_`。
 > - 匹配 `any`：必须同时覆盖 `int`、`u8`、`float`、`bool`、`str` 全部 5 种类型，或包含 `_`。
 > - 匹配整数 / 浮点 / 字符串 / 布尔字面量：必须包含 `_`。
@@ -189,8 +188,6 @@ error[E0211]: invalid enum constructor
 | 下一步 | [第 6 课：`Option<T>`、`Result<T, E>`、`try` 与 `!!`](06-option-result-and-try.md) |
 
 ---
-
-[← 上一课](04-control-flow-and-expressions.md) | [目录](../index.md) | [下一课：`Option<T>`、`Result<T, E>`、`try` 与 `!!` →](06-option-result-and-try.md)
 
 ## `match` 模式陷阱与边界 `深入` { #supplement-notes }
 

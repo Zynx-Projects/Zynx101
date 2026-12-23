@@ -1,7 +1,5 @@
 # 第 8 课：泛型与编译期单态化
 
-[← 上一课](07-functions-overloads-and-ergonomics.md) | [目录](../index.md) | [下一课 →](09-structs-pointers-and-layout.md)
-
 ## 1. 学习目标与前置知识 `必学` { #goals }
 
 - **前置知识**：[第 7 课](07-functions-overloads-and-ergonomics.md)。
@@ -205,8 +203,6 @@ error[E0231]: generic method cannot be virtual or override
 | 下一步 | [第 9 课：结构体、裸指针、对齐与 `@repr(C)`](09-structs-pointers-and-layout.md) |
 
 ---
-
-[← 上一课](07-functions-overloads-and-ergonomics.md) | [目录](../index.md) | [下一课：结构体、裸指针、对齐与 `@repr(C)` →](09-structs-pointers-and-layout.md)
 
 ## 补充：泛型类 `Box<T>`、推断边界与递归上限 `深入` { #supplement-notes }
 

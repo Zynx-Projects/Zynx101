@@ -1,7 +1,5 @@
 # 第 3 课：定宽数值类型、显式转换与位运算
 
-[← 上一课](02-values-types-and-expressions.md) | [目录](../index.md) | [下一课 →](04-control-flow-and-expressions.md)
-
 ## 1. 学习目标与前置知识 `必学` { #goals }
 
 - **前置知识**：[第 2 课](02-values-types-and-expressions.md)。
@@ -175,7 +173,3 @@ error[E0202]: bitwise operator requires integer operands
 | 位运算 | `&` `|` `^` `~` `<<` `>>` 与对应复合赋值 |
 | 转换与尺寸 | `expr as Type`、`sizeof(Type)` |
 | 下一步 | [第 4 课：控制流、表达式块与 `goto` 边界](04-control-flow-and-expressions.md) |
-
----
-
-[← 上一课](02-values-types-and-expressions.md) | [目录](../index.md) | [下一课：控制流、表达式块与 `goto` 边界 →](04-control-flow-and-expressions.md)

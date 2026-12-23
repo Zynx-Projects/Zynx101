@@ -1,7 +1,5 @@
 # Chapter 18: Modules, `.zm` Manifests and `.zp` Packages
 
-[← Previous](17-math-complex-and-matrix.md) | [Home](../index.en.md) | [Next →](19-os-fs-dir-process-and-time.md)
-
 ## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: [Chapter 17](17-math-complex-and-matrix.md).
@@ -85,7 +83,61 @@ Package with `zynxc build --lib=zp entry.zx -o foo.zp` or `zxpkg pack entry.zx -
 - Searched in `-L <dir>`, `<entry_dir>/libs/`, and `<entry_dir>/`.
 - Verified for `ZPX1` magic, ABI version, target ID, compiler version string, interface digest, and **SHA-256** (`E0108` on corruption/mismatch).
 - **Honest status in `0.5.0`**: `import` validates `ZPX1` and SHA-256, then parses and recompiles the **source payload** inside the `.zp` rather than directly linking prebuilt object code.
-- **Import aliases, qualifiers & `@dep`/`@bind` (`0.4.0` / `0.5.0`)**: `0.4.0` added `import "path" as alias;` and `alias::name` qualifiers backed by `(module_id, name)` sema tables (`E0206` on unqualified cross-module collisions). `0.5.0` added top-level `@dep("pkg")` (hard gate, `E0246`) and `@bind("pkg")` (priority binding, `E0247` no-fallback overload error, `@bind("local")` suppressing `W0203`), plus `ZYNXLOCK2` real SHA-256 `dep:<alias>=<sha256>` locking (with warning-emitting `--no-dep-lock` for dev only). While no official package server exists, `zxpkg` is omitted from default user installs.
+
+---
+
+## 6. Import Aliases, Qualifiers & `@dep` / `@bind` (`0.4.0` / `0.5.0`) `Core` { #aliases-and-dep-bind }
+
+### 6.1 Import Aliases & Qualified Names (`0.4.0`)
+
+Sema symbol tables are keyed by `(module_id, name)`. Use `alias::name` when multiple imported modules define the same name (unqualified collisions report `E0206`):
+
+```zynx
+// no-compile: requires sibling ./mod_a.zx and ./mod_b.zx
+import "./mod_a" as modA;
+import "./mod_b" as modB;
+
+fn main() => int {
+    int x = modA::compute(1);
+    int y = modB::compute(2);
+    return x + y;
+}
+```
+
+### 6.2 `@dep` and `@bind` (`0.5.0`)
+
+| Attribute | Repeatable | Meaning | When Dependency Is Missing |
+| --- | --- | --- | --- |
+| `@dep("pkg")` | Yes | Hard dependency gate; keeps normal lookup order | Function unavailable; calling it (or marking `main`) fails with `E0246` |
+| `@bind("pkg")` | No (max 1) | Priority binding; overload mismatch fails with `E0247` without fallback | Standalone `@bind` falls back to normal lookup (soft binding) |
+| `@bind("local")` | No | Explicit local binding; suppresses shadowing warning `W0203` | Always resolves to local declaration |
+
+```zynx
+// no-compile: requires optional dep ui "deps/ui"
+fn draw() { /* local CLI fallback */ }
+
+@bind("ui")
+fn render() {
+    draw();   // calls ui::draw if present; falls back to local draw otherwise
+}
+
+@dep("ui")
+@bind("ui")
+fn renderStrict() {
+    draw();   // hard dep: unavailable if ui is missing (callers hit E0246)
+}
+
+@bind("local")
+fn renderCli() {
+    draw();   // always local, no W0203 warning
+}
+```
+
+### 6.3 `ZYNXLOCK2` & `zxpkg` Availability (`0.5.0`)
+
+- `zxpkg` maintains `ZYNXLOCK2` `zynx.lock` files (compatible with `ZYNXLOCK1`) using real **SHA-256** (`zxpkg lock` writes `dep:<alias>=<sha256>`).
+- `zynxc build/run --no-dep-lock` skips `@dep` lock verification during development while always printing a warning (never use in CI or release builds).
+- While no official package server exists, `zxpkg` is omitted from default user installs (it remains built from source and tested in CI).
 
 ---
 
@@ -103,8 +155,6 @@ Package with `zynxc build --lib=zp entry.zx -o foo.zp` or `zxpkg pack entry.zx -
 | Next | [Chapter 19: Files, Directories, Paths, Processes and Time](19-os-fs-dir-process-and-time.md) |
 
 ---
-
-[← Previous](17-math-complex-and-matrix.md) | [Home](../index.en.md) | [Next: Files, Directories, Paths, Processes and Time →](19-os-fs-dir-process-and-time.md)
 
 ## Supplement: `std_hash` Trust Boundary, Namespaces & Shadowing `Deep Dive` { #supplement-notes }
 

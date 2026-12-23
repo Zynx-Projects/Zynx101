@@ -1,7 +1,5 @@
 # 第 14 课：分层内存控制、对齐分配与 `Arena`
 
-[← 上一课](13-classes-interfaces-and-oop.md) | [目录](../index.md) | [下一课 →](15-reference-counting-rc-arc.md)
-
 ## 1. 学习目标与前置知识 `必学` { #goals }
 
 - **前置知识**：[第 13 课](13-classes-interfaces-and-oop.md)。
@@ -174,8 +172,6 @@ after_reset_used=0
 | 下一步 | [第 15 课：引用计数 `Rc<T>` 与 `Arc<T>`](15-reference-counting-rc-arc.md) |
 
 ---
-
-[← 上一课](13-classes-interfaces-and-oop.md) | [目录](../index.md) | [下一课：引用计数 `Rc<T>` 与 `Arc<T>` →](15-reference-counting-rc-arc.md)
 
 ## 补充：分配契约与 `Arena` 生命周期边界 `深入` { #supplement-notes }
 

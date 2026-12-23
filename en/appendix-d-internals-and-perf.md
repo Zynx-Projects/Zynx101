@@ -1,7 +1,5 @@
 # Appendix D: `0.5.0` Compiler Internals and Performance Case Study (Historical Baselines)
 
-[← Appendix C](appendix-c-less-common-syntax.md) | [Home](../index.en.md)
-
 Inside the pure-Zynx self-hosted native compiler, plus two real performance case studies: **self-host speedup** and the **70×–78× `matmul_1024` speedup**.
 
 ---
@@ -95,8 +93,6 @@ Earlier on `macos-arm64`, hardware bitwise SHA-256 dropped Mach-O ad-hoc signing
 - `std/net` uses thread-per-connection (no `epoll`/`IOCP`/`kqueue`).
 
 ---
-
-[← Appendix C](appendix-c-less-common-syntax.md) | [Home](../index.en.md)
 
 ## 6. Measurement Environment, Disclaimers & Overload Scoring
 

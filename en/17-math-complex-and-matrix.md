@@ -1,7 +1,5 @@
 # Chapter 17: Math, Complex Numbers and `Matrix`
 
-[← Previous](16-collections-and-json.md) | [Home](../index.en.md) | [Next →](18-modules-manifests-and-packages.md)
-
 ## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: [Chapter 16](16-collections-and-json.md).
@@ -100,6 +98,38 @@ ok=true c=[[58 64], [139 154]] norm=224.715375
 t(2,1)=6
 ```
 
+### Example 3: `std/math` Transcendental Functions (`0.4.0` FDLIBM)
+
+`0.4.0` added `sin`, `cos`, `tan`, `atan`, `atan2`, `exp`, `log`, `log2`, `pow`, `floor`, `ceil`, `round`, `fmod`, `isnan`, and `isinf`:
+
+```zynx
+import "std/console";
+import "std/math";
+import "std/mem";
+import "std/string";
+
+fn main() => int {
+    str s0 = formatFloat(sin(0.0), 2);
+    str c0 = formatFloat(cos(0.0), 2);
+    str e1 = formatFloat(exp(1.0), 4);
+    str l1 = formatFloat(log(E), 2);
+    printf("sin0={} cos0={} exp1={} logE={}\n", s0, c0, e1, l1);
+    str_free(s0);
+    str_free(c0);
+    str_free(e1);
+    str_free(l1);
+    return 0;
+}
+```
+
+Expected output:
+
+```text
+sin0=0.00 cos0=1.00 exp1=2.7183 logE=1.00
+```
+
+> **Deprecation notice (`0.4.0`)**: `Complex` and `Matrix` are marked deprecated (`v0.6`) and planned for extraction into a standalone package in `v0.7`.
+
 ---
 
 ## 4. Under the Hood: From 105 s Down to 1.35 s `Deep Dive` { #under-the-hood }
@@ -142,8 +172,6 @@ t(2,1)=6
 | Next | [Chapter 18: Modules, .zm Manifests and .zp Packages](18-modules-manifests-and-packages.md) |
 
 ---
-
-[← Previous](16-collections-and-json.md) | [Home](../index.en.md) | [Next: Modules, .zm Manifests and .zp Packages →](18-modules-manifests-and-packages.md)
 
 ## Supplement: `Matrix` & Scalar Boundaries `Deep Dive` { #supplement-notes }
 

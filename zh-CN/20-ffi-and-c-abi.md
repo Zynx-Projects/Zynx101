@@ -1,7 +1,5 @@
 # 第 20 课：C ABI、链接输出与 `std/ffi` 动态加载
 
-[← 上一课](19-os-fs-dir-process-and-time.md) | [目录](../index.md) | [下一课 →](21-concurrency-threads-and-async.md)
-
 ## 1. 学习目标与前置知识 `必学` { #goals }
 
 - **前置知识**：[第 19 课](19-os-fs-dir-process-and-time.md)。
@@ -109,6 +107,33 @@ fn main() => int {
 }
 ```
 
+### 示例 2：`openLibResult()` 与 `lastDlError()`（`0.5.0`）
+
+`0.5.0` 新增 `Result<*u8, str>` 包装函数 `openLibResult` / `loadSymResult` 以及 `dl_error()` / `lastDlError()`，避免静默返回 `null`（**注意**：`dl_error()` 是进程全局静态槽，**非线程安全**）：
+
+```zynx
+import "std/console";
+import "std/ffi";
+import "std/result";
+
+fn main() => int {
+    match openLibResult("nonexistent_zynx_demo_lib.dll") {
+        Ok(h) => {
+            closeLib(h);
+            printf("unexpected ok\n");
+        },
+        Err(msg) => printf("open failed (non-empty={})\n", msg.len > 0),
+    }
+    return 0;
+}
+```
+
+预计输出：
+
+```text
+open failed (non-empty=true)
+```
+
 ---
 
 ## 4. 底层原理与三平台 ABI 矩阵 `深入` { #under-the-hood }
@@ -167,8 +192,6 @@ fn main() => int {
 | 下一步 | [第 21 课：并发、原子原语、线程与协作式执行器](21-concurrency-threads-and-async.md) |
 
 ---
-
-[← 上一课](19-os-fs-dir-process-and-time.md) | [目录](../index.md) | [下一课：并发、原子原语、线程与协作式执行器 →](21-concurrency-threads-and-async.md)
 
 ## 补充：`ffiCall` 限制、回调与静态库边界 `深入` { #supplement-notes }
 

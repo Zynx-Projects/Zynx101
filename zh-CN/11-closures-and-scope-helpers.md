@@ -1,7 +1,5 @@
 # 第 11 课：闭包、`this` 扩展函数与 `std/scope`
 
-[← 上一课](10-slices-strings-and-utf8.md) | [目录](../index.md) | [下一课 →](12-defer-and-raii-lifetime.md)
-
 ## 1. 学习目标与前置知识 `必学` { #goals }
 
 - **前置知识**：[第 10 课](10-slices-strings-and-utf8.md)。
@@ -194,8 +192,6 @@ error[E0217]: capturing closure cannot convert to bare function pointer
 | 下一步 | [第 12 课：`defer` 与 RAII 确定性清理](12-defer-and-raii-lifetime.md) |
 
 ---
-
-[← 上一课](10-slices-strings-and-utf8.md) | [目录](../index.md) | [下一课：`defer` 与 RAII 确定性清理 →](12-defer-and-raii-lifetime.md)
 
 ## 补充：捕获语义与 `env_ptr` 生命周期（实测行为） `深入` { #supplement-notes }
 

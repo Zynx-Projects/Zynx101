@@ -1,7 +1,5 @@
 # Appendix C: Less Common Syntax and C-Style Freedom
 
-[← Appendix B](appendix-b-errors-and-stdlib-matrix.md) | [Home](../index.en.md) | [Appendix D →](appendix-d-internals-and-perf.md)
-
 Rarely used valid syntax, low-level C-style freedoms, and unsupported features at a glance.
 
 ---
@@ -79,7 +77,5 @@ fn main() => int {
 - No trait bounds on generics (pass function pointers instead)
 
 ---
-
-[← Appendix B](appendix-b-errors-and-stdlib-matrix.md) | [Home](../index.en.md) | [Appendix D: 0.5.0 Compiler Internals and Performance Case Study →](appendix-d-internals-and-perf.md)
 
 > **Opt-in gates & safety note**: Default mode keeps C-style freedom, while opt-in checks (`zynxc build --strict` -> `E0243`, `zxfmt --check`) fail on purpose when enabled. Unchecked raw pointer indexing `*T[i]` and `--unchecked` disable bounds/div-zero traps (except `!!`, which always traps with exit `101`).

@@ -1,7 +1,5 @@
 # Chapter 15: Reference Counting with `Rc<T>` and `Arc<T>`
 
-[← Previous](14-memory-alloc-and-arena.md) | [Home](../index.en.md) | [Next →](16-collections-and-json.md)
-
 ## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: [Chapter 14](14-memory-alloc-and-arena.md).
@@ -91,7 +89,40 @@ arc peak count=3
 arc end count=1
 ```
 
-> Why not `r.clone()`? Generic classes in Zynx `0.5.0` still cannot recursively mention their own type in method signatures (`E0212`). `share()` increments the count and returns `*RcBox<T>` for `Rc<T>(r.share())`. Since `0.5.0`, `Rc::tryGet()` and `Arc::tryGet()` also provide non-destructive `Option<*T>` wrappers while keeping raw `get()`.
+> **Why not `r.clone()`?**
+>
+> Generic classes in Zynx `0.5.0` still cannot recursively mention their own type in method signatures (`E0212`). `share()` increments the count and returns `*RcBox<T>` for `Rc<T>(r.share())`.
+
+### Example 3: Safe `Rc::tryGet()` and `Arc::tryGet()` (`0.5.0`)
+
+Raw `get()` remains for compatibility; prefer `tryGet()` returning `Option<*T>` in new code:
+
+```zynx
+import "std/console";
+import "std/option";
+import "std/rc";
+
+fn main() => int {
+    Rc<int> r = Rc<int>(rcNewBox<int>(99));
+    Arc<int> a = Arc<int>(arcNewBox<int>(7));
+    match r.tryGet() {
+        Some(p) => printf("rc={}\n", *p),
+        None => printf("rc=none\n"),
+    }
+    match a.tryGet() {
+        Some(p) => printf("arc={}\n", *p),
+        None => printf("arc=none\n"),
+    }
+    return 0;
+}
+```
+
+Expected output:
+
+```text
+rc=99
+arc=7
+```
 
 ---
 
@@ -145,8 +176,6 @@ arc end count=1
 | Next | [Chapter 16: Generic Collections and JSON](16-collections-and-json.md) |
 
 ---
-
-[← Previous](14-memory-alloc-and-arena.md) | [Home](../index.en.md) | [Next: Generic Collections and JSON →](16-collections-and-json.md)
 
 ## Supplement: Cloning, Concurrency & Nested-Drop Traps `Deep Dive` { #supplement-notes }
 

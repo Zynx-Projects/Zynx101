@@ -1,7 +1,5 @@
 # 第 25 课：密码学基础（`std/crypto`）与随机数（`std/rand`）
 
-[← 上一课](24-toolchain-style-and-docs.md) | [目录](../index.md) | [附录 A →](appendix-a-grammar-and-cli.md)
-
 ## 1. 学习目标与前置知识 `必学` { #goals }
 
 - **前置知识**：[第 6 课](06-option-result-and-try.md)（`Result<T, E>`）、[第 10 课](10-slices-strings-and-utf8.md)（切片与 `str` 所有权）、[第 12 课](12-defer-and-raii-lifetime.md)（`defer`/RAII）、[第 14 课](14-memory-alloc-and-arena.md)（`allocZeroed` / `free`）。
@@ -378,7 +376,3 @@ seeded float in [0,1) = <0.0000..0.9999>
 1. **入门**：调用 `sha512Hex("abc")` 并断言返回字符串长度为 `128`，随后 `str_free`。
 2. **进阶**：用 `pbkdf2HmacSha256` 生成主密钥，再用 `hkdfSha256` 搭配不同 `info`（`"enc"` 与 `"mac"`）派生两把互不相同的 32 字节子密钥，并打印它们的 Base64URL。
 3. **挑战**：结合 `std/fs` 与流式 `Sha256` 编写文件 SHA-256 校验小工具，用 `ctEqual` 比对期望摘要（思考：为什么旧版 `<=0.4.0` `zxpkg` 的 FNV-1a 不能替代 SHA-256？）。
-
----
-
-[← 上一课](24-toolchain-style-and-docs.md) | [目录](../index.md) | [附录 A：形式文法、关键字、优先级与 CLI 全表 →](appendix-a-grammar-and-cli.md)

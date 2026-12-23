@@ -19,8 +19,26 @@
   letter-spacing: 0.02em;
 }
 
-.zynx-lang-bar {
+.zynx-meta-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
   margin-left: auto;
+}
+
+.zynx-edit-link {
+  display: inline-block;
+  color: var(--md-default-fg-color--light);
+  text-decoration: none;
+  font-weight: 500;
+  padding: 0.12rem 0.2rem;
+  transition: color 0.15s ease;
+}
+
+.zynx-edit-link:hover {
+  color: var(--md-primary-fg-color);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .zynx-lang-bar a {

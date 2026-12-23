@@ -1,7 +1,5 @@
 # Chapter 25: Cryptography (`std/crypto`) and Randomness (`std/rand`)
 
-[← Previous](24-toolchain-style-and-docs.md) | [Home](../index.en.md) | [Appendix A →](appendix-a-grammar-and-cli.md)
-
 ## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: [Chapter 6](06-option-result-and-try.md) (`Result<T, E>`), [Chapter 10](10-slices-strings-and-utf8.md) (slices & `str` ownership), [Chapter 12](12-defer-and-raii-lifetime.md) (`defer`/RAII), and [Chapter 14](14-memory-alloc-and-arena.md) (`allocZeroed` / `free`).
@@ -378,7 +376,3 @@ seeded float in [0,1) = <0.0000..0.9999>
 1. **Starter**: Compute `sha512Hex("abc")`, assert length `128`, and release it with `str_free`.
 2. **Intermediate**: Derive a master key via `pbkdf2HmacSha256`, then expand two distinct 32-byte subkeys via `hkdfSha256` using `"enc"` and `"mac"` as `info`, and print both in Base64URL.
 3. **Challenge**: Build a small file SHA-256 verifier combining `std/fs`, streaming `Sha256`, and `ctEqual` (and note why legacy `<=0.4.0` `zxpkg` FNV-1a could not replace SHA-256).
-
----
-
-[← Previous](24-toolchain-style-and-docs.md) | [Home](../index.en.md) | [Appendix A: Grammar, Keywords, Precedence and CLI Reference →](appendix-a-grammar-and-cli.md)

@@ -1,7 +1,5 @@
 # 第 17 课：数学库、复数与 `Matrix`
 
-[← 上一课](16-collections-and-json.md) | [目录](../index.md) | [下一课 →](18-modules-manifests-and-packages.md)
-
 ## 1. 学习目标与前置知识 `必学` { #goals }
 
 - **前置知识**：[第 16 课](16-collections-and-json.md)。
@@ -104,9 +102,41 @@ ok=true c=[[58 64], [139 154]] norm=224.715375
 t(2,1)=6
 ```
 
+### 示例 3：`std/math` 超越函数（`0.4.0` FDLIBM）
+
+`0.4.0` 新增 `sin`、`cos`、`tan`、`atan`、`atan2`、`exp`、`log`、`log2`、`pow`、`floor`、`ceil`、`round`、`fmod`、`isnan`、`isinf`：
+
+```zynx
+import "std/console";
+import "std/math";
+import "std/mem";
+import "std/string";
+
+fn main() => int {
+    str s0 = formatFloat(sin(0.0), 2);
+    str c0 = formatFloat(cos(0.0), 2);
+    str e1 = formatFloat(exp(1.0), 4);
+    str l1 = formatFloat(log(E), 2);
+    printf("sin0={} cos0={} exp1={} logE={}\n", s0, c0, e1, l1);
+    str_free(s0);
+    str_free(c0);
+    str_free(e1);
+    str_free(l1);
+    return 0;
+}
+```
+
+预计输出：
+
+```text
+sin0=0.00 cos0=1.00 exp1=2.7183 logE=1.00
+```
+
+> **弃用预告（`0.4.0`）**：`Complex` 与 `Matrix` 已标记为 deprecated (`v0.6`)，计划在 `v0.7` 迁出为独立包（见生态路线规划）。
+
 ---
 
-## 4. 底层原理：`0.3.0` 矩阵乘从 105 s 提速到 1.35 s 的秘密 `深入` { #under-the-hood }
+## 4. 底层原理：`0.5.0` 矩阵乘从 105 s 提速到 1.35 s 的秘密 `深入` { #under-the-hood }
 
 在 `std/math.zx` 的 `Matrix.mulInto` 中，内层循环做了两件关键优化：
 1. **外提行基址指针**：在 `j` 循环外提前计算 `c0..c3`、`a0..a3` 和 `bRow`，避免内层重复做乘法索引。
@@ -119,7 +149,7 @@ x64 后端 mini-LSRA（非 -g 模式自动启用）：
   - 结果（`--unchecked`、无 `-g`、仅 x64 mini-LSRA；ARM64 暂未实现）：1024×1024 `f64` 从 105,163 ms 降至 1,510 ms（Windows x64 实机）/ 1,380 ms（Linux x64 VM），加速比 **69.6×–77.7×**（约 `1.56 GFLOP/s`，详见[附录 D](appendix-d-internals-and-perf.md)）。
 ```
 
-> 详见 [附录 D：0.3.0 编译器内部机制与性能优化实战](appendix-d-internals-and-perf.md)。
+> 详见 [附录 D：0.5.0 编译器内部机制与性能优化实战](appendix-d-internals-and-perf.md)。
 
 ---
 
@@ -165,8 +195,6 @@ x64 后端 mini-LSRA（非 -g 模式自动启用）：
 | 下一步 | [第 18 课：模块、`.zm` 清单与 `.zp` 包](18-modules-manifests-and-packages.md) |
 
 ---
-
-[← 上一课](16-collections-and-json.md) | [目录](../index.md) | [下一课：模块、`.zm` 清单与 `.zp` 包 →](18-modules-manifests-and-packages.md)
 
 ## 补充：`Matrix` 与标量函数边界 `深入` { #supplement-notes }
 

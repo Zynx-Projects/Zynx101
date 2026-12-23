@@ -1,7 +1,5 @@
 # 第 13 课：类、接口、多态与 `new`/`delete`
 
-[← 上一课](12-defer-and-raii-lifetime.md) | [目录](../index.md) | [下一课 →](14-memory-alloc-and-arena.md)
-
 ## 1. 学习目标与前置知识 `必学` { #goals }
 
 - **前置知识**：[第 12 课](12-defer-and-raii-lifetime.md)。
@@ -179,8 +177,6 @@ speak=woof tag=Rex isDog=true
 | 下一步 | [第 14 课：分层内存控制、对齐分配与 `Arena`](14-memory-alloc-and-arena.md) |
 
 ---
-
-[← 上一课](12-defer-and-raii-lifetime.md) | [目录](../index.md) | [下一课：分层内存控制、对齐分配与 `Arena` →](14-memory-alloc-and-arena.md)
 
 ## 补充：虚析构、Interface 胖指针与 Move-Only 规则 `深入` { #supplement-notes }
 

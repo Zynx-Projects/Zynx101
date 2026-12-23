@@ -1,7 +1,5 @@
 # Chapter 12: `defer` and Deterministic RAII Cleanup
 
-[← Previous](11-closures-and-scope-helpers.md) | [Home](../index.en.md) | [Next →](13-classes-interfaces-and-oop.md)
-
 ## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: [Chapter 11](11-closures-and-scope-helpers.md).
@@ -188,8 +186,6 @@ error[E0218]: invalid defer statement
 | Next | [Chapter 13: Classes, Interfaces, Polymorphism and new/delete](13-classes-interfaces-and-oop.md) |
 
 ---
-
-[← Previous](11-closures-and-scope-helpers.md) | [Home](../index.en.md) | [Next: Classes, Interfaces, Polymorphism and new/delete →](13-classes-interfaces-and-oop.md)
 
 ## Supplement: Eager Evaluation, Code Size & Loop Note `Deep Dive` { #supplement-notes }
 

@@ -1,7 +1,5 @@
 # 第 6 课：`Option<T>`、`Result<T, E>`、`try` 与 `!!`
 
-[← 上一课](05-enums-match-and-any.md) | [目录](../index.md) | [下一课 →](07-functions-overloads-and-ergonomics.md)
-
 ## 1. 学习目标与前置知识 `必学` { #goals }
 
 - **前置知识**：[第 5 课](05-enums-match-and-any.md)。
@@ -31,7 +29,11 @@ flowchart TD
 
 这一设计的最大好处是：**任何可能提前退出的调用点，源码里都写着 `try` 或 `!!`，控制流完全透明。**
 
-> 在 Zynx `0.5.0` 中，刻意没有引入 `T?` 可空语法糖，而是把 `Option<T>` 配合 `isSome` / `isNone` / `unwrapOr` 与 `!!` 做到简洁好用。`0.4.0` 已新增 `try { ... }` 块表达式（块内 `try` 短路只执行块内 `defer`/析构）；`0.5.0` 在 `--strict` 下对裸 `!!` 给出 `W0204` 警告（可用函数级 `@allow("unwrap")` 豁免），运行时安全陷阱统一输出 `panic: <reason> at <rel-file>:<line>`（退出码 `101`，支持 `ZYNX_BACKTRACE=1`/`full` 打印十六进制返回地址）。
+> 在 Zynx `0.5.0` 中，刻意没有引入 `T?` 可空语法糖，而是用 `Option<T>` 配合 `isSome` / `isNone` / `unwrapOr` 与 `!!` 表达可空性。
+>
+> - `0.4.0` 新增 `try { ... }` 块表达式（块内 `try` 短路只执行块内 `defer`/析构）。
+> - `0.5.0` 在 `--strict` 下对裸 `!!` 发出 `W0204` 警告（可用函数级 `@allow("unwrap")` 豁免）。
+> - 运行时安全陷阱统一输出 `panic: <reason> at <rel-file>:<line>`（退出码 `101`，支持 `ZYNX_BACKTRACE=1`/`full` 打印十六进制返回地址）。
 
 ---
 
@@ -154,6 +156,46 @@ ptr=42
 msg=ready
 ```
 
+### 示例 4：`try { ... }` 块表达式与 `@allow("unwrap")`（`0.4.0` / `0.5.0`）
+
+`try { ... }` 把多步可能失败的调用收敛到同一个 `Result<T, E>` 表达式中，块尾值自动包为 `Ok`；若需要通过 `--strict` 检查且某函数确实处于已验证边界内，可标注函数级 `@allow("unwrap")` 豁免 `W0204`：
+
+```zynx
+import "std/console";
+import "std/option";
+import "std/result";
+
+fn parsePositive(int x) => Result<int, str> {
+    if x <= 0 { return Result::Err("non-positive"); }
+    return Result::Ok(x);
+}
+
+@allow("unwrap")
+fn readRequired(Option<int> opt) => int {
+    return opt!!;
+}
+
+fn main() => int {
+    Result<int, str> r = try {
+        int a = try parsePositive(10);
+        int b = try parsePositive(5);
+        a + b
+    };
+    Option<int> okOpt = Option::Some(42);
+    match r {
+        Ok(v) => printf("sum={} req={}\n", v, readRequired(okOpt)),
+        Err(e) => printf("err={}\n", e),
+    }
+    return 0;
+}
+```
+
+预计输出：
+
+```text
+sum=15 req=42
+```
+
 ---
 
 ## 4. 底层原理与边界 `深入` { #under-the-hood }
@@ -231,8 +273,6 @@ error[E0242]: error type mismatch in `try`
 | 下一步 | [第 7 课：函数、重载、变参、默认/命名参数与解构](07-functions-overloads-and-ergonomics.md) |
 
 ---
-
-[← 上一课](05-enums-match-and-any.md) | [目录](../index.md) | [下一课：函数、重载、变参、默认/命名参数与解构 →](07-functions-overloads-and-ergonomics.md)
 
 ## 布局与 `--unchecked` 边界 `深入` { #supplement-notes }
 

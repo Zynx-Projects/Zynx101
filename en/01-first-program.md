@@ -1,7 +1,5 @@
 # Chapter 1: First Program and Execution Model
 
-[← Ch 0: Quick Start](00-quick-start.md) | [Home](../index.en.md) | [Next →](02-values-types-and-expressions.md)
-
 > **Reading guide**: Sections are tagged `Core` (must read first), `Deep Dive` (compiler internals & boundaries), or `Optional` (comparisons & extra exercises). Need a shorter start? Try the [8-lesson Fast Track](../index.en.md#fast-track).
 
 ## 1. Learning Objectives and Prerequisites `Core` { #goals }
@@ -106,7 +104,8 @@ Ada{key}: 95 -> 3.14 (98.50%)
 [stderr] diagnostic message goes to stderr
 ```
 
-> Key details:
+> **Key details**:
+>
 > - Multi-argument `printf(fmt, ...)` requires a **compile-time constant** format string (literal or constant `val str`; otherwise `E0202`). Print dynamic strings with `print(s)`, `println(s)`, or `printf("{}", s)`.
 > - `{name}`, `{{}}`, `{}`, `{%.2}`, and bare `%spec` may appear together, provided explicit arguments **exactly match** positional slots (fewer or extra args trigger `E0206`, e.g., `printf("hi {name}", x)` fails). Mixing `{name}` and `{}` **without** `%` specifiers emits warning `W0201` (prefer `{name}`).
 > - Inside braces, `{%.2}` / `{ratio%.2}` without a conversion letter defaults to `%.2f` (rounded fixed precision).
@@ -228,7 +227,3 @@ error[E0107]: module 'std/console' not found
 | Console import | `import "std/console";` |
 | Output APIs | `print` / `println` / `eprint` / `eprintln` / `printf` |
 | Next | [Appendix A: Grammar & CLI](appendix-a-grammar-and-cli.md) · [Chapter 2](02-values-types-and-expressions.md) |
-
----
-
-[Home](../index.en.md) | [Next: Values, Primitive Types, Literals and Expressions →](02-values-types-and-expressions.md)

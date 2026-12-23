@@ -1,7 +1,5 @@
 # 第 2 课：值、原始类型、字面量与表达式
 
-[← 上一课](01-first-program.md) | [目录](../index.md) | [下一课 →](03-fixed-width-and-casts.md)
-
 ## 1. 学习目标与前置知识 `必学` { #goals }
 
 - **前置知识**：[第 1 课](01-first-program.md)。
@@ -80,6 +78,28 @@ qty=4 subtotal=38
 | 布尔 / 空 | `true`、`false`、`null` | 保留字；不支持 raw string |
 
 > `0.5.0` 起可直接书写 `int minInt = -9223372036854775808;`（`INT_MIN`）。裸十进制 `9223372036854775808`（无负号）仅在期望类型为 `u64` 时合法，否则报 `E0005`。
+
+### 示例：`0b`、`0o`、单字节字符与 `INT_MIN`（`0.5.0`）
+
+```zynx
+import "std/console";
+
+fn main() => int {
+    int mask = 0b1010_0101;
+    int mode = 0o755;
+    u8 ch = 'A';
+    int code = 'Z';
+    int minInt = -9223372036854775808;
+    printf("mask={} mode={} ch={} code={} minInt={}\n", mask, mode, ch, code, minInt);
+    return 0;
+}
+```
+
+预计输出：
+
+```text
+mask=165 mode=493 ch=65 code=90 minInt=-9223372036854775808
+```
 
 ### 43 个保留字一览
 
@@ -183,8 +203,6 @@ panic: division by zero
 | 下一步 | [第 3 课：定宽数值类型、显式转换与位运算](03-fixed-width-and-casts.md) |
 
 ---
-
-[← 上一课](01-first-program.md) | [目录](../index.md) | [下一课：定宽数值类型、显式转换与位运算 →](03-fixed-width-and-casts.md)
 
 ## 补充语义陷阱（隐式声明、`++`/`--`、移位与浮点特殊值） `深入` { #supplement-notes }
 

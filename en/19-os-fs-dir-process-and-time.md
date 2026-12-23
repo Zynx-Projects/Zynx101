@@ -1,7 +1,5 @@
 # Chapter 19: Files, Directories, Paths, Processes and Time
 
-[← Previous](18-modules-manifests-and-packages.md) | [Home](../index.en.md) | [Next →](20-ffi-and-c-abi.md)
-
 ## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: [Chapter 18](18-modules-manifests-and-packages.md).
@@ -119,6 +117,32 @@ fn main() => int {
 
 Expected output (varies by local directory state; creates and cleans up a temporary folder).
 
+### Example 3: `std/time` Monotonic Clock & RFC3339 Formatting (`0.4.0`)
+
+Use `monotonicNs()` for elapsed timing and `unixToUtcDateTime` + `formatRfc3339` for UTC timestamps (free the returned `str` with `str_free`):
+
+```zynx
+import "std/console";
+import "std/mem";
+import "std/time";
+
+fn main() => int {
+    int t0 = monotonicNs();
+    DateTime dt = unixToUtcDateTime(0, 0);
+    str iso = formatRfc3339(dt);
+    int t1 = monotonicNs();
+    printf("epoch={} mono_ok={}\n", iso, t1 >= t0);
+    str_free(iso);
+    return 0;
+}
+```
+
+Expected output:
+
+```text
+epoch=1970-01-01T00:00:00Z mono_ok=true
+```
+
 ---
 
 ## 4. Under the Hood & Notes `Deep Dive` { #under-the-hood }
@@ -146,8 +170,6 @@ Expected output (varies by local directory state; creates and cleans up a tempor
 | Next | [Chapter 20: C ABI, Link Outputs and std/ffi Dynamic Loading](20-ffi-and-c-abi.md) |
 
 ---
-
-[← Previous](18-modules-manifests-and-packages.md) | [Home](../index.en.md) | [Next: C ABI, Link Outputs and std/ffi Dynamic Loading →](20-ffi-and-c-abi.md)
 
 ## Supplement: Platform Caveats & `dir_list` Signature `Deep Dive` { #supplement-notes }
 

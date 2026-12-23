@@ -1,7 +1,5 @@
 # 第 22 课：三端 TCP/UDP 网络编程与 HTTP 解析
 
-[← 上一课](21-concurrency-threads-and-async.md) | [目录](../index.md) | [下一课 →](23-diagnostics-and-capstone.md)
-
 ## 1. 学习目标与前置知识 `必学` { #goals }
 
 - **前置知识**：[第 21 课](21-concurrency-threads-and-async.md)。
@@ -200,8 +198,6 @@ udp_sent=6
 
 ---
 
-[← 上一课](21-concurrency-threads-and-async.md) | [目录](../index.md) | [下一课：错误码体系、排查方法论与综合 CLI 项目 →](23-diagnostics-and-capstone.md)
-
 ## 补充：TCP 字节流收发、`recv`/`send` 三态与基准说明 `深入` { #supplement-notes }
 
 - **TCP 是字节流，而非消息包！** 上文示例中单次 `recv(buf, 64)` 与忽略 `send` 返回值仅为演示简化——真实网络中可能只收到/发出部分字节！生产代码请写循环收满/发完：
@@ -219,5 +215,6 @@ fn sendAll(*TcpStream s, str data) => bool {
 ```
 
 - **三态返回值与阻塞**：`TcpStream.recv` 返回 `> 0`（读取字节数）、`0`（对端正常关闭 EOF）、`-1`（错误）；`send` 返回写入字节数或 `-1`；`acceptFd` 为**阻塞调用且无超时**，失败返回 `-1`。
-- **`HttpRequestLine` 寿命**：解析结果中的切片字段**借用原始请求缓冲区**，缓冲释放或复用后即悬垂。
+- **`HttpRequestLine` 寿命与弃用预告**：解析结果中的切片字段**借用原始请求缓冲区**，缓冲释放或复用后即悬垂；自 `0.4.0` 起 `HttpRequestLine` 已标 deprecated (`v0.6`)，计划在 `v0.7` 迁出为独立包。
+- **`0.4.0` 超时、非阻塞与 `poll`**：支持 `setSocketRecvTimeout(fd, ms)`、`setSocketSendTimeout(fd, ms)`、`setNonBlocking(fd, enabled)`（以及 `TcpStream`/`TcpListener`/`UdpSocket` 同名方法）、`tcpConnectTimeout(a, b, c, d, port, ms)`、`pollFds(fds, ms)` 与 `pollOne(fd, events, ms)`（事件掩码：`POLL_IN`、`POLL_OUT`、`POLL_ERR`、`POLL_HUP`）。
 - **基准条件说明**：`benchmarks/tcp_echo.zx` 历史记录（Windows x64 实机 `18–22 ms` vs Linux x64 VM `35–48 ms`，无 macOS 数据，测量日期 2026-12-21）中 VM 与物理机结果不可直接横向对比。

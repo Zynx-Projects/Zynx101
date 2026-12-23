@@ -1,7 +1,5 @@
 # Chapter 0: 3-Minute Quick Start
 
-[Home](../index.en.md) | [Glossary](glossary.md) | [Chapter 1 (Full Version) →](01-first-program.md)
-
 New to Zynx? Just do these **3 steps** first—skip compiler internals, checksums, and release notes for now.
 
 > **Reading guide**: Later chapters tag each section as `Core`, `Deep Dive`, or `Optional`. On your first pass, read only the `Core` sections to reach a working program quickly.

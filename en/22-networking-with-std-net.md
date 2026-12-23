@@ -1,7 +1,5 @@
 # Chapter 22: Cross-Platform TCP/UDP Networking and HTTP Parsing
 
-[← Previous](21-concurrency-threads-and-async.md) | [Home](../index.en.md) | [Next →](23-diagnostics-and-capstone.md)
-
 ## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: [Chapter 21](21-concurrency-threads-and-async.md).
@@ -175,12 +173,11 @@ udp_sent=6
 
 ---
 
-[← Previous](21-concurrency-threads-and-async.md) | [Home](../index.en.md) | [Next: Diagnostics, Debugging Methodology and Capstone CLI →](23-diagnostics-and-capstone.md)
-
 ## Supplement: TCP Byte-Stream Semantics, Return Codes & Limits `Deep Dive` { #supplement-notes }
 
 - **TCP is a byte stream**: The short examples use a single `recv`/`send` call for brevity. In real networking, loop until all expected bytes are sent/received (partial reads/writes happen!).
 - **Return codes & blocking**: `recv` returns `> 0` (bytes read), `0` (EOF / peer closed), or `-1` (error). `send` returns bytes written or `-1`. `acceptFd` blocks with no timeout (`-1` on error).
 - **Missing features**: No DNS resolution, no TLS, no IPv6, and no `epoll`/`kqueue` event loop.
-- **`HttpRequestLine` lifetime**: Slice fields borrow the raw input buffer.
+- **`0.4.0` timeouts, non-blocking & `poll`**: `setSocketRecvTimeout(fd, ms)`, `setSocketSendTimeout(fd, ms)`, `setNonBlocking(fd, enabled)` (also as methods on `TcpStream`/`TcpListener`/`UdpSocket`), `tcpConnectTimeout(a, b, c, d, port, ms)`, `pollFds(fds, ms)`, and `pollOne(fd, events, ms)` (flags: `POLL_IN`, `POLL_OUT`, `POLL_ERR`, `POLL_HUP`).
+- **`HttpRequestLine` lifetime & deprecation**: Slice fields borrow the raw input buffer; marked deprecated (`v0.6`) in `0.4.0` for planned extraction in `v0.7`.
 - **Benchmark note**: Historical `tcp_echo.zx` figures (2026-12-21: Windows host `18–22 ms` vs Linux VM `35–48 ms`, no macOS figure) mix bare metal and VM environments.

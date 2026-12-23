@@ -1,7 +1,5 @@
 # Chapter 9: Structs, Raw Pointers, Alignment and `@repr(C)`
 
-[← Previous](08-generics-and-monomorphization.md) | [Home](../index.en.md) | [Next →](10-slices-strings-and-utf8.md)
-
 ## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: [Chapter 8](08-generics-and-monomorphization.md).
@@ -197,8 +195,6 @@ error[E0210]: invalid struct literal
 | Next | [Chapter 10: Slices, UTF-8 Strings and Ownership](10-slices-strings-and-utf8.md) |
 
 ---
-
-[← Previous](08-generics-and-monomorphization.md) | [Home](../index.en.md) | [Next: Slices, UTF-8 Strings and Ownership →](10-slices-strings-and-utf8.md)
 
 ## Pointer & `@repr(C)` Boundaries `Deep Dive` { #supplement-notes }
 

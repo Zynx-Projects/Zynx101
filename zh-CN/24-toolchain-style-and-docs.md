@@ -1,7 +1,5 @@
 # 第 24 课：独立工具链、代码风格与 `zxdoc` 注释规范
 
-[← 上一课](23-diagnostics-and-capstone.md) | [目录](../index.md) | [下一课：密码学与随机数 →](25-crypto-and-rand.md)
-
 ## 1. 学习目标与前置知识 `必学` { #goals }
 
 - **前置知识**：[第 23 课](23-diagnostics-and-capstone.md)。
@@ -86,7 +84,8 @@ zxpkg verify --lock mytool/zynx.lock
 | `/// ...` / `/** ... */` | 外部文档注释（紧贴声明上方，**中间不得有空行**） | **是** |
 | `//! ...` | 模块级文档注释（位于文件最顶部） | **是** |
 
-> 细节规则：
+> **细节规则**：
+>
 > - `////` 及以上（4 个以上连续斜杠）视作普通分隔线注释，不提取为文档。
 > - `/*** ... ***/` 及以上（3 个以上连续 `*`）与空 `/**/` 视作普通块/分隔注释，不提取为文档。
 > - 文档小节使用轻量英文 Markdown 一级标题：`# Parameters`、`# Returns`、`# Traps`、`# Safety`、`# Ownership`、`# ABI`、`# Example`（`zxdoc` 据此稳定识别与检查）。
@@ -141,8 +140,6 @@ fn main() => int {
 
 ---
 
-[← 上一课](23-diagnostics-and-capstone.md) | [目录](../index.md) | [第 25 课：密码学基础（`std/crypto`）与随机数（`std/rand`） →](25-crypto-and-rand.md)
-
 ## 补充：工具成熟度、安装方式、命名迁移与下一步 `深入` { #supplement-notes }
 
 | 工具 | 成熟度 / 当前边界 |
@@ -156,5 +153,21 @@ fn main() => int {
 | `zxpkg` | 早期可用（无中心注册表；`0.5.0` 起 `ZYNXLOCK2` 改为真实 **SHA-256** 并支持 `zxpkg lock` `dep:<alias>=<sha256>`；因尚无官方包服务器，默认不随安装包分发到用户电脑） |
 
 - **安装与命名过渡**：默认安装包（NSIS / `.pkg` / `.deb` / `.rpm`）及便携压缩包分发 6 个核心工具（不含 `zxpkg`；全部 7 个工具仍可通过自举构建至 `target/bootstrap-native/` 并参与 CI 测试）。新 L2 API 采用 `camelCase`（如 `isEmpty`），历史 L0/L1 原语（如 `read_file`、`is_empty`）保持兼容并存。
-- **CI 接入示例**：在 CI 中执行 `zxdoc --check-markers .` 与 `zxfmt --check <files>` 作为质量门禁。
+- **CI 接入示例**：
+
+```bash
+# 多路径与递归格式化检查（目录不传 -r/--recursive 会以退出码 2 报错）
+zxfmt --check src/a.zx src/b.zx
+zxfmt --recursive --check src/
+
+# 文档标记与 API 文档导出/查询
+zxdoc --check-markers .
+zxdoc std/rc.zx -o build/docs --format md
+zxdoc std/rc.zx --symbol tryGet
+
+# 依赖哈希锁定（源码树构建的 zxpkg）
+zxpkg lock --dir . --lock zynx.lock
+zxpkg verify --dir . --lock zynx.lock
+```
+
 - **下一步**：前往 [Zynx 仓库](https://github.com/Zynx-Projects/Zynx) 查看更新日志/参与反馈，或在 [Zynx101 Issues](https://github.com/Zynx-Projects/Zynx101/issues) 报告教程问题。

@@ -1,7 +1,5 @@
 # Appendix B: Complete Error Codes and Stdlib Matrix
 
-[← Appendix A](appendix-a-grammar-and-cli.md) | [Home](../index.en.md) | [Appendix C →](appendix-c-less-common-syntax.md)
-
 Quick-reference table for Zynx `v0.5.0` diagnostic codes and all 29 `.zx` `std/` modules (30 files including `std.zm`). See chapters for full signatures and examples.
 
 ---
@@ -134,8 +132,6 @@ Current warning codes:
 | `std/rand` | `RandError`, `SplitMix64`, `Rng` (`Xoshiro256**`: `rngFromSeed`/`rngFromState`/`rngFromDevice`/`rngFromOs`/`nextU64`/`nextBool`/`nextFloat`/`nextFloatRange`/`nextIntBound`/`nextIntRange`/`fillBytes`/`jump`), `shuffleSlice`/`shuffleRaw`/`choose`, `deviceEntropySource`/`deviceRandomBytes`/`deviceRandomBytesOrPanic`/`deviceRandomU64`/`deviceRandomIntRange`, global `randU64`/`randBool`/`randFloat`/`randIntBound`/`randIntRange` | `Rng`/`SplitMix64` are **non-cryptographic** (never use for keys/tokens/nonces/passwords); `deviceRandom*` delegates directly to `std/crypto` OS entropy with no weak-PRNG fallback; no Gaussian helper yet | All 3 |
 
 ---
-
-[← Appendix A](appendix-a-grammar-and-cli.md) | [Home](../index.en.md) | [Appendix C: Less Common Syntax and C-Style Freedom →](appendix-c-less-common-syntax.md)
 
 ## 4. Reserved / Retired Codes & Value Semantics
 

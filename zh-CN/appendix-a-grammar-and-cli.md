@@ -1,7 +1,5 @@
 # 附录 A：形式文法、关键字、优先级与 CLI 全表
 
-[← 第 25 课](25-crypto-and-rand.md) | [目录](../index.md) | [附录 B →](appendix-b-errors-and-stdlib-matrix.md)
-
 本附录完全自包含，提供 Zynx `0.5.0` 的 43 个关键字、字面量、13 级运算符优先级、核心 EBNF 文法与全部 CLI 工具速查。
 
 ---
@@ -53,10 +51,6 @@
 | 优先级 | 类别 | 运算符 / 形式 | 结合性 |
 | ---: | --- | --- | --- |
 | 13 | 后缀 | `expr(...)` `expr[i]` `expr.field` `expr++` `expr--` `expr!!` `T::member` | 左 |
-
-> 符号集补充：后缀非空/解包运算符写作 `!!`（两个 `!` 令牌）；`0.5.0` 起支持直接写 `INT_MIN`（`-9223372036854775808`），高位于 `u64` 场景可用 `0x...` / 裸 `9223372036854775808`；字符串 `\xNN` 表示 **Unicode 标量 U+00NN 的 UTF-8 编码**（非 C 原始字节）。
-> 优先级陷阱示例：`a as int + b` 等价于 `(a as int) + b`；`1 << 2 + 1` 等价于 `1 << (2 + 1)`；`try x as T` 建议加括号写作 `(try x) as T`。
-> **说明**：下方 EBNF 为**核心文法速览**（完整权威文法含 `Block`、`Stmt`、`Expr`、`MatchArm`、`Lambda`、`DeferStmt` 见编译器仓库 `docs/grammar.md`）。
 | 12 | 前缀 / 构造 / 传播 | `-x` `!x` `~x` `*x` `&x` `++x` `--x` `try expr` `sizeof(Type)` `new T(...)` | 右 |
 | 11 | 转换 / 类型检查 | `expr as Type` `expr is Type` | 左 |
 | 10 | 乘除取余 | `*` `/` `%` | 左 |
@@ -71,6 +65,13 @@
 | 1 | 逻辑或 | `\|\|` | 左 |
 
 赋值（`=` `+=` `-=` `*=` `/=` `%=` `&=` `|=` `^=` `<<=` `>>=`）与 `delete expr;` 属于**语句层**，不产生值。
+
+> **符号集与优先级补充**：
+>
+> - 后缀非空/解包运算符写作 `!!`（两个 `!` 令牌）；`0.5.0` 起支持直接写 `INT_MIN`（`-9223372036854775808`），高位于 `u64` 场景可用 `0x...` 或裸 `9223372036854775808`。
+> - 字符串 `\xNN` 表示 **Unicode 标量 U+00NN 的 UTF-8 编码**（非 C 原始字节）。
+> - 优先级陷阱：`a as int + b` 等价于 `(a as int) + b`；`1 << 2 + 1` 等价于 `1 << (2 + 1)`；`try x as T` 建议加括号写作 `(try x) as T`。
+> - 下方 EBNF 为**核心文法速览**（完整权威文法含 `Block`、`Stmt`、`Expr`、`MatchArm`、`Lambda`、`DeferStmt` 见编译器仓库 `docs/grammar.md`）。
 
 ---
 
@@ -155,7 +156,3 @@ zxpkg pack <entry.zx> -o <out.zp> [--zynxc <bin>] [--std-dir <dir>] [--lock <fil
 zxpkg lock [--dir <dir>] [--lock <file>]
 zxpkg verify [--dir <dir>] [--lock <file>]
 ```
-
----
-
-[← 第 25 课](25-crypto-and-rand.md) | [目录](../index.md) | [附录 B：错误码总表与标准库能力矩阵 →](appendix-b-errors-and-stdlib-matrix.md)

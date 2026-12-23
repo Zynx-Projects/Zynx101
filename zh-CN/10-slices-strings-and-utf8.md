@@ -1,7 +1,5 @@
 # 第 10 课：切片、UTF-8 字符串与拥有语义
 
-[← 上一课](09-structs-pointers-and-layout.md) | [目录](../index.md) | [下一课 →](11-closures-and-scope-helpers.md)
-
 ## 1. 学习目标与前置知识 `必学` { #goals }
 
 - **前置知识**：[第 9 课](09-structs-pointers-and-layout.md)。
@@ -154,6 +152,43 @@ empty=true
 
 > 安全提醒：`s.view()` 返回的 `str` 只是借用指针。在 `s.append(...)` 触发扩容重分配、`s.adoptOwned(...)` 或 `s` 离开作用域后，旧的 `view` 会变为悬垂指针，切勿长期保存！
 
+### 示例 4：`std/string` 常用处理工具（`0.4.0`）
+
+`0.4.0` 新增 `indexOf`、`split`、`join`（搭配 `Vec::asSlice()`）、`replace`、`parseInt`、`parseFloat` 与 `formatFloat`。注意 `join`、`replace` 与 `formatFloat` 返回堆拥有 `str`，用完须 `str_free`：
+
+```zynx
+import "std/console";
+import "std/mem";
+import "std/result";
+import "std/string";
+import "std/vec";
+
+fn main() => int {
+    int pos = indexOf("hello zynx", "zynx");
+    Vec<str> parts = Vec<str>();
+    split("a,b,c", ",", &parts);
+    str joined = join(parts.asSlice(), "|");
+    str swapped = replace("hi old", "old", "new");
+    str ftxt = formatFloat(3.14159, 2);
+    int n = 0;
+    match parseInt(" -42 ") {
+        Ok(v) => { n = v; },
+        Err(_) => {},
+    }
+    printf("pos={} joined={} swapped={} n={} f={}\n", pos, joined, swapped, n, ftxt);
+    str_free(joined);
+    str_free(swapped);
+    str_free(ftxt);
+    return 0;
+}
+```
+
+预计输出：
+
+```text
+pos=6 joined=a|b|c swapped=hi new n=-42 f=3.14
+```
+
 ---
 
 ## 4. 底层原理与陷阱 `深入` { #under-the-hood }
@@ -161,7 +196,7 @@ empty=true
 - **支持 `str + str` 拼接（会堆分配）**：语言层通过运行时辅助函数 `xrt_str_concat_rt` 支持 `a + b` 并返回**新的堆拥有 `str`**（非空结果用完须 `str_free`）。在循环里反复拼接会产生大量临时分配，高频场景请优先使用 RAII `String` / `StringBuilder`！
 - **`str == str` 与切片比较**：由原生运行时按字节长度与内容逐字节比较。
 - **越界检查（默认开启）**：访问 `slice[i]` 或 `s[i]` 时，如果 `i < 0 || i >= len`，立即向 `stderr` 打印错误并以退出码 **`101`** 终止；传 `--unchecked` 会跳过该检查以换取极限吞吐。
-- **不支持字面量语法**：不支持字符字面量 `'a'`（请用字节值如 `97` 或 `65 as u8`）和 raw string（`r"..."`）。
+- **字面量语法边界**：`0.5.0` 起已支持单字节 ASCII 字符字面量 `'a'`（默认 `u8`）；仍不支持 Unicode 字符字面量 `'\u{...}'` 与 raw string（`r"..."`）。
 
 ---
 
@@ -179,7 +214,7 @@ error[E0203]: empty slice literal requires explicit type context
 
 ## 6. 横向对比与分级练习 `选学` { #comparison-and-exercises }
 
-| 概念 | Zynx `0.3.0` | Rust | C |
+| 概念 | Zynx `0.5.0` | Rust | C |
 | --- | --- | --- | --- |
 | 只读切片视图 | `str`（16B `{ptr, len}`） | `&str` | `const char*`（`\0` 结尾） |
 | 拥有可变字符串 | `std/string::String`（RAII） | `String` | `char*` + 手动 `free` |
@@ -213,8 +248,6 @@ error[E0203]: empty slice literal requires explicit type context
 | 下一步 | [第 11 课：闭包、`this` 扩展函数与 `std/scope`](11-closures-and-scope-helpers.md) |
 
 ---
-
-[← 上一课](09-structs-pointers-and-layout.md) | [目录](../index.md) | [下一课：闭包、`this` 扩展函数与 `std/scope` →](11-closures-and-scope-helpers.md)
 
 ## 补充所有权与切片边界 `深入` { #supplement-notes }
 

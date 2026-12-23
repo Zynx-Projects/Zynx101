@@ -1,7 +1,5 @@
 # Chapter 4: Control Flow, Expression Blocks and `goto` Rules
 
-[← Previous](03-fixed-width-and-casts.md) | [Home](../index.en.md) | [Next →](05-enums-match-and-any.md)
-
 ## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: [Chapter 2](02-values-types-and-expressions.md), [Chapter 3](03-fixed-width-and-casts.md).
@@ -214,8 +212,6 @@ error[E0218]: goto crosses defer registration
 | Next | [Chapter 5: Enums, Exhaustive match and Boxed any](05-enums-match-and-any.md) |
 
 ---
-
-[← Previous](03-fixed-width-and-casts.md) | [Home](../index.en.md) | [Next: Enums, Exhaustive match and Boxed any →](05-enums-match-and-any.md)
 
 ## Additional Boundaries `Deep Dive` { #supplement-notes }
 

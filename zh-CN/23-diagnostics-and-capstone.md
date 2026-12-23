@@ -1,7 +1,5 @@
 # 第 23 课：错误码体系、排查方法论与综合 CLI 项目
 
-[← 上一课](22-networking-with-std-net.md) | [目录](../index.md) | [下一课 →](24-toolchain-style-and-docs.md)
-
 ## 1. 学习目标与前置知识 `必学` { #goals }
 
 - **前置知识**：[第 22 课](22-networking-with-std-net.md)（整合前 22 课的核心特性）。
@@ -192,8 +190,6 @@ report={"totalWords":13,"uniqueWords":10,"zynx":3,"code":2,"valid":true}
 | 下一步 | [第 24 课：独立工具链、代码风格与 `zxdoc` 注释规范](24-toolchain-style-and-docs.md) |
 
 ---
-
-[← 上一课](22-networking-with-std-net.md) | [目录](../index.md) | [下一课：独立工具链、代码风格与 `zxdoc` 注释规范 →](24-toolchain-style-and-docs.md)
 
 ## 综合案例补充说明 `深入` { #supplement-notes }
 

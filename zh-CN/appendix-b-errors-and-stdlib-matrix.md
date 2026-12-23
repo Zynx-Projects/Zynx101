@@ -1,7 +1,5 @@
 # 附录 B：错误码总表与标准库能力矩阵
 
-[← 附录 A](appendix-a-grammar-and-cli.md) | [目录](../index.md) | [附录 C →](appendix-c-less-common-syntax.md)
-
 本附录收录 Zynx `v0.5.0` 的当前诊断码表与全部 29 个 `.zx` 标准库模块（含 `std.zm` 共 30 个文件）速查矩阵（具体函数签名与示例请回到对应章节查看）。
 
 ---
@@ -140,8 +138,6 @@
 | `std/rand` | `RandError`、`SplitMix64`、`Rng`（`Xoshiro256**`：`rngFromSeed`/`rngFromState`/`rngFromDevice`/`rngFromOs`/`nextU64`/`nextBool`/`nextFloat`/`nextFloatRange`/`nextIntBound`/`nextIntRange`/`fillBytes`/`jump`）、`shuffleSlice`/`shuffleRaw`/`choose`、`deviceEntropySource`/`deviceRandomBytes`/`deviceRandomBytesOrPanic`/`deviceRandomU64`/`deviceRandomIntRange`、全局 `randU64`/`randBool`/`randFloat`/`randIntBound`/`randIntRange` | `Rng`/`SplitMix64` **非密码学安全**，禁用于密钥/令牌/nonce/口令；`deviceRandom*` 直通 `std/crypto` OS 硬件熵源且无弱 PRNG 回退；暂不含正态分布 | 全三端 |
 
 ---
-
-[← 附录 A](appendix-a-grammar-and-cli.md) | [目录](../index.md) | [附录 C：不常用语法与 C 式编程自由边界 →](appendix-c-less-common-syntax.md)
 
 ## 4. 值语义与 Move-Only 速查
 

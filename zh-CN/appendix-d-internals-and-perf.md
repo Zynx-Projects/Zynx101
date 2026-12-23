@@ -1,7 +1,5 @@
 # 附录 D：0.5.0 编译器内部机制与性能优化实战
 
-[← 附录 C](appendix-c-less-common-syntax.md) | [目录](../index.md)
-
 本附录带你看清 Zynx `0.5.0` **纯自举原生编译器**内部发生了什么，以及两个真实的性能优化案例：**编译器自举提速**与 **`matmul_1024` 69.6×–77.7× 提速**（以下性能数字均为带日期的历史实测，非 CI 门禁阈值）。
 
 ---
@@ -105,8 +103,6 @@ flowchart LR
 - `std/net` 为线程每连接模型（无 `epoll` / `IOCP` / `kqueue`）。
 
 ---
-
-[← 附录 C](appendix-c-less-common-syntax.md) | [目录](../index.md)
 
 ## 6. 测量环境、源码规模与调用决议评分
 

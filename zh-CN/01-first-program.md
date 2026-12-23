@@ -1,7 +1,5 @@
 # 第 1 课：第一个程序与运行机制
 
-[← 第 0 课：快速开始](00-quick-start.md) | [目录](../index.md) | [下一课 →](02-values-types-and-expressions.md)
-
 > **阅读提示**：小节标题标注了 `必学`（主线必看）、`深入`（底层与边界）与 `选学`（对比与拓展练习）。想更快跑通？可走首页 [8 课快速上手路线](../index.md#fast-track)。
 
 ## 1. 学习目标与前置知识 `必学` { #goals }
@@ -108,7 +106,8 @@ Ada{key}: 95 -> 3.14 (98.50%)
 [stderr] diagnostic message goes to stderr
 ```
 
-> 关键细节：
+> **关键细节**：
+>
 > - 多参 `printf(fmt, ...)` 的格式串**必须是编译期常量**（字符串字面量或常量 `val str`），否则报 `E0202`；打印运行时动态文本请用 `print(s)`、`println(s)` 或 `printf("{}", s)`。
 > - `{name}`、`{{}}`、`{}`、`{%.2}` 与裸 `%spec` 可按需组合；但**位置占位符个数必须严格等于显式实参个数**（少传或多传均报 `E0206`，例如 `printf("hi {name}", x)` 会报错）。在**未使用 `%`** 的前提下混用 `{name}` 与 `{}` 会发出警告 `W0201`，推荐统一写成 `{name}`。
 > - 花括号内省略转换字母的 `{%.2}` / `{ratio%.2}` 等价于 `%.2f`（保留两位小数并四舍五入）。
@@ -234,7 +233,3 @@ error[E0107]: module 'std/console' not found
 | 导入控制台 | `import "std/console";` |
 | 输出 API | `print` / `println` / `eprint` / `eprintln` / `printf` |
 | 下一步 | [附录 A：文法与 CLI 全表](appendix-a-grammar-and-cli.md) · [第 2 课：值、原始类型与表达式](02-values-types-and-expressions.md) |
-
----
-
-[目录](../index.md) | [下一课：值、原始类型、字面量与表达式 →](02-values-types-and-expressions.md)

@@ -1,7 +1,5 @@
 # Appendix A: Grammar, Keywords, Precedence and CLI Reference
 
-[← Chapter 25](25-crypto-and-rand.md) | [Home](../index.en.md) | [Appendix B →](appendix-b-errors-and-stdlib-matrix.md)
-
 This appendix is completely self-contained, collecting Zynx `0.5.0`'s 43 keywords, lexical rules, 13-level precedence table, core EBNF grammar, and CLI tool syntax.
 
 ---
@@ -146,8 +144,6 @@ zxpkg verify [--dir <dir>] [--lock <file>]
 ```
 
 ---
-
-[← Chapter 25](25-crypto-and-rand.md) | [Home](../index.en.md) | [Appendix B: Complete Error Codes and Stdlib Matrix →](appendix-b-errors-and-stdlib-matrix.md)
 
 ## Core Grammar Summary Note & Additional Symbols
 

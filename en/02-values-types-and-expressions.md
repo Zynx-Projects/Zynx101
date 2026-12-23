@@ -1,7 +1,5 @@
 # Chapter 2: Values, Primitive Types, Literals and Expressions
 
-[← Previous](01-first-program.md) | [Home](../index.en.md) | [Next →](03-fixed-width-and-casts.md)
-
 ## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: [Chapter 1](01-first-program.md).
@@ -76,6 +74,28 @@ Use `zynxc build --strict ...` in engineering projects to catch typos like `conu
 | Bool / Null | `true`, `false`, `null` | Keywords; no raw strings |
 
 > Since `0.5.0`, `int minInt = -9223372036854775808;` works directly (`INT_MIN`). Bare positive `9223372036854775808` is allowed only in a `u64` context (otherwise `E0005`).
+
+### Example: `0b`, `0o`, Single-Byte Chars, and `INT_MIN` (`0.5.0`)
+
+```zynx
+import "std/console";
+
+fn main() => int {
+    int mask = 0b1010_0101;
+    int mode = 0o755;
+    u8 ch = 'A';
+    int code = 'Z';
+    int minInt = -9223372036854775808;
+    printf("mask={} mode={} ch={} code={} minInt={}\n", mask, mode, ch, code, minInt);
+    return 0;
+}
+```
+
+Expected output:
+
+```text
+mask=165 mode=493 ch=65 code=90 minInt=-9223372036854775808
+```
 
 ### All 43 Keywords
 - **Core (28)**: `import` `fn` `struct` `enum` `match` `defer` `return` `if` `else` `loop` `while` `for` `goto` `break` `continue` `val` `true` `false` `null` `as` `sizeof` `int` `u8` `float` `bool` `str` `void` `any`
@@ -177,8 +197,6 @@ panic: division by zero
 | Next | [Chapter 3: Fixed-Width Numeric Types, Casts and Bitwise Ops](03-fixed-width-and-casts.md) |
 
 ---
-
-[← Previous](01-first-program.md) | [Home](../index.en.md) | [Next: Fixed-Width Numeric Types, Casts and Bitwise Ops →](03-fixed-width-and-casts.md)
 
 ## Additional Semantic Notes (Nested Implicit Decls, `++`/`--`, Shifts, Float Specials) `Deep Dive` { #supplement-notes }
 

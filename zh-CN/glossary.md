@@ -57,5 +57,7 @@
 - **析构函数（Destructor `~Class()`）**{ #destructor }：类对象销毁时自动执行的收尾函数，用来释放它申请的堆内存或关闭句柄。详解：[第 13 课](13-classes-interfaces-and-oop.md)。
 - **虚表（vtable）**{ #vtable }：多态类背后藏着的一张函数地址目录表，让基类指针在运行时能找到子类重写的 `override` 方法（非多态类没有这张表）。详解：[第 13 课](13-classes-interfaces-and-oop.md)。
 - **闭包（Closure / `Fn`）**{ #closure }：一段能“打包带走”外层变量的小函数；不可变捕获拷一份值，可变捕获共用一个堆盒子（注意捕获 `this` 逃逸会报 `W0202`）。详解：[第 11 课](11-closures-and-scope-helpers.md)。
-- **诊断码（`E0xxx` / `W0xxx` / `EUxxx`）**{ #diagnostics }：`E0xxx` 是编译错误（必须修），`W0xxx` 是编译器警告（如 `W0201`/`W0202`），`EUxxx` 是库作者用 `@error` 定义的契约错误。详解：[第 23 课](23-diagnostics-and-capstone.md)、[附录 B](appendix-b-errors-and-stdlib-matrix.md)。
+- **诊断码（`E0xxx` / `W0xxx` / `EUxxx`）**{ #diagnostics }：`E0xxx` 是编译错误（必须修），`W0xxx` 是编译器警告（如 `W0201`–`W0204`），`EUxxx` 是库作者用 `@error` 定义的契约错误。详解：[第 23 课](23-diagnostics-and-capstone.md)、[附录 B](appendix-b-errors-and-stdlib-matrix.md)。
+- **`try { ... }` 块表达式（`0.4.0`）**{ #try-block }：把多步可能返回 `Err` 的调用放进同一个代码块，失败只短路退出当前块并执行块内 `defer`/析构，尾值自动包为 `Ok`。详解：[第 6 课](06-option-result-and-try.md)。
+- **`@dep` 与 `@bind`（`0.5.0`）**{ #dep-bind }：`@dep("pkg")` 声明硬依赖门控（缺失时函数不可用，调用报 `E0246`）；`@bind("pkg")` 提升指定包的同名解析优先级（可单独作软绑定，或 `@bind("local")` 显式走本地并抑制 `W0203`）。详解：[第 18 课](18-modules-manifests-and-packages.md)。
 - **UB（未定义行为，Undefined Behavior）**{ #ub }：程序越过了语言保证的安全线（如重复释放、使用悬垂指针、数据竞争），结果可能是崩溃、算错或“看起来偶尔正常”，无法靠报错兜底。详解：[第 9 课](09-structs-pointers-and-layout.md)、[第 21 课](21-concurrency-threads-and-async.md)。

@@ -1,7 +1,5 @@
 # Chapter 6: `Option<T>`, `Result<T, E>`, `try` and `!!`
 
-[← Previous](05-enums-match-and-any.md) | [Home](../index.en.md) | [Next →](07-functions-overloads-and-ergonomics.md)
-
 ## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: [Chapter 5](05-enums-match-and-any.md).
@@ -31,7 +29,11 @@ flowchart TD
 
 Every point that can exit early is visibly marked with `try` or `!!`.
 
-> Zynx `0.5.0` intentionally omits `T?` nullable sugar in favor of `Option<T>` paired with `isSome`/`isNone`/`unwrapOr` and postfix `!!`. `0.4.0` added `try { ... }` block expressions (short-circuiting only block-local `defer`/dtors); `0.5.0` emits `W0204` for bare `!!` under `--strict` (exemptible via function-level `@allow("unwrap")`) and prints `panic: <reason> at <rel-file>:<line>` (exit `101`, hex addresses with `ZYNX_BACKTRACE=1`/`full`).
+> Zynx `0.5.0` intentionally omits `T?` nullable sugar in favor of `Option<T>` paired with `isSome`/`isNone`/`unwrapOr` and postfix `!!`.
+>
+> - `0.4.0` added `try { ... }` block expressions (short-circuiting only block-local `defer`/dtors).
+> - `0.5.0` emits `W0204` for bare `!!` under `--strict` (exemptible via function-level `@allow("unwrap")`).
+> - Runtime traps print `panic: <reason> at <rel-file>:<line>` (exit `101`, hex addresses with `ZYNX_BACKTRACE=1`/`full`).
 
 ---
 
@@ -144,6 +146,46 @@ ptr=42
 msg=ready
 ```
 
+### Example 4: `try { ... }` Block Expressions & `@allow("unwrap")` (`0.4.0` / `0.5.0`)
+
+`try { ... }` scopes early `Err` short-circuits to a single `Result<T, E>` expression whose tail value wraps into `Ok`. Under `--strict`, annotate a function with `@allow("unwrap")` (function-level only) when inside a checked boundary:
+
+```zynx
+import "std/console";
+import "std/option";
+import "std/result";
+
+fn parsePositive(int x) => Result<int, str> {
+    if x <= 0 { return Result::Err("non-positive"); }
+    return Result::Ok(x);
+}
+
+@allow("unwrap")
+fn readRequired(Option<int> opt) => int {
+    return opt!!;
+}
+
+fn main() => int {
+    Result<int, str> r = try {
+        int a = try parsePositive(10);
+        int b = try parsePositive(5);
+        a + b
+    };
+    Option<int> okOpt = Option::Some(42);
+    match r {
+        Ok(v) => printf("sum={} req={}\n", v, readRequired(okOpt)),
+        Err(e) => printf("err={}\n", e),
+    }
+    return 0;
+}
+```
+
+Expected output:
+
+```text
+sum=15 req=42
+```
+
 ---
 
 ## 4. Under the Hood & Boundaries `Deep Dive` { #under-the-hood }
@@ -219,8 +261,6 @@ error[E0242]: error type mismatch in `try`
 | Next | [Chapter 7: Functions, Overloads, Variadics, Default/Named Args and Destructuring](07-functions-overloads-and-ergonomics.md) |
 
 ---
-
-[← Previous](05-enums-match-and-any.md) | [Home](../index.en.md) | [Next: Functions, Overloads, Variadics, Default/Named Args and Destructuring →](07-functions-overloads-and-ergonomics.md)
 
 ## Layout & `--unchecked` Boundaries `Deep Dive` { #supplement-notes }
 

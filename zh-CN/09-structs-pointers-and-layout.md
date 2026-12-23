@@ -1,7 +1,5 @@
 # 第 9 课：结构体、裸指针、对齐与 `@repr(C)`
 
-[← 上一课](08-generics-and-monomorphization.md) | [目录](../index.md) | [下一课 →](10-slices-strings-and-utf8.md)
-
 ## 1. 学习目标与前置知识 `必学` { #goals }
 
 - **前置知识**：[第 8 课](08-generics-and-monomorphization.md)。
@@ -209,8 +207,6 @@ error[E0210]: invalid struct literal
 | 下一步 | [第 10 课：切片、UTF-8 字符串与拥有语义](10-slices-strings-and-utf8.md) |
 
 ---
-
-[← 上一课](08-generics-and-monomorphization.md) | [目录](../index.md) | [下一课：切片、UTF-8 字符串与拥有语义 →](10-slices-strings-and-utf8.md)
 
 ## 指针与 `@repr(C)` 关键边界 `深入` { #supplement-notes }
 

@@ -1,7 +1,5 @@
 # Chapter 5: Enums, Exhaustive `match` and Boxed `any`
 
-[← Previous](04-control-flow-and-expressions.md) | [Home](../index.en.md) | [Next →](06-option-result-and-try.md)
-
 ## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: [Chapter 4](04-control-flow-and-expressions.md).
@@ -121,7 +119,8 @@ pos-int hello byte float yes
 runtime-trap
 ```
 
-> Exhaustiveness rules:
+> **Exhaustiveness rules**:
+>
 > - `enum`: cover every variant, or include `_`.
 > - `any`: cover all 5 types (`int`, `u8`, `float`, `bool`, `str`), or include `_`.
 > - Literals (int/float/str/bool): must include `_`.
@@ -188,8 +187,6 @@ error[E0211]: invalid enum constructor
 | Next | [Chapter 6: Option<T>, Result<T, E>, try and !!](06-option-result-and-try.md) |
 
 ---
-
-[← Previous](04-control-flow-and-expressions.md) | [Home](../index.en.md) | [Next: Option<T>, Result<T, E>, try and !! →](06-option-result-and-try.md)
 
 ## Enum Layout & `match` Pattern Traps `Deep Dive` { #supplement-notes }
 

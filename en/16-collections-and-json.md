@@ -1,7 +1,5 @@
 # Chapter 16: Generic Collections and JSON
 
-[← Previous](15-reference-counting-rc-arc.md) | [Home](../index.en.md) | [Next →](17-math-complex-and-matrix.md)
-
 ## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
 - **Prerequisites**: [Chapter 15](15-reference-counting-rc-arc.md).
@@ -198,8 +196,6 @@ name=(true, zynx) ver=(true, 2) ok=(true, true)
 | Next | [Chapter 17: Math, Complex Numbers and Matrix](17-math-complex-and-matrix.md) |
 
 ---
-
-[← Previous](15-reference-counting-rc-arc.md) | [Home](../index.en.md) | [Next: Math, Complex Numbers and Matrix →](17-math-complex-and-matrix.md)
 
 ## Supplement: `json_get_str`, Container Ownership & Bounds `Deep Dive` { #supplement-notes }
 

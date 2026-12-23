@@ -51,7 +51,8 @@
       {% set pair_label = "中文 →" %}
     {% endif %}
 
-    {% if pair_url or is_lesson %}
+    {% set edit_url = page.edit_url if (page and page.edit_url) else "" %}
+    {% if pair_url or is_lesson or edit_url %}
       <div class="zynx-meta-bar">
         <div class="zynx-meta-left">
           {% if is_lesson %}
@@ -72,9 +73,16 @@
             </span>
           {% endif %}
         </div>
-        {% if pair_url %}
-          <div class="zynx-lang-bar"><a href="{{ pair_url }}">{{ pair_label }}</a></div>
-        {% endif %}
+        <div class="zynx-meta-right">
+          {% if edit_url %}
+            <a class="zynx-edit-link" href="{{ edit_url }}" target="_blank" rel="noopener">
+              {% if is_en %}Edit this page on GitHub{% else %}在 GitHub 编辑此页{% endif %}
+            </a>
+          {% endif %}
+          {% if pair_url %}
+            <div class="zynx-lang-bar"><a href="{{ pair_url }}">{{ pair_label }}</a></div>
+          {% endif %}
+        </div>
       </div>
     {% endif %}
   {% endif %}
