@@ -199,7 +199,7 @@ error[E0206]: invalid call / argument count mismatch
 
 ## 6. 横向对比与分级练习 `选学` { #comparison-and-exercises }
 
-| 特性 | Zynx `0.3.0` | Kotlin | C |
+| 特性 | Zynx `0.5.0` | Kotlin | C |
 | --- | --- | --- | --- |
 | 命名参数语法 | `f(name: val)` | `f(name = val)` | 不支持（常用 struct） |
 | 默认参数 | 支持（编译期填充） | 支持 | 不支持 |

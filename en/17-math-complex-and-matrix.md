@@ -6,13 +6,13 @@
 - **Goals**:
   1. Use `std/math` constants (`PI`, `E`), scalar helpers (`sqrtFloat`, `powInt`, `clamp*`), and `Complex` arithmetic.
   2. Work with RAII row-major `Matrix` (`set`, `get`, `fill`, `setIdentity`, `scale`, `addInPlace`, `transposeFrom`, `frobeniusNorm`, `mulInto`).
-  3. Understand why `Matrix.mulInto` pairs hoisted row pointers and 4-row blocking with `0.3.0` mini-LSRA (69.6×–77.7× speedup on x64 benchmarks; see Appendix D).
+  3. Understand why `Matrix.mulInto` pairs hoisted row pointers and 4-row blocking with x64 mini-LSRA (69.6×–77.7× speedup on x64 benchmarks; see Appendix D).
 
 ---
 
 ## 2. Core Model: Zero Hidden Allocation APIs `Deep Dive` { #core-model }
 
-Zynx `0.3.0` has no operator overloading (`@operator`). Matrix multiplication writes into a pre-allocated output receiver instead of allocating on every `A * B`:
+Zynx `0.5.0` has no operator overloading (`@operator`). Matrix multiplication writes into a pre-allocated output receiver instead of allocating on every `A * B`:
 
 ```text
 c.mulInto(&a, &b)   // non-aliasing: `a` and `b` must not alias `c`

@@ -6,13 +6,13 @@
 - **本课目标**：
   1. 掌握 `std/math` 的常量（`PI`、`E`）、标量函数（`sqrtFloat`、`powInt`、`clampInt`/`clampFloat`）与复数 `Complex` 运算。
   2. 熟练使用 RAII 稠密行主序矩阵 `Matrix`（创建、读写、缩放、相加、转置、Frobenius 范数与 `mulInto`）。
-  3. 理解 `Matrix.mulInto` 为何采用**预分配输出 + 行指针外提 + 4 行复用 `bRow[j]`**（它配合 `0.3.0` mini-LSRA 在特定 x64 基准上带来了 **69.6×–77.7×** 加速！）。
+  3. 理解 `Matrix.mulInto` 为何采用**预分配输出 + 行指针外提 + 4 行复用 `bRow[j]`**（它配合 x64 mini-LSRA 在特定基准上带来了 **69.6×–77.7×** 加速！）。
 
 ---
 
 ## 2. 核心原理：没有运算符重载，但有清晰的零隐藏分配 API `深入` { #core-model }
 
-Zynx `0.3.0` 不支持 `@operator` 或重载 `+`/`*`。对于矩阵乘法，如果写成 `C = A * B`，每次调用都可能隐式堆分配新矩阵；`std/math::Matrix` 选择把输出缓冲显式传为接收者：
+Zynx `0.5.0` 不支持 `@operator` 或重载 `+`/`*`。对于矩阵乘法，如果写成 `C = A * B`，每次调用都可能隐式堆分配新矩阵；`std/math::Matrix` 选择把输出缓冲显式传为接收者：
 
 ```text
 c.mulInto(&a, &b)   // 要求 a、b 与 c 不指向同一块矩阵（非别名契约）

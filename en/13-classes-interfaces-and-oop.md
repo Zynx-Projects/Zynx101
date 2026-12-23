@@ -141,7 +141,7 @@ Starting in `0.2.0` (and expanded across branches in `0.2.3`), `sema` runs conse
 
 ## 6. Comparison & Exercises `Optional` { #comparison-and-exercises }
 
-| Feature | Zynx `0.3.0` | C++ | Kotlin |
+| Feature | Zynx `0.5.0` | C++ | Kotlin |
 | --- | --- | --- | --- |
 | Stack RAII | Default (`~Class()`) | Default | None (GC / `use`) |
 | Heap object | `new T(...)` / `delete p;` | `new` / `delete` | GC-managed |

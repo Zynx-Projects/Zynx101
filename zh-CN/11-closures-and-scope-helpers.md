@@ -160,7 +160,7 @@ error[E0217]: capturing closure cannot convert to bare function pointer
 
 ## 6. 横向对比与分级练习 `选学` { #comparison-and-exercises }
 
-| 特性 | Zynx `0.3.0` | Kotlin | Rust |
+| 特性 | Zynx `0.5.0` | Kotlin | Rust |
 | --- | --- | --- | --- |
 | 闭包类型 | `fn(...) => R` / `Fn(...) => R` | `(T) -> R`（对象） | `fn(T) -> R` / `Fn` traits |
 | 扩展函数 | `fn f(this T x) => R` | `fun T.f(): R` | `impl T`（同 crate 或新类型） |

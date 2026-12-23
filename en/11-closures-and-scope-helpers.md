@@ -143,7 +143,7 @@ error[E0217]: capturing closure cannot convert to bare function pointer
 
 ## 6. Comparison & Exercises `Optional` { #comparison-and-exercises }
 
-| Feature | Zynx `0.3.0` | Kotlin | Rust |
+| Feature | Zynx `0.5.0` | Kotlin | Rust |
 | --- | --- | --- | --- |
 | Closures | `fn(...) => R` / `Fn(...) => R` | `(T) -> R` | `fn(T) -> R` / `Fn` traits |
 | Extensions | `fn f(this T x) => R` | `fun T.f(): R` | `impl T` |

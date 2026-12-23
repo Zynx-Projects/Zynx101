@@ -17,7 +17,7 @@
 
 ## 2. Core Model: From Source Directly to Native Machine Code `Deep Dive` { #core-model }
 
-Many languages hide a multi-tool pipeline underneath (`cc → as → ld` in C, or a VM in Java/Python). Zynx `0.3.0` translates `.zx` source directly into native machine code and emits the executable headers itself:
+Many languages hide a multi-tool pipeline underneath (`cc → as → ld` in C, or a VM in Java/Python). Zynx `0.5.0` translates `.zx` source directly into native machine code and emits the executable headers itself:
 
 ```mermaid
 flowchart LR

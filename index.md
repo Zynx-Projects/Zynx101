@@ -14,7 +14,7 @@
 
 ## 快速上手路线（新手推荐，8 课） { #fast-track }
 
-不想一开始啃完整 24 课？按这条路线走，每课**只看标 `必学` 的小节**，最快写出能读写文件的小 CLI 程序。
+不想一开始啃完整 25 课？按这条路线走，每课**只看标 `必学` 的小节**，最快写出能读写文件的小 CLI 程序。
 
 | 顺序 | 章节 | 这次只看什么 | 学完能做什么 |
 | --- | --- | --- | --- |
@@ -28,7 +28,7 @@
 | 8 | [19 文件读写与路径](zh-CN/19-os-fs-dir-process-and-time.md) | `必学` 段 | 读写本地文件并拼接路径 |
 | *(收官可选)* | [23 综合 CLI 词频统计](zh-CN/23-diagnostics-and-capstone.md) | `必学` 段 | 串起全部基础做一个小 CLI 工具 |
 
-> 其余章节（`01`、`03`、`05`、`08`、`11`–`18`、`20`–`22`、`24` 与附录 A–D）均标注为**进阶，按需查阅**。
+> 其余章节（`01`、`03`、`05`、`08`、`11`–`18`、`20`–`22`、`24`–`25` 与附录 A–D）均标注为**进阶，按需查阅**。
 
 ---
 
@@ -70,7 +70,7 @@ zynxc run hello.zx
 | **Part III：资源、OOP 与函数式** | [11](zh-CN/11-closures-and-scope-helpers.md)–[13](zh-CN/13-classes-interfaces-and-oop.md) | 进阶，按需查阅 | 2–3 小时 | 闭包捕获语义与 `W0202`、`defer`/RAII、`class`/接口/`virtual`/`delete` 分支检查 |
 | **Part IV：内存、容器与数值** | [14](zh-CN/14-memory-alloc-and-arena.md)–[17](zh-CN/17-math-complex-and-matrix.md) | 进阶，系统与数值开发 | 3–4 小时 | L0–L2 内存与 `Arena`、`Rc`/`Arc`、泛型容器与 JSON、`Complex`/`Matrix` |
 | **Part V：模块、系统、并发与网络** | [18](zh-CN/18-modules-manifests-and-packages.md)–[22](zh-CN/22-networking-with-std-net.md) | 进阶，应用与服务端 | 4–5 小时 | `.zm`/`std_hash`、文件/进程/时间、`std/ffi`、线程/原子/数据竞争、TCP 字节流与 UDP |
-| **Part VI：工程实战、工具链与安全基础** | [23](zh-CN/23-diagnostics-and-capstone.md)–[25](zh-CN/25-crypto-and-rand.md) | 综合实战 / 按需查阅 | 3–4 小时 | 错误码、`@error`、CLI 词频统计实战、7 工具成熟度与 `zxdoc` 规范、`std/crypto`（Tier 1）与 `std/rand` / 设备熵源 |
+| **Part VI：工程实战、工具链与安全基础** | [23](zh-CN/23-diagnostics-and-capstone.md)–[25](zh-CN/25-crypto-and-rand.md) | 综合实战 / 按需查阅 | 3–4 小时 | 错误码、`@error`、CLI 词频统计实战、6 个默认随包工具（含源码树 `zxpkg` 共 7 个）成熟度与 `zxdoc` 规范、`std/crypto`（Tier 1，`deprecated v0.6`）与 `std/rand` / `std/entropy` |
 | **参考与附录** | [术语表](zh-CN/glossary.md)、[A](zh-CN/appendix-a-grammar-and-cli.md)–[D](zh-CN/appendix-d-internals-and-perf.md) | 随时查阅 | 按需 | 新手术语表、核心文法/CLI、错误码/标准库矩阵、冷门语法、内部架构与基准方法 |
 
 ---
@@ -97,7 +97,7 @@ Zynx 当前**未实现显式拷贝构造函数**，也没有 Rust 式借用检�
 
 | 教程修订 | 目标编译器 | 公开 Release | 关键差异 |
 | --- | --- | --- | --- |
-| `2026-12-23`（当前） | `0.5.0` | `v0.5.0`（待打 tag） | 合并 `v0.4.0` 与 `v0.5.0`：`try { ... }` 块、`import ... as alias;` / `alias::name`、`std/` 增至 29 个 `.zx` 模块（共 30 文件，`std/entropy.zx` 独立，`std/crypto` 等标 deprecated v0.6）；新增 `0b`/`0o`/`'a'`/`-9223372036854775808`、`dl_error()`（非线程安全全局槽）、定位 `panic`（`at <rel-file>:<line>`、`ZYNX_BACKTRACE`）、`Rc::tryGet`/`Arc::tryGet`、`zxfmt --recursive`、`W0204`+`@allow("unwrap")`、`@dep`/`@bind`/`ZYNXLOCK2`（真实 SHA-256，取代 FNV-1a）；安装包与便携包默认发 6 个核心工具（不含 `zxpkg`）；新增 `TRADEMARK.md`、`CHANGELOG.md` |
+| `2026-12-23`（当前） | `0.5.0` | `v0.5.0` | 合并 `v0.4.0` 与 `v0.5.0`：`try { ... }` 块、`import ... as alias;` / `alias::name`、`std/` 增至 29 个 `.zx` 模块（共 30 文件，`std/entropy.zx` 独立，`std/crypto` 等标 deprecated v0.6）；新增 `0b`/`0o`/`'a'`/`-9223372036854775808`、`dl_error()`（非线程安全全局槽）、定位 `panic`（`at <rel-file>:<line>`、`ZYNX_BACKTRACE`）、`Rc::tryGet`/`Arc::tryGet`、`zxfmt --recursive`、`W0204`+`@allow("unwrap")`、`@dep`/`@bind`/`ZYNXLOCK2`（真实 SHA-256，取代 FNV-1a）；安装包与便携包默认发 6 个核心工具（不含 `zxpkg`）；新增 `TRADEMARK.md`、`CHANGELOG.md` |
 | `2026-12-22`（历史） | `0.3.0` | `v0.3.0` | 原生安装包（NSIS / `.pkg` / `.deb` / `.rpm`）、`std/crypto`（Tier 1）、`std/rand` + `deviceRandom*`、双许可 `MIT OR Apache-2.0` |
 | `2026-12-22`（历史） | `0.2.3` | `v0.2.3` | `W0202`、跨分支 `delete` 合并、Linux `mmap` OOM 返回 `null`（`0.2.2` 已含 `std/net`、`std/ffi`、`@error("EUXXX")`、`printf` 统一格式与 `W0201`） |
 

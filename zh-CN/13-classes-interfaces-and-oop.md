@@ -143,7 +143,7 @@ speak=woof tag=Rex isDog=true
 
 ## 6. 横向对比与分级练习 `选学` { #comparison-and-exercises }
 
-| 特性 | Zynx `0.3.0` | C++ | Kotlin |
+| 特性 | Zynx `0.5.0` | C++ | Kotlin |
 | --- | --- | --- | --- |
 | 栈 RAII | 默认（`~Class()`） | 默认（`~Class()`） | 无（依赖 GC / `use`） |
 | 堆对象 | `new T(...)` / `delete p;` | `new` / `delete`（推荐智能指针） | 全部托管于 GC |

@@ -19,7 +19,7 @@ New to Zynx? Just do these **3 steps** first—skip compiler internals, checksum
 zynxc --version
 ```
 
-If it prints `zynxc 0.3.x`, you're ready!
+If it prints `zynxc 0.5.x`, you're ready!
 
 ---
 

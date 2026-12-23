@@ -7,7 +7,7 @@
   1. Write expression-oriented `if`/`else` and `{ ... tail }` blocks without unnecessary temporaries.
   2. Master all four loops: `loop`, `while`, C-style `for`, and range `for`.
   3. Understand `break`, `continue`, and valid intra-function `goto`/label rules (`E0214`, `E0218`).
-  4. Know which `while` loops trigger `0.3.0` x86-64 register promotion automatically.
+  4. Know which `while` loops trigger x86-64 mini-LSRA register promotion automatically.
 
 ---
 
@@ -161,7 +161,7 @@ found=607
   - Jumping into a nested block/loop or to an undefined label triggers **`E0214`**.
   - Crossing a `defer` registration point triggers **`E0218`**.
   - Jumping **out** of a block containing `defer` runs the exited block's `defer`s in LIFO order.
-- **Loop performance (`0.3.0` x86-64)**: Call-free, branch-free innermost scalar `while` loops (when not compiling with `-g`) automatically trigger mini-LSRA register promotion, cutting an `N=512` x64 empty counter loop from `3,900 ms` to `16 ms` (~`29 ns/it` to `0.12 ns/it`, x64-only without `-g`; see [Appendix D](appendix-d-internals-and-perf.md) for measurement conditions).
+- **Loop performance (x86-64 mini-LSRA)**: Call-free, branch-free innermost scalar `while` loops (when not compiling with `-g`) automatically trigger mini-LSRA register promotion, cutting an `N=512` x64 empty counter loop from `3,900 ms` to `16 ms` (~`29 ns/it` to `0.12 ns/it`, x64-only without `-g`; see [Appendix D](appendix-d-internals-and-perf.md) for measurement conditions).
 - **Range `for` `continue`**: Jumps cleanly to the step clause or iterator increment.
 
 ---

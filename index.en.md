@@ -14,7 +14,7 @@ More entry points: [Full 25 Chapters (start at Ch 1)](en/01-first-program.md) ·
 
 ## Fast-Track Route (Recommended for Newcomers, 8 Lessons) { #fast-track }
 
-Don't want to read all 24 chapters up front? Follow this path and read only the **`Core`** sections to write a working file-reading CLI program quickly.
+Don't want to read all 25 chapters up front? Follow this path and read only the **`Core`** sections to write a working file-reading CLI program quickly.
 
 | Order | Chapter | Read Only | Outcome |
 | --- | --- | --- | --- |
@@ -28,7 +28,7 @@ Don't want to read all 24 chapters up front? Follow this path and read only the 
 | 8 | [19 Files & Paths](en/19-os-fs-dir-process-and-time.md) | `Core` sections | Read/write files and join paths |
 | *(Optional capstone)* | [23 CLI Word-Count Capstone](en/23-diagnostics-and-capstone.md) | `Core` sections | Combine everything into a small CLI tool |
 
-> All other chapters (`01`, `03`, `05`, `08`, `11`–`18`, `20`–`22`, `24`, and Appendices A–D) are marked **Advanced — read on demand**.
+> All other chapters (`01`, `03`, `05`, `08`, `11`–`18`, `20`–`22`, `24`–`25`, and Appendices A–D) are marked **Advanced — read on demand**.
 
 ---
 
@@ -70,7 +70,7 @@ zynxc run hello.zx
 | **Part III: Resources, OOP & Functional** | [11](en/11-closures-and-scope-helpers.md)–[13](en/13-classes-interfaces-and-oop.md) | Advanced / on demand | 2–3 hrs | Closure captures & `W0202`, `defer`/RAII, `class`/interfaces/`virtual`/branch `delete` checks |
 | **Part IV: Memory, Collections & Math** | [14](en/14-memory-alloc-and-arena.md)–[17](en/17-math-complex-and-matrix.md) | Advanced / systems & numeric | 3–4 hrs | L0–L2 memory & `Arena`, `Rc`/`Arc`, generic collections & JSON, `Complex`/`Matrix` |
 | **Part V: Modules, OS, Concurrency & Net** | [18](en/18-modules-manifests-and-packages.md)–[22](en/22-networking-with-std-net.md) | Advanced / apps & services | 4–5 hrs | `.zm`/`std_hash`, files/process/time, `std/ffi`, threads/atomics/data races, TCP streams & UDP |
-| **Part VI: Engineering, Toolchain & Security** | [23](en/23-diagnostics-and-capstone.md)–[25](en/25-crypto-and-rand.md) | End-to-end / on demand | 3–4 hrs | Error codes, `@error`, CLI word-count capstone, 7-tool maturity & `zxdoc`, `std/crypto` (Tier 1) & `std/rand` / device entropy |
+| **Part VI: Engineering, Toolchain & Security** | [23](en/23-diagnostics-and-capstone.md)–[25](en/25-crypto-and-rand.md) | End-to-end / on demand | 3–4 hrs | Error codes, `@error`, CLI word-count capstone, 6 default bundled tools (7 incl. source-only `zxpkg`) & `zxdoc`, `std/crypto` (Tier 1, `deprecated v0.6`) & `std/rand` / `std/entropy` |
 | **Reference & Appendices** | [Glossary](en/glossary.md), [A](en/appendix-a-grammar-and-cli.md)–[D](en/appendix-d-internals-and-perf.md) | Quick lookup | On demand | Plain-language glossary, core grammar/CLI, error/stdlib matrix, less common syntax, internals & benchmarks |
 
 ---
@@ -97,7 +97,7 @@ Zynx does **not** currently implement explicit copy constructors or a Rust-style
 
 | Tutorial Revision | Target Compiler | Public Release | Key Differences |
 | --- | --- | --- | --- |
-| `2026-12-23` (current) | `0.5.0` | `v0.5.0` (pending tag) | Combined `v0.4.0` + `v0.5.0`: `try { ... }` blocks, `import ... as alias;` / `alias::name`, 29 `.zx` `std/` modules (30 files with `std.zm`, `std/entropy.zx` split, `std/crypto` etc. deprecated v0.6); `0b`/`0o`/`'a'`/`-9223372036854775808`, `dl_error()` (non-thread-safe global slot), located `panic` (`at <rel-file>:<line>`, `ZYNX_BACKTRACE`), `Rc::tryGet`/`Arc::tryGet`, `zxfmt --recursive`, `W0204`+`@allow("unwrap")`, `@dep`/`@bind`/`ZYNXLOCK2` (real SHA-256 replacing FNV-1a); default packages ship 6 core tools (no `zxpkg`); `TRADEMARK.md` & `CHANGELOG.md` |
+| `2026-12-23` (current) | `0.5.0` | `v0.5.0` | Combined `v0.4.0` + `v0.5.0`: `try { ... }` blocks, `import ... as alias;` / `alias::name`, 29 `.zx` `std/` modules (30 files with `std.zm`, `std/entropy.zx` split, `std/crypto` etc. deprecated v0.6); `0b`/`0o`/`'a'`/`-9223372036854775808`, `dl_error()` (non-thread-safe global slot), located `panic` (`at <rel-file>:<line>`, `ZYNX_BACKTRACE`), `Rc::tryGet`/`Arc::tryGet`, `zxfmt --recursive`, `W0204`+`@allow("unwrap")`, `@dep`/`@bind`/`ZYNXLOCK2` (real SHA-256 replacing FNV-1a); default packages ship 6 core tools (no `zxpkg`); `TRADEMARK.md` & `CHANGELOG.md` |
 | `2026-12-22` (historical) | `0.3.0` | `v0.3.0` | Native installers (NSIS / `.pkg` / `.deb` / `.rpm`), `std/crypto` (Tier 1), `std/rand` + `deviceRandom*`, dual license `MIT OR Apache-2.0` |
 | `2026-12-22` (historical) | `0.2.3` | `v0.2.3` | `W0202`, branch-merged `delete` checking, and Linux `mmap` OOM returning `null` (`0.2.2` already included `std/net`, `std/ffi`, `@error("EUXXX")`, unified `printf`, and `W0201`) |
 

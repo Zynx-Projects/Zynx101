@@ -7,7 +7,7 @@
   1. 用表达式化思维编写 `if`/`else` 与 `{ ... tail }` 块表达式（消除临时变量）。
   2. 掌握全部四种循环：`loop`、`while`、C 式 `for`、范围 `for`。
   3. 理解 `break`、`continue` 及函数内 `goto`/标签的合法边界（`E0214`/`E0218`）。
-  4. 了解哪类 `while` 循环会在 x86-64 上自动命中 `0.3.0` 寄存器提升优化。
+  4. 了解哪类 `while` 循环会在 x86-64 上自动命中 mini-LSRA 寄存器提升优化。
 
 ---
 
@@ -168,7 +168,7 @@ found=607
   - 跳入嵌套块或循环体内、或目标标签不存在，报 **`E0214`**。
   - 跨越 `defer` 注册点，报 **`E0218`**。
   - 从包含 `defer` 的内层块向外跳出时，编译器会按 LIFO 顺序插入被退出块的 `defer` 清理代码。
-- **循环性能提示（`0.3.0` x86-64）**：无调用、无分支、无 `break`/`continue`/`goto` 的最内层标量 `while` 循环（且未使用 `-g` 调试编译）会被 x64 后端的 mini-LSRA 自动把局部变量提升进通用/XMM 寄存器，在 `performance.md` 的特定 x64 基准（`N=512`、无 `-g`）中空计数循环从 `3,900 ms` 降至 `16 ms`（约 `29 ns/it → 0.12 ns/it`，仅反映消除栈槽内存访问开销，ARM64 暂未实现 mini-LSRA；详见[附录 D](appendix-d-internals-and-perf.md)）。
+- **循环性能提示（x86-64 mini-LSRA）**：无调用、无分支、无 `break`/`continue`/`goto` 的最内层标量 `while` 循环（且未使用 `-g` 调试编译）会被 x64 后端的 mini-LSRA 自动把局部变量提升进通用/XMM 寄存器，在特定 x64 基准（`N=512`、无 `-g`）中空计数循环从 `3,900 ms` 降至 `16 ms`（约 `29 ns/it → 0.12 ns/it`，仅反映消除栈槽内存访问开销，ARM64 暂未实现 mini-LSRA；详见[附录 D](appendix-d-internals-and-perf.md)）。
 - **范围 `for` 步进**：`for` 中的 `continue` 总是先跳往步进子句（`k += 1`）或迭代器递增，不会造成死循环。
 
 ---

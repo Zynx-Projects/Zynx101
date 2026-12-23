@@ -181,7 +181,7 @@ error[E0206]: invalid call / argument count mismatch
 
 ## 6. Comparison & Exercises `Optional` { #comparison-and-exercises }
 
-| Feature | Zynx `0.3.0` | Kotlin | C |
+| Feature | Zynx `0.5.0` | Kotlin | C |
 | --- | --- | --- | --- |
 | Named args | `f(name: val)` | `f(name = val)` | None |
 | Defaults | Yes (compile-time) | Yes | None |

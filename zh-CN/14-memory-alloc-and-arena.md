@@ -26,7 +26,7 @@ flowchart TD
     A -- "底层协议/SIMD 对齐" --> D1["std/mem::allocBytesAligned / allocZeroed"]
 ```
 
-**核心取舍**：Zynx `0.3.0` 没有 Stop-The-World GC，也没有 Rust 的完整跨分支借用检查器；它靠 **确定性 RAII + `Arena` + 库级 `Rc`/`Arc` + 透明 L0/L1/L2 原语** 让你按需控制每一字节。
+**核心取舍**：Zynx `0.5.0` 没有 Stop-The-World GC，也没有 Rust 的完整跨分支借用检查器；它靠 **确定性 RAII + `Arena` + 库级 `Rc`/`Arc` + 透明 L0/L1/L2 原语** 让你按需控制每一字节。
 
 ---
 

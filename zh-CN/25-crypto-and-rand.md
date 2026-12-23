@@ -9,6 +9,11 @@
   3. 掌握 `std/rand`（`v0.3.0` 新增）的确定性播种、`jump()` 并行流、无偏区间采样、`shuffleSlice`、`choose` 与 `rngFromDevice`。
   4. 避开安全与内存常见陷阱：nonce 重用、忽略 CSPRNG 错误、混淆 FNV-1a 与密码学哈希、忘记 `str_free` 释放 `*Hex` 返回值。
 
+> **迁出预告与定位边界（2026-12-23）**
+>
+> - **长期保留在 `std/`**：`std/entropy`（`0.4.0` 从 `std/crypto` 拆出，承载 OS 熵源与内存清零原语）与 `std/rand`（非密码学 PRNG + `rngFromDevice()` / `deviceRandom*`）。
+> - **即将迁出**：`std/crypto` 已于 `v0.4.0` 冻结并标记 `deprecated (v0.6)`，计划于 `v0.7` 迁出为独立扩展包以给 `std/` 瘦身。本课仍适合理解 Zynx 零依赖密码学接口与安全边界；新项目引用 `std/crypto` 时请留意后续迁移计划。
+>
 > **安全声明**：`std/crypto` 为纯 Zynx 实现的 Tier 1 基础模块（零第三方依赖），**尚未经独立安全审计**。它覆盖随机数、哈希、HMAC、KDF 与 ChaCha20-Poly1305 AEAD；暂不含 X25519/Ed25519、AES-256-GCM 或 BLAKE2b/3。
 
 ---

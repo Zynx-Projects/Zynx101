@@ -9,6 +9,11 @@
   3. Use `std/rand` (new in `v0.3.0`): deterministic seeding, `jump()` parallel streams, unbiased range sampling, `shuffleSlice`, `choose`, and `rngFromDevice`.
   4. Avoid critical pitfalls: nonce reuse, ignoring CSPRNG errors, confusing FNV-1a with cryptographic hashes, and leaking `*Hex` return strings.
 
+> **Migration notice & module boundary (2026-12-23)**
+>
+> - **Staying in `std/` long-term**: `std/entropy` (split from `std/crypto` in `0.4.0` for OS entropy and memory zeroing) and `std/rand` (non-crypto PRNGs + `rngFromDevice()` / `deviceRandom*`).
+> - **Planned extraction**: `std/crypto` was frozen and marked `deprecated (v0.6)` in `v0.4.0`, with extraction into a standalone extension package planned for `v0.7` to keep `std/` lean. This chapter remains useful for learning Zynx's zero-dependency crypto APIs and safety boundaries; plan for that package move in new projects.
+>
 > **Security disclaimer**: `std/crypto` is a pure-Zynx Tier 1 module with zero external dependencies and has **not been independently audited**. It covers CSPRNG, hashing, HMAC, KDFs, and ChaCha20-Poly1305 AEAD; it does not yet include X25519/Ed25519, AES-256-GCM, or BLAKE2b/3.
 
 ---

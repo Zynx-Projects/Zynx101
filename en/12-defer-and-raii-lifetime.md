@@ -146,7 +146,7 @@ at done
 error[E0218]: invalid defer statement
 ```
 1. Expression is not a call (e.g., `defer x = 0;`).
-2. Placed directly inside `if`, `while`, or `match` (`0.3.0` rejects these with `E0218`; hoist `defer` to the enclosing function or standalone block `{ ... }`).
+2. Placed directly inside `if`, `while`, or `match` (Zynx `0.5.0` rejects these with `E0218`; hoist `defer` to the enclosing function or standalone block `{ ... }`).
 3. `goto` crosses past a `defer` registration point.
 
 ---

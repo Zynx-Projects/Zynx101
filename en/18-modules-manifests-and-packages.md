@@ -53,7 +53,7 @@ Manifest keywords are parsed only inside `.zm` files and do not consume the 43 `
 | Directive | Files | Meaning |
 | --- | --- | --- |
 | `module IDENT;` | All `.zm` | Module/package name |
-| `version STRING;` | All `.zm` | Version string (e.g. `"0.3.0"`) |
+| `version STRING;` | All `.zm` | Version string (e.g. `"0.5.0"`) |
 | `entry STRING;` | `zynx.zm` | Default entry path |
 | `std STRING;` | `zynx.zm` | Project `std/` override (priority 3) |
 | `dep IDENT STRING;` | `zynx.zm` | Local dependency alias |
@@ -141,7 +141,7 @@ fn renderCli() {
 
 ---
 
-## 6. Common Errors & Cheat Sheet `Core` { #errors-and-cheat-sheet }
+## 7. Common Errors & Cheat Sheet `Core` { #errors-and-cheat-sheet }
 
 - `E0107`: missing `std/`, missing module, unknown `.zm` directive, or circular import.
 - `E0108`: corrupt/truncated `.zp` package, bad magic, or incompatible ABI version.

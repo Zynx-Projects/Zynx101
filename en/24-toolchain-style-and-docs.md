@@ -4,7 +4,7 @@
 
 - **Prerequisites**: [Chapter 23](23-diagnostics-and-capstone.md).
 - **Goals**:
-  1. Use all bundled pure-Zynx tools: `zxfmt`, `zxdoc`, `zxdb`, `zxprof`, `zxpkg`, and `zxtest`.
+  1. Use the pure-Zynx toolchain (6 core tools ship in default installers: `zynxc`, `zxfmt`, `zxdoc`, `zxdb`, `zxprof`, `zxtest`; **`zxpkg` is omitted from default installers** and kept in source builds/CI).
   2. Follow Zynx's recommended naming conventions while respecting the "style never breaks compilation" rule.
   3. Write structured `//!`/`///` doc comments and tagged engineering markers (`// SAFETY:`, `// BOOTSTRAP:`, `// TODO(phase-X):`).
 
@@ -12,16 +12,16 @@
 
 ## 2. Standalone Toolchain Overview `Core` { #toolchain-overview }
 
-Zynx `0.3.0` ships a pure-Zynx toolchain with zero Python / Node / LLVM / GCC runtime dependencies:
+Zynx `0.5.0` ships a pure-Zynx toolchain with zero Python / Node / LLVM / GCC runtime dependencies (while no official package server exists, default installers and portable archives ship the **6 core tools only, omitting `zxpkg`**):
 
 | Tool | Purpose | Key Commands |
 | --- | --- | --- |
 | **`zynxc`** | Compiler / runner / packer | `build`, `run`, `lex`, `parse` |
-| **`zxfmt`** | Lossless CST formatter | `zxfmt <file.zx>`, `--write`, `--check` (**single** path per call) |
+| **`zxfmt`** | Lossless CST formatter | `zxfmt <path...>`, `--write`, `--check`, `--verify`, `--recursive`/`-r` (multi-path & recursive since `0.5.0`; dir without `-r` exits `2`) |
 | **`zxdoc`** | Doc extractor, exporter & marker checker | `zxdoc <file\|dir> -o <out> [--format md\|txt\|html] [--all]`, `--symbol <name>`, `--check`, `--deny-missing`, `--check-markers` (**single** path per call) |
 | **`zxdb`** | DWARF v4 debugger / symbolizer | `inspect`, `symbols`, `addr2line`, `run [--break <sym>]`, `dap` |
 | **`zxprof`** | `ZPROF1` trace analyzer | `chrome`, `flamegraph`, `summary` |
-| **`zxpkg`** | Packages & incremental cache | `init`, `build`, `pack`, `verify` |
+| **`zxpkg`** *(not in default installers)* | Packages & `ZYNXLOCK2` lock (source/CI only) | `init`, `build`, `pack`, `lock`, `verify` |
 | **`zxtest`** | Test suite & `///` doctest runner | `zxtest [--fixed-point]` |
 
 ### Typical Daily Workflow
@@ -32,13 +32,17 @@ zxprof summary app.zprof
 zxprof flamegraph app.zprof > app.folded
 zxdb inspect app
 zxdb addr2line app 0x401230
-zxfmt --check src/main.zx
+zxfmt --check src/main.zx src/util.zx
+zxfmt --recursive --check src/
 zxdoc --check src
 zxdoc --check-markers src
 zxdoc src -o docs_api --format html
 zxdoc std/arena.zx --symbol Arena::reset
-zxpkg init mytool && zxpkg build --dir mytool && zxpkg verify --lock mytool/zynx.lock
+# Source-built zxpkg only (omitted from default user installers):
+zxpkg init mytool && zxpkg build --dir mytool && zxpkg lock --dir mytool --lock mytool/zynx.lock && zxpkg verify --lock mytool/zynx.lock
 ```
+
+> Note: Since `0.5.0`, `zxfmt` accepts multiple paths and `--recursive` / `-r` (passing a directory without `-r` exits `2`); `zxdoc` still accepts a **single** `<file|dir>` per call. `zxpkg` is omitted from default user installers while no official package server exists.
 
 ---
 
@@ -108,9 +112,9 @@ Expected output: *(no stdout; exits with `0` — this example demonstrates `zxdo
 
 ---
 
-## 5. Continue to Chapter 25 (`v0.3.0` Features) `Optional` { #wrap-up }
+## 5. Continue to Chapter 25 `Optional` { #wrap-up }
 
-Continue to the new pure-Zynx cryptography and randomness modules added in `v0.3.0`, or keep the appendices handy:
+Continue to Chapter 25 for pure-Zynx cryptography and randomness (`std/entropy` and `std/rand` stay in `std/` long-term; `std/crypto` is marked `deprecated (v0.6)` for planned extraction in `v0.7`), or keep the appendices handy:
 - [Chapter 25: Cryptography (`std/crypto`) and Randomness (`std/rand`)](25-crypto-and-rand.md)
 - [Appendix A: Grammar, Keywords, Precedence and CLI Reference](appendix-a-grammar-and-cli.md)
 - [Appendix B: Complete Error Codes and Stdlib Matrix](appendix-b-errors-and-stdlib-matrix.md)

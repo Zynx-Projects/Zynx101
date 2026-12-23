@@ -78,7 +78,7 @@ nested=99
 
 ### 示例 2：泛型 `struct<T>`、`enum<T>` 与无 trait 约束的高阶泛型
 
-Zynx `0.3.0` 暂不支持 `T: Comparable` 这类 trait bound 语法。需要抽象“比较”或“哈希”行为时，直接把函数指针 `(T, T) => bool` 作为参数传入（这正是 `std/collections::HashMap<K, V>` 的做法！）。
+Zynx `0.5.0` 暂不支持 `T: Comparable` 这类 trait bound 语法。需要抽象“比较”或“哈希”行为时，直接把函数指针 `(T, T) => bool` 作为参数传入（这正是 `std/collections::HashMap<K, V>` 的做法！）。
 
 ```zynx
 import "std/console";

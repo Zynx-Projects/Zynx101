@@ -162,7 +162,7 @@ error[E0210]: invalid struct literal
 
 ## 6. Comparison & Exercises `Optional` { #comparison-and-exercises }
 
-| Feature | Zynx `0.3.0` | C | Rust |
+| Feature | Zynx `0.5.0` | C | Rust |
 | --- | --- | --- | --- |
 | Default layout | Declaration order, natural align | Declaration order, natural align | May reorder unless `#[repr(C)]` |
 | Lock C layout | `@repr(C)` | Default | `#[repr(C)]` |

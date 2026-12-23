@@ -4,7 +4,7 @@
 
 - **前置知识**：[第 23 课](23-diagnostics-and-capstone.md)。
 - **本课目标**：
-  1. 了解并选用 Zynx 配套的 **7 个工具**（含编译器 `zynxc` + 6 个独立工具：`zxfmt`、`zxdoc`、`zxdb`、`zxprof`、`zxpkg`、`zxtest`）及其当前成熟度。
+  1. 了解并选用 Zynx 配套的 **7 个纯 Zynx 工具**（默认安装包分发 6 个核心工具：`zynxc`、`zxfmt`、`zxdoc`、`zxdb`、`zxprof`、`zxtest`；`zxpkg` **默认安装包不含**，保留在源码树构建与 CI 测试）及其当前成熟度。
   2. 掌握 Zynx 的推荐命名规范与默认自由边界（注意 opt-in 门禁如 `--strict` `E0243` 与 `zxfmt --check` 会按需报错）。
   3. 掌握 4 类注释契约（`//`、`/* */`、`///`、`//!`）、结构化文档小节与工程标记规则（严禁裸 `TODO`/`FIXME`）。
 
@@ -12,16 +12,16 @@
 
 ## 2. 独立工具链全景 `必学` { #toolchain-overview }
 
-Zynx `0.3.0` 自带一套全部用纯 Zynx 写成的配套工具，零 Python / Node / LLVM / GCC 外部依赖：
+Zynx `0.5.0` 自带一套全部用纯 Zynx 写成的配套工具，零 Python / Node / LLVM / GCC 外部依赖（因尚无官方包服务器，默认安装包与便携包仅发 **6 个核心工具，不含 `zxpkg`**）：
 
 | 工具 | 核心职责 | 常用命令 |
 | --- | --- | --- |
 | **`zynxc`** | 编译器 / 运行器 / 打包器 | `zynxc build`、`zynxc run`、`zynxc lex`、`zynxc parse` |
-| **`zxfmt`** | 基于共享 CST 的无损格式化器 | `zxfmt <file.zx>`、`--write`、`--check`（注意：单次接受**一个**路径） |
+| **`zxfmt`** | 基于共享 CST 的无损格式化器 | `zxfmt <path...>`、`--write`、`--check`、`--verify`、`--recursive`/`-r`（`0.5.0` 起支持多路径与递归；目录不传 `-r` 报退出码 `2`） |
 | **`zxdoc`** | 文档提取、导出与注释/标记检查器 | `zxdoc <file\|dir> -o <out> [--format md\|txt\|html] [--all]`、`--symbol <name>`、`--check`、`--deny-missing`、`--check-markers`（单次**一个**路径） |
 | **`zxdb`** | 独立 DWARF v4 调试器 / 符号化器 | `inspect`、`symbols`、`addr2line`、`run [--break <sym>]`、`dap` |
 | **`zxprof`** | `ZPROF1` 性能追踪分析器 | `chrome`、`flamegraph`、`summary` |
-| **`zxpkg`** | 包管理、`.zp` 打包与增量缓存 | `init`、`build`、`pack`、`verify` |
+| **`zxpkg`** *（默认安装包不含）* | 包管理、`.zp` 打包与 `ZYNXLOCK2` 锁（仅源码树/CI） | `init`、`build`、`pack`、`lock`、`verify` |
 | **`zxtest`** | 测试、差分验证与 `///` doctest 执行器 | `zxtest [--fixed-point]` |
 
 ### 典型日常工作流
@@ -38,20 +38,22 @@ zxprof flamegraph app.zprof > app.folded
 zxdb inspect app
 zxdb addr2line app 0x401230
 
-# 4. 格式化与文档检查（单个路径一次调用）
-zxfmt --check src/main.zx
+# 4. 格式化（支持多路径与 -r 递归）与文档检查（zxdoc 单次一个路径）
+zxfmt --check src/main.zx src/util.zx
+zxfmt --recursive --check src/
 zxdoc --check src
 zxdoc --check-markers src
 zxdoc src -o docs_api --format html
 zxdoc std/arena.zx --symbol Arena::reset
 
-# 5. 使用 zxpkg 管理项目与增量缓存
+# 5. 使用源码树自举构建的 zxpkg（默认安装包不含 zxpkg）
 zxpkg init mytool
 zxpkg build --dir mytool
+zxpkg lock --dir mytool --lock mytool/zynx.lock
 zxpkg verify --lock mytool/zynx.lock
 ```
 
-> 提醒：`zxfmt` 与 `zxdoc` 当前每次调用只接受**单个** `<file|dir>` 参数；检查多个目录时请分别调用。
+> 提醒：`zxfmt` 自 `0.5.0` 起已支持多路径与 `--recursive` / `-r`（传入目录却未加 `-r` 会以退出码 `2` 报错）；`zxdoc` 当前每次调用仍只接受**单个** `<file|dir>` 参数。`zxpkg` 因尚无官方包服务器，默认不随安装包或便携包分发。
 
 ---
 
@@ -129,9 +131,9 @@ fn main() => int {
 
 ---
 
-## 5. 继续阅读第 25 课（`v0.3.0` 新特性） `选学` { #wrap-up }
+## 5. 继续阅读第 25 课 `选学` { #wrap-up }
 
-接下来继续学习 `v0.3.0` 新增的纯 Zynx 密码学与随机库，或把附录当作随时翻查的手册：
+接下来可阅读第 25 课了解纯 Zynx 密码学与随机模块（注意：`std/entropy` 与 `std/rand` 长期保留在 `std/`，`std/crypto` 已标 `deprecated (v0.6)` 并计划于 `v0.7` 迁出），或把附录当作随时翻查的手册：
 - [第 25 课：密码学基础（`std/crypto`）与随机数（`std/rand`）](25-crypto-and-rand.md)
 - [附录 A：形式文法、关键字、优先级与 CLI 全表](appendix-a-grammar-and-cli.md)
 - [附录 B：错误码总表与标准库能力矩阵](appendix-b-errors-and-stdlib-matrix.md)
