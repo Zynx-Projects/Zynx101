@@ -79,8 +79,11 @@
               {% if is_en %}Edit this page on GitHub{% else %}在 GitHub 编辑此页{% endif %}
             </a>
           {% endif %}
+          {% if edit_url and pair_url %}
+            <span class="zynx-meta-sep" aria-hidden="true">·</span>
+          {% endif %}
           {% if pair_url %}
-            <div class="zynx-lang-bar"><a href="{{ pair_url }}">{{ pair_label }}</a></div>
+            <span class="zynx-lang-bar"><a href="{{ pair_url }}">{{ pair_label }}</a></span>
           {% endif %}
         </div>
       </div>
