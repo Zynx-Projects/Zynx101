@@ -1,12 +1,12 @@
 # 第 3 课：定宽数值类型、显式转换与位运算
 
-[← 上一课](02-values-types-and-expressions.md) | [目录](../README.md) | [下一课 →](04-control-flow-and-expressions.md)
+[← 上一课](02-values-types-and-expressions.md) | [目录](../index.md) | [下一课 →](04-control-flow-and-expressions.md)
 
 ## 1. 学习目标与前置知识 `必学` { #goals }
 
 - **前置知识**：[第 2 课](02-values-types-and-expressions.md)。
 - **本课目标**：
-  1. 掌握 Zynx `0.2.3` 内建解析的全部定宽数值类型（`i8`–`u64`、`f32`/`f64`）与字面量范围校验。
+  1. 掌握 Zynx `0.3.0` 内建解析的全部定宽数值类型（`i8`–`u64`、`f32`/`f64`）与字面量范围校验。
   2. 熟练使用 `as` 显式类型转换并理解符号扩展 vs 零扩展。
   3. 掌握位运算（`&` `|` `^` `~` `<<` `>>`）及位掩码、标志位、字节序打包等系统编程常见惯用法。
 
@@ -178,4 +178,4 @@ error[E0202]: bitwise operator requires integer operands
 
 ---
 
-[← 上一课](02-values-types-and-expressions.md) | [目录](../README.md) | [下一课：控制流、表达式块与 `goto` 边界 →](04-control-flow-and-expressions.md)
+[← 上一课](02-values-types-and-expressions.md) | [目录](../index.md) | [下一课：控制流、表达式块与 `goto` 边界 →](04-control-flow-and-expressions.md)

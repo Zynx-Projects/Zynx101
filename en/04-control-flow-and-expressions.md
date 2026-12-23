@@ -1,6 +1,6 @@
 # Chapter 4: Control Flow, Expression Blocks and `goto` Rules
 
-[← Previous](03-fixed-width-and-casts.md) | [Home](../README.en.md) | [Next →](05-enums-match-and-any.md)
+[← Previous](03-fixed-width-and-casts.md) | [Home](../index.en.md) | [Next →](05-enums-match-and-any.md)
 
 ## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
@@ -9,7 +9,7 @@
   1. Write expression-oriented `if`/`else` and `{ ... tail }` blocks without unnecessary temporaries.
   2. Master all four loops: `loop`, `while`, C-style `for`, and range `for`.
   3. Understand `break`, `continue`, and valid intra-function `goto`/label rules (`E0214`, `E0218`).
-  4. Know which `while` loops trigger `0.2.3` x86-64 register promotion automatically.
+  4. Know which `while` loops trigger `0.3.0` x86-64 register promotion automatically.
 
 ---
 
@@ -163,7 +163,7 @@ found=607
   - Jumping into a nested block/loop or to an undefined label triggers **`E0214`**.
   - Crossing a `defer` registration point triggers **`E0218`**.
   - Jumping **out** of a block containing `defer` runs the exited block's `defer`s in LIFO order.
-- **Loop performance (`0.2.3` x86-64)**: Call-free, branch-free innermost scalar `while` loops (when not compiling with `-g`) automatically trigger mini-LSRA register promotion, cutting an `N=512` x64 empty counter loop from `3,900 ms` to `16 ms` (~`29 ns/it` to `0.12 ns/it`, x64-only without `-g`; see [Appendix D](appendix-d-internals-and-perf.md) for measurement conditions).
+- **Loop performance (`0.3.0` x86-64)**: Call-free, branch-free innermost scalar `while` loops (when not compiling with `-g`) automatically trigger mini-LSRA register promotion, cutting an `N=512` x64 empty counter loop from `3,900 ms` to `16 ms` (~`29 ns/it` to `0.12 ns/it`, x64-only without `-g`; see [Appendix D](appendix-d-internals-and-perf.md) for measurement conditions).
 - **Range `for` `continue`**: Jumps cleanly to the step clause or iterator increment.
 
 ---
@@ -215,7 +215,7 @@ error[E0218]: goto crosses defer registration
 
 ---
 
-[← Previous](03-fixed-width-and-casts.md) | [Home](../README.en.md) | [Next: Enums, Exhaustive match and Boxed any →](05-enums-match-and-any.md)
+[← Previous](03-fixed-width-and-casts.md) | [Home](../index.en.md) | [Next: Enums, Exhaustive match and Boxed any →](05-enums-match-and-any.md)
 
 ## Additional Boundaries `Deep Dive` { #supplement-notes }
 

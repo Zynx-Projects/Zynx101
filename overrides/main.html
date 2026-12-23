@@ -1,22 +1,22 @@
 {% extends "base.html" %}
 
 {% block announce %}
-  {% if page and page.file and (page.file.src_uri.startswith("en/") or page.file.src_uri == "README.en.md") %}
-    <strong>Zynx 0.2.3 Released (2026-12-22):</strong> This tutorial is aligned with public Release <a href="https://github.com/Zynx-Projects/Zynx/releases"><strong>v0.2.3</strong></a> (<code>W0202</code>, branch-merged <code>delete</code> checks, and uniform Linux <code>mmap</code> OOM returning <code>null</code>).
+  {% if page and page.file and (page.file.src_uri.startswith("en/") or page.file.src_uri == "index.en.md") %}
+    <strong>Zynx 0.5.0 Released (2026-12-23):</strong> This tutorial is aligned with public Release <a href="https://github.com/Zynx-Projects/Zynx/releases"><strong>v0.5.0</strong></a> (<code>@dep</code>/<code>@bind</code>, <code>ZYNXLOCK2</code> SHA-256, <code>0b</code>/<code>0o</code>/char/<code>INT_MIN</code> literals, <code>dl_error()</code>, located <code>panic</code>, and <code>try { ... }</code> blocks).
   {% else %}
-    <strong>Zynx 0.2.3 已发布（2026-12-22）：</strong>本教程已与公开 Release <a href="https://github.com/Zynx-Projects/Zynx/releases"><strong>v0.2.3</strong></a> 对齐（含 <code>W0202</code>、跨分支 <code>delete</code> 检查与 Linux <code>mmap</code> OOM 统一返回 <code>null</code>）。
+    <strong>Zynx 0.5.0 已发布（2026-12-23）：</strong>本教程已与公开 Release <a href="https://github.com/Zynx-Projects/Zynx/releases"><strong>v0.5.0</strong></a> 对齐（含 <code>@dep</code>/<code>@bind</code>、<code>ZYNXLOCK2</code> SHA-256、<code>0b</code>/<code>0o</code>/字符/<code>INT_MIN</code> 字面量、<code>dl_error()</code>、定位 <code>panic</code> 与 <code>try { ... }</code> 块）。
   {% endif %}
 {% endblock %}
 
 {% block content %}
   {% if page and page.file %}
     {% set uri = page.file.src_uri %}
-    {% set is_en = uri.startswith("en/") or uri == "README.en.md" %}
+    {% set is_en = uri.startswith("en/") or uri == "index.en.md" %}
     {% set slug = uri.split("/")[-1] %}
     {% set num_str = slug[:2] %}
     {% set is_lesson = (slug|length > 3) and (slug[2] == "-") and (num_str in [
       "01","02","03","04","05","06","07","08","09","10","11","12",
-      "13","14","15","16","17","18","19","20","21","22","23","24"
+      "13","14","15","16","17","18","19","20","21","22","23","24","25"
     ]) %}
     {% set lesson_no = (num_str | int) if is_lesson else 0 %}
     {% if is_lesson %}
@@ -43,10 +43,10 @@
     {% elif uri.startswith("en/") and uri.endswith(".md") %}
       {% set pair_url = ("zh-CN/" + uri[3:-3] + "/") | url %}
       {% set pair_label = "中文 →" %}
-    {% elif uri == "README.md" %}
-      {% set pair_url = "README.en/" | url %}
+    {% elif uri == "index.md" %}
+      {% set pair_url = "index.en/" | url %}
       {% set pair_label = "English →" %}
-    {% elif uri == "README.en.md" %}
+    {% elif uri == "index.en.md" %}
       {% set pair_url = "" | url %}
       {% set pair_label = "中文 →" %}
     {% endif %}
@@ -57,9 +57,9 @@
           {% if is_lesson %}
             <span class="zynx-progress-badge">
               {% if is_en %}
-                Lesson {{ lesson_no }} / 24 · {{ part_en }}
+                Lesson {{ lesson_no }} / 25 · {{ part_en }}
               {% else %}
-                第 {{ lesson_no }} / 24 课 · {{ part_zh }}
+                第 {{ lesson_no }} / 25 课 · {{ part_zh }}
               {% endif %}
             </span>
           {% elif slug == "00-quick-start.md" %}

@@ -1,6 +1,6 @@
 # Chapter 22: Cross-Platform TCP/UDP Networking and HTTP Parsing
 
-[← Previous](21-concurrency-threads-and-async.md) | [Home](../README.en.md) | [Next →](23-diagnostics-and-capstone.md)
+[← Previous](21-concurrency-threads-and-async.md) | [Home](../index.en.md) | [Next →](23-diagnostics-and-capstone.md)
 
 ## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
@@ -175,7 +175,7 @@ udp_sent=6
 
 ---
 
-[← Previous](21-concurrency-threads-and-async.md) | [Home](../README.en.md) | [Next: Diagnostics, Debugging Methodology and Capstone CLI →](23-diagnostics-and-capstone.md)
+[← Previous](21-concurrency-threads-and-async.md) | [Home](../index.en.md) | [Next: Diagnostics, Debugging Methodology and Capstone CLI →](23-diagnostics-and-capstone.md)
 
 ## Supplement: TCP Byte-Stream Semantics, Return Codes & Limits `Deep Dive` { #supplement-notes }
 

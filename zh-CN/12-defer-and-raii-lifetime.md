@@ -1,6 +1,6 @@
 # 第 12 课：`defer` 与 RAII 确定性清理
 
-[← 上一课](11-closures-and-scope-helpers.md) | [目录](../README.md) | [下一课 →](13-classes-interfaces-and-oop.md)
+[← 上一课](11-closures-and-scope-helpers.md) | [目录](../index.md) | [下一课 →](13-classes-interfaces-and-oop.md)
 
 ## 1. 学习目标与前置知识 `必学` { #goals }
 
@@ -201,7 +201,7 @@ error[E0218]: invalid defer statement
 
 ---
 
-[← 上一课](11-closures-and-scope-helpers.md) | [目录](../README.md) | [下一课：类、接口、多态与 `new`/`delete` →](13-classes-interfaces-and-oop.md)
+[← 上一课](11-closures-and-scope-helpers.md) | [目录](../index.md) | [下一课：类、接口、多态与 `new`/`delete` →](13-classes-interfaces-and-oop.md)
 
 ## 补充：`defer` 参数求值、多出口展开与练习说明 `深入` { #supplement-notes }
 

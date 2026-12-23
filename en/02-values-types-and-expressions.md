@@ -1,6 +1,6 @@
 # Chapter 2: Values, Primitive Types, Literals and Expressions
 
-[← Previous](01-first-program.md) | [Home](../README.en.md) | [Next →](03-fixed-width-and-casts.md)
+[← Previous](01-first-program.md) | [Home](../index.en.md) | [Next →](03-fixed-width-and-casts.md)
 
 ## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
@@ -69,12 +69,13 @@ Use `zynxc build --strict ...` in engineering projects to catch typos like `conu
 
 | Kind | Examples | Rules & Limits |
 | --- | --- | --- |
-| Integer | `42`, `1_000_000`, `0xFF_00` | Decimal or `0x`/`0X`; `_` separators allowed; range `0 ..= 9223372036854775807` (no `0b`/`0o`) |
+| Integer | `42`, `1_000_000`, `0xFF_00`, `0b1010`, `0o755` | Decimal, `0x`/`0X`, `0b`/`0B`, `0o`/`0O`; `_` separators allowed; `0.5.0+` allows direct `-9223372036854775808` (bare `9223372036854775808` requires `u64`) |
+| Char | `'a'`, `'\n'`, `'\x41'` | `0.5.0+` single-byte ASCII/escape literal (default `u8`, infers into expected integer types; empty, multi-byte, and Unicode `'\u{...}'` rejected with `E0004`) |
 | Float | `1.5`, `1e9`, `1.5e-3` | Digits required after `.`; must be finite |
 | String | `"hello\n"`, `"\x41"` | Double-quoted UTF-8; `\\` `\"` `\'` `\n` `\r` `\t` `\0` `\xNN`; no raw newlines |
-| Bool / Null | `true`, `false`, `null` | Keywords; no `'a'` char literals or raw strings |
+| Bool / Null | `true`, `false`, `null` | Keywords; no raw strings |
 
-> `-9223372036854775808` cannot be written as a single literal because the lexer caps unsigned integer magnitudes at `i64::MAX`. Write `-9223372036854775807 - 1` instead.
+> Since `0.5.0`, `int minInt = -9223372036854775808;` works directly (`INT_MIN`). Bare positive `9223372036854775808` is allowed only in a `u64` context (otherwise `E0005`).
 
 ### All 43 Keywords
 - **Core (28)**: `import` `fn` `struct` `enum` `match` `defer` `return` `if` `else` `loop` `while` `for` `goto` `break` `continue` `val` `true` `false` `null` `as` `sizeof` `int` `u8` `float` `bool` `str` `void` `any`
@@ -158,7 +159,7 @@ panic: division by zero
 <details>
 <summary>Hints (click to expand)</summary>
 
-- Construct `INT_MIN` as `int minInt = -9223372036854775807 - 1;`.
+- Write `INT_MIN` directly as `int minInt = -9223372036854775808;` (`0.5.0+`).
 - `==` binds tighter than `&`, so always write `(a & 1) == 0`.
 
 </details>
@@ -171,13 +172,13 @@ panic: division by zero
 | --- | --- |
 | Default primitives | `int` (8B signed), `u8` (1B unsigned), `float` (8B IEEE-754) |
 | Declarations | `int x = 1;` / `val x = 1;` / `val int x = 1;` / implicit `x = 1;` |
-| Integer literals | Decimal or `0x`, `_` allowed, no `0b`/`0o` |
+| Integer literals | Decimal, `0x`, `0b`, `0o`, `_` allowed (`0.5.0+`) |
 | Arithmetic trap | Divide/modulo by zero or `INT_MIN / -1` → exit `101` |
 | Next | [Chapter 3: Fixed-Width Numeric Types, Casts and Bitwise Ops](03-fixed-width-and-casts.md) |
 
 ---
 
-[← Previous](01-first-program.md) | [Home](../README.en.md) | [Next: Fixed-Width Numeric Types, Casts and Bitwise Ops →](03-fixed-width-and-casts.md)
+[← Previous](01-first-program.md) | [Home](../index.en.md) | [Next: Fixed-Width Numeric Types, Casts and Bitwise Ops →](03-fixed-width-and-casts.md)
 
 ## Additional Semantic Notes (Nested Implicit Decls, `++`/`--`, Shifts, Float Specials) `Deep Dive` { #supplement-notes }
 

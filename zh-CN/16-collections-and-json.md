@@ -1,6 +1,6 @@
 # 第 16 课：泛型容器与 JSON 处理
 
-[← 上一课](15-reference-counting-rc-arc.md) | [目录](../README.md) | [下一课 →](17-math-complex-and-matrix.md)
+[← 上一课](15-reference-counting-rc-arc.md) | [目录](../index.md) | [下一课 →](17-math-complex-and-matrix.md)
 
 ## 1. 学习目标与前置知识 `必学` { #goals }
 
@@ -212,7 +212,7 @@ name=(true, zynx) ver=(true, 2) ok=(true, true)
 
 ---
 
-[← 上一课](15-reference-counting-rc-arc.md) | [目录](../README.md) | [下一课：数学库、复数与 `Matrix` →](17-math-complex-and-matrix.md)
+[← 上一课](15-reference-counting-rc-arc.md) | [目录](../index.md) | [下一课：数学库、复数与 `Matrix` →](17-math-complex-and-matrix.md)
 
 ## 补充：容器所有权、元素析构与复杂度边界 `深入` { #supplement-notes }
 

@@ -1,6 +1,6 @@
 # Chapter 18: Modules, `.zm` Manifests and `.zp` Packages
 
-[← Previous](17-math-complex-and-matrix.md) | [Home](../README.en.md) | [Next →](19-os-fs-dir-process-and-time.md)
+[← Previous](17-math-complex-and-matrix.md) | [Home](../index.en.md) | [Next →](19-os-fs-dir-process-and-time.md)
 
 ## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
@@ -55,7 +55,7 @@ Manifest keywords are parsed only inside `.zm` files and do not consume the 43 `
 | Directive | Files | Meaning |
 | --- | --- | --- |
 | `module IDENT;` | All `.zm` | Module/package name |
-| `version STRING;` | All `.zm` | Version string (e.g. `"0.2.3"`) |
+| `version STRING;` | All `.zm` | Version string (e.g. `"0.3.0"`) |
 | `entry STRING;` | `zynx.zm` | Default entry path |
 | `std STRING;` | `zynx.zm` | Project `std/` override (priority 3) |
 | `dep IDENT STRING;` | `zynx.zm` | Local dependency alias |
@@ -84,7 +84,8 @@ zynxc build my_app/zynx.zm -o my_app/app
 Package with `zynxc build --lib=zp entry.zx -o foo.zp` or `zxpkg pack entry.zx -o foo.zp`:
 - Searched in `-L <dir>`, `<entry_dir>/libs/`, and `<entry_dir>/`.
 - Verified for `ZPX1` magic, ABI version, target ID, compiler version string, interface digest, and **SHA-256** (`E0108` on corruption/mismatch).
-- **Honest status in `0.2.3`**: `import` validates `ZPX1` and SHA-256, then parses and recompiles the **source payload** inside the `.zp` rather than directly linking prebuilt object code.
+- **Honest status in `0.5.0`**: `import` validates `ZPX1` and SHA-256, then parses and recompiles the **source payload** inside the `.zp` rather than directly linking prebuilt object code.
+- **Import aliases, qualifiers & `@dep`/`@bind` (`0.4.0` / `0.5.0`)**: `0.4.0` added `import "path" as alias;` and `alias::name` qualifiers backed by `(module_id, name)` sema tables (`E0206` on unqualified cross-module collisions). `0.5.0` added top-level `@dep("pkg")` (hard gate, `E0246`) and `@bind("pkg")` (priority binding, `E0247` no-fallback overload error, `@bind("local")` suppressing `W0203`), plus `ZYNXLOCK2` real SHA-256 `dep:<alias>=<sha256>` locking (with warning-emitting `--no-dep-lock` for dev only). While no official package server exists, `zxpkg` is omitted from default user installs.
 
 ---
 
@@ -103,11 +104,11 @@ Package with `zynxc build --lib=zp entry.zx -o foo.zp` or `zxpkg pack entry.zx -
 
 ---
 
-[← Previous](17-math-complex-and-matrix.md) | [Home](../README.en.md) | [Next: Files, Directories, Paths, Processes and Time →](19-os-fs-dir-process-and-time.md)
+[← Previous](17-math-complex-and-matrix.md) | [Home](../index.en.md) | [Next: Files, Directories, Paths, Processes and Time →](19-os-fs-dir-process-and-time.md)
 
 ## Supplement: `std_hash` Trust Boundary, Namespaces & Shadowing `Deep Dive` { #supplement-notes }
 
 - **`std_hash` trust boundary**: Enforced by bootstrap/CI scripts only; direct `zynxc` invocations with `--std-dir`, `ZYNX_STD_DIR`, or `zynx.zm` `std "..."` do **not** verify `bootstrap.lock` (caller-controlled).
-- **No module namespaces**: Imported declarations merge post-order into one global AST; collisions report `E0201` (unless valid function overloads).
+- **Import namespaces**: Since `0.4.0`, declarations are keyed by `(module_id, name)`; use `import "path" as alias;` and `alias::name` (unqualified cross-module collisions report `E0206`).
 - **Shadowing & `dep` order**: Bare `import "foo";` searches `std/` **before** `dep` aliases, so a `std/` module shadows a matching `dep`. For `dep alias "<dir>"`, `<dir>/mod.zm` is checked before `<dir>.zx`.
 - **`zxpkg` cache granularity**: `zxpkg build` hashes `zynx.pkg.json` + **entry file** + `target` only (whole-build skip cache, not per-module incremental compilation).

@@ -1,6 +1,6 @@
 # Chapter 11: Closures, `this` Extension Functions and `std/scope`
 
-[← Previous](10-slices-strings-and-utf8.md) | [Home](../README.en.md) | [Next →](12-defer-and-raii-lifetime.md)
+[← Previous](10-slices-strings-and-utf8.md) | [Home](../index.en.md) | [Next →](12-defer-and-raii-lifetime.md)
 
 ## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
@@ -145,7 +145,7 @@ error[E0217]: capturing closure cannot convert to bare function pointer
 
 ## 6. Comparison & Exercises `Optional` { #comparison-and-exercises }
 
-| Feature | Zynx `0.2.3` | Kotlin | Rust |
+| Feature | Zynx `0.3.0` | Kotlin | Rust |
 | --- | --- | --- | --- |
 | Closures | `fn(...) => R` / `Fn(...) => R` | `(T) -> R` | `fn(T) -> R` / `Fn` traits |
 | Extensions | `fn f(this T x) => R` | `fun T.f(): R` | `impl T` |
@@ -178,7 +178,7 @@ error[E0217]: capturing closure cannot convert to bare function pointer
 
 ---
 
-[← Previous](10-slices-strings-and-utf8.md) | [Home](../README.en.md) | [Next: defer and Deterministic RAII Cleanup →](12-defer-and-raii-lifetime.md)
+[← Previous](10-slices-strings-and-utf8.md) | [Home](../index.en.md) | [Next: defer and Deterministic RAII Cleanup →](12-defer-and-raii-lifetime.md)
 
 ## Supplement: Capture Semantics & `env_ptr` Lifetime `Deep Dive` { #supplement-notes }
 

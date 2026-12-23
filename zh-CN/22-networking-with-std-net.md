@@ -1,6 +1,6 @@
 # 第 22 课：三端 TCP/UDP 网络编程与 HTTP 解析
 
-[← 上一课](21-concurrency-threads-and-async.md) | [目录](../README.md) | [下一课 →](23-diagnostics-and-capstone.md)
+[← 上一课](21-concurrency-threads-and-async.md) | [目录](../index.md) | [下一课 →](23-diagnostics-and-capstone.md)
 
 ## 1. 学习目标与前置知识 `必学` { #goals }
 
@@ -200,7 +200,7 @@ udp_sent=6
 
 ---
 
-[← 上一课](21-concurrency-threads-and-async.md) | [目录](../README.md) | [下一课：错误码体系、排查方法论与综合 CLI 项目 →](23-diagnostics-and-capstone.md)
+[← 上一课](21-concurrency-threads-and-async.md) | [目录](../index.md) | [下一课：错误码体系、排查方法论与综合 CLI 项目 →](23-diagnostics-and-capstone.md)
 
 ## 补充：TCP 字节流收发、`recv`/`send` 三态与基准说明 `深入` { #supplement-notes }
 

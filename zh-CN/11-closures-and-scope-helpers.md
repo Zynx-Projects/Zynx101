@@ -1,6 +1,6 @@
 # 第 11 课：闭包、`this` 扩展函数与 `std/scope`
 
-[← 上一课](10-slices-strings-and-utf8.md) | [目录](../README.md) | [下一课 →](12-defer-and-raii-lifetime.md)
+[← 上一课](10-slices-strings-and-utf8.md) | [目录](../index.md) | [下一课 →](12-defer-and-raii-lifetime.md)
 
 ## 1. 学习目标与前置知识 `必学` { #goals }
 
@@ -162,7 +162,7 @@ error[E0217]: capturing closure cannot convert to bare function pointer
 
 ## 6. 横向对比与分级练习 `选学` { #comparison-and-exercises }
 
-| 特性 | Zynx `0.2.3` | Kotlin | Rust |
+| 特性 | Zynx `0.3.0` | Kotlin | Rust |
 | --- | --- | --- | --- |
 | 闭包类型 | `fn(...) => R` / `Fn(...) => R` | `(T) -> R`（对象） | `fn(T) -> R` / `Fn` traits |
 | 扩展函数 | `fn f(this T x) => R` | `fun T.f(): R` | `impl T`（同 crate 或新类型） |
@@ -195,7 +195,7 @@ error[E0217]: capturing closure cannot convert to bare function pointer
 
 ---
 
-[← 上一课](10-slices-strings-and-utf8.md) | [目录](../README.md) | [下一课：`defer` 与 RAII 确定性清理 →](12-defer-and-raii-lifetime.md)
+[← 上一课](10-slices-strings-and-utf8.md) | [目录](../index.md) | [下一课：`defer` 与 RAII 确定性清理 →](12-defer-and-raii-lifetime.md)
 
 ## 补充：捕获语义与 `env_ptr` 生命周期（实测行为） `深入` { #supplement-notes }
 

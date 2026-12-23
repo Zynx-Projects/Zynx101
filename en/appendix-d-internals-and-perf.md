@@ -1,6 +1,6 @@
-# Appendix D: `0.2.3` Compiler Internals and Performance Case Study (Historical Baselines)
+# Appendix D: `0.5.0` Compiler Internals and Performance Case Study (Historical Baselines)
 
-[← Appendix C](appendix-c-less-common-syntax.md) | [Home](../README.en.md)
+[← Appendix C](appendix-c-less-common-syntax.md) | [Home](../index.en.md)
 
 Inside the pure-Zynx self-hosted native compiler, plus two real performance case studies: **self-host speedup** and the **70×–78× `matmul_1024` speedup**.
 
@@ -78,8 +78,12 @@ Earlier on `macos-arm64`, hardware bitwise SHA-256 dropped Mach-O ad-hoc signing
 
 ---
 
-## 5. `0.2.3` Updates and Known Limitations
+## 5. `0.2.3`–`0.5.0` Updates and Known Limitations
 
+- **`0.5.0` updates**: `0b`/`0o`/single-byte ASCII `'a'`/`-9223372036854775808` literals; `dl_error()` (non-thread-safe global static slot) and `openLibResult`/`loadSymResult`; `panic: <reason> at <rel-file>:<line>` (deterministic relative paths, exit `101`, `ZYNX_BACKTRACE=1`/`full` hex return addresses); `Rc::tryGet`/`Arc::tryGet`; `zxfmt` multi-path & `--recursive`/`-r`; `--strict` `W0204` + function-level `@allow("unwrap")`; top-level `@dep`/`@bind` (`E0246`/`E0247`/`W0203`); `zxpkg` `ZYNXLOCK2` real SHA-256 (replacing FNV-1a) + warning-emitting `--no-dep-lock`; default installers/archives ship 6 core tools (no `zxpkg`); added `TRADEMARK.md` & `CHANGELOG.md`; `Zynx-Seed` `v0` bridge verified to recover byte-identical `v0.5.0` `canon_s2`.
+- **`0.4.0` updates**: `try { ... }` block expressions; `import "path" as alias;` and `alias::name` (`(module_id, name)` sema tables, `E0206`); `std/entropy.zx` split (29 `.zx` modules, 30 files with `std.zm`), `std/crypto`/`HttpRequestLine`/`Complex`/`Matrix` deprecated (v0.6) for planned v0.7 extraction.
+
+- **`0.3.0` updates**: Added cross-platform native installers (Windows NSIS, macOS `.pkg`, Linux `.deb`/`.rpm`); switched the compiler toolchain and standard library to `MIT OR Apache-2.0` dual licensing with an explicit compiled-output exemption; added pure-Zynx `std/crypto` (Tier 1, unaudited) and `std/rand` (with `deviceRandom*` OS entropy wrappers), expanding `std/` to 28 `.zx` modules (29 files with `std.zm`); clarified `zxpkg` comments that `zynx.lock` uses non-cryptographic 128-bit dual-lane FNV-1a (algorithm and format unchanged); refreshed `bootstrap.lock` `std_hash` and verified the `Zynx-Seed` `v0` emergency recovery chain.
 - **`0.2.3` updates**: Linux x64 `mmap` failures (`slab_refill`/`big_mmap`) now return `null` cleanly (`slice_dup` and `realloc_bytes` guard allocation failure without freeing the original buffer); `E0244`/`E0245` now merge `may-be-freed` state across `if`/`else`/`match` branches; escaping `this` captures emit warning `W0202`; call-resolution rules across overloads/generics/variadics/default+named args are formally documented.
 
 ### Remaining Architectural Limitations
@@ -92,7 +96,7 @@ Earlier on `macos-arm64`, hardware bitwise SHA-256 dropped Mach-O ad-hoc signing
 
 ---
 
-[← Appendix C](appendix-c-less-common-syntax.md) | [Home](../README.en.md)
+[← Appendix C](appendix-c-less-common-syntax.md) | [Home](../index.en.md)
 
 ## 6. Measurement Environment, Disclaimers & Overload Scoring
 

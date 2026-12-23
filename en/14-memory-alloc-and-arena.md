@@ -1,6 +1,6 @@
 # Chapter 14: Layered Memory Control, Alignment and `Arena`
 
-[← Previous](13-classes-interfaces-and-oop.md) | [Home](../README.en.md) | [Next →](15-reference-counting-rc-arc.md)
+[← Previous](13-classes-interfaces-and-oop.md) | [Home](../index.en.md) | [Next →](15-reference-counting-rc-arc.md)
 
 ## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
@@ -164,11 +164,11 @@ Passing `aligned` to plain `free()` corrupts the heap because it skips the store
 
 ---
 
-[← Previous](13-classes-interfaces-and-oop.md) | [Home](../README.en.md) | [Next: Reference Counting with Rc<T> and Arc<T> →](15-reference-counting-rc-arc.md)
+[← Previous](13-classes-interfaces-and-oop.md) | [Home](../index.en.md) | [Next: Reference Counting with Rc<T> and Arc<T> →](15-reference-counting-rc-arc.md)
 
 ## Supplement: Allocation Contracts & `Arena` Boundaries `Deep Dive` { #supplement-notes }
 
-- **OOM version boundary**: In older `0.2.2`, Linux x64 `mmap` failure could return an invalid address; starting in `0.2.3` (current Release), all three targets return `null` uniformly. Always check allocated pointers for `null` in production code (the short demo snippets omit some checks for brevity).
+- **OOM version boundary**: In older `0.2.2`, Linux x64 `mmap` failure could return an invalid address; starting in `0.2.3`, all three targets return `null` uniformly. Always check allocated pointers for `null` in production code (the short demo snippets omit some checks for brevity).
 - **`reallocArray` failure**: On `null`, the original buffer remains valid and unfreed—assign to a temporary before replacing `p`.
 - **`Arena` rules**: Treat `Arena` as Move-Only. `reset()` and `~Arena()` do **not** run element destructors `~T()`, and chunks stay resident after `reset()`.
 - **`count <= 0` / overflow**: `allocArray<T>`/`allocZeroed<T>` return `null` when `count <= 0`; guard `count * sizeof(T)` against overflow.

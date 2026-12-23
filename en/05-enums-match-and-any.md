@@ -1,6 +1,6 @@
 # Chapter 5: Enums, Exhaustive `match` and Boxed `any`
 
-[← Previous](04-control-flow-and-expressions.md) | [Home](../README.en.md) | [Next →](06-option-result-and-try.md)
+[← Previous](04-control-flow-and-expressions.md) | [Home](../index.en.md) | [Next →](06-option-result-and-try.md)
 
 ## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
@@ -189,7 +189,7 @@ error[E0211]: invalid enum constructor
 
 ---
 
-[← Previous](04-control-flow-and-expressions.md) | [Home](../README.en.md) | [Next: Option<T>, Result<T, E>, try and !! →](06-option-result-and-try.md)
+[← Previous](04-control-flow-and-expressions.md) | [Home](../index.en.md) | [Next: Option<T>, Result<T, E>, try and !! →](06-option-result-and-try.md)
 
 ## Enum Layout & `match` Pattern Traps `Deep Dive` { #supplement-notes }
 

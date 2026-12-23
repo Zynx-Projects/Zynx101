@@ -1,6 +1,6 @@
 # Chapter 24: Standalone Toolchain, Style Guide and `zxdoc`
 
-[← Previous](23-diagnostics-and-capstone.md) | [Home](../README.en.md) | [Appendix A →](appendix-a-grammar-and-cli.md)
+[← Previous](23-diagnostics-and-capstone.md) | [Home](../index.en.md) | [Next: Crypto & Rand →](25-crypto-and-rand.md)
 
 ## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
@@ -13,6 +13,8 @@
 ---
 
 ## 2. Standalone Toolchain Overview `Core` { #toolchain-overview }
+
+Zynx `0.3.0` ships a pure-Zynx toolchain with zero Python / Node / LLVM / GCC runtime dependencies:
 
 | Tool | Purpose | Key Commands |
 | --- | --- | --- |
@@ -108,17 +110,18 @@ Expected output: *(no stdout; exits with `0` — this example demonstrates `zxdo
 
 ---
 
-## 5. You Completed All 24 Chapters! `Optional` { #wrap-up }
+## 5. Continue to Chapter 25 (`v0.3.0` Features) `Optional` { #wrap-up }
 
-Keep the self-contained appendices handy:
+Continue to the new pure-Zynx cryptography and randomness modules added in `v0.3.0`, or keep the appendices handy:
+- [Chapter 25: Cryptography (`std/crypto`) and Randomness (`std/rand`)](25-crypto-and-rand.md)
 - [Appendix A: Grammar, Keywords, Precedence and CLI Reference](appendix-a-grammar-and-cli.md)
 - [Appendix B: Complete Error Codes and Stdlib Matrix](appendix-b-errors-and-stdlib-matrix.md)
 - [Appendix C: Less Common Syntax and C-Style Freedom](appendix-c-less-common-syntax.md)
-- [Appendix D: 0.2.3 Compiler Internals and Performance Case Study](appendix-d-internals-and-perf.md)
+- [Appendix D: 0.5.0 Compiler Internals and Performance Case Study](appendix-d-internals-and-perf.md)
 
 ---
 
-[← Previous](23-diagnostics-and-capstone.md) | [Home](../README.en.md) | [Appendix A: Grammar, Keywords, Precedence and CLI Reference →](appendix-a-grammar-and-cli.md)
+[← Previous](23-diagnostics-and-capstone.md) | [Home](../index.en.md) | [Chapter 25: Cryptography (`std/crypto`) and Randomness (`std/rand`) →](25-crypto-and-rand.md)
 
 ## Supplement: Toolchain Maturity, Install, Naming & Next Steps `Deep Dive` { #supplement-notes }
 
@@ -126,11 +129,11 @@ Keep the self-contained appendices handy:
 | --- | --- |
 | `zynxc` | Core self-hosted compiler (PE32+ / static ELF64 / Mach-O) |
 | `zxtest` | Stable repo runner (`--fixed-point`, `///` doctests) |
-| `zxfmt` | Usable (lossless CST formatter; `--check` works in CI) |
+| `zxfmt` | Usable (lossless CST formatter; `--check`, multi-path and `--recursive`/`-r` since `0.5.0`) |
 | `zxdoc` | Usable (`--check-markers .` works as a CI gate) |
 | `zxdb` | Early usable (DWARF v4 inspect, `addr2line`, basic `run`/DAP) |
 | `zxprof` | Early usable (`flamegraph` outputs folded text, not SVG) |
-| `zxpkg` | Early usable (no registry/solver; whole-build hash of manifest+entry+target) |
+| `zxpkg` | Early usable (no central registry; since `0.5.0`, `ZYNXLOCK2` uses real **SHA-256** and `zxpkg lock` `dep:<alias>=<sha256>`; omitted from default user installs while no official package server exists) |
 
-- **Install & naming**: All 7 tools (`zynxc` + 6 standalone tools) ship inside the Release archive. Opt-in gates (`--strict`, `zxfmt --check`) fail on purpose; default mode keeps C-style freedom. New L2 APIs use `camelCase` alongside legacy `snake_case` L0/L1 APIs.
+- **Install & naming**: Native installers (NSIS / `.pkg` / `.deb` / `.rpm`) and portable archives ship the 6 core tools by default (omitting `zxpkg`; all 7 tools remain built from source and tested in CI). Opt-in gates (`--strict`, `zxfmt --check`) fail on purpose; default mode keeps C-style freedom. New L2 APIs use `camelCase` alongside legacy `snake_case` L0/L1 APIs.
 - **Next steps**: Track updates at [Zynx](https://github.com/Zynx-Projects/Zynx) or report tutorial fixes at [Zynx101 Issues](https://github.com/Zynx-Projects/Zynx101/issues).

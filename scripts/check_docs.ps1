@@ -37,7 +37,7 @@ Write-Host "[PASS] zh-CN/ and en/ parity ($($zhFiles.Count) pages each)"
 
 # 2. Gather all markdown files
 $mdFiles = @()
-foreach ($top in @("README.md", "README.en.md", "SUMMARY.md")) {
+foreach ($top in @("README.md", "README.en.md", "index.md", "index.en.md", "SUMMARY.md")) {
     $p = Join-Path $root $top
     if (Test-Path $p) { $mdFiles += $p }
 }

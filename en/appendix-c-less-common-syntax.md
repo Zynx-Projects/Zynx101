@@ -1,6 +1,6 @@
 # Appendix C: Less Common Syntax and C-Style Freedom
 
-[← Appendix B](appendix-b-errors-and-stdlib-matrix.md) | [Home](../README.en.md) | [Appendix D →](appendix-d-internals-and-perf.md)
+[← Appendix B](appendix-b-errors-and-stdlib-matrix.md) | [Home](../index.en.md) | [Appendix D →](appendix-d-internals-and-perf.md)
 
 Rarely used valid syntax, low-level C-style freedoms, and unsupported features at a glance.
 
@@ -60,7 +60,7 @@ fn main() => int {
 2. Arbitrarily nested block comments `/* outer /* inner */ outer */` (`E0002` if unclosed).
 3. Non-keyword built-in names: `i8`–`u64`, `f32`, `f64`, `extern`, `export`, `repr`, `error`, `Fn`, `let`.
 4. Optional `fn` prefix on bare function pointer types: `(int, int) => int` (capturing closures still require `Fn`).
-5. Numeric underscores & hex: `1_000_000`, `0xDEAD_BEEF` (no `0b`, `0o`, or direct `-9223372036854775808` literal—write `(-9223372036854775807) - 1`).
+5. Numeric underscores, bases & char literals: `1_000_000`, `0xDEAD_BEEF`, `0b1010_0101`, `0o755`, direct `-9223372036854775808`, and single-byte ASCII char `'a'` (default `u8`, integer-context inference) are all valid since `0.5.0`.
 6. `printf` escaping: `{{`, `}}`, and `%%` produce literal `{`, `}`, and `%`.
 7. Top-level `val` constants and mutable globals (constant initializers only).
 8. Legacy compatibility APIs (`option_*`, `OptionInt`/`ResultInt`/`ResultStr`, `IntList`/`StrIntMap`).
@@ -73,14 +73,13 @@ fn main() => int {
 - No `T?`, `?.`, `?:` (use `Option<T>` + `isSome`/`unwrapOr`/`!!`)
 - No `async`/`await` (use `std/thread` / `std/async::Executor`)
 - No `@operator` overloading
-- No `'a'` char literals, raw strings, or triple-quoted strings
-- No `0b` / `0o` integer literals
+- No Unicode `'\u{...}'` char literals, raw strings, or triple-quoted strings
 - No nested patterns, range patterns `1..10`, or `|` OR-patterns
 - No chained assignment `a = b = c;`
 - No trait bounds on generics (pass function pointers instead)
 
 ---
 
-[← Appendix B](appendix-b-errors-and-stdlib-matrix.md) | [Home](../README.en.md) | [Appendix D: 0.2.3 Compiler Internals and Performance Case Study →](appendix-d-internals-and-perf.md)
+[← Appendix B](appendix-b-errors-and-stdlib-matrix.md) | [Home](../index.en.md) | [Appendix D: 0.5.0 Compiler Internals and Performance Case Study →](appendix-d-internals-and-perf.md)
 
 > **Opt-in gates & safety note**: Default mode keeps C-style freedom, while opt-in checks (`zynxc build --strict` -> `E0243`, `zxfmt --check`) fail on purpose when enabled. Unchecked raw pointer indexing `*T[i]` and `--unchecked` disable bounds/div-zero traps (except `!!`, which always traps with exit `101`).

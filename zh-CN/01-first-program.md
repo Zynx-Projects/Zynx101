@@ -1,8 +1,8 @@
 # 第 1 课：第一个程序与运行机制
 
-[← 第 0 课：快速开始](00-quick-start.md) | [目录](../README.md) | [下一课 →](02-values-types-and-expressions.md)
+[← 第 0 课：快速开始](00-quick-start.md) | [目录](../index.md) | [下一课 →](02-values-types-and-expressions.md)
 
-> **阅读提示**：小节标题标注了 `必学`（主线必看）、`深入`（底层与边界）与 `选学`（对比与拓展练习）。想更快跑通？可走首页 [8 课快速上手路线](../README.md#fast-track)。
+> **阅读提示**：小节标题标注了 `必学`（主线必看）、`深入`（底层与边界）与 `选学`（对比与拓展练习）。想更快跑通？可走首页 [8 课快速上手路线](../index.md#fast-track)。
 
 ## 1. 学习目标与前置知识 `必学` { #goals }
 
@@ -19,7 +19,7 @@
 
 ## 2. 核心原理：源码如何直接变成机器码 `深入` { #core-model }
 
-许多语言背后藏着一整条工具链（例如 C 的 `cc → as → ld`，或 Java/Python 的虚拟机）。Zynx `0.2.3` 不同：`zynxc` 直接把 `.zx` 源码翻译为目标平台原生机器码，并自己封装可执行文件头与系统入口。
+许多语言背后藏着一整条工具链（例如 C 的 `cc → as → ld`，或 Java/Python 的虚拟机）。Zynx `0.3.0` 不同：`zynxc` 直接把 `.zx` 源码翻译为目标平台原生机器码，并自己封装可执行文件头与系统入口。
 
 ```mermaid
 flowchart LR
@@ -121,7 +121,7 @@ Ada{key}: 95 -> 3.14 (98.50%)
 2. `fn main() => void`：结束时默认以 `0` 退出。
 3. `fn main() => Result<int, E>`：返回 `Ok(code)` 以 `code` 退出；返回 `Err(e)` 向 `stderr` 打印错误摘要并以 `1` 退出（详见第 6 课）。
 
-> **提示**：还没装 `zynxc`？先走 [第 0 课（3 分钟快速开始）](00-quick-start.md) 或看 [首页「获取 Zynx」](../README.md#install)。`zynxc run` 会在当前目录创建临时文件 `_zynxc_run_tmp[.exe]`，在只读目录或并发运行时建议改用 `build -o <path>`。
+> **提示**：还没装 `zynxc`？先走 [第 0 课（3 分钟快速开始）](00-quick-start.md) 或看 [首页「获取 Zynx」](../index.md#install)。`zynxc run` 会在当前目录创建临时文件 `_zynxc_run_tmp[.exe]`，在只读目录或并发运行时建议改用 `build -o <path>`。
 
 ```zynx
 import "std/console";
@@ -237,4 +237,4 @@ error[E0107]: module 'std/console' not found
 
 ---
 
-[目录](../README.md) | [下一课：值、原始类型、字面量与表达式 →](02-values-types-and-expressions.md)
+[目录](../index.md) | [下一课：值、原始类型、字面量与表达式 →](02-values-types-and-expressions.md)

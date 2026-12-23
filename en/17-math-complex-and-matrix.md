@@ -1,6 +1,6 @@
 # Chapter 17: Math, Complex Numbers and `Matrix`
 
-[← Previous](16-collections-and-json.md) | [Home](../README.en.md) | [Next →](18-modules-manifests-and-packages.md)
+[← Previous](16-collections-and-json.md) | [Home](../index.en.md) | [Next →](18-modules-manifests-and-packages.md)
 
 ## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
@@ -8,13 +8,13 @@
 - **Goals**:
   1. Use `std/math` constants (`PI`, `E`), scalar helpers (`sqrtFloat`, `powInt`, `clamp*`), and `Complex` arithmetic.
   2. Work with RAII row-major `Matrix` (`set`, `get`, `fill`, `setIdentity`, `scale`, `addInPlace`, `transposeFrom`, `frobeniusNorm`, `mulInto`).
-  3. Understand why `Matrix.mulInto` pairs hoisted row pointers and 4-row blocking with `0.2.3` mini-LSRA (69.6×–77.7× speedup on x64 benchmarks; see Appendix D).
+  3. Understand why `Matrix.mulInto` pairs hoisted row pointers and 4-row blocking with `0.3.0` mini-LSRA (69.6×–77.7× speedup on x64 benchmarks; see Appendix D).
 
 ---
 
 ## 2. Core Model: Zero Hidden Allocation APIs `Deep Dive` { #core-model }
 
-Zynx `0.2.3` has no operator overloading (`@operator`). Matrix multiplication writes into a pre-allocated output receiver instead of allocating on every `A * B`:
+Zynx `0.3.0` has no operator overloading (`@operator`). Matrix multiplication writes into a pre-allocated output receiver instead of allocating on every `A * B`:
 
 ```text
 c.mulInto(&a, &b)   // non-aliasing: `a` and `b` must not alias `c`
@@ -143,7 +143,7 @@ t(2,1)=6
 
 ---
 
-[← Previous](16-collections-and-json.md) | [Home](../README.en.md) | [Next: Modules, .zm Manifests and .zp Packages →](18-modules-manifests-and-packages.md)
+[← Previous](16-collections-and-json.md) | [Home](../index.en.md) | [Next: Modules, .zm Manifests and .zp Packages →](18-modules-manifests-and-packages.md)
 
 ## Supplement: `Matrix` & Scalar Boundaries `Deep Dive` { #supplement-notes }
 

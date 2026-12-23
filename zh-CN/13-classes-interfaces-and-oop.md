@@ -1,6 +1,6 @@
 # 第 13 课：类、接口、多态与 `new`/`delete`
 
-[← 上一课](12-defer-and-raii-lifetime.md) | [目录](../README.md) | [下一课 →](14-memory-alloc-and-arena.md)
+[← 上一课](12-defer-and-raii-lifetime.md) | [目录](../index.md) | [下一课 →](14-memory-alloc-and-arena.md)
 
 ## 1. 学习目标与前置知识 `必学` { #goals }
 
@@ -125,7 +125,7 @@ speak=woof tag=Rex isDog=true
 - **`E0245`（Use-After-Delete）**：直线路径或可达分支合并后，对已释放指针解引用、访问字段/方法或下标。
 - 早退分支（如 `if c { delete p; return; } p.v;`）与全分支重新赋值（`p = new T();`）不会误报。
 
-> 诚实边界：`E0244` / `E0245` 仍不追踪指针别名或跨函数生命周期，不是完整的借用检查器；复杂所有权请优先依赖 RAII 栈对象、`std/arena` 或 `std/rc`。若闭包捕获并逃逸 `this`，`0.2.3` 会发出 `warning[W0202]`。
+> 诚实边界：`E0244` / `E0245` 仍不追踪指针别名或跨函数生命周期，不是完整的借用检查器；复杂所有权请优先依赖 RAII 栈对象、`std/arena` 或 `std/rc`。若闭包捕获并逃逸 `this`，`0.2.3` 起会发出 `warning[W0202]`。
 
 ---
 
@@ -145,7 +145,7 @@ speak=woof tag=Rex isDog=true
 
 ## 6. 横向对比与分级练习 `选学` { #comparison-and-exercises }
 
-| 特性 | Zynx `0.2.3` | C++ | Kotlin |
+| 特性 | Zynx `0.3.0` | C++ | Kotlin |
 | --- | --- | --- | --- |
 | 栈 RAII | 默认（`~Class()`） | 默认（`~Class()`） | 无（依赖 GC / `use`） |
 | 堆对象 | `new T(...)` / `delete p;` | `new` / `delete`（推荐智能指针） | 全部托管于 GC |
@@ -180,7 +180,7 @@ speak=woof tag=Rex isDog=true
 
 ---
 
-[← 上一课](12-defer-and-raii-lifetime.md) | [目录](../README.md) | [下一课：分层内存控制、对齐分配与 `Arena` →](14-memory-alloc-and-arena.md)
+[← 上一课](12-defer-and-raii-lifetime.md) | [目录](../index.md) | [下一课：分层内存控制、对齐分配与 `Arena` →](14-memory-alloc-and-arena.md)
 
 ## 补充：虚析构、Interface 胖指针与 Move-Only 规则 `深入` { #supplement-notes }
 

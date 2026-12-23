@@ -1,6 +1,6 @@
 # 术语表（人话版速查）
 
-[首页](../README.md) | [第 0 课：快速开始](00-quick-start.md) | [附录 A：文法与 CLI](appendix-a-grammar-and-cli.md)
+[首页](../index.md) | [第 0 课：快速开始](00-quick-start.md) | [附录 A：文法与 CLI](appendix-a-grammar-and-cli.md)
 
 遇到陌生名词时来这里查。每条只写**一句话人话解释 + 常见误解提醒 + 首次详解章节**。
 
@@ -13,7 +13,7 @@
 - **标准库 `std/`**{ #std-dir }：随编译器一起发布的一堆纯 Zynx `.zx` 文件，提供 `println`、文件读写、容器等常用功能（不在编译器内核里）。详解：[第 1 课](01-first-program.md)、[第 18 课](18-modules-manifests-and-packages.md)。
 - **退出码（Exit Code）**{ #exit-code }：程序结束时回给终端的一个整数，`0` 代表正常，`1` 是普通错误/编译失败，`101` 是越界/除零/`!!` 等安全陷阱。详解：[第 1 课](01-first-program.md)。
 - **`PATH` 环境变量**{ #path }：操作系统查找命令时依次翻看的文件夹清单；把 `zynxc` 所在目录放进去，终端任意位置都能直接敲 `zynxc`。详解：[第 0 课](00-quick-start.md)。
-- **`stage0` 种子编译器**{ #stage0 }：用来从源码重新编译出 Zynx 编译器自身的“旧版成品编译器”；普通学写程序完全用不到它。详解：[首页安装说明](../README.md#install)。
+- **`stage0` 种子编译器**{ #stage0 }：用来从源码重新编译出 Zynx 编译器自身的“旧版成品编译器”；普通学写程序完全用不到它。详解：[首页安装说明](../index.md#install)。
 - **UTF-8 BOM**{ #bom }：某些 Windows 编辑器偷偷塞在文件最开头的 3 个隐藏字节；`zynxc` CLI 会自动剥离，但平时建议保存为无 BOM 的 UTF-8。详解：[第 1 课](01-first-program.md)。
 - **作用域（Scope）**{ #scope }：一对花括号 `{ ... }` 围出的地盘，在里面创建的局部变量，离开右括号就失效或被清理。详解：[第 2 课](02-values-types-and-expressions.md)、[第 12 课](12-defer-and-raii-lifetime.md)。
 
@@ -40,10 +40,10 @@
 - **裸指针（Raw Pointer `*T`）**{ #raw-pointer }：只存一个内存地址数字，不自带长度也不做越界检查；写错地址会直接崩溃（C 语义）。详解：[第 9 课](09-structs-pointers-and-layout.md)。
 - **切片（Slice `[]T` / `str`）**{ #slice }：打包了“起始地址 + 元素个数（及容量）”的一段连续数据视图；下标访问会自动检查是否越界。详解：[第 10 课](10-slices-strings-and-utf8.md)。
 - **胖指针（Fat Pointer）**{ #fat-pointer }：比普通 8 字节地址多带一份信息（通常 16 字节或 24 字节），比如 `str` 带 `{地址, 长度}`、闭包 `Fn` 带 `{函数地址, 环境地址}`、接口带 `{对象地址, itable}`。详解：[第 10 课](10-slices-strings-and-utf8.md)、[第 11 课](11-closures-and-scope-helpers.md)、[第 13 课](13-classes-interfaces-and-oop.md)。
-- **浅拷贝（Shallow Copy）**{ #shallow-copy }：复制结构体时只把里面指针的地址数字抄了一份，两份拷贝指向**同一块内存**；改一处另一处跟着变，释放两次会崩溃。详解：[第 9 课](09-structs-pointers-and-layout.md)、[首页值语义总表](../README.md#value-semantics)。
+- **浅拷贝（Shallow Copy）**{ #shallow-copy }：复制结构体时只把里面指针的地址数字抄了一份，两份拷贝指向**同一块内存**；改一处另一处跟着变，释放两次会崩溃。详解：[第 9 课](09-structs-pointers-and-layout.md)、[首页值语义总表](../index.md#value-semantics)。
 - **悬垂指针（Dangling Pointer）**{ #dangling-pointer }：指向的内存已经被释放或随着函数返回消失了，但手里还捏着旧地址；再读写它是危险的未定义行为。详解：[第 9 课](09-structs-pointers-and-layout.md)、[第 12 课](12-defer-and-raii-lifetime.md)。
 - **对齐与 `@repr(C)`**{ #alignment }：CPU 读取多字节数据时要求地址是 4/8 等倍数，结构体字段间可能塞入空白字节（填充）；加上 `@repr(C)` 表示按 C 语言规则排布以便和 C 库对接。详解：[第 9 课](09-structs-pointers-and-layout.md)、[第 20 课](20-ffi-and-c-abi.md)。
-- **Move-Only（只移动、勿按值复制）**{ #move-only }：指像 `Vec`/`String`/`Arena` 这样拥有堆资源的类；目前编译器还没禁止复制，但按值拷两份会在离开作用域时重复释放崩溃，应通过 `*T` 指针借用。详解：[首页值语义总表](../README.md#value-semantics)。
+- **Move-Only（只移动、勿按值复制）**{ #move-only }：指像 `Vec`/`String`/`Arena` 这样拥有堆资源的类；目前编译器还没禁止复制，但按值拷两份会在离开作用域时重复释放崩溃，应通过 `*T` 指针借用。详解：[首页值语义总表](../index.md#value-semantics)。
 - **`Arena`（内存竞技场 / 块分配器）**{ #arena }：先一口气要一大块内存，小对象往里顺序切分，不用时整块一次回收；极快但不会逐个调用元素析构函数。详解：[第 14 课](14-memory-alloc-and-arena.md)。
 - **`Rc<T>` 与 `Arc<T>`（引用计数）**{ #rc-arc }：多个地方共享同一份堆数据时记录“还有几个人在用”，归零才自动释放；`Rc` 限单线程，`Arc` 支持多线程（须显式调 `.share()`，直接赋值会双重递减）。详解：[第 15 课](15-reference-counting-rc-arc.md)。
 

@@ -32,7 +32,7 @@ if zh != en:
     sys.exit(1)
 print(f"[PASS] zh-CN/ and en/ parity ({len(zh)} pages each)")
 
-files = [os.path.join(root, f) for f in ("README.md", "README.en.md", "SUMMARY.md") if os.path.exists(os.path.join(root, f))]
+files = [os.path.join(root, f) for f in ("README.md", "README.en.md", "index.md", "index.en.md", "SUMMARY.md") if os.path.exists(os.path.join(root, f))]
 files += [os.path.join(root, "zh-CN", f) for f in zh]
 files += [os.path.join(root, "en", f) for f in en]
 

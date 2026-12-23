@@ -1,8 +1,8 @@
-# 附录 D：0.2.3 编译器内部机制与性能优化实战
+# 附录 D：0.5.0 编译器内部机制与性能优化实战
 
-[← 附录 C](appendix-c-less-common-syntax.md) | [目录](../README.md)
+[← 附录 C](appendix-c-less-common-syntax.md) | [目录](../index.md)
 
-本附录带你看清 Zynx `0.2.3` **纯自举原生编译器**内部发生了什么，以及两个真实的性能优化案例：**编译器自举提速**与 **`matmul_1024` 69.6×–77.7× 提速**（以下性能数字均为带日期的历史实测，非 CI 门禁阈值）。
+本附录带你看清 Zynx `0.5.0` **纯自举原生编译器**内部发生了什么，以及两个真实的性能优化案例：**编译器自举提速**与 **`matmul_1024` 69.6×–77.7× 提速**（以下性能数字均为带日期的历史实测，非 CI 门禁阈值）。
 
 ---
 
@@ -88,8 +88,12 @@ flowchart LR
 
 ---
 
-## 5. `0.2.3` 更新与已知边界
+## 5. `0.2.3`–`0.5.0` 更新与已知边界
 
+- **`0.5.0` 新增与更新**：`0b`/`0o`/单字节 ASCII `'a'`/`-9223372036854775808` 字面量；`dl_error()`（非线程安全全局静态槽）与 `openLibResult`/`loadSymResult`；`panic: <reason> at <rel-file>:<line>`（相对路径、不含构建机绝对目录，退出码 `101`，`ZYNX_BACKTRACE=1`/`full` 十六进制返回地址）；`Rc::tryGet`/`Arc::tryGet`；`zxfmt` 多路径与 `--recursive`/`-r`；`--strict` `W0204` + 函数级 `@allow("unwrap")`；顶层 `@dep`/`@bind`（`E0246`/`E0247`/`W0203`）；`zxpkg` `ZYNXLOCK2` 真实 SHA-256（取代 FNV-1a）+ `--no-dep-lock` 告警开关；安装包/便携包默认只分发 6 个核心工具（不含 `zxpkg`）；新增 `TRADEMARK.md`、`CHANGELOG.md`；已验证 `Zynx-Seed` `v0` 应急桥对 `v0.5.0` 仍可恢复出与 `canon_s2` 字节一致的二进制。
+- **`0.4.0` 新增与更新**：`try { ... }` 块表达式；`import "path" as alias;` 与 `alias::name`（语义表键 `(module_id, name)`，`E0206`）；拆分 `std/entropy.zx`（`std/` 扩至 29 个 `.zx` 模块、共 30 文件），`std/crypto`/`HttpRequestLine`/`Complex`/`Matrix` 标 deprecated (v0.6) 计划 v0.7 迁出。
+
+- **`0.3.0` 新增与更新**：新增跨平台原生安装包（Windows NSIS、macOS `.pkg`、Linux `.deb`/`.rpm`）；编译器与标准库切换为 `MIT OR Apache-2.0` 双许可（明确豁免编译产物）；新增纯 Zynx `std/crypto`（Tier 1，未经独立安全审计）与 `std/rand`（含 `deviceRandom*` OS 硬件熵源包装），`std/` 扩至 28 个 `.zx` 模块（含 `std.zm` 共 29 个文件）；`zxpkg` 注释澄清 `zynx.lock` 校验和为非密码学 128 位双路 FNV-1a（算法与格式不变）；已更新 `bootstrap.lock` `std_hash` 并完成 `Zynx-Seed` `v0` 紧急自举链验证。
 - **`0.2.3` 关键修复与增强**：Linux x64 `mmap`（`slab_refill`/`big_mmap`）失败统一返回 `null`（`slice_dup`/`realloc_bytes` 亦判空且不释放原缓冲）；`E0244`/`E0245` 扩展为跨 `if`/`else`/`match` 的 `may-be-freed` 合并检查；新增逃逸 `this` 捕获警告 `W0202`；文档补全重载×泛型×变参×默认/命名参数决议顺序。
 
 ### 历史边界与未来演进方向
@@ -102,7 +106,7 @@ flowchart LR
 
 ---
 
-[← 附录 C](appendix-c-less-common-syntax.md) | [目录](../README.md)
+[← 附录 C](appendix-c-less-common-syntax.md) | [目录](../index.md)
 
 ## 6. 测量环境、源码规模与调用决议评分
 

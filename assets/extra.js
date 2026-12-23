@@ -43,7 +43,7 @@
   // 2. Language-filtered search results (zero extra MkDocs plugins).
   function detectPageLang() {
     var path = window.location.pathname || "/";
-    if (path.indexOf("/en/") !== -1 || path.indexOf("/README.en") !== -1) {
+    if (path.indexOf("/en/") !== -1 || path.indexOf("/index.en") !== -1) {
       return "en";
     }
     return "zh";
@@ -57,7 +57,7 @@
     } catch (e) {
       urlPath = href;
     }
-    if (urlPath.indexOf("/en/") !== -1 || urlPath.indexOf("/README.en") !== -1) {
+    if (urlPath.indexOf("/en/") !== -1 || urlPath.indexOf("/index.en") !== -1) {
       return "en";
     }
     if (urlPath.indexOf("/zh-CN/") !== -1 || urlPath === "/" || urlPath.endsWith("/index.html")) {

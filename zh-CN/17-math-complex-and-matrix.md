@@ -1,6 +1,6 @@
 # 第 17 课：数学库、复数与 `Matrix`
 
-[← 上一课](16-collections-and-json.md) | [目录](../README.md) | [下一课 →](18-modules-manifests-and-packages.md)
+[← 上一课](16-collections-and-json.md) | [目录](../index.md) | [下一课 →](18-modules-manifests-and-packages.md)
 
 ## 1. 学习目标与前置知识 `必学` { #goals }
 
@@ -8,13 +8,13 @@
 - **本课目标**：
   1. 掌握 `std/math` 的常量（`PI`、`E`）、标量函数（`sqrtFloat`、`powInt`、`clampInt`/`clampFloat`）与复数 `Complex` 运算。
   2. 熟练使用 RAII 稠密行主序矩阵 `Matrix`（创建、读写、缩放、相加、转置、Frobenius 范数与 `mulInto`）。
-  3. 理解 `Matrix.mulInto` 为何采用**预分配输出 + 行指针外提 + 4 行复用 `bRow[j]`**（它配合 `0.2.3` mini-LSRA 在特定 x64 基准上带来了 **69.6×–77.7×** 加速！）。
+  3. 理解 `Matrix.mulInto` 为何采用**预分配输出 + 行指针外提 + 4 行复用 `bRow[j]`**（它配合 `0.3.0` mini-LSRA 在特定 x64 基准上带来了 **69.6×–77.7×** 加速！）。
 
 ---
 
 ## 2. 核心原理：没有运算符重载，但有清晰的零隐藏分配 API `深入` { #core-model }
 
-Zynx `0.2.3` 不支持 `@operator` 或重载 `+`/`*`。对于矩阵乘法，如果写成 `C = A * B`，每次调用都可能隐式堆分配新矩阵；`std/math::Matrix` 选择把输出缓冲显式传为接收者：
+Zynx `0.3.0` 不支持 `@operator` 或重载 `+`/`*`。对于矩阵乘法，如果写成 `C = A * B`，每次调用都可能隐式堆分配新矩阵；`std/math::Matrix` 选择把输出缓冲显式传为接收者：
 
 ```text
 c.mulInto(&a, &b)   // 要求 a、b 与 c 不指向同一块矩阵（非别名契约）
@@ -106,7 +106,7 @@ t(2,1)=6
 
 ---
 
-## 4. 底层原理：`0.2.3` 矩阵乘从 105 s 提速到 1.35 s 的秘密 `深入` { #under-the-hood }
+## 4. 底层原理：`0.3.0` 矩阵乘从 105 s 提速到 1.35 s 的秘密 `深入` { #under-the-hood }
 
 在 `std/math.zx` 的 `Matrix.mulInto` 中，内层循环做了两件关键优化：
 1. **外提行基址指针**：在 `j` 循环外提前计算 `c0..c3`、`a0..a3` 和 `bRow`，避免内层重复做乘法索引。
@@ -119,7 +119,7 @@ x64 后端 mini-LSRA（非 -g 模式自动启用）：
   - 结果（`--unchecked`、无 `-g`、仅 x64 mini-LSRA；ARM64 暂未实现）：1024×1024 `f64` 从 105,163 ms 降至 1,510 ms（Windows x64 实机）/ 1,380 ms（Linux x64 VM），加速比 **69.6×–77.7×**（约 `1.56 GFLOP/s`，详见[附录 D](appendix-d-internals-and-perf.md)）。
 ```
 
-> 详见 [附录 D：0.2.3 编译器内部机制与性能优化实战](appendix-d-internals-and-perf.md)。
+> 详见 [附录 D：0.3.0 编译器内部机制与性能优化实战](appendix-d-internals-and-perf.md)。
 
 ---
 
@@ -166,7 +166,7 @@ x64 后端 mini-LSRA（非 -g 模式自动启用）：
 
 ---
 
-[← 上一课](16-collections-and-json.md) | [目录](../README.md) | [下一课：模块、`.zm` 清单与 `.zp` 包 →](18-modules-manifests-and-packages.md)
+[← 上一课](16-collections-and-json.md) | [目录](../index.md) | [下一课：模块、`.zm` 清单与 `.zp` 包 →](18-modules-manifests-and-packages.md)
 
 ## 补充：`Matrix` 与标量函数边界 `深入` { #supplement-notes }
 

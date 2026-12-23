@@ -1,6 +1,6 @@
 # 第 20 课：C ABI、链接输出与 `std/ffi` 动态加载
 
-[← 上一课](19-os-fs-dir-process-and-time.md) | [目录](../README.md) | [下一课 →](21-concurrency-threads-and-async.md)
+[← 上一课](19-os-fs-dir-process-and-time.md) | [目录](../index.md) | [下一课 →](21-concurrency-threads-and-async.md)
 
 ## 1. 学习目标与前置知识 `必学` { #goals }
 
@@ -123,7 +123,7 @@ fn main() => int {
 1. **FFI-safe 检查（`E0216` / `E0225`）**：`@extern("c")` 与 `@export("c")` 不支持泛型函数、可变参数函数或非 FFI-safe 类型（如 `any`、捕获闭包 `Fn`）。
 2. **结构体传参限制**：`layout.zx` 对 `@repr(C)` 按 C 自然对齐计算字段偏移，但当前代码生成器仍将**所有结构体**按内存槽 / 隐藏 `sret` 指针传递，尚未实现 Win64/SysV 的小结构体寄存器打包。跨 C 边界优先传递标量或结构体**指针**（`*Vec2C`）。
 3. **无弱符号/COMDAT 去重**：链接期遇到重复强符号直接报 `E0410`。
-4. **Linux 静态 ELF64**：由于产物不带 `PT_INTERP` 动态加载器，`std/ffi::dl_open` 返回 `null`；因此 `std/net` 在 Linux 上已改为直接走 `linux_syscall6` 内核系统调用（见 [第 22 课](22-networking-with-std-net.md)）。
+4. **Linux 静态 ELF64 与 `dl_error()`（`0.5.0`）**：由于产物不带 `PT_INTERP` 动态加载器，`std/ffi::dl_open` 返回 `null`；`0.5.0` 新增 `dl_error()` / `lastDlError()` 与 `Result` 包装 `openLibResult()` / `loadSymResult()`（失败原因可读，Linux 静态 ELF64 会明确报告不支持）。**线程安全说明**：`dl_error()` 为进程全局静态槽，**非线程安全**，多线程场景下须在调用后立即读取或自行加锁。`std/net` 在 Linux 上走 `linux_syscall6` 内核系统调用（见 [第 22 课](22-networking-with-std-net.md)）。
 
 ---
 
@@ -168,7 +168,7 @@ fn main() => int {
 
 ---
 
-[← 上一课](19-os-fs-dir-process-and-time.md) | [目录](../README.md) | [下一课：并发、原子原语、线程与协作式执行器 →](21-concurrency-threads-and-async.md)
+[← 上一课](19-os-fs-dir-process-and-time.md) | [目录](../index.md) | [下一课：并发、原子原语、线程与协作式执行器 →](21-concurrency-threads-and-async.md)
 
 ## 补充：`ffiCall` 限制、回调与静态库边界 `深入` { #supplement-notes }
 

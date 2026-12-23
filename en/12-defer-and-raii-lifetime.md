@@ -1,6 +1,6 @@
 # Chapter 12: `defer` and Deterministic RAII Cleanup
 
-[← Previous](11-closures-and-scope-helpers.md) | [Home](../README.en.md) | [Next →](13-classes-interfaces-and-oop.md)
+[← Previous](11-closures-and-scope-helpers.md) | [Home](../index.en.md) | [Next →](13-classes-interfaces-and-oop.md)
 
 ## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
@@ -148,7 +148,7 @@ at done
 error[E0218]: invalid defer statement
 ```
 1. Expression is not a call (e.g., `defer x = 0;`).
-2. Placed directly inside `if`, `while`, or `match` (`0.2.3` rejects these with `E0218`; hoist `defer` to the enclosing function or standalone block `{ ... }`).
+2. Placed directly inside `if`, `while`, or `match` (`0.3.0` rejects these with `E0218`; hoist `defer` to the enclosing function or standalone block `{ ... }`).
 3. `goto` crosses past a `defer` registration point.
 
 ---
@@ -189,7 +189,7 @@ error[E0218]: invalid defer statement
 
 ---
 
-[← Previous](11-closures-and-scope-helpers.md) | [Home](../README.en.md) | [Next: Classes, Interfaces, Polymorphism and new/delete →](13-classes-interfaces-and-oop.md)
+[← Previous](11-closures-and-scope-helpers.md) | [Home](../index.en.md) | [Next: Classes, Interfaces, Polymorphism and new/delete →](13-classes-interfaces-and-oop.md)
 
 ## Supplement: Eager Evaluation, Code Size & Loop Note `Deep Dive` { #supplement-notes }
 

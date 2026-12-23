@@ -1,6 +1,6 @@
 # Chapter 13: Classes, Interfaces, Polymorphism and `new`/`delete`
 
-[← Previous](12-defer-and-raii-lifetime.md) | [Home](../README.en.md) | [Next →](14-memory-alloc-and-arena.md)
+[← Previous](12-defer-and-raii-lifetime.md) | [Home](../index.en.md) | [Next →](14-memory-alloc-and-arena.md)
 
 ## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
@@ -143,7 +143,7 @@ Starting in `0.2.0` (and expanded across branches in `0.2.3`), `sema` runs conse
 
 ## 6. Comparison & Exercises `Optional` { #comparison-and-exercises }
 
-| Feature | Zynx `0.2.3` | C++ | Kotlin |
+| Feature | Zynx `0.3.0` | C++ | Kotlin |
 | --- | --- | --- | --- |
 | Stack RAII | Default (`~Class()`) | Default | None (GC / `use`) |
 | Heap object | `new T(...)` / `delete p;` | `new` / `delete` | GC-managed |
@@ -178,7 +178,7 @@ Starting in `0.2.0` (and expanded across branches in `0.2.3`), `sema` runs conse
 
 ---
 
-[← Previous](12-defer-and-raii-lifetime.md) | [Home](../README.en.md) | [Next: Layered Memory Control, Alignment and Arena →](14-memory-alloc-and-arena.md)
+[← Previous](12-defer-and-raii-lifetime.md) | [Home](../index.en.md) | [Next: Layered Memory Control, Alignment and Arena →](14-memory-alloc-and-arena.md)
 
 ## Supplement: Virtual Destructors, Interface Fat Pointers & Move-Only Rules `Deep Dive` { #supplement-notes }
 

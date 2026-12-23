@@ -1,6 +1,6 @@
 # Chapter 8: Generics and Compile-Time Monomorphization
 
-[← Previous](07-functions-overloads-and-ergonomics.md) | [Home](../README.en.md) | [Next →](09-structs-pointers-and-layout.md)
+[← Previous](07-functions-overloads-and-ergonomics.md) | [Home](../index.en.md) | [Next →](09-structs-pointers-and-layout.md)
 
 ## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
@@ -190,7 +190,7 @@ error[E0231]: generic method cannot be virtual or override
 
 ---
 
-[← Previous](07-functions-overloads-and-ergonomics.md) | [Home](../README.en.md) | [Next: Structs, Raw Pointers, Alignment and @repr(C) →](09-structs-pointers-and-layout.md)
+[← Previous](07-functions-overloads-and-ergonomics.md) | [Home](../index.en.md) | [Next: Structs, Raw Pointers, Alignment and @repr(C) →](09-structs-pointers-and-layout.md)
 
 ## Supplement: Generic `class Box<T>`, Inference & Recursion Limit `Deep Dive` { #supplement-notes }
 

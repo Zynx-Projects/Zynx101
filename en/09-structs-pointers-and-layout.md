@@ -1,6 +1,6 @@
 # Chapter 9: Structs, Raw Pointers, Alignment and `@repr(C)`
 
-[← Previous](08-generics-and-monomorphization.md) | [Home](../README.en.md) | [Next →](10-slices-strings-and-utf8.md)
+[← Previous](08-generics-and-monomorphization.md) | [Home](../index.en.md) | [Next →](10-slices-strings-and-utf8.md)
 
 ## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
@@ -164,7 +164,7 @@ error[E0210]: invalid struct literal
 
 ## 6. Comparison & Exercises `Optional` { #comparison-and-exercises }
 
-| Feature | Zynx `0.2.3` | C | Rust |
+| Feature | Zynx `0.3.0` | C | Rust |
 | --- | --- | --- | --- |
 | Default layout | Declaration order, natural align | Declaration order, natural align | May reorder unless `#[repr(C)]` |
 | Lock C layout | `@repr(C)` | Default | `#[repr(C)]` |
@@ -198,7 +198,7 @@ error[E0210]: invalid struct literal
 
 ---
 
-[← Previous](08-generics-and-monomorphization.md) | [Home](../README.en.md) | [Next: Slices, UTF-8 Strings and Ownership →](10-slices-strings-and-utf8.md)
+[← Previous](08-generics-and-monomorphization.md) | [Home](../index.en.md) | [Next: Slices, UTF-8 Strings and Ownership →](10-slices-strings-and-utf8.md)
 
 ## Pointer & `@repr(C)` Boundaries `Deep Dive` { #supplement-notes }
 

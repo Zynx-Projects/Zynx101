@@ -1,6 +1,6 @@
 # 第 7 课：函数、重载、变参、默认/命名参数与解构
 
-[← 上一课](06-option-result-and-try.md) | [目录](../README.md) | [下一课 →](08-generics-and-monomorphization.md)
+[← 上一课](06-option-result-and-try.md) | [目录](../index.md) | [下一课 →](08-generics-and-monomorphization.md)
 
 ## 1. 学习目标与前置知识 `必学` { #goals }
 
@@ -201,7 +201,7 @@ error[E0206]: invalid call / argument count mismatch
 
 ## 6. 横向对比与分级练习 `选学` { #comparison-and-exercises }
 
-| 特性 | Zynx `0.2.3` | Kotlin | C |
+| 特性 | Zynx `0.3.0` | Kotlin | C |
 | --- | --- | --- | --- |
 | 命名参数语法 | `f(name: val)` | `f(name = val)` | 不支持（常用 struct） |
 | 默认参数 | 支持（编译期填充） | 支持 | 不支持 |
@@ -237,4 +237,4 @@ error[E0206]: invalid call / argument count mismatch
 
 ---
 
-[← 上一课](06-option-result-and-try.md) | [目录](../README.md) | [下一课：泛型与编译期单态化 →](08-generics-and-monomorphization.md)
+[← 上一课](06-option-result-and-try.md) | [目录](../index.md) | [下一课：泛型与编译期单态化 →](08-generics-and-monomorphization.md)

@@ -1,6 +1,6 @@
 # 第 5 课：枚举、穷尽 `match` 与 `any` 动态箱
 
-[← 上一课](04-control-flow-and-expressions.md) | [目录](../README.md) | [下一课 →](06-option-result-and-try.md)
+[← 上一课](04-control-flow-and-expressions.md) | [目录](../index.md) | [下一课 →](06-option-result-and-try.md)
 
 ## 1. 学习目标与前置知识 `必学` { #goals }
 
@@ -190,7 +190,7 @@ error[E0211]: invalid enum constructor
 
 ---
 
-[← 上一课](04-control-flow-and-expressions.md) | [目录](../README.md) | [下一课：`Option<T>`、`Result<T, E>`、`try` 与 `!!` →](06-option-result-and-try.md)
+[← 上一课](04-control-flow-and-expressions.md) | [目录](../index.md) | [下一课：`Option<T>`、`Result<T, E>`、`try` 与 `!!` →](06-option-result-and-try.md)
 
 ## `match` 模式陷阱与边界 `深入` { #supplement-notes }
 

@@ -1,6 +1,6 @@
 # 第 19 课：文件系统、目录、路径、进程与时间
 
-[← 上一课](18-modules-manifests-and-packages.md) | [目录](../README.md) | [下一课 →](20-ffi-and-c-abi.md)
+[← 上一课](18-modules-manifests-and-packages.md) | [目录](../index.md) | [下一课 →](20-ffi-and-c-abi.md)
 
 ## 1. 学习目标与前置知识 `必学` { #goals }
 
@@ -185,6 +185,6 @@ fn main() => int {
 
 ---
 
-[← 上一课](18-modules-manifests-and-packages.md) | [目录](../README.md) | [下一课：C ABI、链接输出与 `std/ffi` 动态加载 →](20-ffi-and-c-abi.md)
+[← 上一课](18-modules-manifests-and-packages.md) | [目录](../index.md) | [下一课：C ABI、链接输出与 `std/ffi` 动态加载 →](20-ffi-and-c-abi.md)
 
 > 勘误说明：`std/dir::dir_list(path)` 的实际返回类型是 **`Result<DirEntries, IoError>`**（而非裸 `DirEntries`），解包 `Ok(entries)` 后仍需 `dir_entries_free(&entries)`；错误分支建议返回非零退出码而非静默返回 `0`。

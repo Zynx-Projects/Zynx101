@@ -1,6 +1,6 @@
 # 第 9 课：结构体、裸指针、对齐与 `@repr(C)`
 
-[← 上一课](08-generics-and-monomorphization.md) | [目录](../README.md) | [下一课 →](10-slices-strings-and-utf8.md)
+[← 上一课](08-generics-and-monomorphization.md) | [目录](../index.md) | [下一课 →](10-slices-strings-and-utf8.md)
 
 ## 1. 学习目标与前置知识 `必学` { #goals }
 
@@ -154,7 +154,7 @@ mid=22 next=33
    ```
 2. **禁止按值无限递归**：`struct Bad { Bad child; }` 会报 `E0212`；用 `*Bad` 或 `[]Bad` 打破递归环。
 3. **结构体至少一个字段**：空结构体 `struct Empty {}` 在 `sema` 阶段报 `E0212`。
-4. **ABI 注意事项**：在 Zynx `0.2.3` 中，`layout.zx` 对所有结构体按自然对齐布局，但当前 `x64` / `arm64` 代码生成器在函数传参/返回时仍将结构体按内存槽/`sret` 隐藏指针传递，而非 Win64/SysV 小结构体寄存器打包（详见 [第 20 课](20-ffi-and-c-abi.md) 与 [附录 D](appendix-d-internals-and-perf.md)）。
+4. **ABI 注意事项**：在 Zynx `0.3.0` 中，`layout.zx` 对所有结构体按自然对齐布局，但当前 `x64` / `arm64` 代码生成器在函数传参/返回时仍将结构体按内存槽/`sret` 隐藏指针传递，而非 Win64/SysV 小结构体寄存器打包（详见 [第 20 课](20-ffi-and-c-abi.md) 与 [附录 D](appendix-d-internals-and-perf.md)）。
 5. **绝对不要返回局部变量的地址**：栈帧在 `return` 后立即失效，需要跨函数存活的数据请使用 `std/mem`、`std/arena`、`class` 或 `std/rc`。
 
 ---
@@ -176,7 +176,7 @@ error[E0210]: invalid struct literal
 
 ## 6. 横向对比与分级练习 `选学` { #comparison-and-exercises }
 
-| 特性 | Zynx `0.2.3` | C | Rust |
+| 特性 | Zynx `0.3.0` | C | Rust |
 | --- | --- | --- | --- |
 | 默认布局 | 字段声明序自然对齐 | 字段声明序自然对齐 | 编译器可重排（除非 `#[repr(C)]`） |
 | 锁定 C 布局 | `@repr(C)` | 默认 | `#[repr(C)]` |
@@ -210,7 +210,7 @@ error[E0210]: invalid struct literal
 
 ---
 
-[← 上一课](08-generics-and-monomorphization.md) | [目录](../README.md) | [下一课：切片、UTF-8 字符串与拥有语义 →](10-slices-strings-and-utf8.md)
+[← 上一课](08-generics-and-monomorphization.md) | [目录](../index.md) | [下一课：切片、UTF-8 字符串与拥有语义 →](10-slices-strings-and-utf8.md)
 
 ## 指针与 `@repr(C)` 关键边界 `深入` { #supplement-notes }
 

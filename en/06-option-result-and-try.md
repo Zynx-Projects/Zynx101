@@ -1,6 +1,6 @@
 # Chapter 6: `Option<T>`, `Result<T, E>`, `try` and `!!`
 
-[← Previous](05-enums-match-and-any.md) | [Home](../README.en.md) | [Next →](07-functions-overloads-and-ergonomics.md)
+[← Previous](05-enums-match-and-any.md) | [Home](../index.en.md) | [Next →](07-functions-overloads-and-ergonomics.md)
 
 ## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
@@ -31,7 +31,7 @@ flowchart TD
 
 Every point that can exit early is visibly marked with `try` or `!!`.
 
-> Zynx `0.2.3` intentionally omits `T?` nullable sugar in favor of `Option<T>` paired with `isSome`/`isNone`/`unwrapOr` and postfix `!!`.
+> Zynx `0.5.0` intentionally omits `T?` nullable sugar in favor of `Option<T>` paired with `isSome`/`isNone`/`unwrapOr` and postfix `!!`. `0.4.0` added `try { ... }` block expressions (short-circuiting only block-local `defer`/dtors); `0.5.0` emits `W0204` for bare `!!` under `--strict` (exemptible via function-level `@allow("unwrap")`) and prints `panic: <reason> at <rel-file>:<line>` (exit `101`, hex addresses with `ZYNX_BACKTRACE=1`/`full`).
 
 ---
 
@@ -150,6 +150,7 @@ msg=ready
 
 - **`try` lowering**: Evaluates operand, extracts `Ok(v)`, or runs registered `defer`s and destructors in LIFO order before returning `Result::Err(e)`.
 - **`main() => Result<int, E>`**: `Ok(code)` exits with `code`; `Err(_)` prints an error to stderr and exits with `1`.
+- **`--strict` & `!!` (`0.5.0+`)**: Under `--strict`, bare `!!` warns `W0204`; annotate the enclosing function with `@allow("unwrap")` (function-level only) when inside a checked boundary. Runtime traps exit `101` with `panic: <reason> at <rel-file>:<line>` (relative path, no host dir embedded).
 - **`std/result::IoError`**:
   ```zynx
   // no-compile: built-in std/result definition shown for reference
@@ -219,7 +220,7 @@ error[E0242]: error type mismatch in `try`
 
 ---
 
-[← Previous](05-enums-match-and-any.md) | [Home](../README.en.md) | [Next: Functions, Overloads, Variadics, Default/Named Args and Destructuring →](07-functions-overloads-and-ergonomics.md)
+[← Previous](05-enums-match-and-any.md) | [Home](../index.en.md) | [Next: Functions, Overloads, Variadics, Default/Named Args and Destructuring →](07-functions-overloads-and-ergonomics.md)
 
 ## Layout & `--unchecked` Boundaries `Deep Dive` { #supplement-notes }
 

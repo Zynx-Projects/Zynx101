@@ -12,7 +12,7 @@ Detailed conventions live in [REFERENCE.md](REFERENCE.md).
 1. **Bilingual 1:1 parity**: Every page under `zh-CN/` must have a matching filename under `en/`, and both `SUMMARY.md` and `mkdocs.yml` `nav:` must stay synchronized.
 2. **Self-contained links**: Never link out to private repositories or relative `../Zynx` paths. Keep all chapter links relative to the repository root (`zh-CN/...`, `en/...`).
 3. **Clear, concrete technical prose**: Avoid vague buzzwords such as "心智模型" / "mental model"; prefer direct terms like "核心原理" / "Core Model", "运行机制" / "Execution Model", or the concrete compiler/memory concept.
-4. **Honest safety & version labeling**: Match the current Zynx release (currently `0.2.3`). Preserve historical dates/measurements verbatim (e.g., Appendix D benchmarks).
+4. **Honest safety & version labeling**: Match the current Zynx release (currently `0.5.0`). Preserve historical dates/measurements verbatim (e.g., Appendix D benchmarks).
 5. **Privacy gate**: Always run `zynx-privacy-audit` before committing or pushing to this public repository (passing any private hostnames via `ZYNX_PRIVACY_BLOCK_DOMAINS` / `-BlockDomains`).
 
 ## Verification Commands

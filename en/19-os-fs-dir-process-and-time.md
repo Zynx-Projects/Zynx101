@@ -1,6 +1,6 @@
 # Chapter 19: Files, Directories, Paths, Processes and Time
 
-[← Previous](18-modules-manifests-and-packages.md) | [Home](../README.en.md) | [Next →](20-ffi-and-c-abi.md)
+[← Previous](18-modules-manifests-and-packages.md) | [Home](../index.en.md) | [Next →](20-ffi-and-c-abi.md)
 
 ## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
@@ -147,7 +147,7 @@ Expected output (varies by local directory state; creates and cleans up a tempor
 
 ---
 
-[← Previous](18-modules-manifests-and-packages.md) | [Home](../README.en.md) | [Next: C ABI, Link Outputs and std/ffi Dynamic Loading →](20-ffi-and-c-abi.md)
+[← Previous](18-modules-manifests-and-packages.md) | [Home](../index.en.md) | [Next: C ABI, Link Outputs and std/ffi Dynamic Loading →](20-ffi-and-c-abi.md)
 
 ## Supplement: Platform Caveats & `dir_list` Signature `Deep Dive` { #supplement-notes }
 

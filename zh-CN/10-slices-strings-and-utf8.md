@@ -1,6 +1,6 @@
 # 第 10 课：切片、UTF-8 字符串与拥有语义
 
-[← 上一课](09-structs-pointers-and-layout.md) | [目录](../README.md) | [下一课 →](11-closures-and-scope-helpers.md)
+[← 上一课](09-structs-pointers-and-layout.md) | [目录](../index.md) | [下一课 →](11-closures-and-scope-helpers.md)
 
 ## 1. 学习目标与前置知识 `必学` { #goals }
 
@@ -179,7 +179,7 @@ error[E0203]: empty slice literal requires explicit type context
 
 ## 6. 横向对比与分级练习 `选学` { #comparison-and-exercises }
 
-| 概念 | Zynx `0.2.3` | Rust | C |
+| 概念 | Zynx `0.3.0` | Rust | C |
 | --- | --- | --- | --- |
 | 只读切片视图 | `str`（16B `{ptr, len}`） | `&str` | `const char*`（`\0` 结尾） |
 | 拥有可变字符串 | `std/string::String`（RAII） | `String` | `char*` + 手动 `free` |
@@ -214,7 +214,7 @@ error[E0203]: empty slice literal requires explicit type context
 
 ---
 
-[← 上一课](09-structs-pointers-and-layout.md) | [目录](../README.md) | [下一课：闭包、`this` 扩展函数与 `std/scope` →](11-closures-and-scope-helpers.md)
+[← 上一课](09-structs-pointers-and-layout.md) | [目录](../index.md) | [下一课：闭包、`this` 扩展函数与 `std/scope` →](11-closures-and-scope-helpers.md)
 
 ## 补充所有权与切片边界 `深入` { #supplement-notes }
 

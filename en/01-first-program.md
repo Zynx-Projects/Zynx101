@@ -1,8 +1,8 @@
 # Chapter 1: First Program and Execution Model
 
-[← Ch 0: Quick Start](00-quick-start.md) | [Home](../README.en.md) | [Next →](02-values-types-and-expressions.md)
+[← Ch 0: Quick Start](00-quick-start.md) | [Home](../index.en.md) | [Next →](02-values-types-and-expressions.md)
 
-> **Reading guide**: Sections are tagged `Core` (must read first), `Deep Dive` (compiler internals & boundaries), or `Optional` (comparisons & extra exercises). Need a shorter start? Try the [8-lesson Fast Track](../README.en.md#fast-track).
+> **Reading guide**: Sections are tagged `Core` (must read first), `Deep Dive` (compiler internals & boundaries), or `Optional` (comparisons & extra exercises). Need a shorter start? Try the [8-lesson Fast Track](../index.en.md#fast-track).
 
 ## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
@@ -19,7 +19,7 @@
 
 ## 2. Core Model: From Source Directly to Native Machine Code `Deep Dive` { #core-model }
 
-Many languages hide a multi-tool pipeline underneath (`cc → as → ld` in C, or a VM in Java/Python). Zynx `0.2.3` translates `.zx` source directly into native machine code and emits the executable headers itself:
+Many languages hide a multi-tool pipeline underneath (`cc → as → ld` in C, or a VM in Java/Python). Zynx `0.3.0` translates `.zx` source directly into native machine code and emits the executable headers itself:
 
 ```mermaid
 flowchart LR
@@ -118,7 +118,7 @@ An executable must define a unique `main` returning one of:
 2. `fn main() => void`: exits with `0` automatically.
 3. `fn main() => Result<int, E>`: `Ok(code)` exits with `code`; `Err(e)` prints the error summary to `stderr` and exits with `1` (Chapter 6).
 
-> **Tip**: Haven't installed `zynxc` yet? Start with [Chapter 0 (3-Minute Quick Start)](00-quick-start.md) or [Installing Zynx](../README.en.md#install). `zynxc run` writes `_zynxc_run_tmp[.exe]` in the current directory; in read-only or concurrent directories, use `build -o <path>`.
+> **Tip**: Haven't installed `zynxc` yet? Start with [Chapter 0 (3-Minute Quick Start)](00-quick-start.md) or [Installing Zynx](../index.en.md#install). `zynxc run` writes `_zynxc_run_tmp[.exe]` in the current directory; in read-only or concurrent directories, use `build -o <path>`.
 
 ```zynx
 import "std/console";
@@ -231,4 +231,4 @@ error[E0107]: module 'std/console' not found
 
 ---
 
-[Home](../README.en.md) | [Next: Values, Primitive Types, Literals and Expressions →](02-values-types-and-expressions.md)
+[Home](../index.en.md) | [Next: Values, Primitive Types, Literals and Expressions →](02-values-types-and-expressions.md)

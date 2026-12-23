@@ -1,8 +1,8 @@
 # 附录 A：形式文法、关键字、优先级与 CLI 全表
 
-[← 第 24 课](24-toolchain-style-and-docs.md) | [目录](../README.md) | [附录 B →](appendix-b-errors-and-stdlib-matrix.md)
+[← 第 25 课](25-crypto-and-rand.md) | [目录](../index.md) | [附录 B →](appendix-b-errors-and-stdlib-matrix.md)
 
-本附录完全自包含，提供 Zynx `0.2.3` 的 43 个关键字、字面量、13 级运算符优先级、核心 EBNF 文法与全部 CLI 工具速查。
+本附录完全自包含，提供 Zynx `0.5.0` 的 43 个关键字、字面量、13 级运算符优先级、核心 EBNF 文法与全部 CLI 工具速查。
 
 ---
 
@@ -20,7 +20,7 @@
 
 **不是保留字**但具有特殊语义的名字：
 - 定宽类型（语义层内建解析）：`i8` `i16` `i32` `i64` `u16` `u32` `u64` `f32` `f64`
-- 属性标识符（配合 `@` 使用）：`extern` `export` `repr` `error`
+- 属性标识符（配合 `@` 使用）：`extern` `export` `repr` `error` `allow` `dep` `bind`
 - 捕获闭包类型（仅类型位置）：`Fn`
 - 标准库函数名：`let` `also` `run`（`std/scope`）
 
@@ -33,9 +33,10 @@
 | 源文件 | UTF-8（CLI 自动剥离入口 BOM）；最大 4 GiB（`u32` span） |
 | 标识符 | ASCII `[A-Za-z_][A-Za-z0-9_]*` |
 | 注释 | `//` 单行；`/* ... */` **任意深度嵌套**块注释；`///` 外部文档；`//!` 模块文档 |
-| 整数 | 十进制或 `0x`/`0X` 十六进制，支持 `_` 分隔，范围 `0 ..= i64::MAX`（无 `0b`/`0o`） |
+| 整数 | 十进制、`0x`/`0X`、`0b`/`0B`、`0o`/`0O`，支持 `_` 分隔，支持直接写 `-9223372036854775808`（裸 `9223372036854775808` 仅限 `u64`） |
+| 字符 | 单字节 ASCII/转义字符字面量 `'a'`、`'\n'`、`'\x41'`（默认 `u8`，支持整数期望类型推断，禁空/多字节/Unicode `'\u{...}'`） |
 | 浮点 | 十进制小数（`1.5`）或指数（`1e9`、`1.5e-3`），必须有限 |
-| 字符串 | 双引号 UTF-8，支持 `\\` `\"` `\'` `\n` `\r` `\t` `\0` `\xNN`，禁裸换行，无 `'a'` 或 raw string |
+| 字符串 | 双引号 UTF-8，支持 `\\` `\"` `\'` `\n` `\r` `\t` `\0` `\xNN`，禁裸换行，无 raw string |
 
 符号集：
 ```text
@@ -53,7 +54,7 @@
 | ---: | --- | --- | --- |
 | 13 | 后缀 | `expr(...)` `expr[i]` `expr.field` `expr++` `expr--` `expr!!` `T::member` | 左 |
 
-> 符号集补充：后缀非空/解包运算符写作 `!!`（两个 `!` 令牌）；整数十进制字面量上限为 `i64::MAX`（更高位 `u64` 请用 `0x...` 或位运算构造，`INT_MIN` 写作 `-9223372036854775807 - 1`）；字符串 `\xNN` 表示 **Unicode 标量 U+00NN 的 UTF-8 编码**（非 C 原始字节）。
+> 符号集补充：后缀非空/解包运算符写作 `!!`（两个 `!` 令牌）；`0.5.0` 起支持直接写 `INT_MIN`（`-9223372036854775808`），高位于 `u64` 场景可用 `0x...` / 裸 `9223372036854775808`；字符串 `\xNN` 表示 **Unicode 标量 U+00NN 的 UTF-8 编码**（非 C 原始字节）。
 > 优先级陷阱示例：`a as int + b` 等价于 `(a as int) + b`；`1 << 2 + 1` 等价于 `1 << (2 + 1)`；`try x as T` 建议加括号写作 `(try x) as T`。
 > **说明**：下方 EBNF 为**核心文法速览**（完整权威文法含 `Block`、`Stmt`、`Expr`、`MatchArm`、`Lambda`、`DeferStmt` 见编译器仓库 `docs/grammar.md`）。
 | 12 | 前缀 / 构造 / 传播 | `-x` `!x` `~x` `*x` `&x` `++x` `--x` `try expr` `sizeof(Type)` `new T(...)` | 右 |
@@ -124,10 +125,10 @@ Pattern        := "_" | Type IDENT | IDENT ("(" IDENT ")")? | Literal
 zynxc lex   <file.zx>
 zynxc parse <file.zx>
 zynxc build [--std-dir <dir>] [--target windows-x64|linux-x64|macos-arm64]
-            [-g|--debug] [--timings] [--profile <trace>] [--strict] [--unchecked]
+            [-g|--debug] [--timings] [--profile <trace>] [--strict] [--unchecked] [--no-dep-lock]
             [--emit=obj|--lib=static|--lib=dynamic|--lib=zp]
             [--emit-header <path.h>] [-L <dir>] [-l <lib>] <file.zx|file.zm> [-o <out>]
-zynxc run   [--std-dir <dir>] [--target <host-only>]  # 传入非本机目标会报错并以退出码 2 退出；当前不转发程序参数
+zynxc run   [--std-dir <dir>] [--target <host-only>] [--no-dep-lock]  # 传入非本机目标会报错并以退出码 2 退出；当前不转发程序参数
 # 附注：`--skip-stage0-hash`、`--stage0` 属于自举脚本 scripts/bootstrap_selfhosted.* 参数，非 zynxc 用户 CLI。
             [-g|--debug] [--timings] [-L <dir>] [-l <lib>] <file.zx|file.zm>
 zynxc --help | --version
@@ -141,18 +142,20 @@ zynxc --help | --version
 
 - `zxtest --zynxc <bin> --std-dir <dir> --root <dir> [--fixed-point]`
 ```text
-zxfmt <file.zx> | zxfmt --write <file.zx> | zxfmt --check <file.zx>
+zxfmt <file|dir>... | zxfmt --write [-r|--recursive] <file|dir>... | zxfmt --check [-r|--recursive] <file|dir>... | zxfmt --verify <file|dir>...
 zxdoc <file|dir> -o <out_dir> [--format md|txt|html] [--all]
 zxdoc <file|dir> --symbol <name> [--format txt|md|html]
 zxdoc --check <file|dir> | --deny-missing <file|dir> | --check-markers <file|dir>
 zxdb  inspect <bin> | symbols <bin> | addr2line <bin> <hex> | run <bin> [--break <sym>] | dap
 zxprof chrome <trace> | flamegraph <trace> | summary <trace>
+# zxpkg 默认不随安装包分发（无官方包服务器），源码树可自举构建使用：
 zxpkg init <name> [--dir <dir>]
 zxpkg build [--dir <dir>] [--zynxc <bin>] [--std-dir <dir>]
 zxpkg pack <entry.zx> -o <out.zp> [--zynxc <bin>] [--std-dir <dir>] [--lock <file>]
-zxpkg verify [--lock <file>]
+zxpkg lock [--dir <dir>] [--lock <file>]
+zxpkg verify [--dir <dir>] [--lock <file>]
 ```
 
 ---
 
-[← 第 24 课](24-toolchain-style-and-docs.md) | [目录](../README.md) | [附录 B：错误码总表与标准库能力矩阵 →](appendix-b-errors-and-stdlib-matrix.md)
+[← 第 25 课](25-crypto-and-rand.md) | [目录](../index.md) | [附录 B：错误码总表与标准库能力矩阵 →](appendix-b-errors-and-stdlib-matrix.md)

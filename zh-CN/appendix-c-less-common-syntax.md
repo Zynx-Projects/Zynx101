@@ -1,8 +1,8 @@
 # 附录 C：不常用语法与 C 式编程自由边界
 
-[← 附录 B](appendix-b-errors-and-stdlib-matrix.md) | [目录](../README.md) | [附录 D →](appendix-d-internals-and-perf.md)
+[← 附录 B](appendix-b-errors-and-stdlib-matrix.md) | [目录](../index.md) | [附录 D →](appendix-d-internals-and-perf.md)
 
-本附录集中展示 Zynx `0.2.3` 中平时用得少、但在底层系统编程、兼容性或极限精简场景中确实存在的语法与自由边界。
+本附录集中展示 Zynx `0.5.0` 中平时用得少、但在底层系统编程、兼容性或极限精简场景中确实存在的语法与自由边界。
 
 ---
 
@@ -66,8 +66,8 @@ fn main() => int {
     - `i8`、`i16`、`i32`、`i64`、`u16`、`u32`、`u64`、`f32`、`f64`、`extern`、`export`、`repr`、`error`、`Fn`、`let` 都**不是**保留字。
 4. **`struct` / `class` 成员前 `this` 与裸函数重名**：
     - 裸函数指针类型 `(int, int) => int` 可省略前面的 `fn` 关键字；但捕获闭包必须显式写大写 `Fn(...) => R`。
-5. **数字字面量下划线分隔与十六进制**：
-    - `1_000_000`、`0xDEAD_BEEF` 均合法；不支持 `0b` 二进制、`0o` 八进制和 `-9223372036854775808` 整数字面量（需要 `INT_MIN` 时请写 `(-9223372036854775807) - 1`）。
+5. **数字字面量下划线分隔、进制与字符字面量**：
+    - `1_000_000`、`0xDEAD_BEEF`、`0b1010_0101`、`0o755`、`-9223372036854775808` 与单字节 ASCII 字符 `'a'`（默认 `u8`，支持整数期望类型推断）自 `0.5.0` 起均合法。
 6. **`printf` 花括号与百分号转义**：
     - 输出字面量 `{`、`}` 与 `%` 时分别写成 `{{`、`}}` 与 `%%`：`printf("{{x={}}} 100%%\n", 42);` 输出 `{x=42} 100%`。
 7. **顶层 `val` 常量与可变全局变量**：
@@ -90,12 +90,11 @@ fn main() => int {
 - 无 `T?`、`?.`、`?:`（请用 `Option<T>` + `isSome`/`unwrapOr`/`!!`）
 - 无 `async`/`await`（请用 `std/thread` / `std/async::Executor`）
 - 无 `@operator` 运算符重载（请用命名函数如 `complexAdd`、`mulInto`）
-- 无字符字面量 `'a'`、无 raw string `r"..."`、无多行三引号字符串
-- 无 `0b` / `0o` 整数字面量
+- 无 Unicode 字符字面量 `'\u{...}'`、无 raw string `r"..."`、无多行三引号字符串
 - 无嵌套模式、范围模式 `1..10`、`|` 或模式
 - 无赋值链 `a = b = c;`（赋值不是表达式）
 - 无 `trait` bound 泛型约束（请用函数指针参数）
 
 ---
 
-[← 附录 B](appendix-b-errors-and-stdlib-matrix.md) | [目录](../README.md) | [附录 D：0.2.3 编译器内部机制与性能优化实战 →](appendix-d-internals-and-perf.md)
+[← 附录 B](appendix-b-errors-and-stdlib-matrix.md) | [目录](../index.md) | [附录 D：0.5.0 编译器内部机制与性能优化实战 →](appendix-d-internals-and-perf.md)

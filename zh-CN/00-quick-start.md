@@ -1,6 +1,6 @@
 # 第 0 课：3 分钟快速开始
 
-[首页](../README.md) | [术语表](glossary.md) | [第 1 课（完整版）→](01-first-program.md)
+[首页](../index.md) | [术语表](glossary.md) | [第 1 课（完整版）→](01-first-program.md)
 
 第一次接触 Zynx？先只做这 **3 件事**，不用管编译原理、校验和或版本号。
 
@@ -10,18 +10,18 @@
 
 ## 第 1 步：装好编译器 `必学` { #step-1-install }
 
-1. 打开 [Zynx Releases](https://github.com/Zynx-Projects/Zynx/releases)，按你的系统下载一个压缩包并解压：
-    - **Windows x64**：`zynx-<ver>-windows-x64.zip`
-    - **Linux x64**：`zynx-<ver>-linux-x64.tar.gz`
-    - **macOS Apple Silicon**：`zynx-<ver>-macos-arm64.tar.gz`
-2. 保持解压出来的 **`std/` 目录和 `zynxc` 放在同一个文件夹里**，并把这个文件夹加入系统 `PATH`。
+1. 打开 [Zynx Releases](https://github.com/Zynx-Projects/Zynx/releases)，按你的系统选择**原生安装包**（推荐，自动配好 `PATH`）或**便携压缩包**：
+    - **Windows x64**：`zynx-<ver>-windows-x64-setup.exe`（或便携包 `zynx-<ver>-windows-x64.zip`）
+    - **Linux x64**：`zynx_<pkg_ver>_amd64.deb` / `zynx-<pkg_ver>-1.x86_64.rpm`（或便携包 `zynx-<ver>-linux-x64.tar.gz`）
+    - **macOS Apple Silicon**：`zynx-<ver>-macos-arm64.pkg`（或便携包 `zynx-<ver>-macos-arm64.tar.gz`）
+2. 如果用的是**便携压缩包**，解压后请保持 **`std/` 目录和 `zynxc` 放在同一个文件夹里**，并把这个文件夹加入系统 `PATH`。macOS 未签名 `.pkg` 若被 Gatekeeper 拦截，右键选「打开」或先执行 `xattr -d com.apple.quarantine zynx-<ver>-macos-arm64.pkg`。
 3. 打开终端运行：
 
 ```text
 zynxc --version
 ```
 
-能看到 `zynxc 0.2.x` 就说明装好了！
+能看到 `zynxc 0.3.x` 就说明装好了！
 
 ---
 
@@ -73,7 +73,7 @@ Hello, Xiaoming!
 - **报 `E0107` / 找不到 `std/console`**：`std/` 目录必须与 `zynxc` 同级；若放在别处，运行时显式传 `--std-dir <path>` 或设置环境变量 `ZYNX_STD_DIR`。
 - **提示 `unknown command 'hello'`**：`zynxc run` 后面必须带上 `.zx` 后缀（写成 `zynxc run hello.zx`）。
 - **SHA-256 校验（可选但推荐）**：下载同页的 `SHA256SUMS.txt` 后，在 Windows 执行 `Get-FileHash <压缩包> -Algorithm SHA256`，在 Linux/macOS 执行 `sha256sum -c SHA256SUMS.txt`（或 `shasum -a 256`）。
-- **版本说明**：本教程已与公开 Release `v0.2.3` 对齐（可直接从 Releases 下载对应版本）。
+- **版本说明**：本教程已与 **Zynx `v0.5.0`** 对齐（详见首页版本矩阵；若使用 `.deb`/`.rpm`/`.pkg` 且同时保留了便携版，`PATH` 中靠前者优先）。
 - **从源码自举（仅开发者需要）**：冷检出仓库不含 `bootstrap/stage0/` 二进制（已 gitignore）；需先从 Release 下载 `stage0-zynxc-<target>` 放入 `bootstrap/stage0/`，或通过 `--stage0 <path>` / `ZYNX_STAGE0` 指定。
 
 </details>

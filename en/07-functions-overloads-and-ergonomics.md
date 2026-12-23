@@ -1,6 +1,6 @@
 # Chapter 7: Functions, Overloads, Variadics, Default/Named Args and Destructuring
 
-[← Previous](06-option-result-and-try.md) | [Home](../README.en.md) | [Next →](08-generics-and-monomorphization.md)
+[← Previous](06-option-result-and-try.md) | [Home](../index.en.md) | [Next →](08-generics-and-monomorphization.md)
 
 ## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
@@ -183,7 +183,7 @@ error[E0206]: invalid call / argument count mismatch
 
 ## 6. Comparison & Exercises `Optional` { #comparison-and-exercises }
 
-| Feature | Zynx `0.2.3` | Kotlin | C |
+| Feature | Zynx `0.3.0` | Kotlin | C |
 | --- | --- | --- | --- |
 | Named args | `f(name: val)` | `f(name = val)` | None |
 | Defaults | Yes (compile-time) | Yes | None |
@@ -219,4 +219,4 @@ error[E0206]: invalid call / argument count mismatch
 
 ---
 
-[← Previous](06-option-result-and-try.md) | [Home](../README.en.md) | [Next: Generics and Compile-Time Monomorphization →](08-generics-and-monomorphization.md)
+[← Previous](06-option-result-and-try.md) | [Home](../index.en.md) | [Next: Generics and Compile-Time Monomorphization →](08-generics-and-monomorphization.md)

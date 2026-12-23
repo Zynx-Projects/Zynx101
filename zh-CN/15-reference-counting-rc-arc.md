@@ -1,6 +1,6 @@
 # 第 15 课：引用计数 `Rc<T>` 与 `Arc<T>`
 
-[← 上一课](14-memory-alloc-and-arena.md) | [目录](../README.md) | [下一课 →](16-collections-and-json.md)
+[← 上一课](14-memory-alloc-and-arena.md) | [目录](../index.md) | [下一课 →](16-collections-and-json.md)
 
 ## 1. 学习目标与前置知识 `必学` { #goals }
 
@@ -95,7 +95,7 @@ arc peak count=3
 arc end count=1
 ```
 
-> 为什么不能写成 `r.clone()`？因为 Zynx `0.2.3` 中泛型类的方法签名不能递归引用自身（`class Rc<T>` 里写 `fn clone() => Rc<T>` 会报 `E0212`）。`share()` 返回原始 `*RcBox<T>` 并把计数加 1，再由外层 `Rc<T>(...)` 接管所有权，零编译器改动实现同样语义。
+> 为什么不能写成 `r.clone()`？因为 Zynx `0.5.0` 中泛型类的方法签名仍不能递归引用自身（`class Rc<T>` 里写 `fn clone() => Rc<T>` 会报 `E0212`）。`share()` 返回原始 `*RcBox<T>` 并把计数加 1，再由外层 `Rc<T>(...)` 接管所有权，零编译器改动实现同样语义。另自 `0.5.0` 起，`Rc::tryGet()` 与 `Arc::tryGet()` 提供非破坏性的 `Option<*T>` 包装（底层裸指针 `get()` 签名保留）。
 
 ---
 
@@ -151,7 +151,7 @@ arc end count=1
 
 ---
 
-[← 上一课](14-memory-alloc-and-arena.md) | [目录](../README.md) | [下一课：泛型容器与 JSON 处理 →](16-collections-and-json.md)
+[← 上一课](14-memory-alloc-and-arena.md) | [目录](../index.md) | [下一课：泛型容器与 JSON 处理 →](16-collections-and-json.md)
 
 ## 补充：`Rc<T>` / `Arc<T>` 拷贝规则、并发与嵌套析构陷阱 `深入` { #supplement-notes }
 

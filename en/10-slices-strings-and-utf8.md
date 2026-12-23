@@ -1,6 +1,6 @@
 # Chapter 10: Slices, UTF-8 Strings and Ownership
 
-[← Previous](09-structs-pointers-and-layout.md) | [Home](../README.en.md) | [Next →](11-closures-and-scope-helpers.md)
+[← Previous](09-structs-pointers-and-layout.md) | [Home](../index.en.md) | [Next →](11-closures-and-scope-helpers.md)
 
 ## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
@@ -166,7 +166,7 @@ error[E0203]: empty slice literal requires explicit type context
 
 ## 6. Comparison & Exercises `Optional` { #comparison-and-exercises }
 
-| Concept | Zynx `0.2.3` | Rust | C |
+| Concept | Zynx `0.3.0` | Rust | C |
 | --- | --- | --- | --- |
 | Borrowed view | `str` (16B) | `&str` | `const char*` |
 | Owned buffer | `std/string::String` | `String` | `char*` + `free` |
@@ -199,7 +199,7 @@ error[E0203]: empty slice literal requires explicit type context
 
 ---
 
-[← Previous](09-structs-pointers-and-layout.md) | [Home](../README.en.md) | [Next: Closures, this Extension Functions and std/scope →](11-closures-and-scope-helpers.md)
+[← Previous](09-structs-pointers-and-layout.md) | [Home](../index.en.md) | [Next: Closures, this Extension Functions and std/scope →](11-closures-and-scope-helpers.md)
 
 ## `str + str`, Ownership & Slice Boundaries `Deep Dive` { #supplement-notes }
 

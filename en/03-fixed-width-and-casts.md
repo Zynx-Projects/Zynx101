@@ -1,6 +1,6 @@
 # Chapter 3: Fixed-Width Numeric Types, Casts and Bitwise Ops
 
-[← Previous](02-values-types-and-expressions.md) | [Home](../README.en.md) | [Next →](04-control-flow-and-expressions.md)
+[← Previous](02-values-types-and-expressions.md) | [Home](../index.en.md) | [Next →](04-control-flow-and-expressions.md)
 
 ## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
@@ -172,7 +172,7 @@ error[E0202]: bitwise operator requires integer operands
 
 ---
 
-[← Previous](02-values-types-and-expressions.md) | [Home](../README.en.md) | [Next: Control Flow, Expression Blocks and goto Rules →](04-control-flow-and-expressions.md)
+[← Previous](02-values-types-and-expressions.md) | [Home](../index.en.md) | [Next: Control Flow, Expression Blocks and goto Rules →](04-control-flow-and-expressions.md)
 
 ## Precision, `u64` Range, and `E0202` Notes `Deep Dive` { #supplement-notes }
 

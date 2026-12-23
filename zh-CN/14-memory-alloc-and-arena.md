@@ -1,6 +1,6 @@
 # 第 14 课：分层内存控制、对齐分配与 `Arena`
 
-[← 上一课](13-classes-interfaces-and-oop.md) | [目录](../README.md) | [下一课 →](15-reference-counting-rc-arc.md)
+[← 上一课](13-classes-interfaces-and-oop.md) | [目录](../index.md) | [下一课 →](15-reference-counting-rc-arc.md)
 
 ## 1. 学习目标与前置知识 `必学` { #goals }
 
@@ -28,7 +28,7 @@ flowchart TD
     A -- "底层协议/SIMD 对齐" --> D1["std/mem::allocBytesAligned / allocZeroed"]
 ```
 
-**核心取舍**：Zynx `0.2.3` 没有 Stop-The-World GC，也没有 Rust 的完整跨分支借用检查器；它靠 **确定性 RAII + `Arena` + 库级 `Rc`/`Arc` + 透明 L0/L1/L2 原语** 让你按需控制每一字节。
+**核心取舍**：Zynx `0.3.0` 没有 Stop-The-World GC，也没有 Rust 的完整跨分支借用检查器；它靠 **确定性 RAII + `Arena` + 库级 `Rc`/`Arc` + 透明 L0/L1/L2 原语** 让你按需控制每一字节。
 
 ---
 
@@ -175,7 +175,7 @@ after_reset_used=0
 
 ---
 
-[← 上一课](13-classes-interfaces-and-oop.md) | [目录](../README.md) | [下一课：引用计数 `Rc<T>` 与 `Arc<T>` →](15-reference-counting-rc-arc.md)
+[← 上一课](13-classes-interfaces-and-oop.md) | [目录](../index.md) | [下一课：引用计数 `Rc<T>` 与 `Arc<T>` →](15-reference-counting-rc-arc.md)
 
 ## 补充：分配契约与 `Arena` 生命周期边界 `深入` { #supplement-notes }
 

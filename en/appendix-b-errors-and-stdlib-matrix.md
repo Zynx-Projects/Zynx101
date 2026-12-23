@@ -1,8 +1,8 @@
 # Appendix B: Complete Error Codes and Stdlib Matrix
 
-[← Appendix A](appendix-a-grammar-and-cli.md) | [Home](../README.en.md) | [Appendix C →](appendix-c-less-common-syntax.md)
+[← Appendix A](appendix-a-grammar-and-cli.md) | [Home](../index.en.md) | [Appendix C →](appendix-c-less-common-syntax.md)
 
-Quick-reference table for Zynx `v0.2.3` diagnostic codes and all 26 `.zx` `std/` modules (27 files including `std.zm`). See chapters for full signatures and examples.
+Quick-reference table for Zynx `v0.5.0` diagnostic codes and all 29 `.zx` `std/` modules (30 files including `std.zm`). See chapters for full signatures and examples.
 
 ---
 
@@ -22,6 +22,8 @@ Format: `error[CODE]: message` / `warning[CODE]: message` (optional `--> file:li
 Current warning codes:
 - `W0201` (mixing `{name}` and `{}` in `printf` without `%` format specifiers; prefer `{name}`).
 - `W0202` (**`0.2.3+`**: escaping closure captures raw `this` pointer; calling after object destruction is UB).
+- `W0203` (**`0.5.0+`**: unannotated local definition shadows a direct `import`; suppress with `@bind("local")`).
+- `W0204` (**`0.5.0+`**: bare `!!` under `--strict`; exempt with function-level `@allow("unwrap")`).
 
 ---
 
@@ -84,6 +86,8 @@ Current warning codes:
 | `E0243` | Implicit declaration forbidden under `--strict` (with typo suggestions) |
 | `E0244` | Double `delete` (`0.2.2` straight-line; `0.2.3+` merges `if`/`else`/`match` branches; no alias tracking) |
 | `E0245` | Use/deref/field/index after `delete` (`0.2.2` straight-line; `0.2.3+` merges `if`/`else`/`match` branches; no alias tracking) |
+| `E0246` | Call to unavailable `@dep` function or unavailable `main` (`0.5.0+`) |
+| `E0247` | `@bind` target module has symbol name but no matching overload (no fallback, `0.5.0+`) |
 
 ### Native Backend & Linker (`E04xx`)
 | Code | Meaning |
@@ -102,7 +106,7 @@ Current warning codes:
 | `std/console` | `print`/`println`/`eprint`/`eprintln`/`printf`/`read_line_checked`/`input` | `read_line*` owned (`str_free`) | All 3 |
 | `std/mem` | `alloc`/`realloc_bytes`/`copy_bytes`/`free`/`str_free`/`zeroBytes`/`allocArray<T>`/`allocZeroed<T>`/`reallocArray<T>`/`allocBytesAligned`/`freeAligned`/`sliceFromParts<T>` | Manual `free` (`freeAligned` for aligned); **`0.2.3+`** returns `null` on all 3 targets (`0.2.2` Linux `mmap` failure could return invalid addr) | All 3 |
 | `std/arena` | `Arena(blockSize)`/`allocBytes`/`reset`/`bytesUsed`/`arenaAlloc<T>`/`arenaAllocZeroed<T>` | `~Arena()` bulk free | All 3 |
-| `std/rc` | `RcBox<T>`/`ArcBox<T>`/`rcNewBox`/`arcNewBox`/`Rc<T>`/`Arc<T>` | Refcount drop (no weak refs) | All 3 |
+| `std/rc` | `RcBox<T>`/`ArcBox<T>`/`rcNewBox`/`arcNewBox`/`Rc<T>`/`Arc<T>` (`tryGet()` since `0.5.0`) | Refcount drop (no weak refs) | All 3 |
 | `std/option` | `Option<T>`/`isSome`/`isNone`/`unwrapOr` (compat `option_*`) | Value | All 3 |
 | `std/result` | `Result<T, E>`/`IoError`/`fs_read_file`/`fs_write_file` (compat `OptionInt`/`ResultInt`/`ResultStr`) | Value | All 3 |
 | `std/scope` | `let`/`also`/`run` | Forwarding | All 3 |
@@ -121,16 +125,19 @@ Current warning codes:
 | `std/sync` | `sleep_ms`/`AtomicInt`/`Mutex`/`WaitGroup`/`ORDER_*`/`atomicNew`/`Load`/`Store`/`FetchAdd`/`CompareExchange`/`Lock` | `Lock` RAII | All 3 |
 | `std/thread` | `Thread`/`spawn_thread`/`join_thread` | Explicit `join_thread` | Win64 / Linux `clone(0x250F00)` / macOS `pthread` |
 | `std/async` | `IntChannel`/`chan_*`/`Executor`/`exec_*` (`IntChannel` only; no generic `Channel<T>`) | `chan_free`/`exec_free` | All 3 |
-| `std/ffi` | `C_INT_SIZE`/`C_SIZE_T_BYTES`/`C_CHAR_SIZE`/`dl_open`/`dl_sym`/`dl_close`/`ffi_call6`/`openLib`/`loadSym`/`closeLib`/`ffiCall0..5` | `closeLib` | Win64 & macOS full; Linux static `dl_open` returns `null` |
+| `std/ffi` | `C_INT_SIZE`/`C_SIZE_T_BYTES`/`C_CHAR_SIZE`/`dl_open`/`dl_sym`/`dl_close`/`dl_error`/`lastDlError`/`openLibResult`/`loadSymResult`/`ffi_call6`/`openLib`/`loadSym`/`closeLib`/`ffiCall0..5` | `closeLib`; `dl_error()` is a **non-thread-safe** global static slot | Win64 & macOS full; Linux static `dl_open` returns `null` with reason in `dl_error()` |
 | `std/net` | `AF_INET`/`SOCK_STREAM`/`SOCK_DGRAM`/`IPPROTO_*`/`netInit`/`encodeSockAddrV4`/`TcpStream`/`TcpListener`/`tcpConnectFd`/`UdpSocket`/`HttpRequestLine`/`parseHttpRequestLine` | RAII `close()` | Win64 `ws2_32` / Linux `linux_syscall6` / macOS `libSystem` |
 | `std/prof` | `prof_reset`/`prof_begin`/`prof_end`/`prof_flush` | Global buffer | All 3 |
 | `std/dbg` | `DBG_MAX_MEM_IO`/`DbgRunResult`/`dbg_validate_range`/`dbg_read_checked`/`dbg_write_checked`/`dbg_launch_child`/`dbg_platform_backend_name` | `zxdb` only | All 3 |
+| `std/entropy` | OS hardware entropy & memory zeroing primitives (split from `std/crypto` in `0.4.0`) | Shared by `std/rand` etc. | Win64 `bcrypt.dll` / Linux `getrandom`+`/dev/urandom` / macOS `arc4random_buf` |
+| `std/crypto` | `CryptoError`, OS CSPRNG (`randomBytes`/`randomBytesOrPanic`/`randomU64`/`randomHex`/`rngBackendName`), `ctEqual`/`secureZero`, strict `hex*`/`base64*`/`base64Url*NoPad`, SHA-256/512 (one-shot + streaming RAII `Sha256`/`Sha512`), HMAC-SHA256/512, HKDF-SHA256, PBKDF2-HMAC-SHA256, ChaCha20-Poly1305 (RFC 8439 + `SealRandomNonce`) | **Deprecated (v0.6), extraction planned v0.7**; pure-Zynx Tier 1 (unaudited); `[]u8` primary (`*Hex` returns owned `str` requiring `str_free`) | All 3 |
+| `std/rand` | `RandError`, `SplitMix64`, `Rng` (`Xoshiro256**`: `rngFromSeed`/`rngFromState`/`rngFromDevice`/`rngFromOs`/`nextU64`/`nextBool`/`nextFloat`/`nextFloatRange`/`nextIntBound`/`nextIntRange`/`fillBytes`/`jump`), `shuffleSlice`/`shuffleRaw`/`choose`, `deviceEntropySource`/`deviceRandomBytes`/`deviceRandomBytesOrPanic`/`deviceRandomU64`/`deviceRandomIntRange`, global `randU64`/`randBool`/`randFloat`/`randIntBound`/`randIntRange` | `Rng`/`SplitMix64` are **non-cryptographic** (never use for keys/tokens/nonces/passwords); `deviceRandom*` delegates directly to `std/crypto` OS entropy with no weak-PRNG fallback; no Gaussian helper yet | All 3 |
 
 ---
 
-[← Appendix A](appendix-a-grammar-and-cli.md) | [Home](../README.en.md) | [Appendix C: Less Common Syntax and C-Style Freedom →](appendix-c-less-common-syntax.md)
+[← Appendix A](appendix-a-grammar-and-cli.md) | [Home](../index.en.md) | [Appendix C: Less Common Syntax and C-Style Freedom →](appendix-c-less-common-syntax.md)
 
 ## 4. Reserved / Retired Codes & Value Semantics
 
 - **Reserved / retired codes**: Current `zynxc` does **not** emit `E0006`, `E0007`, `E0109`, `E0300`–`E0399` (retired C99 backend), or `E0403`. Gaps (`E0209`, `E0219`, `E0221`, `E0223`–`E0229`, `E0235`–`E0239`) are reserved and never reused.
-- See [Value Semantics & Move-Only Types on the home page](../README.en.md#value-semantics-move-only-types) for ownership and element-drop contracts.
+- See [Value Semantics & Move-Only Types on the home page](../index.en.md#value-semantics-move-only-types) for ownership and element-drop contracts.

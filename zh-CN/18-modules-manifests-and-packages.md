@@ -1,6 +1,6 @@
 # 第 18 课：模块、`.zm` 清单与 `.zp` 包
 
-[← 上一课](17-math-complex-and-matrix.md) | [目录](../README.md) | [下一课 →](19-os-fs-dir-process-and-time.md)
+[← 上一课](17-math-complex-and-matrix.md) | [目录](../index.md) | [下一课 →](19-os-fs-dir-process-and-time.md)
 
 ## 1. 学习目标与前置知识 `必学` { #goals }
 
@@ -55,7 +55,7 @@ flowchart TD
 | 指令 | 适用文件 | 语义 |
 | --- | --- | --- |
 | `module IDENT;` | 全部 `.zm` | 声明模块/包名 |
-| `version STRING;` | 全部 `.zm` | 声明版本号（如 `"0.2.3"`） |
+| `version STRING;` | 全部 `.zm` | 声明版本号（如 `"0.5.0"`） |
 | `entry STRING;` | `zynx.zm` | 声明默认入口文件（相对清单目录） |
 | `std STRING;` | `zynx.zm` | 指定项目级标准库目录（第 3 级优先级） |
 | `dep IDENT STRING;` | `zynx.zm` | 注册本地依赖别名（如 `dep mathlib "../mathlib";`） |
@@ -122,9 +122,12 @@ zynxc build my_app/zynx.zm -o my_app/app
 使用 `zynxc build --lib=zp entry.zx -o foo.zp` 或 `zxpkg pack entry.zx -o foo.zp` 可以打包 `.zp` 文件：
 - **查找位置**：`-L <dir>`、`<入口目录>/libs/`、`<入口目录>/` 下的 `<spec>.zp`。
 - **格式校验**：包含 `ZPX1` magic、ABI 版本、目标 ID、包名、编译器版本串、接口摘要、源码、目标码与 **SHA-256** 校验；损坏或版本不匹配时直接报 `E0108`。
-- **诚实边界**：在 Zynx `0.2.3` 中，`import` 读取 `.zp` 时会校验 `ZPX1` 与 SHA-256，然后**解析包内源码载荷重新编译**，而不是直接跳过前端链接目标码。
+- **诚实边界**：在 Zynx `0.5.0` 中，`import` 读取 `.zp` 时会校验 `ZPX1` 与 SHA-256，然后**解析包内源码载荷重新编译**，而不是直接跳过前端链接目标码。
 
-> `zxpkg` 管理 `zynx.pkg.json` 清单和 `zynx.lock` 校验和文件。**注意缓存粒度**：当前 `zxpkg build` 仅对 `zynx.pkg.json` + **入口文件** + `target` 做整包跳过哈希缓存，**不是**按模块增量编译；修改被 `import` 的非入口文件不会触发缓存失效！
+> **模块别名、限定名与 `@dep`/`@bind`（`0.4.0` / `0.5.0`）**：
+> - `0.4.0` 起支持 `import "path" as alias;` 与 `alias::fn` / `alias::fn<T>` / `alias::GLOBAL` / `alias::Class`；语义符号表键已改为 `(module_id, name)`，无限定跨模块重名报 `E0206`。
+> - `0.5.0` 起顶层函数支持 `@dep("pkg")`（可重复，硬依赖门控，不可用函数/入口 `main` 调用报 `E0246`）与 `@bind("pkg")`（至多一个，优先级绑定；同名重载不匹配报 `E0247` 不回退；`@bind("local")` 抑制本地遮蔽警告 `W0203`）。
+> - `0.5.0` 起 `zxpkg` 维护 `ZYNXLOCK2` `zynx.lock`（兼容 `ZYNXLOCK1`，**已改为真实 SHA-256** 并支持 `dep:<alias>=<sha256>`，`zynxc --no-dep-lock` 可在开发期临时跳过并打印警告，禁用于 CI/发布）。因尚无官方包服务器，`zxpkg` 默认不随安装包分发到用户电脑（仍保留在源码树构建与 CI 测试）。**缓存粒度**：`zxpkg build` 仍按 `zynx.pkg.json` + **入口文件** + `target` 做整包跳过缓存。
 
 ---
 
@@ -163,7 +166,7 @@ error[E0108]: invalid or corrupted .zp package
 
 ---
 
-[← 上一课](17-math-complex-and-matrix.md) | [目录](../README.md) | [下一课：文件系统、目录、路径、进程与时间 →](19-os-fs-dir-process-and-time.md)
+[← 上一课](17-math-complex-and-matrix.md) | [目录](../index.md) | [下一课：文件系统、目录、路径、进程与时间 →](19-os-fs-dir-process-and-time.md)
 
 ## 补充：`std_hash` 信任边界、命名空间与遮蔽风险 `深入` { #supplement-notes }
 

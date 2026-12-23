@@ -1,6 +1,6 @@
 # 第 6 课：`Option<T>`、`Result<T, E>`、`try` 与 `!!`
 
-[← 上一课](05-enums-match-and-any.md) | [目录](../README.md) | [下一课 →](07-functions-overloads-and-ergonomics.md)
+[← 上一课](05-enums-match-and-any.md) | [目录](../index.md) | [下一课 →](07-functions-overloads-and-ergonomics.md)
 
 ## 1. 学习目标与前置知识 `必学` { #goals }
 
@@ -31,7 +31,7 @@ flowchart TD
 
 这一设计的最大好处是：**任何可能提前退出的调用点，源码里都写着 `try` 或 `!!`，控制流完全透明。**
 
-> 在 Zynx `0.2.3` 中，刻意没有引入 `T?` 可空语法糖，而是把 `Option<T>` 配合 `isSome` / `isNone` / `unwrapOr` 与 `!!` 做到简洁好用。
+> 在 Zynx `0.5.0` 中，刻意没有引入 `T?` 可空语法糖，而是把 `Option<T>` 配合 `isSome` / `isNone` / `unwrapOr` 与 `!!` 做到简洁好用。`0.4.0` 已新增 `try { ... }` 块表达式（块内 `try` 短路只执行块内 `defer`/析构）；`0.5.0` 在 `--strict` 下对裸 `!!` 给出 `W0204` 警告（可用函数级 `@allow("unwrap")` 豁免），运行时安全陷阱统一输出 `panic: <reason> at <rel-file>:<line>`（退出码 `101`，支持 `ZYNX_BACKTRACE=1`/`full` 打印十六进制返回地址）。
 
 ---
 
@@ -160,7 +160,7 @@ msg=ready
 
 - **`try` 的编译期展开**：语义层把 `try expr` 检查并重写为先求值 `expr`，匹配变体：若为 `Ok(v)` 则产生 `v`；若为 `Err(e)` 则按 LIFO 顺序调用当前词法作用域链内已注册的 `defer` 与类析构函数，然后执行提前返回。
 - **`main() => Result<int, E>`**：运行期若 `main` 返回 `Result::Ok(code)`，进程以 `code` 退出；若返回 `Result::Err(_)`，向 `stderr` 打印错误并以退出码 **`1`** 退出。
-- **`--unchecked` 影响**：默认构建启用越界/除零/`!!` 运行时安全陷阱（退出码 `101`）。`!!` 是显式断言，开发期不要随意依赖 `--unchecked` 来吞掉空值。
+- **`--unchecked` 与 `--strict` 影响**：默认构建启用越界/除零/`!!` 运行时安全陷阱（退出码 `101`，输出相对文件路径与行号）。`0.5.0` 起 `--strict` 会对未标注的函数级 `!!` 发出 `W0204` 警告；确属安全边界内的函数可加函数级 `@allow("unwrap")` 豁免（仅允许函数级，不支持表达式级）。
 - **`std/result` 的内置 `IoError`**：
   ```zynx
   // no-compile: 仅展示 std/result 内置定义
@@ -232,7 +232,7 @@ error[E0242]: error type mismatch in `try`
 
 ---
 
-[← 上一课](05-enums-match-and-any.md) | [目录](../README.md) | [下一课：函数、重载、变参、默认/命名参数与解构 →](07-functions-overloads-and-ergonomics.md)
+[← 上一课](05-enums-match-and-any.md) | [目录](../index.md) | [下一课：函数、重载、变参、默认/命名参数与解构 →](07-functions-overloads-and-ergonomics.md)
 
 ## 布局与 `--unchecked` 边界 `深入` { #supplement-notes }
 

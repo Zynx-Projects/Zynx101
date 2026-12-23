@@ -1,6 +1,6 @@
 # Glossary (Plain-Language Reference)
 
-[Home](../README.en.md) | [Chapter 0: Quick Start](00-quick-start.md) | [Appendix A: Grammar & CLI](appendix-a-grammar-and-cli.md)
+[Home](../index.en.md) | [Chapter 0: Quick Start](00-quick-start.md) | [Appendix A: Grammar & CLI](appendix-a-grammar-and-cli.md)
 
 Quick lookup for unfamiliar terms. Every entry gives **one plain-language sentence + common pitfall + link to the chapter that covers it in depth**.
 
@@ -13,7 +13,7 @@ Quick lookup for unfamiliar terms. Every entry gives **one plain-language senten
 - **Standard Library (`std/`)**{ #std-dir }: Pure Zynx `.zx` files shipped alongside `zynxc` providing `println`, file I/O, collections, and networking (not baked into the compiler core). See [Chapter 1](01-first-program.md), [Chapter 18](18-modules-manifests-and-packages.md).
 - **Exit Code**{ #exit-code }: An integer returned to your shell when a program stops (`0` = ok, `1` = build error or panic, `101` = runtime trap like out-of-bounds, divide-by-zero, or failed `!!`). See [Chapter 1](01-first-program.md).
 - **`PATH`**{ #path }: The list of folders your OS searches for commands; adding the folder containing `zynxc` lets you run `zynxc` from any directory. See [Chapter 0](00-quick-start.md).
-- **`stage0` Seed Compiler**{ #stage0 }: A prebuilt older `zynxc` used only to rebuild the compiler from source; learners writing Zynx programs do not need it. See [Installing Zynx](../README.en.md#install).
+- **`stage0` Seed Compiler**{ #stage0 }: A prebuilt older `zynxc` used only to rebuild the compiler from source; learners writing Zynx programs do not need it. See [Installing Zynx](../index.en.md#install).
 - **UTF-8 BOM**{ #bom }: Three hidden bytes some Windows editors prepend to files; the CLI strips them automatically, though BOM-less UTF-8 is recommended. See [Chapter 1](01-first-program.md).
 - **Scope**{ #scope }: A region inside `{ ... }`; local variables declared inside stop being valid (and RAII values clean up) when leaving `}`. See [Chapter 2](02-values-types-and-expressions.md), [Chapter 12](12-defer-and-raii-lifetime.md).
 
@@ -40,10 +40,10 @@ Quick lookup for unfamiliar terms. Every entry gives **one plain-language senten
 - **Raw Pointer (`*T`)**{ #raw-pointer }: Just a numeric memory address with no length or bounds checks—C semantics where bad indexes crash or corrupt memory. See [Chapter 9](09-structs-pointers-and-layout.md).
 - **Slice (`[]T` / `str`)**{ #slice }: A view pairing a pointer with a length (and capacity for `[]T`); indexing checks bounds at runtime. See [Chapter 10](10-slices-strings-and-utf8.md).
 - **Fat Pointer**{ #fat-pointer }: A pointer carrying extra metadata (16B or 24B): `str` has `{ptr, len}`, closure `Fn` has `{code_ptr, env_ptr}`, and interfaces have `{data, itable}`. See [Chapter 10](10-slices-strings-and-utf8.md), [Chapter 11](11-closures-and-scope-helpers.md), [Chapter 13](13-classes-interfaces-and-oop.md).
-- **Shallow Copy**{ #shallow-copy }: Copying a struct duplicates pointer address bytes so both copies point at the **same memory**—mutating one affects both and freeing twice crashes. See [Chapter 9](09-structs-pointers-and-layout.md), [Value Semantics Table](../README.en.md#value-semantics-move-only-types).
+- **Shallow Copy**{ #shallow-copy }: Copying a struct duplicates pointer address bytes so both copies point at the **same memory**—mutating one affects both and freeing twice crashes. See [Chapter 9](09-structs-pointers-and-layout.md), [Value Semantics Table](../index.en.md#value-semantics-move-only-types).
 - **Dangling Pointer**{ #dangling-pointer }: An address pointing to memory that was already freed or went out of scope; reading or writing it is undefined behavior. See [Chapter 9](09-structs-pointers-and-layout.md), [Chapter 12](12-defer-and-raii-lifetime.md).
 - **Alignment & `@repr(C)`**{ #alignment }: CPUs prefer multi-byte fields at aligned addresses (inserting padding bytes between fields); `@repr(C)` locks C-compatible layout for interop. See [Chapter 9](09-structs-pointers-and-layout.md), [Chapter 20](20-ffi-and-c-abi.md).
-- **Move-Only**{ #move-only }: Types owning heap buffers/handles (`Vec`, `String`, `Arena`, etc.); the compiler does not yet reject value copies, so always share via `*T` pointer to prevent double-free. See [Value Semantics Table](../README.en.md#value-semantics-move-only-types).
+- **Move-Only**{ #move-only }: Types owning heap buffers/handles (`Vec`, `String`, `Arena`, etc.); the compiler does not yet reject value copies, so always share via `*T` pointer to prevent double-free. See [Value Semantics Table](../index.en.md#value-semantics-move-only-types).
 - **`Arena` (Bump Allocator)**{ #arena }: Allocates large chunks once, hands out small pieces by advancing an offset, and frees everything in one pass—fast, but skips element destructors. See [Chapter 14](14-memory-alloc-and-arena.md).
 - **`Rc<T>` & `Arc<T>`**{ #rc-arc }: Reference-counted shared ownership wrappers (`Rc` single-threaded, `Arc` atomic/cross-thread); always clone with `.share()`, never plain assignment. See [Chapter 15](15-reference-counting-rc-arc.md).
 

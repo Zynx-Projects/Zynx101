@@ -1,6 +1,6 @@
 # 第 8 课：泛型与编译期单态化
 
-[← 上一课](07-functions-overloads-and-ergonomics.md) | [目录](../README.md) | [下一课 →](09-structs-pointers-and-layout.md)
+[← 上一课](07-functions-overloads-and-ergonomics.md) | [目录](../index.md) | [下一课 →](09-structs-pointers-and-layout.md)
 
 ## 1. 学习目标与前置知识 `必学` { #goals }
 
@@ -80,7 +80,7 @@ nested=99
 
 ### 示例 2：泛型 `struct<T>`、`enum<T>` 与无 trait 约束的高阶泛型
 
-Zynx `0.2.3` 暂不支持 `T: Comparable` 这类 trait bound 语法。需要抽象“比较”或“哈希”行为时，直接把函数指针 `(T, T) => bool` 作为参数传入（这正是 `std/collections::HashMap<K, V>` 的做法！）。
+Zynx `0.3.0` 暂不支持 `T: Comparable` 这类 trait bound 语法。需要抽象“比较”或“哈希”行为时，直接把函数指针 `(T, T) => bool` 作为参数传入（这正是 `std/collections::HashMap<K, V>` 的做法！）。
 
 ```zynx
 import "std/console";
@@ -206,7 +206,7 @@ error[E0231]: generic method cannot be virtual or override
 
 ---
 
-[← 上一课](07-functions-overloads-and-ergonomics.md) | [目录](../README.md) | [下一课：结构体、裸指针、对齐与 `@repr(C)` →](09-structs-pointers-and-layout.md)
+[← 上一课](07-functions-overloads-and-ergonomics.md) | [目录](../index.md) | [下一课：结构体、裸指针、对齐与 `@repr(C)` →](09-structs-pointers-and-layout.md)
 
 ## 补充：泛型类 `Box<T>`、推断边界与递归上限 `深入` { #supplement-notes }
 

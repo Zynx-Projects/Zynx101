@@ -1,6 +1,6 @@
 # Chapter 21: Concurrency, Atomics, Threads and Cooperative Executor
 
-[← Previous](20-ffi-and-c-abi.md) | [Home](../README.en.md) | [Next →](22-networking-with-std-net.md)
+[← Previous](20-ffi-and-c-abi.md) | [Home](../index.en.md) | [Next →](22-networking-with-std-net.md)
 
 ## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
@@ -164,7 +164,7 @@ task 2 rem=1
 
 ---
 
-[← Previous](20-ffi-and-c-abi.md) | [Home](../README.en.md) | [Next: Cross-Platform TCP/UDP Networking and HTTP Parsing →](22-networking-with-std-net.md)
+[← Previous](20-ffi-and-c-abi.md) | [Home](../index.en.md) | [Next: Cross-Platform TCP/UDP Networking and HTTP Parsing →](22-networking-with-std-net.md)
 
 ## Supplement: Data Races, Memory Orders, Channels & Executor `Deep Dive` { #supplement-notes }
 

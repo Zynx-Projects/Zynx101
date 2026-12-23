@@ -1,8 +1,8 @@
 # 附录 B：错误码总表与标准库能力矩阵
 
-[← 附录 A](appendix-a-grammar-and-cli.md) | [目录](../README.md) | [附录 C →](appendix-c-less-common-syntax.md)
+[← 附录 A](appendix-a-grammar-and-cli.md) | [目录](../index.md) | [附录 C →](appendix-c-less-common-syntax.md)
 
-本附录收录 Zynx `v0.2.3` 的当前诊断码表与全部 26 个 `.zx` 标准库模块（含 `std.zm` 共 27 个文件）速查矩阵（具体函数签名与示例请回到对应章节查看）。
+本附录收录 Zynx `v0.5.0` 的当前诊断码表与全部 29 个 `.zx` 标准库模块（含 `std.zm` 共 30 个文件）速查矩阵（具体函数签名与示例请回到对应章节查看）。
 
 ---
 
@@ -22,6 +22,8 @@
 当前警告码：
 - `W0201`（`printf` 在未使用 `%` 说明符时混用 `{name}` 与 `{}`，推荐统一使用 `{name}`）。
 - `W0202`（**`0.2.3` 起**：逃逸闭包捕获 `this` 裸指针；栈对象销毁后调用属未定义行为）。
+- `W0203`（**`0.5.0` 起**：无 `@bind` 标注函数的本地定义遮蔽直接 `import` 同名声明；`@bind("local")` 可抑制）。
+- `W0204`（**`0.5.0` 起**：`--strict` 下出现裸 `!!` 解包；函数级 `@allow("unwrap")` 可豁免）。
 
 ---
 
@@ -87,6 +89,8 @@
 | `E0243` | `--strict` 下出现隐式变量声明（附编辑距离 ≤ 2 拼写建议） |
 | `E0244` | 重复 `delete` 同一类指针（`0.2.2` 直线路径；`0.2.3` 起合并 `if`/`else`/`match` 分支，不含别名） |
 | `E0245` | `delete` 后解引用/访问字段/下标（`0.2.2` 直线路径；`0.2.3` 起合并 `if`/`else`/`match` 分支，不含别名） |
+| `E0246` | `@dep` 依赖缺失导致的不可用函数或入口 `main` 调用（`0.5.0` 起） |
+| `E0247` | `@bind` 指定包存在同名符号但无匹配重载签名（不回退，`0.5.0` 起） |
 
 ### 原生后端与链接错误（`E04xx`）
 
@@ -108,7 +112,7 @@
 | `std/console` | `print`/`println`/`eprint`/`eprintln`/`printf`/`read_line_checked`/`input` | `read_line*` 返回 owned `str`（`str_free`） | 全三端 |
 | `std/mem` | `alloc`/`realloc_bytes`/`copy_bytes`/`free`/`str_free`/`zeroBytes`/`allocArray<T>`/`allocZeroed<T>`/`reallocArray<T>`/`allocBytesAligned`/`freeAligned`/`sliceFromParts<T>` | 调用方 `free`（对齐版用 `freeAligned`）；**`0.2.3` 起**三端分配失败均返回 `null`（`0.2.2` Linux `mmap` 失败可能返回无效地址） | 全三端 |
 | `std/arena` | `Arena(blockSize)`/`allocBytes`/`reset`/`bytesUsed`/`arenaAlloc<T>`/`arenaAllocZeroed<T>` | `~Arena()` 整块释放 | 全三端 |
-| `std/rc` | `RcBox<T>`/`ArcBox<T>`/`rcNewBox`/`arcNewBox`/`Rc<T>`/`Arc<T>` | 计数归零自动 `free`（无弱引用） | 全三端 |
+| `std/rc` | `RcBox<T>`/`ArcBox<T>`/`rcNewBox`/`arcNewBox`/`Rc<T>`/`Arc<T>`（含 `0.5.0` `tryGet()`） | 计数归零自动 `free`（无弱引用） | 全三端 |
 | `std/option` | `Option<T>`/`isSome`/`isNone`/`unwrapOr`（兼容 `option_*`） | 值语义 | 全三端 |
 | `std/result` | `Result<T, E>`/`IoError`/`fs_read_file`/`fs_write_file`（兼容 `OptionInt`/`ResultInt`/`ResultStr`） | 值语义 | 全三端 |
 | `std/scope` | `let`/`also`/`run` | 纯转发 | 全三端 |
@@ -127,18 +131,21 @@
 | `std/sync` | `sleep_ms`/`AtomicInt`/`Mutex`/`WaitGroup`/`ORDER_*`/`atomicNew`/`atomicLoad`/`atomicStore`/`atomicFetchAdd`/`atomicCompareExchange`/`Lock` | `Lock` 自动 RAII | 全三端 |
 | `std/thread` | `Thread`/`spawn_thread`/`join_thread` | 显式 `join_thread` | Win64 `CreateThread` / Linux `clone(0x250F00)` / macOS `pthread` |
 | `std/async` | `IntChannel`/`chan_*`/`Executor`/`exec_*`（当前仅特化 `IntChannel`，无泛型 `Channel<T>`） | 需 `chan_free`/`exec_free` | 全三端 |
-| `std/ffi` | `C_INT_SIZE`/`C_SIZE_T_BYTES`/`C_CHAR_SIZE`/`dl_open`/`dl_sym`/`dl_close`/`ffi_call6`/`openLib`/`loadSym`/`closeLib`/`ffiCall0..5` | 显式 `closeLib` | Win64/macOS 完整；Linux 静态 ELF64 `dl_open` 返回 `null` |
+| `std/ffi` | `C_INT_SIZE`/`C_SIZE_T_BYTES`/`C_CHAR_SIZE`/`dl_open`/`dl_sym`/`dl_close`/`dl_error`/`lastDlError`/`openLibResult`/`loadSymResult`/`ffi_call6`/`openLib`/`loadSym`/`closeLib`/`ffiCall0..5` | 显式 `closeLib`；`dl_error()` 为**非线程安全**全局静态槽 | Win64/macOS 完整；Linux 静态 ELF64 `dl_open` 返回 `null` 并经 `dl_error()` 给出原因 |
 | `std/net` | `AF_INET`/`SOCK_STREAM`/`SOCK_DGRAM`/`IPPROTO_*`/`netInit`/`encodeSockAddrV4`/`TcpStream`/`TcpListener`/`tcpConnectFd`/`UdpSocket`/`HttpRequestLine`/`parseHttpRequestLine` | RAII 自动 `close()` | Win64 `ws2_32` / Linux `linux_syscall6` / macOS `libSystem` |
 | `std/prof` | `prof_reset`/`prof_begin`/`prof_end`/`prof_flush` | 全局缓冲 | 全三端 |
 | `std/dbg` | `DBG_MAX_MEM_IO`/`DbgRunResult`/`dbg_validate_range`/`dbg_read_checked`/`dbg_write_checked`/`dbg_launch_child`/`dbg_platform_backend_name` | 仅 `zxdb` 使用 | 全三端 |
+| `std/entropy` | OS 硬件熵源与内存清零原语（`0.4.0` 从 `std/crypto` 拆分） | 供 `std/rand` 等复用 | Win64 `bcrypt.dll` / Linux `getrandom`+`/dev/urandom` / macOS `arc4random_buf` |
+| `std/crypto` | `CryptoError`、OS CSPRNG（`randomBytes`/`randomBytesOrPanic`/`randomU64`/`randomHex`/`rngBackendName`）、`ctEqual`/`secureZero`、严格 `hex*`/`base64*`/`base64Url*NoPad`、SHA-256/512（一次性 + 流式 RAII `Sha256`/`Sha512`）、HMAC-SHA256/512、HKDF-SHA256、PBKDF2-HMAC-SHA256、ChaCha20-Poly1305（RFC 8439 + `SealRandomNonce`） | **deprecated (v0.6)，计划 v0.7 迁出**；纯 Zynx Tier 1（未经独立安全审计）；`[]u8` 主推零分配（`*Hex` 返回 owned `str` 须 `str_free`） | 全三端 |
+| `std/rand` | `RandError`、`SplitMix64`、`Rng`（`Xoshiro256**`：`rngFromSeed`/`rngFromState`/`rngFromDevice`/`rngFromOs`/`nextU64`/`nextBool`/`nextFloat`/`nextFloatRange`/`nextIntBound`/`nextIntRange`/`fillBytes`/`jump`）、`shuffleSlice`/`shuffleRaw`/`choose`、`deviceEntropySource`/`deviceRandomBytes`/`deviceRandomBytesOrPanic`/`deviceRandomU64`/`deviceRandomIntRange`、全局 `randU64`/`randBool`/`randFloat`/`randIntBound`/`randIntRange` | `Rng`/`SplitMix64` **非密码学安全**，禁用于密钥/令牌/nonce/口令；`deviceRandom*` 直通 `std/crypto` OS 硬件熵源且无弱 PRNG 回退；暂不含正态分布 | 全三端 |
 
 ---
 
-[← 附录 A](appendix-a-grammar-and-cli.md) | [目录](../README.md) | [附录 C：不常用语法与 C 式编程自由边界 →](appendix-c-less-common-syntax.md)
+[← 附录 A](appendix-a-grammar-and-cli.md) | [目录](../index.md) | [附录 C：不常用语法与 C 式编程自由边界 →](appendix-c-less-common-syntax.md)
 
 ## 4. 值语义与 Move-Only 速查
 
-完整的拷贝/赋值/元素析构/env 释放契约见 [首页「值语义与 Move-Only 类型总表」](../README.md#value-semantics)。高频诊断速查：
+完整的拷贝/赋值/元素析构/env 释放契约见 [首页「值语义与 Move-Only 类型总表」](../index.md#value-semantics)。高频诊断速查：
 
 - `E0202`：多义大类（类型不匹配、字面量越界、`printf` 格式错等），以消息文本为准。
 - `E0214`：循环外 `break`/`continue` 或非法 `goto` 目标。

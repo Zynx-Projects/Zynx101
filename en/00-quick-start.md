@@ -1,6 +1,6 @@
 # Chapter 0: 3-Minute Quick Start
 
-[Home](../README.en.md) | [Glossary](glossary.md) | [Chapter 1 (Full Version) →](01-first-program.md)
+[Home](../index.en.md) | [Glossary](glossary.md) | [Chapter 1 (Full Version) →](01-first-program.md)
 
 New to Zynx? Just do these **3 steps** first—skip compiler internals, checksums, and release notes for now.
 
@@ -10,18 +10,18 @@ New to Zynx? Just do these **3 steps** first—skip compiler internals, checksum
 
 ## Step 1: Install the Compiler `Core` { #step-1-install }
 
-1. Open [Zynx Releases](https://github.com/Zynx-Projects/Zynx/releases), download the archive for your platform, and extract it:
-    - **Windows x64**: `zynx-<ver>-windows-x64.zip`
-    - **Linux x64**: `zynx-<ver>-linux-x64.tar.gz`
-    - **macOS Apple Silicon**: `zynx-<ver>-macos-arm64.tar.gz`
-2. Keep the extracted **`std/` folder next to `zynxc`**, and add that folder to your `PATH`.
+1. Open [Zynx Releases](https://github.com/Zynx-Projects/Zynx/releases) and grab either a **native installer** (recommended; sets up `PATH` automatically) or a **portable archive**:
+    - **Windows x64**: `zynx-<ver>-windows-x64-setup.exe` (or portable `zynx-<ver>-windows-x64.zip`)
+    - **Linux x64**: `zynx_<pkg_ver>_amd64.deb` / `zynx-<pkg_ver>-1.x86_64.rpm` (or portable `zynx-<ver>-linux-x64.tar.gz`)
+    - **macOS Apple Silicon**: `zynx-<ver>-macos-arm64.pkg` (or portable `zynx-<ver>-macos-arm64.tar.gz`)
+2. If using a **portable archive**, keep the extracted **`std/` folder next to `zynxc`** and add that folder to your `PATH`. On macOS, if Gatekeeper blocks the unsigned `.pkg`, right-click → Open or run `xattr -d com.apple.quarantine zynx-<ver>-macos-arm64.pkg`.
 3. Open a new terminal and run:
 
 ```text
 zynxc --version
 ```
 
-If it prints `zynxc 0.2.x`, you're ready!
+If it prints `zynxc 0.3.x`, you're ready!
 
 ---
 
@@ -73,7 +73,7 @@ Done—you just compiled and ran your first native Zynx binary!
 - **`E0107` / cannot find `std/console`**: Keep `std/` next to `zynxc`; if you moved it, pass `--std-dir <path>` or set `ZYNX_STD_DIR`.
 - **`unknown command 'hello'`**: Always include the `.zx` extension (`zynxc run hello.zx`).
 - **SHA-256 verification (optional but recommended)**: Download `SHA256SUMS.txt` from the same release page, then run `Get-FileHash <archive> -Algorithm SHA256` on Windows or `sha256sum -c SHA256SUMS.txt` (`shasum -a 256`) on Linux/macOS.
-- **Version notice**: This tutorial is aligned with public Release `v0.2.3` (available directly on Releases).
+- **Version notice**: This tutorial is aligned with **Zynx `v0.5.0`** (see the version matrix on the home page; if both a `.deb`/`.rpm`/`.pkg` install and a portable directory exist on `PATH`, the earlier entry takes precedence).
 - **Bootstrapping from source (contributors only)**: `bootstrap/stage0/` binaries are gitignored. Download `stage0-zynxc-<target>` from Releases into `bootstrap/stage0/`, or pass `--stage0 <path>` / `ZYNX_STAGE0`.
 
 </details>

@@ -1,6 +1,6 @@
 # 第 21 课：并发、原子原语、线程与协作式执行器
 
-[← 上一课](20-ffi-and-c-abi.md) | [目录](../README.md) | [下一课 →](22-networking-with-std-net.md)
+[← 上一课](20-ffi-and-c-abi.md) | [目录](../index.md) | [下一课 →](22-networking-with-std-net.md)
 
 ## 1. 学习目标与前置知识 `必学` { #goals }
 
@@ -191,7 +191,7 @@ task 2 rem=1
 
 ---
 
-[← 上一课](20-ffi-and-c-abi.md) | [目录](../README.md) | [下一课：三端 TCP/UDP 网络编程与 HTTP 解析 →](22-networking-with-std-net.md)
+[← 上一课](20-ffi-and-c-abi.md) | [目录](../index.md) | [下一课：三端 TCP/UDP 网络编程与 HTTP 解析 →](22-networking-with-std-net.md)
 
 ## 补充：`IntChannel`、`Executor`、`Mutex` 与线程失败边界 `深入` { #supplement-notes }
 

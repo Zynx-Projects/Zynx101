@@ -1,5 +1,5 @@
 site_name: Zynx101
-site_description: Standalone bilingual deep-dive tutorial for the Zynx systems programming language (v0.2.3).
+site_description: Standalone bilingual deep-dive tutorial for the Zynx systems programming language (v0.5.0).
 site_url: https://zynx101.arriles.com/
 repo_url: https://github.com/Zynx-Projects/Zynx101
 repo_name: Zynx-Projects/Zynx101
@@ -88,7 +88,7 @@ extra:
       link: /
       lang: zh
     - name: English
-      link: /README.en/
+      link: /index.en/
       lang: en
   social:
     - icon: fontawesome/brands/github
@@ -100,7 +100,7 @@ extra:
 
 nav:
   - 中文教程:
-      - 首页 / 总览: README.md
+      - 首页 / 总览: index.md
       - 00 快速开始: zh-CN/00-quick-start.md
       - Part I · 起步与值模型:
           - 01 第一个程序: zh-CN/01-first-program.md
@@ -132,6 +132,7 @@ nav:
       - Part VI · 工程实战与工具链:
           - 23 错误码与 CLI 实战: zh-CN/23-diagnostics-and-capstone.md
           - 24 工具链、风格与 zxdoc: zh-CN/24-toolchain-style-and-docs.md
+          - 25 密码学与随机数: zh-CN/25-crypto-and-rand.md
       - 附录与参考:
           - 术语表: zh-CN/glossary.md
           - 附录 A · 文法与 CLI: zh-CN/appendix-a-grammar-and-cli.md
@@ -139,7 +140,7 @@ nav:
           - 附录 C · 冷门语法边界: zh-CN/appendix-c-less-common-syntax.md
           - 附录 D · 内部机制与性能: zh-CN/appendix-d-internals-and-perf.md
   - English:
-      - Overview: README.en.md
+      - Overview: index.en.md
       - 00 Quick Start: en/00-quick-start.md
       - Part I · Foundations:
           - 01 First Program: en/01-first-program.md
@@ -171,6 +172,7 @@ nav:
       - Part VI · Engineering:
           - 23 Diagnostics & Capstone: en/23-diagnostics-and-capstone.md
           - 24 Toolchain & zxdoc: en/24-toolchain-style-and-docs.md
+          - 25 Crypto & Randomness: en/25-crypto-and-rand.md
       - Reference & Appendices:
           - Glossary: en/glossary.md
           - Appendix A · Grammar & CLI: en/appendix-a-grammar-and-cli.md

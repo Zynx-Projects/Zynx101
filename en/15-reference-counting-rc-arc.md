@@ -1,6 +1,6 @@
 # Chapter 15: Reference Counting with `Rc<T>` and `Arc<T>`
 
-[← Previous](14-memory-alloc-and-arena.md) | [Home](../README.en.md) | [Next →](16-collections-and-json.md)
+[← Previous](14-memory-alloc-and-arena.md) | [Home](../index.en.md) | [Next →](16-collections-and-json.md)
 
 ## 1. Learning Objectives and Prerequisites `Core` { #goals }
 
@@ -91,7 +91,7 @@ arc peak count=3
 arc end count=1
 ```
 
-> Why not `r.clone()`? Generic classes in Zynx `0.2.3` cannot recursively mention their own type in method signatures (`E0212`). `share()` increments the count and returns `*RcBox<T>` for `Rc<T>(r.share())`.
+> Why not `r.clone()`? Generic classes in Zynx `0.5.0` still cannot recursively mention their own type in method signatures (`E0212`). `share()` increments the count and returns `*RcBox<T>` for `Rc<T>(r.share())`. Since `0.5.0`, `Rc::tryGet()` and `Arc::tryGet()` also provide non-destructive `Option<*T>` wrappers while keeping raw `get()`.
 
 ---
 
@@ -146,7 +146,7 @@ arc end count=1
 
 ---
 
-[← Previous](14-memory-alloc-and-arena.md) | [Home](../README.en.md) | [Next: Generic Collections and JSON →](16-collections-and-json.md)
+[← Previous](14-memory-alloc-and-arena.md) | [Home](../index.en.md) | [Next: Generic Collections and JSON →](16-collections-and-json.md)
 
 ## Supplement: Cloning, Concurrency & Nested-Drop Traps `Deep Dive` { #supplement-notes }
 

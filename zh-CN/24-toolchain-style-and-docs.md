@@ -1,6 +1,6 @@
 # 第 24 课：独立工具链、代码风格与 `zxdoc` 注释规范
 
-[← 上一课](23-diagnostics-and-capstone.md) | [目录](../README.md) | [附录 A →](appendix-a-grammar-and-cli.md)
+[← 上一课](23-diagnostics-and-capstone.md) | [目录](../index.md) | [下一课：密码学与随机数 →](25-crypto-and-rand.md)
 
 ## 1. 学习目标与前置知识 `必学` { #goals }
 
@@ -14,7 +14,7 @@
 
 ## 2. 独立工具链全景 `必学` { #toolchain-overview }
 
-Zynx `0.2.3` 自带一套全部用纯 Zynx 写成的配套工具，零 Python / Node / LLVM / GCC 外部依赖：
+Zynx `0.3.0` 自带一套全部用纯 Zynx 写成的配套工具，零 Python / Node / LLVM / GCC 外部依赖：
 
 | 工具 | 核心职责 | 常用命令 |
 | --- | --- | --- |
@@ -130,17 +130,18 @@ fn main() => int {
 
 ---
 
-## 5. 恭喜完成全部 24 课！ `选学` { #wrap-up }
+## 5. 继续阅读第 25 课（`v0.3.0` 新特性） `选学` { #wrap-up }
 
-接下来你可以把附录当作随时翻查的手册：
+接下来继续学习 `v0.3.0` 新增的纯 Zynx 密码学与随机库，或把附录当作随时翻查的手册：
+- [第 25 课：密码学基础（`std/crypto`）与随机数（`std/rand`）](25-crypto-and-rand.md)
 - [附录 A：形式文法、关键字、优先级与 CLI 全表](appendix-a-grammar-and-cli.md)
 - [附录 B：错误码总表与标准库能力矩阵](appendix-b-errors-and-stdlib-matrix.md)
 - [附录 C：不常用语法与 C 式编程自由边界](appendix-c-less-common-syntax.md)
-- [附录 D：0.2.3 编译器内部机制与性能优化实战](appendix-d-internals-and-perf.md)
+- [附录 D：0.5.0 编译器内部机制与性能优化实战](appendix-d-internals-and-perf.md)
 
 ---
 
-[← 上一课](23-diagnostics-and-capstone.md) | [目录](../README.md) | [附录 A：形式文法、关键字、优先级与 CLI 全表 →](appendix-a-grammar-and-cli.md)
+[← 上一课](23-diagnostics-and-capstone.md) | [目录](../index.md) | [第 25 课：密码学基础（`std/crypto`）与随机数（`std/rand`） →](25-crypto-and-rand.md)
 
 ## 补充：工具成熟度、安装方式、命名迁移与下一步 `深入` { #supplement-notes }
 
@@ -148,12 +149,12 @@ fn main() => int {
 | --- | --- |
 | `zynxc` | 核心自举工具（三端 PE32+ / 静态 ELF64 / Mach-O） |
 | `zxtest` | 稳定用于仓库验收（含 `--fixed-point` 与 `///` doctest） |
-| `zxfmt` | 可用（无损 CST，`--check`/`--write`/`--verify`） |
+| `zxfmt` | 可用（无损 CST，`--check`/`--write`/`--verify`，`0.5.0` 支持多路径与 `--recursive`/`-r`） |
 | `zxdoc` | 可用（`--check-markers .` 可直接接入 CI 门禁） |
 | `zxdb` | 早期可用（DWARF v4 检查/`addr2line`/基础 `run` 与 DAP） |
 | `zxprof` | 早期可用（`flamegraph` 输出 folded 文本，需外部工具渲染 SVG） |
-| `zxpkg` | 早期可用（无中心注册表与依赖求解；整包缓存仅哈希清单+入口+target） |
+| `zxpkg` | 早期可用（无中心注册表；`0.5.0` 起 `ZYNXLOCK2` 改为真实 **SHA-256** 并支持 `zxpkg lock` `dep:<alias>=<sha256>`；因尚无官方包服务器，默认不随安装包分发到用户电脑） |
 
-- **安装与命名过渡**：7 个工具均随 Release 压缩包同目录发布（或自举构建至 `target/bootstrap-native/`）。新 L2 API 采用 `camelCase`（如 `isEmpty`），历史 L0/L1 原语（如 `read_file`、`is_empty`）保持兼容并存。
+- **安装与命名过渡**：默认安装包（NSIS / `.pkg` / `.deb` / `.rpm`）及便携压缩包分发 6 个核心工具（不含 `zxpkg`；全部 7 个工具仍可通过自举构建至 `target/bootstrap-native/` 并参与 CI 测试）。新 L2 API 采用 `camelCase`（如 `isEmpty`），历史 L0/L1 原语（如 `read_file`、`is_empty`）保持兼容并存。
 - **CI 接入示例**：在 CI 中执行 `zxdoc --check-markers .` 与 `zxfmt --check <files>` 作为质量门禁。
 - **下一步**：前往 [Zynx 仓库](https://github.com/Zynx-Projects/Zynx) 查看更新日志/参与反馈，或在 [Zynx101 Issues](https://github.com/Zynx-Projects/Zynx101/issues) 报告教程问题。
