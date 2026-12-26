@@ -171,3 +171,11 @@ report={"totalWords":13,"uniqueWords":10,"zynx":3,"code":2,"valid":true}
 - **`@error("EUXXX", ...)`** has been implemented since `0.2.2` (it is an unconditional top-level directive; `E1XXX`/`W1XXX`/`WUXXX` remain planned). The scheme has 3 error prefixes paired with 3 warning prefixes (6 total).
 - **`HashMap<str, int>` keys** borrow slices of the source buffer—keep the input alive while querying the map.
 - **`totalWords` & tokenization**: Counts only tokens meeting `minLen` using ASCII boundaries (not Unicode word segmentation).
+---
+
+## `v0.6` Preview Update: `E0248`–`E0250` & Exit-Code-3 Write Diagnostics `Deep Dive` { #v06-preview-diags }
+
+- **`E0248`**: copying or capturing a type with `~Class()` without `@allow("copy")` (upgraded from `W0205`).
+- **`E0249`**: generic type argument violates a contextual `where T: Bound` constraint.
+- **`E0250`**: unsupported `async fn` / `.await` position (`async fn main`, generic `async fn`, `.await` outside `async fn`, nested `defer`, binding/returning a `void` async call).
+- All compiler write failures now share exit code **`3`** and `error: failed to write <kind> '<path>'`.

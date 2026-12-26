@@ -183,3 +183,9 @@ arc=7
 - **Nested destructors leak**: Dropping an `Rc<T>`/`Arc<T>` frees `T`'s storage without invoking destructors of fields inside `T` (e.g., `Vec`/`String`).
 - **`Arc<T>` concurrency**: Uses seq-cst atomics; `strongCount()` is only a snapshot estimate under contention. When passing across `spawn_thread`, hand the `*ArcBox<T>` inside your context struct and wrap it in `Arc<T>(box)` on the worker thread.
 - **Cascading drops & panic window**: Deep chains can pause during cascading frees; returning/panicking between `rcNewBox` and wrapping it in `Rc<T>(...)` leaks the box.
+---
+
+## `v0.6` Preview Update: Recursive Drops & `Weak<T>` / `ArcWeak<T>` `Core` { #v06-preview-weak }
+
+- `Rc<T>` and `Arc<T>` now run **`dropInPlace<T>` recursively** when the strong count reaches zero (supporting nested RAII fields).
+- Added **`Weak<T>` / `ArcWeak<T>`** (`downgrade()`, lock-free CAS `upgradeBox()`) to break reference cycles; automatic cycle detection is still not included.

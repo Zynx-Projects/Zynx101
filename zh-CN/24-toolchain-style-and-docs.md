@@ -173,3 +173,11 @@ zxpkg verify --dir . --lock zynx.lock
 ```
 
 - **下一步**：前往 [Zynx 仓库](https://github.com/Zynx-Projects/Zynx) 查看更新日志/参与反馈，或在 [Zynx101 Issues](https://github.com/Zynx-Projects/Zynx101/issues) 报告教程问题。
+---
+
+## `v0.6` 预览更新：优化等级、纯 Zynx 二进制校验与二进制加固 `深入` { #v06-preview-toolchain }
+
+- **四档优化等级**：`-O0`（默认，`-g` 强制 `-O0`）、`-O1`、`-O2`（`-O`）、`-O3`（含定宽整数/浮点字面量传播、纯标量叶函数内联与寄存器分配扩展）。
+- **纯 Zynx 二进制格式校验器**（`lib/zynx_binfmt/verify.zx`）：零 Python 依赖，校验 ELF64、PE32+（含 ASLR/`.reloc`）、COFF64、Mach-O 64（含 `LC_CODE_SIGNATURE` 页级 SHA-256）、静态归档、`ZPX1` `.zp` 与 `ZXA1`。通过 `zxtest --opt --binfmt-verify` 或 `zxtest --verify-binfmt` 调用。
+- **二进制加固**：PE32+ 启用 `DYNAMIC_BASE | HIGH_ENTROPY_VA`（`0x8160`）与 `.reloc`；ELF64 新增不可执行 `PT_GNU_STACK`（`RW`）。
+- **`zxdoc --check-markers`**：递归扫描目录时自动跳过 `.git`、`target`、`tests/invalid` 与 `differential/invalid`（直接传入无效文件/目录时仍返回退出码 `1`）。

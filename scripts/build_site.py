@@ -14,7 +14,7 @@ SITE_DIR = ROOT / "site"
 CNAME = ROOT / "CNAME"
 
 STAGE_FILES = ["index.md", "index.en.md", "SUMMARY.md", "LICENSE"]
-STAGE_DIRS = ["zh-CN", "en", "assets"]
+STAGE_DIRS = ["zh-CN", "en", "assets", "stable"]  # REMOVE-AT-RELEASE: stable-stage
 
 
 def main() -> int:

@@ -267,3 +267,8 @@ error[E0242]: error type mismatch in `try`
 - **Measured layout (no niche optimization)**: `sizeof(Option<u8>) == 8`, `sizeof(Option<int>) == 16`, `sizeof(Result<int, str>) == 24`.
 - **`!!` ignores `--unchecked`**: Postfix `!!` always traps (exit `101`) on `None`/`null` even under `--unchecked`. On slices `[]T`, `!!` only checks `ptr != null` (not `len > 0`).
 - **Exercise 3 note**: `fs_read_file` lives in `std/result` (covered in Chapter 19); always write full generic arguments like `Result<int, IoError>` in signatures.
+---
+
+## `v0.6` Preview Note { #v06-preview }
+
+- Preview error codes now extend through **`E0248`–`E0250`** (`W0204` + `@allow("unwrap")` remain for `--strict` unwrap auditing; see [Appendix B](appendix-b-errors-and-stdlib-matrix.md)).

@@ -40,7 +40,7 @@
     }
   }
 
-  // 2. Language-filtered search results (zero extra MkDocs plugins).
+  // 2. Language- & channel-filtered search results (zero extra MkDocs plugins).
   function detectPageLang() {
     var path = window.location.pathname || "/";
     if (path.indexOf("/en/") !== -1 || path.indexOf("/index.en") !== -1) {
@@ -48,6 +48,47 @@
     }
     return "zh";
   }
+
+  // REMOVE-AT-RELEASE: channel-switcher
+  function detectPageChannel() {
+    var path = window.location.pathname || "/";
+    return path.indexOf("/stable/") !== -1 || path === "/stable" ? "stable" : "preview";
+  }
+
+  function classifyResultChannel(href) {
+    if (!href) return "preview";
+    var urlPath = href;
+    try {
+      urlPath = new URL(href, window.location.href).pathname;
+    } catch (e) {
+      urlPath = href;
+    }
+    return urlPath.indexOf("/stable/") !== -1 || urlPath === "/stable" ? "stable" : "preview";
+  }
+
+  function initChannelSwitcher() {
+    var sw = document.querySelector(".zynx-channel-switch");
+    if (!sw) return;
+    var path = window.location.pathname || "/";
+    var isStable = detectPageChannel() === "stable";
+    var isEn = detectPageLang() === "en";
+    var rel = isStable ? path.replace(/^\/stable(\/|$)/, "/") : path;
+    var isPkgPage = rel.indexOf("/packages/") !== -1;
+
+    var stableBtn = sw.querySelector('[data-channel="stable"]');
+    var previewBtn = sw.querySelector('[data-channel="preview"]');
+    if (stableBtn) {
+      if (isPkgPage) {
+        stableBtn.setAttribute("href", isEn ? "/stable/index.en/" : "/stable/");
+      } else {
+        stableBtn.setAttribute("href", rel === "/" ? "/stable/" : "/stable" + rel);
+      }
+    }
+    if (previewBtn) {
+      previewBtn.setAttribute("href", rel || "/");
+    }
+  }
+  // /REMOVE-AT-RELEASE: channel-switcher
 
   function classifyResultHref(href) {
     if (!href) return "both";
@@ -93,10 +134,13 @@
       var items = list.querySelectorAll(":scope > .md-search-result__item");
       if (!items.length) return;
       var shown = 0;
+      var curChan = detectPageChannel(); // REMOVE-AT-RELEASE: channel-switcher
       items.forEach(function (item) {
         var link = item.querySelector("a.md-search-result__link");
-        var lang = classifyResultHref(link ? link.getAttribute("href") : "");
-        var keep = mode === "all" || lang === "both" || lang === mode;
+        var href = link ? link.getAttribute("href") : "";
+        var lang = classifyResultHref(href);
+        var chan = classifyResultChannel(href); // REMOVE-AT-RELEASE: channel-switcher
+        var keep = (chan === curChan) && (mode === "all" || lang === "both" || lang === mode);
         item.classList.toggle("zynx-search-hidden", !keep);
         if (keep) shown += 1;
       });
@@ -182,6 +226,7 @@
 
   function boot() {
     decorateTierBadges();
+    initChannelSwitcher(); // REMOVE-AT-RELEASE: channel-switcher
     initSearchFilter();
     init404Search();
   }

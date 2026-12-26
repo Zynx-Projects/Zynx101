@@ -156,3 +156,13 @@ zxpkg pack <entry.zx> -o <out.zp> [--zynxc <bin>] [--std-dir <dir>] [--lock <fil
 zxpkg lock [--dir <dir>] [--lock <file>]
 zxpkg verify [--dir <dir>] [--lock <file>]
 ```
+---
+
+## `v0.6` 预览补充：上下文语法与新 CLI 选项 { #v06-preview-cli }
+
+- **上下文语法（保留关键字总数仍为 43）**：`where T: Bound`（泛型约束）、`async fn` 与后缀 `.await`（无栈状态机协程）。
+- **新增 CLI 选项**：
+  - `-O0` / `-O1` / `-O2`（`-O`）/ `-O3`：四级优化管线（默认 `-O0`；`-g` 强制 `-O0`）。
+  - `--zir`：启用 opt-in `ZIR` 标量 SSA 优化与 LSRA 发射（支持 x86-64 与 ARM64，覆盖 `i64`/`bool`/`f64`/`void`；不支持的函数自动回退直降路径）。
+  - `--emit=zir`：输出优化与 LSRA 后的 `ZIR` 文本表示。
+  - `--allow("copy")` 对应属性写法 `@allow("copy")`。

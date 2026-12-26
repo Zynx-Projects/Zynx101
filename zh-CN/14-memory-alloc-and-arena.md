@@ -179,3 +179,9 @@ after_reset_used=0
 - **`Arena` 重要限制**：`Arena` 是 **Move-Only** RAII 类（勿按值复制）；`reset()` 与 `~Arena()` 仅按块整体归零/释放内存，**不会逐个调用存放在其中的对象 `~T()` 析构函数**，且 `reset()` 后已分配 chunk 仍常驻内存供复用。
 - **负数/溢出契约**：`allocArray<T>(count)` / `allocZeroed<T>(count)` 在 `count <= 0` 时返回 `null`；调用方仍需防范 `count * sizeof(T)` 整数溢出。
 - **L0/L1/L2 分层说明**：L0 = 底层 `@extern("native")` 原语（`alloc`/`realloc_bytes`/`free`），L1 = 薄包装/对齐助手，L2 = 泛型安全封装（`allocArray<T>`、`allocZeroed<T>`、`Arena`）。注意本章演示代码为篇幅简洁省略了部分 `null` 判空，生产代码请一律判空！
+---
+
+## `v0.6` 预览新增：`Arena::registerDrop` `深入` { #v06-preview-arena-drop }
+
+- `Arena` 新增 `registerDrop(...)`，在 `reset()` 或 `~Arena()` 时按 **LIFO** 顺序调用已注册析构回调。
+- 仍须遵守：Arena 分配的裸指针不得传给 `free`，也不得在 `reset()` 后访问。

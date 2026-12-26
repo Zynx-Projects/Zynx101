@@ -193,3 +193,9 @@ error[E0218]: invalid defer statement
 - **Order on `return expr`**: `expr` is evaluated into the return slot first, then LIFO `defer`/`~Class()` run. Calling `panic`/`exit_proc` inside a `defer` aborts all remaining cleanups.
 - **Code size**: Compile-time expansion avoids runtime unwind tables but duplicates cleanup sequences across multiple exits.
 - **Loop exercise rule**: `defer` is rejected directly inside `if`/`while`/`match` (`E0218`); extract per-iteration cleanup into a helper function.
+---
+
+## `v0.6` Preview Update: `dropInPlace<T>` and Default Error `E0248` `Core` { #v06-preview-raii }
+
+- Added the `dropInPlace<T>(*T)` intrinsic for recursive destruction inside containers, smart pointers, and manual allocation code.
+- Value-copying or capturing a type with `~Class()` without `@allow("copy")` now emits **default error `E0248`** (upgraded from `W0205`, matching `--strict`).

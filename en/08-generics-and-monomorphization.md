@@ -193,3 +193,11 @@ error[E0231]: generic method cannot be virtual or override
 - **Measured `Option<u8>` size**: `8` bytes (4B tag + 1B payload + 3B padding; **no niche optimization**). `Option<int>` is `16` bytes.
 - **Generic `class Box<T>`**: generic classes (`class Box<T> { pub T value; ... }`) monomorphize identically to `Vec<T>`/`Rc<T>`, emitting distinct `VTable`/`TypeInfo` per concrete instantiation.
 - **Inference & recursion**: `Either::Right("ok")` relies on the expected target type annotation. Unbounded recursive generic instantiations fail with `E0212`.
+---
+
+## `v0.6` Preview Addition: Contextual `where T: Bound` Constraints `Deep Dive` { #v06-preview-where }
+
+> **Preview feature**: `where` is contextual (**still 43 reserved keywords**).
+
+- Supports `Eq`, `Ord`, `Copy`, and declared `interface` bounds checked at monomorphization time; violations emit **`E0249`**.
+- Zero runtime overhead and full backwards compatibility with unconstrained generic code.

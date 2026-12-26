@@ -188,3 +188,9 @@ arc=7
 - **嵌套析构直接泄漏**：当计数归零时，控制块仅释放 `T` 自身的内存槽，**不会递归调用 `T` 内部字段（如 `Vec<int>`/`String`）的析构函数**；请勿把拥有堆缓冲的 RAII 类直接嵌套在 `Rc<T>`/`Arc<T>` 中。
 - **`Arc<T>` 并发与 `strongCount`**：`Arc<T>` 底层使用顺序一致原子操作（`std/sync`）；`strongCount()` 在多线程环境下仅是瞬间近似值。配合 `spawn_thread` 跨线程共享时，把 `*ArcBox<T>` 指针放入上下文结构体并在子线程中用 `Arc<T>(box)` 接管。
 - **级联释放与异常窗口**：释放深层链式对象可能引发连续 `free` 延迟（并非绝对零停顿）；在 `rcNewBox` 返回到被 `Rc<T>(...)` 包裹前若触发 `panic`/提前返回，会造成该控制块泄漏。
+---
+
+## `v0.6` 预览更新：递归析构与 `Weak<T>` / `ArcWeak<T>` `必学` { #v06-preview-weak }
+
+- `Rc<T>` / `Arc<T>` 强引用归零时改为调用 **`dropInPlace<T>` 递归析构 `T`**（支持嵌套 RAII 字段）。
+- 新增弱引用 **`Weak<T>` / `ArcWeak<T>`**（`downgrade()`、`upgradeBox()` CAS 无锁升级），用于打破所有权引用环；仍无自动环检测器。

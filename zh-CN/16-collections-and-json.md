@@ -216,3 +216,9 @@ name=(true, zynx) ver=(true, 2) ok=(true, true)
 - **元素析构限制**：**`Vec`/`Deque`/`RingBuf`/`HashMap` 在析构或 `clear()` 时均不会逐个调用元素的 `~T()` 析构函数**，也不要把拥有堆缓冲的类直接放进这些容器指望自动清理。
 - **`HashMap<str, V>` 键所有权**：键仅借用传入的 `str` 切片（不复制字节），底层源字符串必须在 `HashMap` 使用期间保持有效；覆盖旧键时不自动释放旧 `value`。
 - **细节与退化**：`HashMap` 查找均摊 `O(1)`，但哈希碰撞严重时退化为 `O(n)`（取决于自定义哈希质量）；`Vec<T>` 目前为蛇形 `is_empty()`，而 `Deque`/`RingBuf`/`HashMap` 为 `isEmpty()`（过渡期并存）。
+---
+
+## `v0.6` 预览更新：容器元素自动析构 `必学` { #v06-preview-elem-drop }
+
+- `Vec<T>`、`Deque<T>`、`RingBuf<T>` 与 `HashMap<K, V>` 在析构、`clear()`、`HashMap::remove()` 与值覆盖时，均通过 **`dropInPlace<T>`** 自动析构元素。
+- `std/json` 保持冻结（不再扩展完整 DOM 值树）。

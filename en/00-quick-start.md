@@ -83,3 +83,8 @@ Done—you just compiled and ran your first native Zynx binary!
 - **8-Lesson Fast Track (recommended for newcomers)**: Jump to [Chapter 2: Values, Types and Expressions](02-values-types-and-expressions.md) (read `Core` sections only).
 - **Full Deep Dive**: Proceed sequentially from [Chapter 1: First Program and Execution Model](01-first-program.md).
 - **Unfamiliar term?**: Check the plain-language [Glossary](glossary.md).
+---
+
+## Preview Notice (`v0.6.0-beta.1` + `main` preview) { #v06-preview }
+
+> This page tracks the `v0.6.0-beta.1` preview toolchain. Default installs ship 6 core tools (omitting `zxpkg`). Visit the **Official Packages** tab for standalone `.zp` packages (`zx-crypto`/`zx-matrix`/`zx-http`/`zx-example`), or switch to **Stable** for `v0.5.0`.

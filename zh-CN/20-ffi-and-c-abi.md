@@ -199,3 +199,10 @@ open failed (non-empty=true)
 - **别名对应关系**：`openLib` = `dl_open`、`loadSym` = `dl_sym`、`closeLib` = `dl_close`（`camelCase` L2 别名）。
 - **示例说明**：示例中的 `addFromC` 仅演示 `@export("c")` 导出签名（未在 `main` 中调用）；Linux 静态 ELF64 下 `openLib` 恒返回 `null`。
 - **C 回调与静态库**：跨 C 边界仅允许裸 `fn(...) => R` 且须保持 FFI-safe 签名（`E0225`），调用方须确保线程安全与生命周期；`--lib=static` 产出 `.a`/`.lib` 目标归档，若包含依赖运行时原语（如 `print`/`alloc`）的 Zynx 代码，宿主链接时需提供对应符号。
+---
+
+## `v0.6` 预览新增：线程安全 `openLibResult` / `loadSymResult` `必学` { #v06-preview-ffi }
+
+- `std/ffi` 新增互斥锁串行化的 **`openLibResult`** 与 **`loadSymResult`**，返回堆所有权 `Err(str)`（非空须 `str_free`），**线程安全**。
+- 旧接口 `dl_error()` / `lastDlError()` 读取进程级全局静态槽且**非线程安全**，已标记为 **deprecated (v0.6)**。
+- Windows `env_get` 已改为自旋锁缓存，Linux `env_get` 保持零分配读取 `envp`（新增 `env_get_owned`）。

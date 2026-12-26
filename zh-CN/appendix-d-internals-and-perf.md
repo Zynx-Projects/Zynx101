@@ -112,3 +112,12 @@ flowchart LR
   - `zynxc build --timings --profile out.zprof compiler_zx/zynx.zm -o bench_zynxc`
   - `zynxc build --unchecked benchmarks/matmul_1024.zx -o matmul && ./matmul`
 - **内部重载打分公式（配合第 7 课）**：`score = (has_variadic * 2 + any_box) * 10 + (if tp_len > 0 { 1 } else { 0 })`（最低分胜出，并列 `> 1` 报 `E0206`；默认/命名参数重排当前仅覆盖非变参非泛型候选）。
+---
+
+## `v0.6` 预览补充：`opt.zx`、`ZIR`（opt-in）与 `async_lower.zx` { #v06-preview-internals }
+
+*(上文既有 `0.5.0` 与历史基准数据保持原样不改写。)*
+
+- **AST 优化管线（`compiler_zx/opt.zx`）**：支持 `-O0`–`-O3`（定宽整数与浮点字面量传播、纯叶函数内联、O(1) epoch `sym_id` 表、纯 DCE、不可达函数裁剪；保留除零与溢出 exit-101 陷阱）。
+- **opt-in `ZIR`（`compiler_zx/zir.zx`）**：扁平池块参数 SSA + verifier + 块内 `mem2reg` 转发 + 常量折叠（**绝不折叠浮点**，精确保留 `-0.0` 与 NaN）+ 死存储/DCE + 目标感知 LSRA（Win64 6 regs / SysV 4 regs / ARM64 9 regs `X19..X27`），支持 x86-64 与 ARM64 ABI v1 标量（`i64`/`bool`/`f64`/`void`）发射。`sumLoop` 在 `--emit=zir -O2` 下达到 `spills=0`；全量 35 个 `tests/cases/*.zx` `.out` 用例在 `--zir -O2` 下全部匹配预期输出。聚合体/取地址 SSA、LICM 与 v0.8 SIMD 向量化仍待后续。
+- **状态机协程降级（`compiler_zx/async_lower.zx`）**：在 `sema` 前完成，不触碰原生后端指令生成；当前已验证 `windows-x64`/`linux-x64`/`macos-arm64` 交叉编译与纯 Zynx 二进制格式校验（Linux/macOS 原生运行待 CI runner 验证）。

@@ -9,10 +9,10 @@
   3. Use `std/rand` (new in `v0.3.0`): deterministic seeding, `jump()` parallel streams, unbiased range sampling, `shuffleSlice`, `choose`, and `rngFromDevice`.
   4. Avoid critical pitfalls: nonce reuse, ignoring CSPRNG errors, confusing FNV-1a with cryptographic hashes, and leaking `*Hex` return strings.
 
-> **Migration notice & module boundary (2026-12-23)**
+> **Extraction complete (`v0.6` preview)**
 >
-> - **Staying in `std/` long-term**: `std/entropy` (split from `std/crypto` in `0.4.0` for OS entropy and memory zeroing) and `std/rand` (non-crypto PRNGs + `rngFromDevice()` / `deviceRandom*`).
-> - **Planned extraction**: `std/crypto` was frozen and marked `deprecated (v0.6)` in `v0.4.0`, with extraction into a standalone extension package planned for `v0.7` to keep `std/` lean. This chapter remains useful for learning Zynx's zero-dependency crypto APIs and safety boundaries; plan for that package move in new projects.
+> - **Staying in `std/` long-term**: `std/entropy` (OS entropy and memory zeroing) and `std/rand` (non-crypto PRNGs + `rngFromDevice()` / `deviceRandom*`).
+> - **Extracted to official package**: `std/crypto.zx` has been removed from `std/` and moved to [`zx-crypto` `0.1.0`](packages/zx-crypto.md) (`import "zx-crypto" as zx_crypto;`). Legacy `std/crypto` blocks below are marked `// no-compile`.
 >
 > **Security disclaimer**: `std/crypto` is a pure-Zynx Tier 1 module with zero external dependencies and has **not been independently audited**. It covers CSPRNG, hashing, HMAC, KDFs, and ChaCha20-Poly1305 AEAD; it does not yet include X25519/Ed25519, AES-256-GCM, or BLAKE2b/3.
 
@@ -68,6 +68,7 @@
 Demonstrates freeing `*Hex` results with `str_free`, streaming RAII cleanup, the `AlreadyFinalized` guard, and `reset()` reuse.
 
 ```zynx
+// no-compile (migrated to zx-crypto package; see packages/zx-crypto.md)
 import "std/console";
 import "std/crypto";
 import "std/mem";
@@ -140,6 +141,7 @@ hmac = 5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843
 Derives keys with `pbkdf2HmacSha256` and `hkdfSha256`, encodes them without heap allocation via `hexEncode` and `base64UrlEncodeNoPad`, and verifies strict decoding rejections.
 
 ```zynx
+// no-compile (migrated to zx-crypto package; see packages/zx-crypto.md)
 import "std/console";
 import "std/crypto";
 import "std/mem";
@@ -215,6 +217,7 @@ base64 non-canonical pad rejected
 Prefer `chacha20Poly1305SealRandomNonce`, which draws the 12-byte nonce directly from the OS CSPRNG to prevent accidental nonce reuse.
 
 ```zynx
+// no-compile (migrated to zx-crypto package; see packages/zx-crypto.md)
 import "std/console";
 import "std/crypto";
 import "std/mem";

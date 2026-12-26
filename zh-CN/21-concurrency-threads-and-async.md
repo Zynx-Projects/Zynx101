@@ -195,3 +195,45 @@ task 2 rem=1
 - **`Executor`**：`exec_run` 持续轮询直到所有任务返回 `true`（若任务永不返回 `true` 则死循环）；运行期间允许任务调用 `exec_spawn` 追加新任务；任务内部 `panic` 会直接结束进程。
 - **`Mutex` / `WaitGroup`**：底层采用自旋 64 次后 `sleep_ms(1)` 的等待策略，不保证严格公平性或低尾延迟。
 - **线程边界**：`spawn_thread` 失败返回无效句柄（`<= 0`）；默认使用 OS 线程栈大小；子线程 `panic` 直接终止进程，无错误回传。
+
+---
+
+## `v0.6` 预览新增：泛型 `Channel<T>`、`std/poll` 与上下文 `async`/`await` `深入` { #v06-preview-async }
+
+> **预览特性说明**：以下内容对应 `v0.6.0-beta.1` 及 `main` 预演分支，**正式版前部分 API 或降级规则可能修改或移除**。
+
+- **泛型 RAII `Channel<T>`**（`std/async`）：线程安全有界通道，离开作用域时 `~Channel()` 自动通过 `dropInPlace<T>` 析构未读元素。
+- **跨平台事件多路复用 `std/poll`**：RAII `Poller` 封装 Linux `epoll`、Windows `IOCP` 与 macOS `kqueue`（`isValid`、`backendName`、`add`/`modify`/`remove`/`post`/`wait`/`close`）。
+- **无栈上下文 `async fn` 与 `.await`（不新增保留关键字，仍为 43 个）**：
+  - 编译器在 `sema` 前将其降级为 `<name>__Future` 结构体、`<name>__zero()`、构造包装函数与 `<name>__poll(*<name>__Future, *Waker) => Poll<R>`；
+  - 支持 **`void` `async fn`**（底层映射为 `Poll<int>` `Ready(0)`，禁止绑定/非 void 返回）、顶层 LIFO `defer` 清理（覆盖早退与完成路径）以及 `if`/`else if`/`else`/`while`/`loop` 内 `.await`（支持对应 `break`/`continue`）；
+  - `std/async::Reactor` 基于 `std/poll::Poller` 提供单线程事件循环；
+  - 不支持位置（如 `async fn main`、泛型 `async fn`、函数外 `.await`、嵌套 `defer`）报 **`E0250`**。当前暂不支持取消时部分 `~Class()` 析构、`for` 循环内 `.await` 与跨 `.await` 借用检查。
+
+```zynx
+import "std/async";
+import "std/console";
+
+async fn addWithYield(int a, int b) => int {
+    int x = yieldOnce(a).await;
+    int y = yieldOnce(b).await;
+    return x + y;
+}
+
+fn main() => int {
+    Waker w = noopWaker();
+    addWithYield__Future fut = addWithYield(19, 23);
+    int polls = 0;
+    while polls < 10 {
+        polls += 1;
+        match addWithYield__poll(&fut, &w) {
+            Ready(sum) => {
+                printf("sum={} polls={}\n", sum, polls);
+                return 0;
+            },
+            Pending => {},
+        }
+    }
+    return 1;
+}
+```

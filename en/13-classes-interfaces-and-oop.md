@@ -184,3 +184,9 @@ Starting in `0.2.0` (and expanded across branches in `0.2.3`), `sema` runs conse
 - **`delete null`**: Guaranteed safe no-op.
 - **Move-Only rule**: Explicit copy constructors are not implemented yet; treat classes with `~Class()` as Move-Only (pass by `*T` or share via `Rc<T>`/`Arc<T>`).
 - **`as` downcast & `static` init**: Use `is` to check and `as` to cast across polymorphic hierarchies; `static` fields initialize single-threaded before `main` in module order.
+---
+
+## `v0.6` Preview Update: Destructor Classes Are Move-Only by Default (`E0248`) `Core` { #v06-preview-e0248 }
+
+- Classes defining `~Class()` now fail value-copying or capture by default with **`E0248`** unless explicitly opted in via `@allow("copy")`.
+- Prefer passing/borrowing via `*ClassName` pointers to prevent double-free bugs.

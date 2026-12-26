@@ -1,20 +1,45 @@
 {% extends "base.html" %}
 
 {% block announce %}
-  {% if page and page.file and (page.file.src_uri.startswith("en/") or page.file.src_uri == "index.en.md") %}
-    <strong>Zynx 0.5.0 Released (2026-12-23):</strong> This tutorial is aligned with public Release <a href="https://github.com/Zynx-Projects/Zynx/releases"><strong>v0.5.0</strong></a> (<code>@dep</code>/<code>@bind</code>, <code>ZYNXLOCK2</code> SHA-256, <code>0b</code>/<code>0o</code>/char/<code>INT_MIN</code> literals, <code>dl_error()</code>, located <code>panic</code>, and <code>try { ... }</code> blocks).
+  <!-- REMOVE-AT-RELEASE: beta-announce -->
+  {% set ann_uri = page.file.src_uri if (page and page.file) else "" %}
+  {% set ann_stable = ann_uri.startswith("stable/") %}
+  {% set ann_en = ann_uri.startswith("en/") or ann_uri == "index.en.md" or ann_uri.startswith("stable/en/") or ann_uri == "stable/index.en.md" %}
+  {% if ann_stable %}
+    <div class="zynx-announce-stable">
+      {% if ann_en %}
+        <strong>Stable Release Docs (v0.5.0):</strong> You are viewing the frozen v0.5.0 documentation snapshot.
+        <a href="{{ 'index.en/' | url }}">Switch to Preview (v0.6.0-beta.1+) →</a>
+      {% else %}
+        <strong>正式版文档（v0.5.0）：</strong>当前为冻结的 v0.5.0 正式版快照。
+        <a href="{{ '' | url }}">切换到预览版（v0.6.0-beta.1+）→</a>
+      {% endif %}
+    </div>
   {% else %}
-    <strong>Zynx 0.5.0 已发布（2026-12-23）：</strong>本教程已与公开 Release <a href="https://github.com/Zynx-Projects/Zynx/releases"><strong>v0.5.0</strong></a> 对齐（含 <code>@dep</code>/<code>@bind</code>、<code>ZYNXLOCK2</code> SHA-256、<code>0b</code>/<code>0o</code>/字符/<code>INT_MIN</code> 字面量、<code>dl_error()</code>、定位 <code>panic</code> 与 <code>try { ... }</code> 块）。
+    <div class="zynx-announce-beta">
+      {% if ann_en %}
+        <strong>Beta / Preview (v0.6.0-beta.1+):</strong> Preview only — APIs (<code>ZIR</code>, <code>async</code>/<code>await</code>, <code>std/</code> split) may change or be removed before release.
+        <a href="{{ 'stable/index.en/' | url }}">Stable (v0.5.0) →</a>
+      {% else %}
+        <strong>Beta 预览版（v0.6.0-beta.1+）：</strong>仅供预览，部分特性（<code>ZIR</code>、<code>async</code>/<code>await</code>、<code>std/</code> 拆包）发布前可能修改或移除。
+        <a href="{{ 'stable/' | url }}">切换正式版（v0.5.0）→</a>
+      {% endif %}
+    </div>
   {% endif %}
+  <!-- /REMOVE-AT-RELEASE: beta-announce -->
 {% endblock %}
 
 {% block content %}
   {% if page and page.file %}
-    {% set uri = page.file.src_uri %}
+    {% set raw_uri = page.file.src_uri %}
+    {% set is_stable = raw_uri.startswith("stable/") %}
+    {% set uri = raw_uri[7:] if is_stable else raw_uri %}
+    {% set prefix = "stable/" if is_stable else "" %}
     {% set is_en = uri.startswith("en/") or uri == "index.en.md" %}
+    {% set is_pkg = uri.startswith("zh-CN/packages/") or uri.startswith("en/packages/") %}
     {% set slug = uri.split("/")[-1] %}
     {% set num_str = slug[:2] %}
-    {% set is_lesson = (slug|length > 3) and (slug[2] == "-") and (num_str in [
+    {% set is_lesson = (not is_pkg) and (slug|length > 3) and (slug[2] == "-") and (num_str in [
       "01","02","03","04","05","06","07","08","09","10","11","12",
       "13","14","15","16","17","18","19","20","21","22","23","24","25"
     ]) %}
@@ -37,30 +62,42 @@
 
     {% set pair_url = "" %}
     {% set pair_label = "" %}
-    {% if uri.startswith("zh-CN/") and uri.endswith(".md") %}
-      {% set pair_url = ("en/" + uri[6:-3] + "/") | url %}
+    {% if uri.startswith("zh-CN/") and uri.endswith("/index.md") %}
+      {% set pair_url = (prefix + "en/" + uri[6:-8]) | url %}
+      {% set pair_label = "English →" %}
+    {% elif uri.startswith("en/") and uri.endswith("/index.md") %}
+      {% set pair_url = (prefix + "zh-CN/" + uri[3:-8]) | url %}
+      {% set pair_label = "中文 →" %}
+    {% elif uri.startswith("zh-CN/") and uri.endswith(".md") %}
+      {% set pair_url = (prefix + "en/" + uri[6:-3] + "/") | url %}
       {% set pair_label = "English →" %}
     {% elif uri.startswith("en/") and uri.endswith(".md") %}
-      {% set pair_url = ("zh-CN/" + uri[3:-3] + "/") | url %}
+      {% set pair_url = (prefix + "zh-CN/" + uri[3:-3] + "/") | url %}
       {% set pair_label = "中文 →" %}
     {% elif uri == "index.md" %}
-      {% set pair_url = "index.en/" | url %}
+      {% set pair_url = (prefix + "index.en/") | url %}
       {% set pair_label = "English →" %}
     {% elif uri == "index.en.md" %}
-      {% set pair_url = "" | url %}
+      {% set pair_url = prefix | url %}
       {% set pair_label = "中文 →" %}
     {% endif %}
 
-    {% set edit_url = page.edit_url if (page and page.edit_url) else "" %}
-    {% if pair_url or is_lesson or edit_url %}
+    {% set stable_fallback = ("stable/index.en/" if is_en else "stable/") | url %}
+    {% set preview_fallback = ("index.en/" if is_en else "") | url %}
+    {% set edit_url = page.edit_url if (page and page.edit_url and not is_stable) else "" %}
+    {% if pair_url or is_lesson or is_pkg or edit_url %}
       <div class="zynx-meta-bar">
         <div class="zynx-meta-left">
-          {% if is_lesson %}
+          {% if is_pkg %}
+            <span class="zynx-progress-badge">
+              {% if is_en %}Official Packages · Zynx-Packages{% else %}官方库专题 · Zynx-Packages{% endif %}
+            </span>
+          {% elif is_lesson %}
             <span class="zynx-progress-badge">
               {% if is_en %}
-                Lesson {{ lesson_no }} / 25 · {{ part_en }}
+                Lesson {{ lesson_no }} / 25 · {{ part_en }}{% if is_stable %} · v0.5.0{% endif %}
               {% else %}
-                第 {{ lesson_no }} / 25 课 · {{ part_zh }}
+                第 {{ lesson_no }} / 25 课 · {{ part_zh }}{% if is_stable %} · v0.5.0{% endif %}
               {% endif %}
             </span>
           {% elif slug == "00-quick-start.md" %}
@@ -76,7 +113,7 @@
         <div class="zynx-meta-right">
           {% if edit_url %}
             <a class="zynx-edit-link" href="{{ edit_url }}" target="_blank" rel="noopener">
-              {% if is_en %}Edit this page on GitHub{% else %}在 GitHub 编辑此页{% endif %}
+              {% if is_en %}Edit on GitHub{% else %}在 GitHub 编辑{% endif %}
             </a>
           {% endif %}
           {% if edit_url and pair_url %}
@@ -90,4 +127,115 @@
     {% endif %}
   {% endif %}
   {{ super() }}
+{% endblock %}
+
+{% block site_nav %}
+  {# REMOVE-AT-RELEASE: stable-sidebar #}
+  {% set sn_raw = page.file.src_uri if (page and page.file) else "" %}
+  {% if sn_raw.startswith("stable/") %}
+    {% set sn_en = sn_raw.startswith("stable/en/") or sn_raw == "stable/index.en.md" %}
+    {% set sn_prefix = "stable/en/" if sn_en else "stable/zh-CN/" %}
+    {% set sn_home = ("stable/index.en/" if sn_en else "stable/") | url %}
+    {% set sn_home_src = "stable/index.en.md" if sn_en else "stable/index.md" %}
+    {% set sn_groups = [
+      ("Start" if sn_en else "入门", [
+        ("00-quick-start", "00 Quick Start" if sn_en else "00 快速开始"),
+      ]),
+      ("Part I · Foundations" if sn_en else "Part I · 起步与值模型", [
+        ("01-first-program", "01 First Program" if sn_en else "01 第一个程序"),
+        ("02-values-types-and-expressions", "02 Values & Expressions" if sn_en else "02 值、类型与表达式"),
+        ("03-fixed-width-and-casts", "03 Fixed-Width & Bitwise" if sn_en else "03 定宽类型与位运算"),
+        ("04-control-flow-and-expressions", "04 Control Flow & goto" if sn_en else "04 控制流与 goto"),
+      ]),
+      ("Part II · Type System" if sn_en else "Part II · 类型系统与抽象", [
+        ("05-enums-match-and-any", "05 Enums, match & any" if sn_en else "05 枚举、match 与 any"),
+        ("06-option-result-and-try", "06 Option, Result & try" if sn_en else "06 Option、Result 与 try"),
+        ("07-functions-overloads-and-ergonomics", "07 Functions & Overloads" if sn_en else "07 函数、重载与参数"),
+        ("08-generics-and-monomorphization", "08 Generics & Monomorph" if sn_en else "08 泛型与单态化"),
+        ("09-structs-pointers-and-layout", "09 Structs & Raw Pointers" if sn_en else "09 结构体、指针与对齐"),
+        ("10-slices-strings-and-utf8", "10 Slices & UTF-8 Strings" if sn_en else "10 切片与 UTF-8 字符串"),
+      ]),
+      ("Part III · Resources & OOP" if sn_en else "Part III · 资源、OOP 与函数式", [
+        ("11-closures-and-scope-helpers", "11 Closures & std/scope" if sn_en else "11 闭包与 std/scope"),
+        ("12-defer-and-raii-lifetime", "12 defer & RAII" if sn_en else "12 defer 与 RAII"),
+        ("13-classes-interfaces-and-oop", "13 Classes & Interfaces" if sn_en else "13 类、接口与多态"),
+      ]),
+      ("Part IV · Memory & Math" if sn_en else "Part IV · 内存、容器与数值", [
+        ("14-memory-alloc-and-arena", "14 Memory & Arena" if sn_en else "14 内存分配与 Arena"),
+        ("15-reference-counting-rc-arc", "15 Rc<T> & Arc<T>" if sn_en else "15 引用计数 Rc / Arc"),
+        ("16-collections-and-json", "16 Collections & JSON" if sn_en else "16 泛型容器与 JSON"),
+        ("17-math-complex-and-matrix", "17 Math, Complex & Matrix" if sn_en else "17 数学、复数与 Matrix"),
+      ]),
+      ("Part V · Modules & Systems" if sn_en else "Part V · 模块、系统、并发与网络", [
+        ("18-modules-manifests-and-packages", "18 Modules, .zm & .zp" if sn_en else "18 模块、.zm 与 .zp"),
+        ("19-os-fs-dir-process-and-time", "19 Files, Process & Time" if sn_en else "19 文件、路径与进程"),
+        ("20-ffi-and-c-abi", "20 C ABI & std/ffi" if sn_en else "20 C ABI 与 std/ffi"),
+        ("21-concurrency-threads-and-async", "21 Concurrency & Async" if sn_en else "21 并发、原子与执行器"),
+        ("22-networking-with-std-net", "22 Networking (std/net)" if sn_en else "22 TCP/UDP 网络编程"),
+      ]),
+      ("Part VI · Engineering" if sn_en else "Part VI · 工程实战与工具链", [
+        ("23-diagnostics-and-capstone", "23 Diagnostics & Capstone" if sn_en else "23 错误码与 CLI 实战"),
+        ("24-toolchain-style-and-docs", "24 Toolchain & zxdoc" if sn_en else "24 工具链、风格与 zxdoc"),
+        ("25-crypto-and-rand", "25 Crypto & Randomness" if sn_en else "25 密码学与随机数"),
+      ]),
+      ("Reference & Appendices" if sn_en else "附录与参考", [
+        ("glossary", "Glossary" if sn_en else "术语表"),
+        ("appendix-a-grammar-and-cli", "Appendix A · Grammar & CLI" if sn_en else "附录 A · 文法与 CLI"),
+        ("appendix-b-errors-and-stdlib-matrix", "Appendix B · Errors & Stdlib" if sn_en else "附录 B · 错误码与标准库"),
+        ("appendix-c-less-common-syntax", "Appendix C · Less Common" if sn_en else "附录 C · 冷门语法边界"),
+        ("appendix-d-internals-and-perf", "Appendix D · Internals & Perf" if sn_en else "附录 D · 内部机制与性能"),
+      ]),
+    ] %}
+    <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+      <div class="md-sidebar__scrollwrap">
+        <div class="md-sidebar__inner">
+          <nav class="md-nav md-nav--primary zynx-stable-nav" aria-label="{{ 'Navigation' if sn_en else '导航栏' }}" data-md-level="0">
+            <label class="md-nav__title" for="__drawer">
+              <a href="{{ sn_home }}" title="Zynx101 v0.5.0" class="md-nav__button md-logo">
+                {% include "partials/logo.html" %}
+              </a>
+              {% if sn_en %}Stable v0.5.0{% else %}正式版 v0.5.0{% endif %}
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              <li class="md-nav__item">
+                <a href="{{ sn_home }}" class="md-nav__link{% if sn_raw == sn_home_src %} md-nav__link--active{% endif %}">
+                  <span class="md-ellipsis">{% if sn_en %}Overview (v0.5.0){% else %}首页 / 总览 (v0.5.0){% endif %}</span>
+                </a>
+              </li>
+              {% for group_title, items in sn_groups %}
+                <li class="md-nav__item md-nav__item--section md-nav__item--nested md-nav__item--expanded">
+                  <label class="md-nav__link">{{ group_title }}</label>
+                  <nav class="md-nav" data-md-level="1" aria-label="{{ group_title }}">
+                    <ul class="md-nav__list">
+                      {% for slug, label in items %}
+                        {% set item_src = sn_prefix ~ slug ~ ".md" %}
+                        {% set item_url = (sn_prefix ~ slug ~ "/") | url %}
+                        <li class="md-nav__item">
+                          <a href="{{ item_url }}" class="md-nav__link{% if sn_raw == item_src %} md-nav__link--active{% endif %}">
+                            <span class="md-ellipsis">{{ label }}</span>
+                          </a>
+                        </li>
+                      {% endfor %}
+                    </ul>
+                  </nav>
+                </li>
+              {% endfor %}
+            </ul>
+          </nav>
+        </div>
+      </div>
+    </div>
+    {% if "toc.integrate" not in features %}
+      <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+        <div class="md-sidebar__scrollwrap">
+          <div class="md-sidebar__inner">
+            {% include "partials/toc.html" %}
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  {% else %}
+    {{ super() }}
+  {% endif %}
+  {# /REMOVE-AT-RELEASE: stable-sidebar #}
 {% endblock %}

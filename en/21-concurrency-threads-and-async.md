@@ -168,3 +168,45 @@ task 2 rem=1
 - **`ORDER_*` constants**: `std/sync` exports `ORDER_RELAXED`/`ACQUIRE`/`RELEASE`/`SEQ_CST`, but **none of the atomic functions accept an order parameter**—all ops use sequentially consistent `atomic_add`/`atomic_cas`.
 - **`IntChannel`**: `chan_new` clamps `cap < 1` to `1`. `chan_send` polls with `sleep_ms(1)` and returns `false` if closed. `chan_recv` drains remaining items after close, then returns `(false, 0)`.
 - **`Executor` & threads**: `exec_run` loops until all tasks return `true` (dynamic `exec_spawn` is allowed; task panic exits process). `Mutex`/`WaitGroup` spin 64× then `sleep_ms(1)`.
+
+---
+
+## `v0.6` Preview Additions: `Channel<T>`, `std/poll`, and Contextual `async`/`await` `Deep Dive` { #v06-preview-async }
+
+> **Preview notice**: Features below cover `v0.6.0-beta.1` and current `main` preview commits. **APIs and lowering rules may change or be removed before the stable release.**
+
+- **Generic RAII `Channel<T>`** (`std/async`): thread-safe bounded channel whose `~Channel()` drops unread elements via `dropInPlace<T>`.
+- **Cross-platform multiplexing `std/poll`**: RAII `Poller` wrapping Linux `epoll`, Windows `IOCP`, and macOS `kqueue` (`isValid`, `backendName`, `add`/`modify`/`remove`/`post`/`wait`/`close`).
+- **Contextual stackless `async fn` and `.await` (still 43 reserved keywords)**:
+  - Lowered before `sema` into `<name>__Future`, `<name>__zero()`, a constructor wrapper, and `<name>__poll(*<name>__Future, *Waker) => Poll<R>`;
+  - Supports **`void` `async fn`** (lowered to `Poll<int>` `Ready(0)`, rejecting value binding/non-void return), top-level LIFO `defer` across `.await` points and early returns, and `.await` inside `if`/`else if`/`else`/`while`/`loop` (with `break`/`continue`);
+  - `std/async::Reactor` wraps `std/poll::Poller` as a single-threaded reactor;
+  - Unsupported positions (`async fn main`, generic `async fn`, `.await` outside `async fn`, nested `defer`) emit **`E0250`**. Partial `~Class()` drops on cancellation, `.await` inside `for` loops, and cross-`.await` borrowing remain future work.
+
+```zynx
+import "std/async";
+import "std/console";
+
+async fn addWithYield(int a, int b) => int {
+    int x = yieldOnce(a).await;
+    int y = yieldOnce(b).await;
+    return x + y;
+}
+
+fn main() => int {
+    Waker w = noopWaker();
+    addWithYield__Future fut = addWithYield(19, 23);
+    int polls = 0;
+    while polls < 10 {
+        polls += 1;
+        match addWithYield__poll(&fut, &w) {
+            Ready(sum) => {
+                printf("sum={} polls={}\n", sum, polls);
+                return 0;
+            },
+            Pending => {},
+        }
+    }
+    return 1;
+}
+```

@@ -2,13 +2,19 @@
 
 [中文](README.md) | [English](README.en.md) | [在线阅读](https://zynx101.arriles.com/) | [文章首页（中文）](index.md) | [总目录](SUMMARY.md)
 
-**Zynx101** 是面向 **Zynx `v0.5.0`** 系统编程语言的独立双语教程（CC-BY-4.0），除编译器 `zynxc` 与外置 `std/` 外无其他依赖，覆盖第 0 课快速上手、6 卷 25 章正文、新手术语表与 4 篇参考附录。
+**Zynx101** 当前预览版面向 **Zynx `v0.6.0-beta.1` 及 `main` 预演特性**（CC-BY-4.0），除编译器 `zynxc` 与外置 `std/`（29 个 `.zx` 模块 / 7,452 行）外无其他依赖。
+
+<!-- REMOVE-AT-RELEASE: beta-notice -->
+> **预览版公告**：Beta / 预览版内容仅供预览与尝鲜，部分特性和 API（如 `ZIR`、`async`/`await`、`std/` 拆包细节）可能在正式版发布前被修改或移除。需要稳定 `v0.5.0` 参考请查看 [`stable/`](stable/index.md)。
+<!-- /REMOVE-AT-RELEASE: beta-notice -->
 
 ## 在线阅读与入口
 
 - **在线站点（MkDocs Material）**：<https://zynx101.arriles.com/>
 - **文章首页**：[中文首页](index.md) · [English Home](index.en.md)
 - **快速上手**：[第 0 课：快速开始](zh-CN/00-quick-start.md) · [00 Quick Start](en/00-quick-start.md)
+- **官方库专题**：[官方库总览](zh-CN/packages/index.md) · [Official Packages](en/packages/index.md)
+- **正式版快照（`v0.5.0`）**：[stable/index.md](stable/index.md) · [stable/index.en.md](stable/index.en.md)
 - **完整目录**：[SUMMARY.md](SUMMARY.md) · [术语表](zh-CN/glossary.md)
 
 ## 内容概览
@@ -38,7 +44,7 @@
 
 ## 本地校验
 
-需要本机已准备好 `zynxc`（`0.5.0`）与对应 `std/` 目录：
+需要本机已准备好 `zynxc`（`0.6.0-beta.1` 及以上预览构建）与对应 `std/` 目录：
 
 ```powershell
 # Windows

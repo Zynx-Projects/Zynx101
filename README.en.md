@@ -2,13 +2,19 @@
 
 [中文](README.md) | [English](README.en.md) | [Read Online](https://zynx101.arriles.com/index.en/) | [Article Home (EN)](index.en.md) | [SUMMARY](SUMMARY.md)
 
-**Zynx101** is a standalone bilingual systems programming tutorial for **Zynx `v0.5.0`** (CC-BY-4.0), requiring nothing beyond the `zynxc` compiler and its external `std/` directory. It spans Chapter 0 (Quick Start), 25 chapters across 6 parts, a plain-language glossary, and 4 reference appendices.
+**Zynx101** (current preview) targets **Zynx `v0.6.0-beta.1` plus `main` preview features** (CC-BY-4.0), requiring nothing beyond the `zynxc` compiler and its external `std/` directory (29 `.zx` modules / 7,452 lines).
+
+<!-- REMOVE-AT-RELEASE: beta-notice -->
+> **Preview Notice**: Beta / preview content is for preview only; some features and APIs (such as `ZIR`, `async`/`await`, and `std/` extraction details) may change or be removed before the stable release. For the stable `v0.5.0` reference, see [`stable/`](stable/index.en.md).
+<!-- /REMOVE-AT-RELEASE: beta-notice -->
 
 ## Read Online & Entry Points
 
 - **Documentation Site (MkDocs Material)**: <https://zynx101.arriles.com/index.en/>
 - **Article Home Pages**: [中文首页](index.md) · [English Home](index.en.md)
 - **Quick Start**: [00 Quick Start](en/00-quick-start.md) · [第 0 课：快速开始](zh-CN/00-quick-start.md)
+- **Official Packages**: [Official Packages](en/packages/index.md) · [官方库总览](zh-CN/packages/index.md)
+- **Stable Snapshot (`v0.5.0`)**: [stable/index.en.md](stable/index.en.md) · [stable/index.md](stable/index.md)
 - **Full Directory**: [SUMMARY.md](SUMMARY.md) · [Glossary](en/glossary.md)
 
 ## Overview
@@ -38,7 +44,7 @@
 
 ## Verify Locally
 
-Requires a local `zynxc` (`0.5.0`) binary and matching `std/` directory:
+Requires a local `zynxc` (`0.6.0-beta.1`+ preview build) and matching `std/` directory:
 
 ```powershell
 # Windows

@@ -1,7 +1,9 @@
 # Summary
 
-- [中文首页](index.md)
-- [English Home](index.en.md)
+- [中文首页（预览版）](index.md)
+- [English Home (Preview)](index.en.md)
+- [正式版快照 v0.5.0（中文）](stable/index.md)
+- [Stable Snapshot v0.5.0 (EN)](stable/index.en.md)
 
 # 中文教程（第 0 课 + 25 章 + 术语表 + 4 附录）
 
@@ -22,20 +24,29 @@
 - [Part IV · 14 分层内存控制、对齐分配与 Arena](zh-CN/14-memory-alloc-and-arena.md)
 - [15 引用计数 Rc<T> 与 Arc<T>](zh-CN/15-reference-counting-rc-arc.md)
 - [16 泛型容器与 JSON 处理](zh-CN/16-collections-and-json.md)
-- [17 数学库、复数与 Matrix](zh-CN/17-math-complex-and-matrix.md)
+- [17 数学库与 FDLIBM 超越函数（Complex/Matrix 已迁至 zx-matrix）](zh-CN/17-math-complex-and-matrix.md)
 - [Part V · 18 模块、.zm 清单与 .zp 包](zh-CN/18-modules-manifests-and-packages.md)
 - [19 文件系统、目录、路径、进程与时间](zh-CN/19-os-fs-dir-process-and-time.md)
 - [20 C ABI、链接输出与 std/ffi 动态加载](zh-CN/20-ffi-and-c-abi.md)
-- [21 并发、原子原语、线程与协作式执行器](zh-CN/21-concurrency-threads-and-async.md)
-- [22 三端 TCP/UDP 网络编程与 HTTP 解析](zh-CN/22-networking-with-std-net.md)
+- [21 并发、原子原语、std/poll 与 async/await（预览）](zh-CN/21-concurrency-threads-and-async.md)
+- [22 三端 TCP/UDP 网络编程（HTTP 已迁至 zx-http）](zh-CN/22-networking-with-std-net.md)
 - [Part VI · 23 错误码体系、排查方法论与综合 CLI 项目](zh-CN/23-diagnostics-and-capstone.md)
 - [24 独立工具链、代码风格与 zxdoc 注释规范](zh-CN/24-toolchain-style-and-docs.md)
-- [25 密码学基础（std/crypto）与随机数（std/rand）](zh-CN/25-crypto-and-rand.md)
+- [25 密码学迁移（zx-crypto）与随机数（std/entropy、std/rand）](zh-CN/25-crypto-and-rand.md)
 - [术语表：高频术语速查](zh-CN/glossary.md)
 - [附录 A：形式文法、关键字、优先级与 CLI 全表](zh-CN/appendix-a-grammar-and-cli.md)
 - [附录 B：错误码总表与标准库能力矩阵](zh-CN/appendix-b-errors-and-stdlib-matrix.md)
 - [附录 C：不常用语法与 C 式编程自由边界](zh-CN/appendix-c-less-common-syntax.md)
-- [附录 D：0.5.0 编译器内部机制与性能优化实战](zh-CN/appendix-d-internals-and-perf.md)
+- [附录 D：0.6 预览编译器内部机制、ZIR 与性能优化实战](zh-CN/appendix-d-internals-and-perf.md)
+
+# 官方库（Zynx-Packages）
+
+- [官方库总览](zh-CN/packages/index.md)
+- [zx-crypto（0.1.0）](zh-CN/packages/zx-crypto.md)
+- [zx-matrix（0.2.0）](zh-CN/packages/zx-matrix.md)
+- [zx-http（0.1.0）](zh-CN/packages/zx-http.md)
+- [zx-example（0.1.0）](zh-CN/packages/zx-example.md)
+- [离线 .zp 使用指南](zh-CN/packages/guide.md)
 
 # English Tutorial (Ch 0 + 25 Chapters + Glossary + 4 Appendices)
 
@@ -56,17 +67,26 @@
 - [Part IV · 14 Layered Memory Control, Alignment and Arena](en/14-memory-alloc-and-arena.md)
 - [15 Reference Counting with Rc<T> and Arc<T>](en/15-reference-counting-rc-arc.md)
 - [16 Generic Collections and JSON](en/16-collections-and-json.md)
-- [17 Math, Complex Numbers and Matrix](en/17-math-complex-and-matrix.md)
+- [17 Scalar Math & FDLIBM (Complex/Matrix moved to zx-matrix)](en/17-math-complex-and-matrix.md)
 - [Part V · 18 Modules, .zm Manifests and .zp Packages](en/18-modules-manifests-and-packages.md)
 - [19 Files, Directories, Paths, Processes and Time](en/19-os-fs-dir-process-and-time.md)
 - [20 C ABI, Link Outputs and std/ffi Dynamic Loading](en/20-ffi-and-c-abi.md)
-- [21 Concurrency, Atomics, Threads and Cooperative Executor](en/21-concurrency-threads-and-async.md)
-- [22 Cross-Platform TCP/UDP Networking and HTTP Parsing](en/22-networking-with-std-net.md)
+- [21 Concurrency, Atomics, std/poll & async/await (Preview)](en/21-concurrency-threads-and-async.md)
+- [22 Cross-Platform TCP/UDP Networking (HTTP moved to zx-http)](en/22-networking-with-std-net.md)
 - [Part VI · 23 Diagnostics, Debugging Methodology and Capstone CLI](en/23-diagnostics-and-capstone.md)
 - [24 Standalone Toolchain, Style Guide and zxdoc](en/24-toolchain-style-and-docs.md)
-- [25 Cryptography (std/crypto) and Randomness (std/rand)](en/25-crypto-and-rand.md)
+- [25 Crypto Migration (zx-crypto) and Randomness (std/entropy, std/rand)](en/25-crypto-and-rand.md)
 - [Glossary: Plain-Language Terms](en/glossary.md)
 - [Appendix A: Grammar, Keywords, Precedence and CLI Reference](en/appendix-a-grammar-and-cli.md)
 - [Appendix B: Complete Error Codes and Stdlib Matrix](en/appendix-b-errors-and-stdlib-matrix.md)
 - [Appendix C: Less Common Syntax and C-Style Freedom](en/appendix-c-less-common-syntax.md)
-- [Appendix D: 0.5.0 Compiler Internals and Performance Case Study](en/appendix-d-internals-and-perf.md)
+- [Appendix D: 0.6 Preview Compiler Internals, ZIR and Performance](en/appendix-d-internals-and-perf.md)
+
+# Official Packages (Zynx-Packages)
+
+- [Official Packages Overview](en/packages/index.md)
+- [zx-crypto (0.1.0)](en/packages/zx-crypto.md)
+- [zx-matrix (0.2.0)](en/packages/zx-matrix.md)
+- [zx-http (0.1.0)](en/packages/zx-http.md)
+- [zx-example (0.1.0)](en/packages/zx-example.md)
+- [Offline .zp Guide](en/packages/guide.md)

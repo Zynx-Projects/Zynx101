@@ -147,3 +147,20 @@
 - `E0214`：循环外 `break`/`continue` 或非法 `goto` 目标。
 - `E0217`：捕获闭包传给裸函数指针 `fn(...) => R`（改用 `Fn(...) => R`）。
 - `E0243`：`--strict` 模式下存在隐式变量声明（显式写类型名或 `val`）。
+---
+
+## `v0.6` 预览补充：错误码 `E0248`–`E0250` 与拆包矩阵 { #v06-preview-matrix }
+
+| 诊断码 | 默认级别 | 说明 |
+| --- | --- | --- |
+| `E0248` | Error | 拷贝或捕获带 `~Class()` 析构函数的类型未标 `@allow("copy")`（原 `W0205` 已升级） |
+| `E0249` | Error | 泛型实参违反上下文 `where T: Bound` 约束 |
+| `E0250` | Error | 不支持的 `async fn` / `.await` 位置（含 `async fn main`、泛型 `async fn`、函数外 `.await`、嵌套 `defer`、绑定/非 void 返回 `void` 异步调用） |
+
+### 标准库拆包变动（当前 `std/`：**29 个 `.zx` 模块 / 7,452 行**）
+
+| 原位置（`v0.5.0`） | 现位置（`v0.6` 预览） | 说明 |
+| --- | --- | --- |
+| `std/crypto.zx` | 官方包 [`zx-crypto`](packages/zx-crypto.md) `0.1.0` | OS 熵源与清零保留在 `std/entropy` |
+| `std/math.zx`（`Complex` / `Matrix`） | 官方包 [`zx-matrix`](packages/zx-matrix.md) `0.2.0` | 标量与 FDLIBM 超越函数留在 `std/math` |
+| `std/net.zx`（`HttpRequestLine` / `parseHttpRequestLine`） | 官方包 [`zx-http`](packages/zx-http.md) `0.1.0` | TCP/UDP/二层原语留在 `std/net`；新增 `std/poll` |

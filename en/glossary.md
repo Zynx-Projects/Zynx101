@@ -61,3 +61,14 @@ Quick lookup for unfamiliar terms. Every entry gives **one plain-language senten
 - **`try { ... }` block expression (`0.4.0`)**{ #try-block }: Groups multiple `try` calls into one `Result`-valued block; `Err` short-circuits only the block (running block-local `defer`/destructors), while the tail value wraps in `Ok`. See [Chapter 6](06-option-result-and-try.md).
 - **`@dep` and `@bind` (`0.5.0`)**{ #dep-bind }: `@dep("pkg")` gates a function on a hard dependency (`E0246` if called when missing); `@bind("pkg")` prioritizes a package for unqualified name lookup (soft standalone, or `@bind("local")` to suppress `W0203`). See [Chapter 18](18-modules-manifests-and-packages.md).
 - **Undefined Behavior (UB)**{ #ub }: Stepping outside language guarantees (double-free, dangling pointer, data race), where results range from crashes to silent corruption. See [Chapter 9](09-structs-pointers-and-layout.md), [Chapter 21](21-concurrency-threads-and-async.md).
+---
+
+## `v0.6` Preview Terms { #v06-preview-terms }
+
+- **`@allow("copy")`**: opts a `~Class()` type back into value copying or closure capture, suppressing default error `E0248`. { #allow-copy }
+- **`where` constraint**: contextual generic bound (`Eq`/`Ord`/`Copy`/`interface`), adding zero reserved keywords; violations emit `E0249`. { #where-bound }
+- **`Weak<T>` / `ArcWeak<T>`**: non-owning weak handle for breaking reference cycles via lock-free `upgradeBox()`. { #weak-ref }
+- **`ZIR`**: Zynx's flat-pool block-parameter SSA IR (opt-in `--zir` / `--emit=zir`, supporting x86-64 and ARM64 scalars `i64`/`bool`/`f64`/`void`). { #zir }
+- **`LSRA`**: Linear Scan Register Allocation used by `ZIR` across target register pools. { #lsra }
+- **`Poll<T>` / `Reactor`**: stackless `async`/`await` poll result (`Ready(T)` / `Pending`) and `std/poll`-backed single-threaded event reactor. { #reactor }
+- **`.zp` / `ZPX1` / `ZXA1`**: offline deterministic source library package format (`target_id = 0` header + normalized archive with `CHECKSUMS`). { #zp-format }

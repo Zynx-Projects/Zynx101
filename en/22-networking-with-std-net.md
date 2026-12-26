@@ -25,17 +25,18 @@ User code: TcpListener / TcpStream / UdpSocket / parseHttpRequestLine
   (no PE IAT edits) (static ELF64)   (sin_len=16)
 ```
 
-> On Linux x64, `std/net` enables `SO_REUSEADDR` and `MSG_NOSIGNAL` (preventing `SIGPIPE` on closed peers).
+> On Linux x64, `std/net` enables `SO_REUSEADDR` and `MSG_NOSIGNAL` (preventing `SIGPIPE` on closed peers). **Extraction notice (`v0.6` preview)**: `HttpRequestLine` / `parseHttpRequestLine` have been extracted from `std/net.zx`; see [`zx-http` `0.1.0`](packages/zx-http.md) for plaintext HTTP/1.1, and `std/poll` (Chapter 21) for `epoll`/`IOCP`/`kqueue` multiplexing.
 
 ---
 
 ## 3. Progressive Hands-On `Core` { #hands-on }
 
-### Example 1: Parsing an HTTP/1.1 Request Line
+### Example 1: Parsing an HTTP/1.1 Request Line (Moved to `zx-http`)
 
-`HttpRequestLine` contains only two borrowed fields: `str method;` and `str target;` (no `version` field).
+The snippet below shows the `v0.5.0` `std/net::parseHttpRequestLine` API (use `zx_http::parseRequestLine` from [`zx-http`](packages/zx-http.md) in the preview toolchain):
 
 ```zynx
+// no-compile
 import "std/console";
 import "std/net";
 

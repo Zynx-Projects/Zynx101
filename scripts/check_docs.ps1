@@ -24,9 +24,9 @@ Write-Host "check_docs: root=$root"
 Write-Host "check_docs: zynxc=$Zynxc"
 if ($StdDir) { Write-Host "check_docs: std_dir=$StdDir" }
 
-# 1. Verify zh-CN/ and en/ file parity
-$zhFiles = @(Get-ChildItem (Join-Path $root "zh-CN") -Filter "*.md" | Select-Object -ExpandProperty Name | Sort-Object)
-$enFiles = @(Get-ChildItem (Join-Path $root "en") -Filter "*.md" | Select-Object -ExpandProperty Name | Sort-Object)
+# 1. Verify zh-CN/ and en/ file parity (recursive, incl. packages/)
+$zhFiles = @(Get-ChildItem (Join-Path $root "zh-CN") -Filter "*.md" -Recurse | ForEach-Object { $_.FullName.Substring((Join-Path $root "zh-CN").Length + 1).Replace('\', '/') } | Sort-Object)
+$enFiles = @(Get-ChildItem (Join-Path $root "en") -Filter "*.md" -Recurse | ForEach-Object { $_.FullName.Substring((Join-Path $root "en").Length + 1).Replace('\', '/') } | Sort-Object)
 $diff = Compare-Object -ReferenceObject $zhFiles -DifferenceObject $enFiles
 if ($diff) {
     Write-Host "[FAIL] zh-CN/ and en/ file lists differ:"
@@ -35,14 +35,34 @@ if ($diff) {
 }
 Write-Host "[PASS] zh-CN/ and en/ parity ($($zhFiles.Count) pages each)"
 
-# 2. Gather all markdown files
+# 1b. Verify frozen stable/ snapshot parity (REMOVE-AT-RELEASE: stable-check)
+$stableRoot = Join-Path $root "stable"
+if (Test-Path $stableRoot) {
+    $szh = @(Get-ChildItem (Join-Path $stableRoot "zh-CN") -Filter "*.md" -Recurse | ForEach-Object { $_.FullName.Substring((Join-Path $stableRoot "zh-CN").Length + 1).Replace('\', '/') } | Sort-Object)
+    $sen = @(Get-ChildItem (Join-Path $stableRoot "en") -Filter "*.md" -Recurse | ForEach-Object { $_.FullName.Substring((Join-Path $stableRoot "en").Length + 1).Replace('\', '/') } | Sort-Object)
+    $sdiff = Compare-Object -ReferenceObject $szh -DifferenceObject $sen
+    if ($sdiff) {
+        Write-Host "[FAIL] stable/ zh-CN/ and en/ file lists differ:"
+        $sdiff | ForEach-Object { Write-Host "  $($_.SideIndicator) $($_.InputObject)" }
+        exit 1
+    }
+    Write-Host "[PASS] stable/ zh-CN/ and en/ parity ($($szh.Count) pages each)"
+}
+
+# 2. Gather all markdown files (compile checks skip frozen stable/ snapshot)
 $mdFiles = @()
+$compileFiles = @()
 foreach ($top in @("README.md", "README.en.md", "index.md", "index.en.md", "SUMMARY.md")) {
     $p = Join-Path $root $top
-    if (Test-Path $p) { $mdFiles += $p }
+    if (Test-Path $p) { $mdFiles += $p; $compileFiles += $p }
 }
-$mdFiles += (Get-ChildItem (Join-Path $root "zh-CN") -Filter "*.md" | Sort-Object Name | Select-Object -ExpandProperty FullName)
-$mdFiles += (Get-ChildItem (Join-Path $root "en") -Filter "*.md" | Sort-Object Name | Select-Object -ExpandProperty FullName)
+$activeZh = Get-ChildItem (Join-Path $root "zh-CN") -Filter "*.md" -Recurse | Sort-Object FullName | Select-Object -ExpandProperty FullName
+$activeEn = Get-ChildItem (Join-Path $root "en") -Filter "*.md" -Recurse | Sort-Object FullName | Select-Object -ExpandProperty FullName
+$mdFiles += $activeZh; $compileFiles += $activeZh
+$mdFiles += $activeEn; $compileFiles += $activeEn
+if (Test-Path $stableRoot) {
+    $mdFiles += (Get-ChildItem $stableRoot -Filter "*.md" -Recurse | Sort-Object FullName | Select-Object -ExpandProperty FullName)
+}
 
 # 3. Check relative links and forbid cross-repo coupling links to Zynx main repo
 $linkErrors = 0
@@ -92,7 +112,7 @@ New-Item -ItemType Directory -Path $tmpDir -Force | Out-Null
 $compiled = 0
 $failed = 0
 try {
-    foreach ($file in $mdFiles) {
+    foreach ($file in $compileFiles) {
         $raw = [System.IO.File]::ReadAllText($file, [System.Text.Encoding]::UTF8)
         $lines = $raw -split "`r?`n"
         $inZynx = $false

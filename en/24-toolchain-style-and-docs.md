@@ -154,3 +154,11 @@ zxpkg verify --dir . --lock zynx.lock
 ```
 
 - **Next steps**: Track updates at [Zynx](https://github.com/Zynx-Projects/Zynx) or report tutorial fixes at [Zynx101 Issues](https://github.com/Zynx-Projects/Zynx101/issues).
+---
+
+## `v0.6` Preview Update: Optimization Tiers, Pure-Zynx Verifier & Hardening `Deep Dive` { #v06-preview-toolchain }
+
+- **Four optimization tiers**: `-O0` (default; `-g` forces `-O0`), `-O1`, `-O2` (`-O`), and `-O3` (fixed-width/float const-prop, pure leaf inlining, peepholes, and extended regalloc).
+- **Pure-Zynx binary format verifier** (`lib/zynx_binfmt/verify.zx`): zero-Python verifier covering ELF64, PE32+ (incl. ASLR/`.reloc`), COFF64, Mach-O 64 (incl. page-level `LC_CODE_SIGNATURE` SHA-256), static archives, `ZPX1` `.zp`, and `ZXA1`. Run via `zxtest --opt --binfmt-verify` or `zxtest --verify-binfmt`.
+- **Hardening**: PE32+ enables `DYNAMIC_BASE | HIGH_ENTROPY_VA` (`0x8160`) with `.reloc`; ELF64 emits non-executable `PT_GNU_STACK` (`RW`).
+- **`zxdoc --check-markers`**: skips `.git`, `target`, `tests/invalid`, and `differential/invalid` during directory recursion while still failing direct checks with exit code `1`.

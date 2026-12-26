@@ -218,3 +218,10 @@ error[E0108]: invalid or corrupted .zp package
 - **`std_hash` 校验边界**：`bootstrap/bootstrap.lock` 中的 `std_hash` 仅在**自举脚本与 CI** 中强制校验；**直接调用 `zynxc` 二进制时不会嵌入或校验 `std_hash`**，用户显式传入 `--std-dir`、`ZYNX_STD_DIR` 或 `zynx.zm` `std "..."` 时由调用方自行负责信任边界。
 - **全局合并、无命名空间**：所有 `import` 的 `.zx` 声明按依赖后序合并进同一全局 AST，**无模块级命名空间**；跨模块同名符号会冲突（非函数重载直接报 `E0201`），`pub` 仅作为文档/封装约定（部分类成员可见性检查 `E0232` 除外）。
 - **遮蔽风险与 `dep` 顺序**：裸 `import "foo";` 会**先按 5 级规则查找 `std/`，再查找 `dep` 别名**，因此 `std/` 中的同名模块会遮蔽本地 `dep`！匹配 `dep alias "<dir>"` 后依次检查 `<dir>/mod.zm`、` <dir>.zx`。
+---
+
+## `v0.6` 预览更新：`alias::Type` 限定类型与 `.zp` `@dep`/`@bind` `必学` { #v06-preview-qualified }
+
+- 新增模块限定类型注解 **`alias::Type`** / **`alias::Type<T...>`**（例如 `zx_matrix::Matrix`）；保留 **`std::Type`** 拒绝规则（`E0200`）。
+- `.zp` 包现已支持 `@dep` / `@bind` 查找。
+- 官方离线 `.zp` 包（`zx-crypto`/`zx-matrix`/`zx-http`/`zx-example`）详见顶部 **「官方库」** 菜单与[离线 `.zp` 使用指南](packages/guide.md)。

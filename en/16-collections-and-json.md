@@ -203,3 +203,9 @@ name=(true, zynx) ver=(true, 2) ok=(true, true)
 - **Containers are Move-Only**: Pass `Vec<T>`, `Deque<T>`, `RingBuf<T>`, `BitSet`, and `HashMap<K, V>` by pointer—value copies double-free.
 - **No element destructors**: `Vec`/`Deque`/`RingBuf`/`HashMap` do **not** run `~T()` on elements on drop or `clear()`.
 - **`HashMap<str, V>`**: Borrows string key slices (keep backing storage alive); worst-case lookup is `O(n)` on hash collisions. `Vec` currently uses `is_empty()` while newer containers use `isEmpty()`.
+---
+
+## `v0.6` Preview Update: Container Element Destruction `Core` { #v06-preview-elem-drop }
+
+- `Vec<T>`, `Deque<T>`, `RingBuf<T>`, and `HashMap<K, V>` now invoke **`dropInPlace<T>`** on elements during drop, `clear()`, `HashMap::remove()`, and value overwrite.
+- `std/json` remains frozen (full DOM tree parsing is out of scope for `std/`).

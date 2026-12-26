@@ -25,17 +25,18 @@
   (零 PE IAT 改动)   (静态 ELF64 可用) (sin_len=16)
 ```
 
-> 三端基础 IPv4 TCP/UDP 原语现已可用（Linux 端启用了 `SO_REUSEADDR` 与 `MSG_NOSIGNAL` 防 `SIGPIPE`）；**但当前不含 DNS 解析、TLS、IPv6 或 `epoll`/`kqueue` 事件循环**。
+> 三端基础 IPv4 TCP/UDP 原语现已可用（Linux 端启用了 `SO_REUSEADDR` 与 `MSG_NOSIGNAL` 防 `SIGPIPE`）。**拆包说明（`v0.6` 预览）**：`HttpRequestLine` / `parseHttpRequestLine` 已从 `std/net.zx` 迁出，完整明文 HTTP/1.1 编解码、客户端与单线程服务端见官方独立包 [`zx-http` `0.1.0`](packages/zx-http.md)；`epoll`/`IOCP`/`kqueue` 事件多路复用见 `std/poll`（第 21 课）。
 
 ---
 
 ## 3. 渐进式实战 `必学` { #hands-on }
 
-### 示例 1：HTTP/1.1 请求行解析（纯内存，零端口依赖）
+### 示例 1：HTTP/1.1 请求行解析（已迁至官方包 `zx-http`）
 
-`HttpRequestLine` 结构体只有两个借用字段：`str method;` 和 `str target;`（**没有 `version` 字段**！）。
+以下为 `v0.5.0` 的 `std/net::parseHttpRequestLine` 历史写法（预览版请改用 [`zx-http`](packages/zx-http.md) 的 `zx_http::parseRequestLine`）：
 
 ```zynx
+// no-compile
 import "std/console";
 import "std/net";
 

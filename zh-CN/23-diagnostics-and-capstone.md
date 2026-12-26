@@ -196,3 +196,11 @@ report={"totalWords":13,"uniqueWords":10,"zynx":3,"code":2,"valid":true}
 - **`HashMap<str, int>` 键寿命**：词频表的键直接借用输入文本切片，确保源字符串在 `HashMap` 使用期间保持存活。
 - **`totalWords` 与分词限制**：示例中的 `totalWords` 仅统计满足 `minLen` 过滤的词，且按 ASCII 字节边界分词（非 Unicode 词边界）。`Arena` 仅作可选临时内存演示。
 - **调试/分析工具成熟度**：`zxdb` 与 `zxprof` 当前处于可用早期阶段，具体平台覆盖与限制见第 24 课。
+---
+
+## `v0.6` 预览更新：`E0248`–`E0250` 与退出码 3 写诊断 `深入` { #v06-preview-diags }
+
+- **`E0248`**：拷贝或捕获带 `~Class()` 的类型未标 `@allow("copy")`（已从 `W0205` 升级为默认错误）。
+- **`E0249`**：泛型实参违反上下文 `where T: Bound` 约束。
+- **`E0250`**：`async fn` / `.await` 出现在不支持的位置（如 `async fn main`、泛型 `async fn`、函数外 `.await`、嵌套 `defer`、绑定/非 void 返回 `void` `async fn`）。
+- 编译器所有产物写失败诊断统一为退出码 **`3`** 与 `error: failed to write <kind> '<path>'`。

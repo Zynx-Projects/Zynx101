@@ -183,3 +183,9 @@ error[E0217]: capturing closure cannot convert to bare function pointer
 - **Why only `this` triggers `W0202`**: Captured locals live inside heap env/cells, whereas `this` is a raw borrowed pointer to a potentially stack-allocated receiver.
 - **`std/thread::spawn_thread`**: Confirmed in `std/thread.zx` to take a bare `fn(*u8) => void` (pack state into `*Ctx`).
 - **Comparison**: Rust has `Fn`/`FnMut`/`FnOnce` with `move`/borrow; Kotlin captures by reference; Zynx copies `val` bytes and boxes mutable locals.
+---
+
+## `v0.6` Preview Update: Closure Atomic RC & `drop_fn` `Deep Dive` { #v06-preview-closures }
+
+- Preserves the **ABI v1 16B `{code_ptr, env_ptr}` layout** while adding atomic refcounting and per-lambda `drop_fn` stubs.
+- Capturing a type with a `~Class()` destructor without `@allow("copy")` now emits error **`E0248`** by default on `main` preview (upgraded from `W0205`).

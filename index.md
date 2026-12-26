@@ -1,6 +1,10 @@
 # Zynx101
 
-[中文](index.md) | [English](index.en.md) | [总目录 / SUMMARY](SUMMARY.md) | [术语表](zh-CN/glossary.md)
+[中文](index.md) | [English](index.en.md) | [官方库](zh-CN/packages/index.md) | [总目录 / SUMMARY](SUMMARY.md) | [术语表](zh-CN/glossary.md)
+
+<!-- REMOVE-AT-RELEASE: beta-notice -->
+> **预览版公告（`v0.6.0-beta.1` + `main` 预演）**：本页面展示 Zynx `0.6.0-beta.1` 及当前 `main` 分支预演特性（含 `std/` 拆包、`E0248`、`ZIR` 与 `async`/`await`）。**Beta / 预览版内容仅供预览与尝鲜，部分特性和 API 可能在正式版发布前被修改或移除。** 需要稳定参考请切至[正式版（`v0.5.0`）](stable/index.md)。
+<!-- /REMOVE-AT-RELEASE: beta-notice -->
 
 **适合有编程基础、想深入系统开发的读者；零基础请先走快速上手路线（从第 0 课开始）。**
 
@@ -8,7 +12,7 @@
 
 [从第 0 课快速上手 →](zh-CN/00-quick-start.md){ .zynx-cta-primary } [下载安装](#install){ .zynx-cta-secondary }
 
-辅助入口：[完整 25 课（从第 1 课开始）](zh-CN/01-first-program.md) · [8 课快速路线](#fast-track) · [新手术语表](zh-CN/glossary.md) · [反馈问题](https://github.com/Zynx-Projects/Zynx101/issues)
+辅助入口：[完整 25 课（从第 1 课开始）](zh-CN/01-first-program.md) · [官方库（`Zynx-Packages`）](zh-CN/packages/index.md) · [8 课快速路线](#fast-track) · [新手术语表](zh-CN/glossary.md) · [反馈问题](https://github.com/Zynx-Projects/Zynx101/issues)
 
 ---
 
@@ -68,10 +72,11 @@ zynxc run hello.zx
 | **Part I：起步与值模型** | [01](zh-CN/01-first-program.md)–[04](zh-CN/04-control-flow-and-expressions.md) | 有基础 / 转自 C、Rust、Go | 2–3 小时 | 编译机制与 `main`、原始/定宽类型（`03` 进阶）、优先级陷阱、控制流与 `goto` |
 | **Part II：类型系统与抽象** | [05](zh-CN/05-enums-match-and-any.md)–[10](zh-CN/10-slices-strings-and-utf8.md) | 已掌握 Part I | 4–5 小时 | `enum`/`match`/`any`（`05` 进阶）、`Option`/`Result`/`try`/`!!`、重载与命名参数、泛型（`08` 进阶）、`@repr(C)`、切片与 UTF-8 |
 | **Part III：资源、OOP 与函数式** | [11](zh-CN/11-closures-and-scope-helpers.md)–[13](zh-CN/13-classes-interfaces-and-oop.md) | 进阶，按需查阅 | 2–3 小时 | 闭包捕获语义与 `W0202`、`defer`/RAII、`class`/接口/`virtual`/`delete` 分支检查 |
-| **Part IV：内存、容器与数值** | [14](zh-CN/14-memory-alloc-and-arena.md)–[17](zh-CN/17-math-complex-and-matrix.md) | 进阶，系统与数值开发 | 3–4 小时 | L0–L2 内存与 `Arena`、`Rc`/`Arc`、泛型容器与 JSON、`Complex`/`Matrix` |
-| **Part V：模块、系统、并发与网络** | [18](zh-CN/18-modules-manifests-and-packages.md)–[22](zh-CN/22-networking-with-std-net.md) | 进阶，应用与服务端 | 4–5 小时 | `.zm`/`std_hash`、文件/进程/时间、`std/ffi`、线程/原子/数据竞争、TCP 字节流与 UDP |
-| **Part VI：工程实战、工具链与安全基础** | [23](zh-CN/23-diagnostics-and-capstone.md)–[25](zh-CN/25-crypto-and-rand.md) | 综合实战 / 按需查阅 | 3–4 小时 | 错误码、`@error`、CLI 词频统计实战、6 个默认随包工具（含源码树 `zxpkg` 共 7 个）成熟度与 `zxdoc` 规范、`std/crypto`（Tier 1，`deprecated v0.6`）与 `std/rand` / `std/entropy` |
-| **参考与附录** | [术语表](zh-CN/glossary.md)、[A](zh-CN/appendix-a-grammar-and-cli.md)–[D](zh-CN/appendix-d-internals-and-perf.md) | 随时查阅 | 按需 | 新手术语表、核心文法/CLI、错误码/标准库矩阵、冷门语法、内部架构与基准方法 |
+| **Part IV：内存、容器与数值** | [14](zh-CN/14-memory-alloc-and-arena.md)–[17](zh-CN/17-math-complex-and-matrix.md) | 进阶，系统与数值开发 | 3–4 小时 | L0–L2 内存、`Arena::registerDrop`、`Rc`/`Arc` 递归析构与 `Weak`、容器元素析构、标量数学（`Complex`/`Matrix` 已迁至 [`zx-matrix`](zh-CN/packages/zx-matrix.md)） |
+| **Part V：模块、系统、并发与网络** | [18](zh-CN/18-modules-manifests-and-packages.md)–[22](zh-CN/22-networking-with-std-net.md) | 进阶，应用与服务端 | 4–5 小时 | `.zm`/`alias::Type`/`.zp` `@dep`、文件/进程/时间、`openLibResult`、`Channel<T>`/`std/poll`/`async`/`await` + `Reactor`（预览）、TCP/UDP（HTTP 已迁至 [`zx-http`](zh-CN/packages/zx-http.md)） |
+| **Part VI：工程实战、工具链与安全基础** | [23](zh-CN/23-diagnostics-and-capstone.md)–[25](zh-CN/25-crypto-and-rand.md) | 综合实战 / 按需查阅 | 3–4 小时 | `E0248`–`E0250`、`@error`、CLI 词频统计、6 默认工具与纯 Zynx 二进制校验、`-O0`–`-O3`、`std/entropy`/`std/rand`（`std/crypto` 已迁至 [`zx-crypto`](zh-CN/packages/zx-crypto.md)） |
+| **官方库（独立菜单）** | [官方库总览](zh-CN/packages/index.md) | 按需查阅 | 按需 | [`zx-crypto`](zh-CN/packages/zx-crypto.md) · [`zx-matrix`](zh-CN/packages/zx-matrix.md) · [`zx-http`](zh-CN/packages/zx-http.md) · [`zx-example`](zh-CN/packages/zx-example.md) · [`.zp` 指南](zh-CN/packages/guide.md) |
+| **参考与附录** | [术语表](zh-CN/glossary.md)、[A](zh-CN/appendix-a-grammar-and-cli.md)–[D](zh-CN/appendix-d-internals-and-perf.md) | 随时查阅 | 按需 | 新手术语表、核心文法/CLI（含 `--zir`）、错误码/29 模块标准库矩阵、冷门语法、内部架构与 `ZIR` 概览 |
 
 ---
 
@@ -83,28 +88,29 @@ Zynx 当前**未实现显式拷贝构造函数**，也没有 Rust 式借用检�
 | --- | --- | --- | --- |
 | `int` / `u8` / `i8`–`u64` / `f32` / `float` / `bool` / 纯值 `struct` | 按值深拷贝 | 无析构 | 可自由复制 |
 | 含裸指针 `*T` 的 `struct` | **浅拷贝**（复制指针值） | 无析构 | 自行保证指向内存有效且不重复 `free` |
-| `str`（16B `{ptr, len}`） | 浅拷贝切片视图 | 无自动释放 | 须区分借用（字面量、`arg_get`、`str_trim`、`String.view()`）与堆拥有（`read_file`/`try_read_file`/`str + str`/`json_get_str` 等）；Windows 下 `env_get` 每次调用内部会分配并泄漏 |
+| `str`（16B `{ptr, len}`） | 浅拷贝切片视图 | 无自动释放 | 须区分借用（字面量、`arg_get`、`str_trim`、`String.view()`）与堆拥有（`read_file`/`try_read_file`/`str + str`/`json_get_str`/`env_get_owned` 等）；Windows `env_get` 已改为自旋锁缓存（Linux 零分配 `envp`） |
 | `[]T`（24B `{ptr, len, cap}`） | 浅拷贝切片头 | 无自动释放 | `!!` 仅检查 `ptr != null` |
-| `Fn(...) => R`（16B 闭包胖指针） | 浅拷贝 `{code_ptr, env_ptr}` | 当前代码生成**不自动递减/释放 `env_ptr`**（`rc=1`, `drop_fn=0`） | 不可变捕获按字节拷贝，可变捕获装箱共享 heap cell；捕获 `this` 逃逸报 `W0202` |
-| 带 `~Class()` 的类（`String` / `StringBuilder` / `Vec<T>` / `Deque<T>` / `RingBuf<T>` / `HashMap<K, V>` / `Matrix` / `Arena` / `TcpStream` / `TcpListener` / `UdpSocket` / `Lock`） | **视为 Move-Only**（编译器暂未禁止按值拷贝，误拷贝会导致双重释放！） | 仅释放自身主缓冲/句柄；**`Vec`/`Deque`/`RingBuf`/`HashMap`/`Arena` 不逐个调用元素 `~T()`** | 通过 `*T` 指针传参/借用，勿随意按值复制或存入容器后依赖自动析构 |
-| `Rc<T>` / `Arc<T>` | **必须用 `Rc<T>(r.share())` / `Arc<T>(a.share())` 显式共享** | 仅释放 `T` 本身字节，**不递归调用 `T` 的嵌套析构函数** | 直接 `Rc<T> b = a;` 会造成双重递减；`T` 内勿嵌套拥有堆缓冲的 RAII 类 |
+| `Fn(...) => R`（16B 闭包胖指针） | 共享 `{code_ptr, env_ptr}` | 原子 RC + per-lambda `drop_fn`（16B ABI v1 布局不变） | 不可变捕获按字节拷贝，可变捕获装箱共享 heap cell；捕获 `this` 逃逸报 `W0202`，捕获带 `~Class()` 的类型未标 `@allow("copy")` 默认报错 **`E0248`** |
+| 带 `~Class()` 的类（`String` / `StringBuilder` / `Vec<T>` / `Deque<T>` / `RingBuf<T>` / `HashMap<K, V>` / `Arena` / `Reactor` / `Channel<T>` / `Poller` / `TcpStream` / `TcpListener` / `UdpSocket` / `Lock`） | **Move-Only（默认报错 `E0248`，显式 `@allow("copy")` 可放行）** | `Vec`/`Deque`/`RingBuf`/`HashMap`/`Channel` 通过 `dropInPlace<T>` 析构元素；`Arena::registerDrop` 支持 LIFO 回调 | 通过 `*T` 指针传参/借用 |
+| `Rc<T>` / `Arc<T>` | **必须用 `Rc<T>(r.share())` / `Arc<T>(a.share())` 显式共享** | 强引用归零时调用 **`dropInPlace<T>` 递归析构 `T`**；配套 **`Weak<T>` / `ArcWeak<T>`** 无锁升级 | 不含环检测；直接 `Rc<T> b = a;` 会触发 `E0248` 或双重递减 |
 
 ---
 
 ## 版本说明与对照表 { #versions }
 
-> **版本说明（2026-12-23）**：本教程与 **Zynx `v0.5.0`** 同步对齐（涵盖 `v0.4.0` 的 `try { ... }` 块、模块别名 `as`/`alias::name`、`std/entropy` 拆分与 `std/crypto` 弃用预告，以及 `v0.5.0` 的 `0b`/`0o`/单字节字符/`INT_MIN` 字面量、`dl_error()`、带相对路径与行号的 `panic` / `ZYNX_BACKTRACE`、`Rc::tryGet`/`Arc::tryGet`、`zxfmt --recursive`、`--strict` `W0204` + `@allow("unwrap")`、`@dep`/`@bind`/`ZYNXLOCK2` SHA-256 与 `--no-dep-lock`、默认不安装 `zxpkg`、`TRADEMARK.md` / `CHANGELOG.md`）。
+> **版本说明（2026-12-25 · 预览版）**：本页与 **Zynx `v0.6.0-beta.1` 及当前 `main` 预演特性**对齐（标注“仅预览，正式版前可能修改或移除”）。稳定参考请访问[正式版 `v0.5.0` 快照](stable/index.md)。
 
-| 教程修订 | 目标编译器 | 公开 Release | 关键差异 |
+| 教程修订 | 目标编译器 | 通道 / Release | 关键差异 |
 | --- | --- | --- | --- |
-| `2026-12-23`（当前） | `0.5.0` | `v0.5.0` | 合并 `v0.4.0` 与 `v0.5.0`：`try { ... }` 块、`import ... as alias;` / `alias::name`、`std/` 增至 29 个 `.zx` 模块（共 30 文件，`std/entropy.zx` 独立，`std/crypto` 等标 deprecated v0.6）；新增 `0b`/`0o`/`'a'`/`-9223372036854775808`、`dl_error()`（非线程安全全局槽）、定位 `panic`（`at <rel-file>:<line>`、`ZYNX_BACKTRACE`）、`Rc::tryGet`/`Arc::tryGet`、`zxfmt --recursive`、`W0204`+`@allow("unwrap")`、`@dep`/`@bind`/`ZYNXLOCK2`（真实 SHA-256，取代 FNV-1a）；安装包与便携包默认发 6 个核心工具（不含 `zxpkg`）；新增 `TRADEMARK.md`、`CHANGELOG.md` |
+| `2026-12-25`（当前预览） | `0.6.0-beta.1` + `main` 预演 | 预览版（Beta） | **Beta**：资源安全（`@allow("copy")`、闭包 RC/`drop_fn`、`dropInPlace<T>`、容器/`Rc`/`Arc` 递归析构、`Weak`/`ArcWeak`、`Arena::registerDrop`）、`Channel<T>`、`where T: Bound`（`E0249`）、`std/poll`、`openLibResult`/`loadSymResult`、`-O0`–`-O3` 优化管线、PE32+ ASLR / ELF64 `PT_GNU_STACK`、纯 Zynx `lib/zynx_binfmt/verify.zx`、`alias::Type`。**`main` 预演**：`std/` 拆包（29 `.zx` / 7,452 行，`zx-crypto`/`zx-matrix`/`zx-http`）、`W0205 -> E0248`、opt-in `ZIR`（x86-64 + ARM64、`f64`）、上下文 `async`/`await` + `Reactor`（`E0250`） |
+| `2026-12-23`（正式版快照） | `0.5.0` | `v0.5.0` | [进入 `v0.5.0` 快照](stable/index.md)：`try { ... }` 块、`import ... as alias;`、`std/entropy` 拆分、`0b`/`0o`/`'a'`/`INT_MIN`、定位 `panic`、`Rc::tryGet`、`zxfmt --recursive`、`@dep`/`@bind`/`ZYNXLOCK2` SHA-256 |
 | `2026-12-22`（历史） | `0.3.0` | `v0.3.0` | 原生安装包（NSIS / `.pkg` / `.deb` / `.rpm`）、`std/crypto`（Tier 1）、`std/rand` + `deviceRandom*`、双许可 `MIT OR Apache-2.0` |
 | `2026-12-22`（历史） | `0.2.3` | `v0.2.3` | `W0202`、跨分支 `delete` 合并、Linux `mmap` OOM 返回 `null`（`0.2.2` 已含 `std/net`、`std/ffi`、`@error("EUXXX")`、`printf` 统一格式与 `W0201`） |
 
 ## 本教程特色、校验范围与链接 { #about }
 
 - **底层视角与对照**：多数章节配备核心原理图（ASCII/Mermaid）、执行追踪、常见报错与 C / Rust / Kotlin 对比（附录 A 另列核心文法速览，完整权威文法以编译器仓库 `docs/grammar.md` 为准）。
-- **核心覆盖范围**：**第 0 课 + 6 卷 25 章 + 术语表 + 4 篇参考附录**，覆盖 43 个关键字、定宽类型、`@repr(C)`、泛型、`try`、`!!`、命名/默认参数、`this` 扩展函数、`Fn` 闭包、`class`/`interface`/vtable、`Arena`、`Rc`/`Arc`、泛型容器、`std/ffi`、`std/net`、原生安装包、`std/crypto`（Tier 1）、`std/rand`（共 29 个 `.zx` 标准库模块、含 `std.zm` 共 30 个文件）、工具链与 `matmul_1024` 调优拆解。
+- **核心覆盖范围**：**第 0 课 + 6 卷 25 章 + 官方库专题（6 篇）+ 术语表 + 4 篇参考附录**，覆盖 43 个关键字（`where`、`async`/`.await` 均为上下文语法）、定宽类型、`@repr(C)`、泛型与 `where`、资源安全（`E0248`/`dropInPlace`）、`std/poll` 与 `Reactor`、opt-in `ZIR`、29 个 `.zx` 标准库模块（7,452 行，含 `std.zm` 共 30 文件）及 4 个官方独立 `.zp` 包。
 - **示例编译校验边界**：自带 `scripts/check_docs.{ps1,sh}`，校验中英文件 1:1 对齐、相对链接，并提取编译全部**含 `fn main(` 的完整 ```` ```zynx ```` 代码块**（不含局部代码片段、练习答案或故意报错示例）。
 - **仓库与反馈**：[Zynx 编译器仓库](https://github.com/Zynx-Projects/Zynx) · [Release 下载](https://github.com/Zynx-Projects/Zynx/releases) · [Zynx101 教程仓库](https://github.com/Zynx-Projects/Zynx101) · [反馈问题](https://github.com/Zynx-Projects/Zynx101/issues)
 

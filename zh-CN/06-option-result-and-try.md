@@ -279,3 +279,8 @@ error[E0242]: error type mismatch in `try`
 - **实测布局（无 niche 优化）**：`sizeof(Option<u8>) == 8`、`sizeof(Option<int>) == 16`、`sizeof(Result<int, str>) == 24`（32 位 `tag` @ `0`，载荷对齐偏移 `align_up(4, payload_align)`）。
 - **`!!` 不受 `--unchecked` 影响**：即使传入 `zynxc build --unchecked`，`!!` 仍会在 `None`/`null` 时触发安全陷阱（退出码 `101`）；对切片 `[]T` 执行 `!!` **仅检查 `ptr != null`**，不保证 `len > 0`（`cap` 仅用于记录底层容量，运行时不自动扩容）。
 - **练习 3 提示**：`fs_read_file` 定义在 `std/result`（详见第 19 课），返回类型签名请写完整 `Result<int, IoError>`（勿省略泛型实参 `<...>`）。
+---
+
+## `v0.6` 预览对齐注记 { #v06-preview }
+
+- 预览版错误码扩展至 **`E0248`–`E0250`**（`W0204` + `@allow("unwrap")` 仍保留用于 `--strict` 下的解包审计；详见[附录 B](appendix-b-errors-and-stdlib-matrix.md)）。

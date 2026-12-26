@@ -202,3 +202,9 @@ error[E0217]: capturing closure cannot convert to bare function pointer
 - **为何只警告逃逸 `this`（`W0202`）**：普通捕获局部在堆环境/装箱 cell 上存活，而 `this` 是指向接收者（可能在栈上）的**裸指针**；若接收者销毁后再调用逃逸闭包即属 UB。
 - **`std/thread::spawn_thread` 签名核实**：`std/thread.zx` 确实要求裸函数指针 `fn(*u8) => void`（不支持 `Fn` 捕获闭包）。
 - **捕获方式对比**：Rust 区分 `Fn`/`FnMut`/`FnOnce` 与 `move`/借用；Kotlin 按引用捕获；Zynx 不可变按值、可变共享堆 cell（且无借用检查）。
+---
+
+## `v0.6` 预览更新：闭包原子 RC 与 `drop_fn` `深入` { #v06-preview-closures }
+
+- **ABI v1 16B `{code_ptr, env_ptr}` 布局不变**，新增原子引用计数与 per-lambda `drop_fn` stub，减少长生命周期闭包泄漏。
+- 捕获带 `~Class()` 析构函数的类型而未标 `@allow("copy")`，在当前 `main` 预演中直接报错 **`E0248`**（原 `v0.6.0-alpha` 为警告 `W0205`）。

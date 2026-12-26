@@ -169,3 +169,10 @@ open failed (non-empty=true)
 - **Aliases**: `openLib`=`dl_open`, `loadSym`=`dl_sym`, `closeLib`=`dl_close`.
 - **Linux note & `dl_error()` (`0.5.0+`)**: `openLib`/`dl_open` still returns `null` in static ELF64 binaries, and `0.5.0` adds `dl_error()` / `lastDlError()` plus `openLibResult()` / `loadSymResult()` so failures carry explicit platform reasons. **`dl_error()` is a process-global static slot and is NOT thread-safe** — read it immediately after a failing call or serialize externally. `addFromC` in the example illustrates export syntax only.
 - **Callbacks & static libs**: Only FFI-safe bare `fn(...) => R` may cross C boundaries (`E0225`). `--lib=static` outputs an object archive without bundling a full external C runtime.
+---
+
+## `v0.6` Preview Addition: Thread-Safe `openLibResult` / `loadSymResult` `Core` { #v06-preview-ffi }
+
+- `std/ffi` adds mutex-serialized **`openLibResult`** and **`loadSymResult`** returning heap-owned `Err(str)` (call `str_free` when non-empty).
+- Legacy `dl_error()` / `lastDlError()` read a non-thread-safe global slot and are marked **deprecated (v0.6)**.
+- Windows `env_get` now uses a spinlock cache; Linux reads `envp` zero-alloc (plus `env_get_owned`).

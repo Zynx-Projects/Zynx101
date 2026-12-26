@@ -61,3 +61,14 @@
 - **`try { ... }` 块表达式（`0.4.0`）**{ #try-block }：把多步可能返回 `Err` 的调用放进同一个代码块，失败只短路退出当前块并执行块内 `defer`/析构，尾值自动包为 `Ok`。详解：[第 6 课](06-option-result-and-try.md)。
 - **`@dep` 与 `@bind`（`0.5.0`）**{ #dep-bind }：`@dep("pkg")` 声明硬依赖门控（缺失时函数不可用，调用报 `E0246`）；`@bind("pkg")` 提升指定包的同名解析优先级（可单独作软绑定，或 `@bind("local")` 显式走本地并抑制 `W0203`）。详解：[第 18 课](18-modules-manifests-and-packages.md)。
 - **UB（未定义行为，Undefined Behavior）**{ #ub }：程序越过了语言保证的安全线（如重复释放、使用悬垂指针、数据竞争），结果可能是崩溃、算错或“看起来偶尔正常”，无法靠报错兜底。详解：[第 9 课](09-structs-pointers-and-layout.md)、[第 21 课](21-concurrency-threads-and-async.md)。
+---
+
+## `v0.6` 预览新增术语 { #v06-preview-terms }
+
+- **`@allow("copy")`**：显式允许对含 `~Class()` 的类型执行值拷贝或闭包捕获，关闭默认错误 `E0248`。 { #allow-copy }
+- **`where` 约束**：上下文泛型约束语法（`Eq`/`Ord`/`Copy`/`interface`），不增加保留关键字，违背报 `E0249`。 { #where-bound }
+- **`Weak<T>` / `ArcWeak<T>`**：不增加强引用计数的弱引用句柄，通过 `upgradeBox()` 无锁升级，用于打破引用环。 { #weak-ref }
+- **`ZIR`**：Zynx 扁平池块参数 SSA 中间表示（当前为 opt-in `--zir` / `--emit=zir`，覆盖 x86-64 与 ARM64 标量 `i64`/`bool`/`f64`/`void`）。 { #zir }
+- **`LSRA`**：线性扫描寄存器分配（Linear Scan Register Allocation），在 `ZIR` 后端按物理寄存器池分配虚拟寄存器。 { #lsra }
+- **`Poll<T>` / `Reactor`**：无栈 `async`/`await` 的轮询返回值（`Ready(T)` / `Pending`）与基于 `std/poll` 的单线程事件循环。 { #reactor }
+- **`.zp` / `ZPX1` / `ZXA1`**：离线确定性库包格式（`target_id = 0` 纯源码头 + 规范化归档与 `CHECKSUMS`）。 { #zp-format }

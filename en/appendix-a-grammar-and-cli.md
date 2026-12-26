@@ -151,3 +151,13 @@ zxpkg verify [--dir <dir>] [--lock <file>]
 - Symbols include postfix unwrap `!!` (two `!` tokens). Since `0.5.0`, `INT_MIN` (`-9223372036854775808`) can be written directly, and high-bit `u64` uses `0x...` or bare `9223372036854775808`. `\xNN` encodes Unicode scalar `U+00NN` as UTF-8 (not a raw C byte).
 - Precedence traps: `1 << 2 + 1` parses as `1 << (2 + 1)`; `a as int + b` parses as `(a as int) + b`; write `(try x) as T` explicitly.
 - Default installed tools (6): `zynxc`, `zxtest`, `zxfmt`, `zxdoc`, `zxdb`, `zxprof` (`zxpkg` remains in source/CI).
+---
+
+## `v0.6` Preview Supplement: Contextual Syntax & New CLI Flags { #v06-preview-cli }
+
+- **Contextual syntax (still 43 reserved keywords)**: `where T: Bound`, `async fn`, and postfix `.await`.
+- **New CLI flags**:
+  - `-O0` / `-O1` / `-O2` (`-O`) / `-O3`: four-tier optimizer (default `-O0`; `-g` forces `-O0`).
+  - `--zir`: opt-in `ZIR` scalar SSA optimization & LSRA emission (x86-64 and ARM64; `i64`/`bool`/`f64`/`void`; falls back to direct lowering for unsupported functions).
+  - `--emit=zir`: dumps optimized, register-allocated `ZIR` text.
+  - `@allow("copy")`: attribute allowing value copies/captures of `~Class()` types.

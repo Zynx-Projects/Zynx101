@@ -25,9 +25,10 @@ Row-major storage for Matrix(2, 3):
 
 ## 3. Progressive Hands-On `Core` { #hands-on }
 
-### Example 1: Scalar Helpers and `Complex`
+### Example 1: Scalar Helpers and `Complex` (`Complex` moved to `zx-matrix`)
 
 ```zynx
+// no-compile
 import "std/console";
 import "std/math";
 
@@ -56,9 +57,10 @@ clampI=10 clampF=0
 sum=(4,2) prod=(11,-2) |a|=5 conj=(3,-4)
 ```
 
-### Example 2: `Matrix` and `mulInto`
+### Example 2: `Matrix` and `mulInto` (`Matrix` moved to `zx-matrix`)
 
 ```zynx
+// no-compile
 import "std/console";
 import "std/math";
 
@@ -128,7 +130,7 @@ Expected output:
 sin0=0.00 cos0=1.00 exp1=2.7183 logE=1.00
 ```
 
-> **Deprecation notice (`0.4.0`)**: `Complex` and `Matrix` are marked deprecated (`v0.6`) and planned for extraction into a standalone package in `v0.7`.
+> **Extraction notice (`v0.6` preview)**: `Complex` and `Matrix` have been extracted from `std/math.zx` into the official package [`zx-matrix` `0.2.0`](packages/zx-matrix.md) (imported via `import "zx-matrix" as zx_matrix;`). `std/math` now retains scalar helpers and FDLIBM transcendentals only. The legacy `Complex`/`Matrix` blocks below are marked `// no-compile`.
 
 ---
 

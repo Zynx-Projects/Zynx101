@@ -568,3 +568,97 @@
   font-size: 0.78rem;
   color: var(--md-default-fg-color--light);
 }
+
+/* REMOVE-AT-RELEASE: beta-announce & channel-switcher */
+.md-banner:has(.zynx-announce-beta) {
+  background-color: #92400e;
+  color: #fef3c7;
+}
+
+.md-banner:has(.zynx-announce-beta) a {
+  color: #fde68a;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.md-banner:has(.zynx-announce-stable) {
+  background-color: #1e3a5f;
+  color: #e0f2fe;
+}
+
+.md-banner:has(.zynx-announce-stable) a {
+  color: #bae6fd;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.md-banner:has(.zynx-announce-beta) a,
+.md-banner:has(.zynx-announce-stable) a {
+  white-space: nowrap;
+}
+
+.zynx-channel-switch {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 0.1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  background: rgba(0, 0, 0, 0.16);
+  gap: 0.1rem;
+  margin-right: 0.45rem;
+}
+
+.zynx-channel-btn {
+  display: inline-block;
+  padding: 0.16rem 0.58rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-decoration: none !important;
+  color: rgba(255, 255, 255, 0.86) !important;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.zynx-channel-btn:hover {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.zynx-channel-btn.is-active {
+  background: #ffffff;
+  color: var(--md-primary-fg-color) !important;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+
+@media screen and (max-width: 44.9375em) {
+  .zynx-channel-switch--header {
+    margin-right: 0.15rem;
+  }
+  .zynx-channel-btn {
+    padding: 0.12rem 0.4rem;
+    font-size: 0.62rem;
+  }
+}
+
+.zynx-stable-nav > .md-nav__list > .md-nav__item,
+.zynx-stable-nav .md-nav__item--section > .md-nav > .md-nav__list > .md-nav__item {
+  display: block;
+}
+
+.zynx-stable-nav .md-nav__item--section > .md-nav {
+  display: block !important;
+  height: auto !important;
+}
+
+.zynx-stable-nav > .md-nav__title {
+  display: block;
+  font-weight: 700;
+  color: var(--md-default-fg-color);
+}
+/* /REMOVE-AT-RELEASE: beta-announce & channel-switcher */

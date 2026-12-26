@@ -137,3 +137,20 @@ Current warning codes:
 
 - **Reserved / retired codes**: Current `zynxc` does **not** emit `E0006`, `E0007`, `E0109`, `E0300`–`E0399` (retired C99 backend), or `E0403`. Gaps (`E0209`, `E0219`, `E0221`, `E0223`–`E0229`, `E0235`–`E0239`) are reserved and never reused.
 - See [Value Semantics & Move-Only Types on the home page](../index.en.md#value-semantics-move-only-types) for ownership and element-drop contracts.
+---
+
+## `v0.6` Preview Supplement: `E0248`–`E0250` & Extraction Matrix { #v06-preview-matrix }
+
+| Code | Default | Meaning |
+| --- | --- | --- |
+| `E0248` | Error | Copying or capturing a `~Class()` type without `@allow("copy")` (upgraded from `W0205`) |
+| `E0249` | Error | Generic argument violates a contextual `where T: Bound` constraint |
+| `E0250` | Error | Unsupported `async fn` / `.await` position (`async fn main`, generic `async fn`, `.await` outside `async fn`, nested `defer`, binding/returning a `void` async call) |
+
+### Standard Library Extraction (`std/` now: **29 `.zx` modules / 7,452 lines**)
+
+| Former Location (`v0.5.0`) | New Location (`v0.6` preview) | Notes |
+| --- | --- | --- |
+| `std/crypto.zx` | [`zx-crypto`](packages/zx-crypto.md) `0.1.0` | OS CSPRNG and zeroing remain in `std/entropy` |
+| `std/math.zx` (`Complex` / `Matrix`) | [`zx-matrix`](packages/zx-matrix.md) `0.2.0` | Scalars and FDLIBM transcendentals remain in `std/math` |
+| `std/net.zx` (`HttpRequestLine` / `parseHttpRequestLine`) | [`zx-http`](packages/zx-http.md) `0.1.0` | TCP/UDP/L2 primitives remain in `std/net`; `std/poll` added |

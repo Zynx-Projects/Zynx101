@@ -103,3 +103,12 @@ Earlier on `macos-arm64`, hardware bitwise SHA-256 dropped Mach-O ad-hoc signing
 - **mini-LSRA scope**: x86-64 only (no ARM64 parity or macOS `matmul_1024` figure yet).
 - **Reproduce**: `zynxc build --timings --profile out.zprof compiler_zx/zynx.zm -o bench_zynxc` and `zynxc build --unchecked benchmarks/matmul_1024.zx -o matmul`.
 - **Internal overload scoring (from Ch 7)**: `score = (has_variadic * 2 + any_box) * 10 + (if tp_len > 0 { 1 } else { 0 })` (lowest wins; ties report `E0206`).
+---
+
+## `v0.6` Preview Supplement: `opt.zx`, Opt-In `ZIR`, and `async_lower.zx` { #v06-preview-internals }
+
+*(Historical `0.5.0` measurements above are preserved verbatim.)*
+
+- **AST optimizer (`compiler_zx/opt.zx`)**: `-O0`–`-O3` with fixed-width/float constant propagation, pure leaf inlining, O(1) epoch `sym_id` tables, pure DCE, and unreachable function pruning (preserving exit-101 traps).
+- **Opt-in `ZIR` (`compiler_zx/zir.zx`)**: flat-pool block-parameter SSA + verifier + intra-block `mem2reg` forwarding + constant folding (**floats never folded**, preserving `-0.0` and NaN) + dead-store/DCE + target-aware LSRA (Win64 6 regs / SysV 4 regs / ARM64 9 regs `X19..X27`) emitting ABI v1 x86-64 and ARM64 scalars (`i64`/`bool`/`f64`/`void`). `sumLoop` hits `spills=0` under `--emit=zir -O2`; all 35 `tests/cases/*.zx` `.out` fixtures match expected output under `--zir -O2`. Aggregate/address-taken SSA, LICM, and v0.8 SIMD remain future work.
+- **Coroutine lowering (`compiler_zx/async_lower.zx`)**: runs before `sema`, leaving native backends unchanged; cross-compiles and passes pure-Zynx binfmt checks on `windows-x64`, `linux-x64`, and `macos-arm64` (native Linux/macOS execution awaits CI runners).

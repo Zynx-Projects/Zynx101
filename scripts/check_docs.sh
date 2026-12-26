@@ -25,16 +25,39 @@ python3 - "$ROOT" "$ZYNXC" "$STD_DIR" <<'PY'
 import os, re, shutil, subprocess, sys, tempfile
 
 root, zynxc, std_dir = sys.argv[1], sys.argv[2], sys.argv[3]
-zh = sorted(f for f in os.listdir(os.path.join(root, "zh-CN")) if f.endswith(".md"))
-en = sorted(f for f in os.listdir(os.path.join(root, "en")) if f.endswith(".md"))
+def walk_md(base):
+    out = []
+    for d, _, fns in os.walk(base):
+        for fn in fns:
+            if fn.endswith(".md"):
+                out.append(os.path.relpath(os.path.join(d, fn), base).replace(os.sep, "/"))
+    return sorted(out)
+
+zh = walk_md(os.path.join(root, "zh-CN"))
+en = walk_md(os.path.join(root, "en"))
 if zh != en:
     print("[FAIL] zh-CN/ and en/ differ:", set(zh) ^ set(en))
     sys.exit(1)
 print(f"[PASS] zh-CN/ and en/ parity ({len(zh)} pages each)")
 
-files = [os.path.join(root, f) for f in ("README.md", "README.en.md", "index.md", "index.en.md", "SUMMARY.md") if os.path.exists(os.path.join(root, f))]
-files += [os.path.join(root, "zh-CN", f) for f in zh]
-files += [os.path.join(root, "en", f) for f in en]
+stable_root = os.path.join(root, "stable")
+if os.path.isdir(stable_root):
+    szh = walk_md(os.path.join(stable_root, "zh-CN"))
+    sen = walk_md(os.path.join(stable_root, "en"))
+    if szh != sen:
+        print("[FAIL] stable/ zh-CN/ and en/ differ:", set(szh) ^ set(sen))
+        sys.exit(1)
+    print(f"[PASS] stable/ zh-CN/ and en/ parity ({len(szh)} pages each)")
+
+compile_files = [os.path.join(root, f) for f in ("README.md", "README.en.md", "index.md", "index.en.md", "SUMMARY.md") if os.path.exists(os.path.join(root, f))]
+compile_files += [os.path.join(root, "zh-CN", f) for f in zh]
+compile_files += [os.path.join(root, "en", f) for f in en]
+files = list(compile_files)
+if os.path.isdir(stable_root):
+    for d, _, fns in os.walk(stable_root):
+        for fn in sorted(fns):
+            if fn.endswith(".md"):
+                files.append(os.path.join(d, fn))
 
 link_re = re.compile(r'\[[^\]]*\]\(([^)]+)\)')
 forbid_re = re.compile(r'(creationwong/Zynx(\.git)?/|\.\./Zynx|(?<!github\.com/Zynx-Projects)/Zynx/)')
@@ -68,7 +91,7 @@ print(f"[PASS] All relative links valid and zero main-repo coupling links ({len(
 tmp = tempfile.mkdtemp(prefix="zynx101_check_")
 compiled = failed = 0
 try:
-    for path in files:
+    for path in compile_files:
         with open(path, encoding="utf-8") as fh:
             lines = [l.rstrip("\r\n") for l in fh]
         in_z = False

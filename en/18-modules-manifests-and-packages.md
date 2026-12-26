@@ -162,3 +162,10 @@ fn renderCli() {
 - **Import namespaces**: Since `0.4.0`, declarations are keyed by `(module_id, name)`; use `import "path" as alias;` and `alias::name` (unqualified cross-module collisions report `E0206`).
 - **Shadowing & `dep` order**: Bare `import "foo";` searches `std/` **before** `dep` aliases, so a `std/` module shadows a matching `dep`. For `dep alias "<dir>"`, `<dir>/mod.zm` is checked before `<dir>.zx`.
 - **`zxpkg` cache granularity**: `zxpkg build` hashes `zynx.pkg.json` + **entry file** + `target` only (whole-build skip cache, not per-module incremental compilation).
+---
+
+## `v0.6` Preview Update: `alias::Type` and `.zp` `@dep`/`@bind` `Core` { #v06-preview-qualified }
+
+- Added module-qualified type annotations **`alias::Type`** / **`alias::Type<T...>`** (e.g., `zx_matrix::Matrix`); `std::Type` remains rejected with `E0200`.
+- `@dep` / `@bind` now resolve `.zp` packages.
+- See the **Official Packages** tab and [Offline `.zp` Guide](packages/guide.md) for `zx-crypto`, `zx-matrix`, `zx-http`, and `zx-example`.

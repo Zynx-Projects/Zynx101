@@ -29,9 +29,10 @@ Matrix(2, 3):  [ (0,0) (0,1) (0,2) | (1,0) (1,1) (1,2) ]
 
 ## 3. 渐进式实战 `必学` { #hands-on }
 
-### 示例 1：标量工具函数与复数 `Complex`
+### 示例 1：标量工具函数与复数 `Complex`（`Complex` 已迁至 `zx-matrix`）
 
 ```zynx
+// no-compile
 import "std/console";
 import "std/math";
 
@@ -60,9 +61,10 @@ clampI=10 clampF=0
 sum=(4,2) prod=(11,-2) |a|=5 conj=(3,-4)
 ```
 
-### 示例 2：`Matrix` 运算与 `mulInto`
+### 示例 2：`Matrix` 运算与 `mulInto`（`Matrix` 已迁至 `zx-matrix`）
 
 ```zynx
+// no-compile
 import "std/console";
 import "std/math";
 
@@ -132,7 +134,7 @@ fn main() => int {
 sin0=0.00 cos0=1.00 exp1=2.7183 logE=1.00
 ```
 
-> **弃用预告（`0.4.0`）**：`Complex` 与 `Matrix` 已标记为 deprecated (`v0.6`)，计划在 `v0.7` 迁出为独立包（见生态路线规划）。
+> **拆包说明（`v0.6` 预览）**：`Complex` 与 `Matrix` 已从 `std/math.zx` 迁出至官方独立包 [`zx-matrix` `0.2.0`](packages/zx-matrix.md)（仍通过 `import "zx-matrix" as zx_matrix;` 使用）。`std/math` 现仅保留常量与标量 / FDLIBM 超越函数。本课中的 `Complex`/`Matrix` 演示块标注 `// no-compile` 以反映拆包后状态。
 
 ---
 

@@ -1,5 +1,5 @@
 site_name: Zynx101
-site_description: Standalone bilingual deep-dive tutorial for the Zynx systems programming language (v0.5.0).
+site_description: Standalone bilingual deep-dive tutorial for the Zynx systems programming language (v0.6.0-beta.1 preview & v0.5.0 stable).
 site_url: https://zynx101.arriles.com/
 repo_url: https://github.com/Zynx-Projects/Zynx101
 repo_name: Zynx-Projects/Zynx101
@@ -98,6 +98,11 @@ extra:
       link: https://github.com/Zynx-Projects/Zynx101
       name: Zynx101 Tutorial Repository
 
+# REMOVE-AT-RELEASE: stable-not-in-nav
+not_in_nav: |
+  /stable/**
+# /REMOVE-AT-RELEASE: stable-not-in-nav
+
 nav:
   - 中文教程:
       - 首页 / 总览: index.md
@@ -111,7 +116,7 @@ nav:
           - 05 枚举、match 与 any: zh-CN/05-enums-match-and-any.md
           - 06 Option、Result 与 try: zh-CN/06-option-result-and-try.md
           - 07 函数、重载与参数: zh-CN/07-functions-overloads-and-ergonomics.md
-          - 08 泛型与单态化: zh-CN/08-generics-and-monomorphization.md
+          - 08 泛型与 where 约束: zh-CN/08-generics-and-monomorphization.md
           - 09 结构体、指针与对齐: zh-CN/09-structs-pointers-and-layout.md
           - 10 切片与 UTF-8 字符串: zh-CN/10-slices-strings-and-utf8.md
       - Part III · 资源、OOP 与函数式:
@@ -120,25 +125,32 @@ nav:
           - 13 类、接口与多态: zh-CN/13-classes-interfaces-and-oop.md
       - Part IV · 内存、容器与数值:
           - 14 内存分配与 Arena: zh-CN/14-memory-alloc-and-arena.md
-          - 15 引用计数 Rc / Arc: zh-CN/15-reference-counting-rc-arc.md
+          - 15 引用计数 Rc / Arc / Weak: zh-CN/15-reference-counting-rc-arc.md
           - 16 泛型容器与 JSON: zh-CN/16-collections-and-json.md
-          - 17 数学、复数与 Matrix: zh-CN/17-math-complex-and-matrix.md
+          - 17 标量数学与 FDLIBM: zh-CN/17-math-complex-and-matrix.md
       - Part V · 模块、系统、并发与网络:
           - 18 模块、.zm 与 .zp: zh-CN/18-modules-manifests-and-packages.md
           - 19 文件、路径与进程: zh-CN/19-os-fs-dir-process-and-time.md
           - 20 C ABI 与 std/ffi: zh-CN/20-ffi-and-c-abi.md
-          - 21 并发、原子与执行器: zh-CN/21-concurrency-threads-and-async.md
+          - 21 并发、std/poll 与 async: zh-CN/21-concurrency-threads-and-async.md
           - 22 TCP/UDP 网络编程: zh-CN/22-networking-with-std-net.md
       - Part VI · 工程实战与工具链:
           - 23 错误码与 CLI 实战: zh-CN/23-diagnostics-and-capstone.md
-          - 24 工具链、风格与 zxdoc: zh-CN/24-toolchain-style-and-docs.md
-          - 25 密码学与随机数: zh-CN/25-crypto-and-rand.md
+          - 24 工具链、优化与 zxdoc: zh-CN/24-toolchain-style-and-docs.md
+          - 25 密码学迁移与随机数: zh-CN/25-crypto-and-rand.md
       - 附录与参考:
           - 术语表: zh-CN/glossary.md
           - 附录 A · 文法与 CLI: zh-CN/appendix-a-grammar-and-cli.md
           - 附录 B · 错误码与标准库: zh-CN/appendix-b-errors-and-stdlib-matrix.md
           - 附录 C · 冷门语法边界: zh-CN/appendix-c-less-common-syntax.md
-          - 附录 D · 内部机制与性能: zh-CN/appendix-d-internals-and-perf.md
+          - 附录 D · 内部机制与 ZIR: zh-CN/appendix-d-internals-and-perf.md
+  - 官方库:
+      - 官方库总览: zh-CN/packages/index.md
+      - zx-crypto (0.1.0): zh-CN/packages/zx-crypto.md
+      - zx-matrix (0.2.0): zh-CN/packages/zx-matrix.md
+      - zx-http (0.1.0): zh-CN/packages/zx-http.md
+      - zx-example (0.1.0): zh-CN/packages/zx-example.md
+      - 离线 .zp 使用指南: zh-CN/packages/guide.md
   - English:
       - Overview: index.en.md
       - 00 Quick Start: en/00-quick-start.md
@@ -151,7 +163,7 @@ nav:
           - 05 Enums, match & any: en/05-enums-match-and-any.md
           - 06 Option, Result & try: en/06-option-result-and-try.md
           - 07 Functions & Overloads: en/07-functions-overloads-and-ergonomics.md
-          - 08 Generics & Monomorph: en/08-generics-and-monomorphization.md
+          - 08 Generics & where Bounds: en/08-generics-and-monomorphization.md
           - 09 Structs & Raw Pointers: en/09-structs-pointers-and-layout.md
           - 10 Slices & UTF-8 Strings: en/10-slices-strings-and-utf8.md
       - Part III · Resources & OOP:
@@ -160,22 +172,29 @@ nav:
           - 13 Classes & Interfaces: en/13-classes-interfaces-and-oop.md
       - Part IV · Memory & Math:
           - 14 Memory & Arena: en/14-memory-alloc-and-arena.md
-          - 15 Rc<T> & Arc<T>: en/15-reference-counting-rc-arc.md
+          - 15 Rc / Arc / Weak: en/15-reference-counting-rc-arc.md
           - 16 Collections & JSON: en/16-collections-and-json.md
-          - 17 Math, Complex & Matrix: en/17-math-complex-and-matrix.md
+          - 17 Scalar Math & FDLIBM: en/17-math-complex-and-matrix.md
       - Part V · Modules & Systems:
           - 18 Modules, .zm & .zp: en/18-modules-manifests-and-packages.md
           - 19 Files, Process & Time: en/19-os-fs-dir-process-and-time.md
           - 20 C ABI & std/ffi: en/20-ffi-and-c-abi.md
-          - 21 Concurrency & Async: en/21-concurrency-threads-and-async.md
+          - 21 Concurrency & async: en/21-concurrency-threads-and-async.md
           - 22 Networking (std/net): en/22-networking-with-std-net.md
       - Part VI · Engineering:
           - 23 Diagnostics & Capstone: en/23-diagnostics-and-capstone.md
-          - 24 Toolchain & zxdoc: en/24-toolchain-style-and-docs.md
-          - 25 Crypto & Randomness: en/25-crypto-and-rand.md
+          - 24 Toolchain & Opt: en/24-toolchain-style-and-docs.md
+          - 25 Crypto Migration & Rand: en/25-crypto-and-rand.md
       - Reference & Appendices:
           - Glossary: en/glossary.md
           - Appendix A · Grammar & CLI: en/appendix-a-grammar-and-cli.md
           - Appendix B · Errors & Stdlib: en/appendix-b-errors-and-stdlib-matrix.md
           - Appendix C · Less Common: en/appendix-c-less-common-syntax.md
-          - Appendix D · Internals & Perf: en/appendix-d-internals-and-perf.md
+          - Appendix D · Internals & ZIR: en/appendix-d-internals-and-perf.md
+  - Official Packages:
+      - Packages Overview: en/packages/index.md
+      - zx-crypto (0.1.0): en/packages/zx-crypto.md
+      - zx-matrix (0.2.0): en/packages/zx-matrix.md
+      - zx-http (0.1.0): en/packages/zx-http.md
+      - zx-example (0.1.0): en/packages/zx-example.md
+      - Offline .zp Guide: en/packages/guide.md

@@ -168,3 +168,9 @@ Passing `aligned` to plain `free()` corrupts the heap because it skips the store
 - **`reallocArray` failure**: On `null`, the original buffer remains valid and unfreed—assign to a temporary before replacing `p`.
 - **`Arena` rules**: Treat `Arena` as Move-Only. `reset()` and `~Arena()` do **not** run element destructors `~T()`, and chunks stay resident after `reset()`.
 - **`count <= 0` / overflow**: `allocArray<T>`/`allocZeroed<T>` return `null` when `count <= 0`; guard `count * sizeof(T)` against overflow.
+---
+
+## `v0.6` Preview Addition: `Arena::registerDrop` `Deep Dive` { #v06-preview-arena-drop }
+
+- `Arena` adds `registerDrop(...)` to invoke registered destructor callbacks in **LIFO** order on `reset()` or `~Arena()`.
+- Pointers returned from an `Arena` must still never be passed to `free` or dereferenced after `reset()`.

@@ -9,10 +9,10 @@
   3. 掌握 `std/rand`（`v0.3.0` 新增）的确定性播种、`jump()` 并行流、无偏区间采样、`shuffleSlice`、`choose` 与 `rngFromDevice`。
   4. 避开安全与内存常见陷阱：nonce 重用、忽略 CSPRNG 错误、混淆 FNV-1a 与密码学哈希、忘记 `str_free` 释放 `*Hex` 返回值。
 
-> **迁出预告与定位边界（2026-12-23）**
+> **拆包完成说明（`v0.6` 预览）**
 >
-> - **长期保留在 `std/`**：`std/entropy`（`0.4.0` 从 `std/crypto` 拆出，承载 OS 熵源与内存清零原语）与 `std/rand`（非密码学 PRNG + `rngFromDevice()` / `deviceRandom*`）。
-> - **即将迁出**：`std/crypto` 已于 `v0.4.0` 冻结并标记 `deprecated (v0.6)`，计划于 `v0.7` 迁出为独立扩展包以给 `std/` 瘦身。本课仍适合理解 Zynx 零依赖密码学接口与安全边界；新项目引用 `std/crypto` 时请留意后续迁移计划。
+> - **长期保留在 `std/`**：`std/entropy`（承载 OS 硬件熵源与内存清零原语）与 `std/rand`（非密码学 PRNG + `rngFromDevice()` / `deviceRandom*`）。
+> - **已迁出至官方包**：原 `std/crypto.zx` 已从 `std/` 删除并迁为官方独立包 [`zx-crypto` `0.1.0`](packages/zx-crypto.md)（`import "zx-crypto" as zx_crypto;`）。下方保留的原 `std/crypto` 代码块均标为 `// no-compile`，供对比理解接口与安全边界。
 >
 > **安全声明**：`std/crypto` 为纯 Zynx 实现的 Tier 1 基础模块（零第三方依赖），**尚未经独立安全审计**。它覆盖随机数、哈希、HMAC、KDF 与 ChaCha20-Poly1305 AEAD；暂不含 X25519/Ed25519、AES-256-GCM 或 BLAKE2b/3。
 
@@ -68,6 +68,7 @@
 演示 `sha256Hex` 的 `str_free` 释放、`Sha256` 流式更新、完成后防误用守卫（`AlreadyFinalized`）以及 `reset()` 复用。
 
 ```zynx
+// no-compile (migrated to zx-crypto package; see packages/zx-crypto.md)
 import "std/console";
 import "std/crypto";
 import "std/mem";
@@ -140,6 +141,7 @@ hmac = 5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843
 演示使用 `pbkdf2HmacSha256`、`hkdfSha256` 派生密钥，再用零分配 `hexEncode` 和无填充 `base64UrlEncodeNoPad` 编码，并验证非法编码被严格拒绝。
 
 ```zynx
+// no-compile (migrated to zx-crypto package; see packages/zx-crypto.md)
 import "std/console";
 import "std/crypto";
 import "std/mem";
@@ -215,6 +217,7 @@ base64 non-canonical pad rejected
 优先使用 `chacha20Poly1305SealRandomNonce`，由库内部直接调用 OS CSPRNG 生成 12 字节随机 nonce，避免调用方手拼 nonce 导致重用。
 
 ```zynx
+// no-compile (migrated to zx-crypto package; see packages/zx-crypto.md)
 import "std/console";
 import "std/crypto";
 import "std/mem";

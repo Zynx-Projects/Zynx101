@@ -1,6 +1,10 @@
 # Zynx101
 
-[中文](index.md) | [English](index.en.md) | [SUMMARY](SUMMARY.md) | [Glossary](en/glossary.md)
+[中文](index.md) | [English](index.en.md) | [Official Packages](en/packages/index.md) | [SUMMARY](SUMMARY.md) | [Glossary](en/glossary.md)
+
+<!-- REMOVE-AT-RELEASE: beta-notice -->
+> **Preview Notice (`v0.6.0-beta.1` + `main` preview)**: These pages cover Zynx `0.6.0-beta.1` plus unreleased `main` preview features (`std/` extraction, `E0248`, `ZIR`, and `async`/`await`). **Beta / preview content is for preview only; some features and APIs may change or be removed before the stable release.** Switch to the [Stable (`v0.5.0`) snapshot](stable/index.en.md) for the released baseline.
+<!-- /REMOVE-AT-RELEASE: beta-notice -->
 
 **Built for readers with basic programming experience who want to dive deep into systems programming. Brand new? Follow the Quick Start route (starting at Chapter 0).**
 
@@ -8,7 +12,7 @@
 
 [Start Chapter 0 (Quick Start) →](en/00-quick-start.md){ .zynx-cta-primary } [Download & Install](#install){ .zynx-cta-secondary }
 
-More entry points: [Full 25 Chapters (start at Ch 1)](en/01-first-program.md) · [8-Lesson Fast Track](#fast-track) · [Glossary](en/glossary.md) · [Report an Issue](https://github.com/Zynx-Projects/Zynx101/issues)
+More entry points: [Full 25 Chapters (start at Ch 1)](en/01-first-program.md) · [Official Packages (`Zynx-Packages`)](en/packages/index.md) · [8-Lesson Fast Track](#fast-track) · [Glossary](en/glossary.md) · [Report an Issue](https://github.com/Zynx-Projects/Zynx101/issues)
 
 ---
 
@@ -68,10 +72,11 @@ zynxc run hello.zx
 | **Part I: Foundations & Value Model** | [01](en/01-first-program.md)–[04](en/04-control-flow-and-expressions.md) | Experienced / coming from C, Rust, Go | 2–3 hrs | Compile model & `main`, primitive/fixed-width types (`03` advanced), precedence traps, control flow & `goto` |
 | **Part II: Type System & Abstraction** | [05](en/05-enums-match-and-any.md)–[10](en/10-slices-strings-and-utf8.md) | After Part I | 4–5 hrs | `enum`/`match`/`any` (`05` advanced), `Option`/`Result`/`try`/`!!`, overloads & named args, generics (`08` advanced), `@repr(C)`, slices & UTF-8 |
 | **Part III: Resources, OOP & Functional** | [11](en/11-closures-and-scope-helpers.md)–[13](en/13-classes-interfaces-and-oop.md) | Advanced / on demand | 2–3 hrs | Closure captures & `W0202`, `defer`/RAII, `class`/interfaces/`virtual`/branch `delete` checks |
-| **Part IV: Memory, Collections & Math** | [14](en/14-memory-alloc-and-arena.md)–[17](en/17-math-complex-and-matrix.md) | Advanced / systems & numeric | 3–4 hrs | L0–L2 memory & `Arena`, `Rc`/`Arc`, generic collections & JSON, `Complex`/`Matrix` |
-| **Part V: Modules, OS, Concurrency & Net** | [18](en/18-modules-manifests-and-packages.md)–[22](en/22-networking-with-std-net.md) | Advanced / apps & services | 4–5 hrs | `.zm`/`std_hash`, files/process/time, `std/ffi`, threads/atomics/data races, TCP streams & UDP |
-| **Part VI: Engineering, Toolchain & Security** | [23](en/23-diagnostics-and-capstone.md)–[25](en/25-crypto-and-rand.md) | End-to-end / on demand | 3–4 hrs | Error codes, `@error`, CLI word-count capstone, 6 default bundled tools (7 incl. source-only `zxpkg`) & `zxdoc`, `std/crypto` (Tier 1, `deprecated v0.6`) & `std/rand` / `std/entropy` |
-| **Reference & Appendices** | [Glossary](en/glossary.md), [A](en/appendix-a-grammar-and-cli.md)–[D](en/appendix-d-internals-and-perf.md) | Quick lookup | On demand | Plain-language glossary, core grammar/CLI, error/stdlib matrix, less common syntax, internals & benchmarks |
+| **Part IV: Memory, Collections & Math** | [14](en/14-memory-alloc-and-arena.md)–[17](en/17-math-complex-and-matrix.md) | Advanced / systems & numeric | 3–4 hrs | L0–L2 memory, `Arena::registerDrop`, recursive `Rc`/`Arc` + `Weak`, container element drops, scalar math (`Complex`/`Matrix` moved to [`zx-matrix`](en/packages/zx-matrix.md)) |
+| **Part V: Modules, OS, Concurrency & Net** | [18](en/18-modules-manifests-and-packages.md)–[22](en/22-networking-with-std-net.md) | Advanced / apps & services | 4–5 hrs | `.zm`/`alias::Type`/`.zp` `@dep`, files/process/time, `openLibResult`, `Channel<T>`/`std/poll`/`async`/`await` + `Reactor` (preview), TCP/UDP (HTTP moved to [`zx-http`](en/packages/zx-http.md)) |
+| **Part VI: Engineering, Toolchain & Security** | [23](en/23-diagnostics-and-capstone.md)–[25](en/25-crypto-and-rand.md) | End-to-end / on demand | 3–4 hrs | `E0248`–`E0250`, `@error`, CLI capstone, 6 default tools & pure-Zynx binfmt verifier, `-O0`–`-O3`, `std/entropy`/`std/rand` (`std/crypto` moved to [`zx-crypto`](en/packages/zx-crypto.md)) |
+| **Official Packages (Menu)** | [Packages Overview](en/packages/index.md) | On demand | On demand | [`zx-crypto`](en/packages/zx-crypto.md) · [`zx-matrix`](en/packages/zx-matrix.md) · [`zx-http`](en/packages/zx-http.md) · [`zx-example`](en/packages/zx-example.md) · [`.zp` Guide](en/packages/guide.md) |
+| **Reference & Appendices** | [Glossary](en/glossary.md), [A](en/appendix-a-grammar-and-cli.md)–[D](en/appendix-d-internals-and-perf.md) | Quick lookup | On demand | Plain-language glossary, core grammar/CLI (incl. `--zir`), error/`std/` matrix (29 modules), less common syntax, internals & `ZIR` overview |
 
 ---
 
@@ -83,28 +88,29 @@ Zynx does **not** currently implement explicit copy constructors or a Rust-style
 | --- | --- | --- | --- |
 | `int` / `u8` / `i8`–`u64` / `f32` / `float` / `bool` / plain `struct` | Value copy | None | Freely copyable |
 | `struct` containing `*T` | **Shallow copy** (copies pointer value) | None | Keep pointee alive and avoid double `free` |
-| `str` (16B `{ptr, len}`) | Shallow slice-view copy | No auto-free | Distinguish borrowed (literals, `arg_get`, `str_trim`, `String.view()`) vs heap-owned (`read_file`/`try_read_file`/`str + str`/`json_get_str`); Windows `env_get` allocates & leaks on each call |
+| `str` (16B `{ptr, len}`) | Shallow slice-view copy | No auto-free | Distinguish borrowed (literals, `arg_get`, `str_trim`, `String.view()`) vs heap-owned (`read_file`/`try_read_file`/`str + str`/`json_get_str`/`env_get_owned`); Windows `env_get` uses a spinlock cache (Linux zero-alloc `envp`) |
 | `[]T` (24B `{ptr, len, cap}`) | Shallow slice-header copy | No auto-free | `!!` checks `ptr != null` only |
-| `Fn(...) => R` (16B closure fat pointer) | Shallow copy of `{code_ptr, env_ptr}` | Current codegen does **not** decrement/free `env_ptr` yet (`rc=1`, `drop_fn=0`) | Immutable captures copy bytes; mutable captures box into a shared heap cell; escaping `this` warns `W0202` |
-| Classes with `~Class()` (`String`, `StringBuilder`, `Vec<T>`, `Deque<T>`, `RingBuf<T>`, `HashMap<K, V>`, `Matrix`, `Arena`, `TcpStream`, `TcpListener`, `UdpSocket`, `Lock`) | **Treat as Move-Only** (compiler does not yet reject value copies—copying causes double-free!) | Frees main buffer/handle only; **`Vec`/`Deque`/`RingBuf`/`HashMap`/`Arena` do NOT invoke element `~T()`** | Pass/share by `*T` pointer; do not copy by value |
-| `Rc<T>` / `Arc<T>` | **Clone via `Rc<T>(r.share())` / `Arc<T>(a.share())` only** | Frees `T` bytes only; **does NOT run nested destructors inside `T`** | Plain `Rc<T> b = a;` causes double decrement; do not store owning RAII fields directly inside `T` |
+| `Fn(...) => R` (16B closure fat pointer) | Shared `{code_ptr, env_ptr}` | Atomic RC + per-lambda `drop_fn` (16B ABI v1 layout unchanged) | Immutable captures copy bytes; mutable captures box into a shared heap cell; escaping `this` warns `W0202`; capturing `~Class()` without `@allow("copy")` errors **`E0248`** |
+| Classes with `~Class()` (`String`, `StringBuilder`, `Vec<T>`, `Deque<T>`, `RingBuf<T>`, `HashMap<K, V>`, `Arena`, `Reactor`, `Channel<T>`, `Poller`, `TcpStream`, `TcpListener`, `UdpSocket`, `Lock`) | **Move-Only (default error `E0248`; opt out with `@allow("copy")`)** | `Vec`/`Deque`/`RingBuf`/`HashMap`/`Channel` drop elements via `dropInPlace<T>`; `Arena::registerDrop` runs LIFO callbacks | Pass/share by `*T` pointer |
+| `Rc<T>` / `Arc<T>` | **Clone via `Rc<T>(r.share())` / `Arc<T>(a.share())` only** | Runs **`dropInPlace<T>` recursively** when strong count hits zero; supports **`Weak<T>` / `ArcWeak<T>`** lock-free upgrade | No cycle detector; plain `Rc<T> b = a;` triggers `E0248` or double decrement |
 
 ---
 
 ## Version Matrix { #versions }
 
-> **Version Notice (2026-12-23)**: This tutorial is aligned with **Zynx `v0.5.0`** (covering `v0.4.0` `try { ... }` blocks, `import ... as alias;` / `alias::name`, `std/entropy` split, and `std/crypto` deprecation notice, plus `v0.5.0` `0b`/`0o`/single-byte char/`INT_MIN` literals, `dl_error()`, located `panic` + `ZYNX_BACKTRACE`, `Rc::tryGet`/`Arc::tryGet`, `zxfmt --recursive`, `--strict` `W0204` + `@allow("unwrap")`, `@dep`/`@bind`/`ZYNXLOCK2` SHA-256 + `--no-dep-lock`, `zxpkg` omitted from default installs, and `TRADEMARK.md` / `CHANGELOG.md`).
+> **Version Notice (2026-12-25 · Preview)**: This page is aligned with **Zynx `v0.6.0-beta.1` and current `main` preview features** (preview only; may change or be removed before stable release). For the released baseline, visit the [Stable `v0.5.0` snapshot](stable/index.en.md).
 
-| Tutorial Revision | Target Compiler | Public Release | Key Differences |
+| Tutorial Revision | Target Compiler | Channel / Release | Key Differences |
 | --- | --- | --- | --- |
-| `2026-12-23` (current) | `0.5.0` | `v0.5.0` | Combined `v0.4.0` + `v0.5.0`: `try { ... }` blocks, `import ... as alias;` / `alias::name`, 29 `.zx` `std/` modules (30 files with `std.zm`, `std/entropy.zx` split, `std/crypto` etc. deprecated v0.6); `0b`/`0o`/`'a'`/`-9223372036854775808`, `dl_error()` (non-thread-safe global slot), located `panic` (`at <rel-file>:<line>`, `ZYNX_BACKTRACE`), `Rc::tryGet`/`Arc::tryGet`, `zxfmt --recursive`, `W0204`+`@allow("unwrap")`, `@dep`/`@bind`/`ZYNXLOCK2` (real SHA-256 replacing FNV-1a); default packages ship 6 core tools (no `zxpkg`); `TRADEMARK.md` & `CHANGELOG.md` |
+| `2026-12-25` (current preview) | `0.6.0-beta.1` + `main` preview | Preview (Beta) | **Beta**: resource safety (`@allow("copy")`, closure RC/`drop_fn`, `dropInPlace<T>`, container/`Rc`/`Arc` recursive drops, `Weak`/`ArcWeak`, `Arena::registerDrop`), `Channel<T>`, `where T: Bound` (`E0249`), `std/poll`, `openLibResult`/`loadSymResult`, `-O0`–`-O3` pipeline, PE32+ ASLR / ELF64 `PT_GNU_STACK`, pure-Zynx `lib/zynx_binfmt/verify.zx`, `alias::Type`. **`main` preview**: `std/` extraction (29 `.zx` / 7,452 lines: `zx-crypto`/`zx-matrix`/`zx-http`), `W0205 -> E0248`, opt-in `ZIR` (x86-64 + ARM64, `f64`), contextual `async`/`await` + `Reactor` (`E0250`) |
+| `2026-12-23` (stable snapshot) | `0.5.0` | `v0.5.0` | [Open `v0.5.0` snapshot](stable/index.en.md): `try { ... }` blocks, `import ... as alias;`, `std/entropy` split, `0b`/`0o`/`'a'`/`INT_MIN`, located `panic`, `Rc::tryGet`, `zxfmt --recursive`, `@dep`/`@bind`/`ZYNXLOCK2` SHA-256 |
 | `2026-12-22` (historical) | `0.3.0` | `v0.3.0` | Native installers (NSIS / `.pkg` / `.deb` / `.rpm`), `std/crypto` (Tier 1), `std/rand` + `deviceRandom*`, dual license `MIT OR Apache-2.0` |
 | `2026-12-22` (historical) | `0.2.3` | `v0.2.3` | `W0202`, branch-merged `delete` checking, and Linux `mmap` OOM returning `null` (`0.2.2` already included `std/net`, `std/ffi`, `@error("EUXXX")`, unified `printf`, and `W0201`) |
 
 ## What This Tutorial Covers, Scope & Links { #about }
 
 - **Under-the-hood view & comparisons**: Most chapters include diagrams (ASCII/Mermaid), execution traces, troubleshooting tables, and C / Rust / Kotlin comparisons. Appendix A is a core grammar summary; the authoritative full grammar lives in the compiler repo's `docs/grammar.md`.
-- **Coverage**: **Chapter 0 + 6 parts, 25 chapters, Glossary, and 4 reference appendices** covering all 43 keywords, fixed-width types, `@repr(C)`, generics, `try`, `!!`, default/named args, `this` extension functions, `Fn` closures, `class`/`interface`/vtable, `Arena`, `Rc`/`Arc`, generic collections, `std/ffi`, `std/net`, native installers, `std/crypto` (Tier 1), `std/rand` (29 `.zx` `std/` modules, 30 files with `std.zm`), toolchain maturity, and the `matmul_1024` speedup case study.
+- **Coverage**: **Chapter 0 + 6 parts, 25 chapters, Official Packages section (6 pages), Glossary, and 4 reference appendices** covering 43 keywords (`where`, `async`/`.await` are contextual), fixed-width types, `@repr(C)`, generics + `where`, resource safety (`E0248`/`dropInPlace`), `std/poll` & `Reactor`, opt-in `ZIR`, 29 `.zx` `std/` modules (7,452 lines, 30 files with `std.zm`), and 4 official standalone `.zp` packages.
 - **Verification scope**: `scripts/check_docs.{ps1,sh}` checks 1:1 bilingual file parity, relative links, and compiles every **complete ```` ```zynx ```` block containing `fn main(`** (partial snippets, exercise prompts, and intentional error examples are excluded).
 - **Links**: [Zynx Compiler Repo](https://github.com/Zynx-Projects/Zynx) · [Releases](https://github.com/Zynx-Projects/Zynx/releases) · [Zynx101 Repo](https://github.com/Zynx-Projects/Zynx101) · [Report an Issue](https://github.com/Zynx-Projects/Zynx101/issues)
 
