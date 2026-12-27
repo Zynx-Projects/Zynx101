@@ -168,7 +168,7 @@ import "std/result";
 import "zx-crypto" as zx_crypto;
 
 fn main() => int {
-    str password = "correct horse battery staple";
+    str passphrase = "example-demo-passphrase";
     str aadStr = "env:v1:invoice";
     str secret = "total=4200 USD";
     int ptLen = secret.len;
@@ -185,7 +185,7 @@ fn main() => int {
     []u8 tag = sliceFromParts<u8>(&envRaw[28], 16);
     []u8 mac = sliceFromParts<u8>(&envRaw[44], 32);
     []u8 ct = sliceFromParts<u8>(&envRaw[headerLen], ptLen);
-    []u8 pw = sliceFromParts<u8>(password.ptr, password.len);
+    []u8 pw = sliceFromParts<u8>(passphrase.ptr, passphrase.len);
     []u8 aad = sliceFromParts<u8>(aadStr.ptr, aadStr.len);
     []u8 pt = sliceFromParts<u8>(secret.ptr, ptLen);
     []u8 mk = sliceFromParts<u8>(mkRaw, 32);
