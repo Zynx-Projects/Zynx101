@@ -36,13 +36,13 @@ flowchart TD
 
 | Package | Version | Scope & Capabilities | Implicit `std/` Deps | Layout | Docs |
 | --- | :---: | --- | --- | --- | --- |
-| `zx-example` | `0.1.0` | Minimal `.zp` packaging and import verification template (`greeting` / `hello` / `helloTo`) | `std/console` | Single-file | [Tutorial](zx-example.md) |
-| `zx-crypto` | `0.1.0` | SHA-256/512, HMAC, HKDF, PBKDF2, ChaCha20-Poly1305 AEAD, strict Hex/Base64/Base64URL, CSPRNG, constant-time compare & zeroization | `std/entropy`, `std/mem`, `std/result`, `std/sync` | Single-file | [Tutorial](zx-crypto.md) |
-| `zx-matrix` | `0.2.0` | `Complex` and IEEE-754 `f64` dense RAII `Matrix` (factories, broadcasting, reductions, norms, `det`/`solveInto`/`invInto`/`luInto`/`qrInto`/`cholInto`) | `std/math`, `std/mem`, `std/result` | Single-file | [Tutorial](zx-matrix.md) |
-| `zx-http` | `0.1.0` | Plaintext HTTP/1.1 codecs (incl. `chunked`), anti-CRLF/smuggling guards, `HttpHeaders`, blocking IPv4 client & single-threaded `HttpServer` | `std/mem`, `std/net`, `std/result` | Single-file | [Tutorial](zx-http.md) |
-| `zx-ui` | `0.1.0` | Cross-platform UI: retained `UiContext` + immediate `ImContext`, `UiApp`, Flex layout, `DisplayList`, `ARGB8888` software rasterizer, 5×7 ASCII font, Win32 / Wayland+X11 / AppKit backends | `std/ffi`, `std/math`, `std/mem`, `std/os`, `std/result` | Multi-module `ZXA1` | [Basics & Retained](zx-ui.md) · [Immediate & Backends](zx-ui-advanced.md) |
+| `zx-example` | `0.1.0` | Minimal `.zp` packaging and import verification template (`greeting` / `hello` / `helloTo`) | `std/console` | Single-file | [Overview](zx-example/index.md) · [Basics](zx-example/basics.md) · [Advanced](zx-example/advanced.md) |
+| `zx-crypto` | `0.1.0` | SHA-256/512, HMAC, HKDF, PBKDF2, ChaCha20-Poly1305 AEAD, strict Hex/Base64/Base64URL, CSPRNG, constant-time compare & zeroization | `std/entropy`, `std/mem`, `std/result`, `std/sync` | Single-file | [Overview](zx-crypto/index.md) · [Basics](zx-crypto/basics.md) · [Advanced](zx-crypto/advanced.md) |
+| `zx-matrix` | `0.2.0` | `Complex` and IEEE-754 `f64` dense RAII `Matrix` (factories, broadcasting, reductions, norms, `det`/`solveInto`/`invInto`/`luInto`/`qrInto`/`cholInto`) | `std/math`, `std/mem`, `std/result` | Single-file | [Overview](zx-matrix/index.md) · [Basics](zx-matrix/basics.md) · [Advanced](zx-matrix/advanced.md) |
+| `zx-http` | `0.1.0` | Plaintext HTTP/1.1 codecs (incl. `chunked`), anti-CRLF/smuggling guards, `HttpHeaders`, blocking IPv4 client & single-threaded `HttpServer` | `std/mem`, `std/net`, `std/result` | Single-file | [Overview](zx-http/index.md) · [Basics](zx-http/basics.md) · [Advanced](zx-http/advanced.md) |
+| `zx-ui` | `0.1.0` | Cross-platform UI: retained `UiContext` + immediate `ImContext`, `UiApp`, Flex layout, `DisplayList`, `ARGB8888` software rasterizer, 5×7 ASCII font, Win32 / Wayland+X11 / AppKit backends | `std/ffi`, `std/math`, `std/mem`, `std/os`, `std/result` | Multi-module `ZXA1` | [Overview](zx-ui/index.md) · [Basics](zx-ui/basics.md) · [Advanced](zx-ui/advanced.md) |
 
-> **Notes**: `zx-ui` is split across **two pages** — start with [Basics & Retained Mode](zx-ui.md), then continue to [Immediate Mode, Custom Canvas & Backends](zx-ui-advanced.md). `zx-crypto` is a pure-Zynx reference implementation (not independently audited); `zx-http` is plaintext IPv4 only (no TLS/DNS); `zx-ui` native windowing is verified on Windows, while Linux/macOS await hardware runs.
+> **Notes**: Every official package shares the same **Overview & API / Basics / Advanced** three-page layout. `zx-crypto` is a pure-Zynx reference implementation (not independently audited); `zx-http` is plaintext IPv4 only (no TLS/DNS); `zx-ui` native windowing is verified on Windows, while Linux/macOS await hardware runs.
 
 ## 3. Your First 3 Minutes with Any Official Package
 
@@ -130,12 +130,11 @@ Hello, Zynx!
 
 Follow this order so each page adds one new engineering pattern on top of the last:
 
-1. [`zx-example`](zx-example.md) — `.zp` packing, dual hashes, `zxpkg import`, and `-L` in-memory loading.
-2. [`zx-crypto`](zx-crypto.md) — `Result<T, CryptoError>`, freeing heap `str` returns with `str_free`, and constant-time checks.
-3. [`zx-matrix`](zx-matrix.md) — RAII `Matrix` ownership, pre-allocated `*Into` buffers, and `zx_matrix::Matrix` qualification.
-4. [`zx-http`](zx-http.md) — Protocol codecs, input validation, and loopback testing over `std/net`.
-5. [`zx-ui`](zx-ui.md) — Multi-module `ZXA1` consumption, retained `UiContext`, and Flex layout.
-6. [`zx-ui-advanced`](zx-ui-advanced.md) — Immediate `ImContext`, custom `ARGB8888` canvas rendering, and native backends.
+1. [`zx-example`](zx-example/index.md) ([Basics](zx-example/basics.md) · [Advanced](zx-example/advanced.md)) — `.zp` packing, dual hashes, `zxpkg import`, regression tests, and multi-module layout.
+2. [`zx-crypto`](zx-crypto/index.md) ([Basics](zx-crypto/basics.md) · [Advanced](zx-crypto/advanced.md)) — hashes/encodings/HMAC, `Result<T, CryptoError>`, KDF chain, and AEAD envelope encryption.
+3. [`zx-matrix`](zx-matrix/index.md) ([Basics](zx-matrix/basics.md) · [Advanced](zx-matrix/advanced.md)) — `Complex`, factories, broadcasting/reductions, LU/QR/Cholesky, and OLS linear regression.
+4. [`zx-http`](zx-http/index.md) ([Basics](zx-http/basics.md) · [Advanced](zx-http/advanced.md)) — strict HTTP/1.1 codecs, anti-CRLF/smuggling guards, and multi-threaded loopback REST server.
+5. [`zx-ui`](zx-ui/index.md) ([Basics](zx-ui/basics.md) · [Advanced](zx-ui/advanced.md)) — 12-module `ZXA1` retained/immediate dual-mode UI, custom canvas, and native backends.
 
 ### Cross-Package Architecture Ideas
 
@@ -166,5 +165,5 @@ Individual packages carry independent SemVer versions; the monorepo compatibilit
 
 Cryptography (formerly `std/crypto.zx`), complex/matrix types (formerly `std/math.zx`), and HTTP request-line helpers (formerly `std/net.zx`) moved into the official packages above; see [Migrating from `v0.5.0` to `v0.6.0`](../reference/v05-to-v06-migration.md) for the exact replacement table.
 
-- **First hands-on tutorial**: Author, pack, verify, and test your first `.zp` → [`zx-example` Tutorial](zx-example.md)
+- **First hands-on tutorial**: Author, pack, verify, and test your first `.zp` → [`zx-example` Tutorial](zx-example/index.md)
 - **Container & multi-module guide**: `ZPX1` + `ZXA1` spec and `zx-hello-multi` walkthrough → [Offline `.zp` Packaging & Usage Guide](guide.md)

@@ -1,6 +1,6 @@
 # 14 Generic Collections, JSON & Scalar Math
 
-> **In one sentence**: Use `std/vec`, `std/collections`, the frozen `std/json` API, and pure-Zynx `std/math` FDLIBM scalar math — and find complex numbers / matrices in the standalone [`zx-matrix`](../packages/zx-matrix.md) package. · **Time**: 12 min · **Prereq**: [13 Classes, Interfaces, Polymorphism & `E0248` Move-Only](13-classes-and-interfaces.md)
+> **In one sentence**: Use `std/vec`, `std/collections`, the frozen `std/json` API, and pure-Zynx `std/math` FDLIBM scalar math — and find complex numbers / matrices in the standalone [`zx-matrix`](../packages/zx-matrix/index.md) package. · **Time**: 12 min · **Prereq**: [13 Classes, Interfaces, Polymorphism & `E0248` Move-Only](13-classes-and-interfaces.md)
 
 ## 1. Your First `Vec<T>` and `HashMap<K, V>`
 
@@ -125,7 +125,7 @@ name=(true, zynxc) ver=(true, 6)
 
 `std/math` implements pure-Zynx IEEE-754 double-precision primitives: `PI` / `E`, `absInt`/`minInt`/`maxInt`/`clampInt`/`absFloat`/`sqrtFloat`/`powInt`, plus `isnan`/`isinf`/`floor`/`ceil`/`round`/`fmod`/`exp`/`log`/`log2`/`pow`/`sin`/`cos`/`tan`/`atan`/`atan2`.
 
-> Need `Complex` or `Matrix`? Both live in the standalone official package [`zx-matrix`](../packages/zx-matrix.md) (`std/math` keeps scalar and transcendental math only).
+> Need `Complex` or `Matrix`? Both live in the standalone official package [`zx-matrix`](../packages/zx-matrix/index.md) (`std/math` keeps scalar and transcendental math only).
 
 ```zynx
 import "std/console";
@@ -220,6 +220,6 @@ fn main() => int {
 | `std/vec` | `Vec<T>` (`push`/`pop`/`get`/`set`/`len`/`clear`/`asSlice`) |
 | `std/collections` | `Deque<T>`, `RingBuf<T>`, `BitSet`, `HashMap<K, V>` (`hashInt`/`eqInt`/`hashStr`/`eqStr`) |
 | `std/json` | `JsonBuf`, `jb_*`, `json_find_raw`, `json_get_str`, `json_get_int` |
-| `std/math` | `PI`/`E`, scalar helpers, FDLIBM math (complex/matrix in [`zx-matrix`](../packages/zx-matrix.md)) |
+| `std/math` | `PI`/`E`, scalar helpers, FDLIBM math (complex/matrix in [`zx-matrix`](../packages/zx-matrix/index.md)) |
 
 - **Next**: [15 Raw Pointers, `@repr(C)` Layout & `new`/`delete`](15-pointers-and-layout.md)

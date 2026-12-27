@@ -49,12 +49,26 @@
 
 ## 5. 官方包（Zynx-Packages）
 - [官方包总览](zh-CN/packages/index.md)
-- [zx-crypto（0.1.0）](zh-CN/packages/zx-crypto.md)
-- [zx-matrix（0.2.0）](zh-CN/packages/zx-matrix.md)
-- [zx-http（0.1.0）](zh-CN/packages/zx-http.md)
-- [zx-ui（0.1.0）：基础与保留模式](zh-CN/packages/zx-ui.md)
-- [zx-ui 进阶：即时模式、自定义绘图与平台后端](zh-CN/packages/zx-ui-advanced.md)
-- [zx-example（0.1.0）](zh-CN/packages/zx-example.md)
+- zx-crypto（0.1.0）
+  - [简介与 API](zh-CN/packages/zx-crypto/index.md)
+  - [基础教程](zh-CN/packages/zx-crypto/basics.md)
+  - [进阶实战](zh-CN/packages/zx-crypto/advanced.md)
+- zx-matrix（0.2.0）
+  - [简介与 API](zh-CN/packages/zx-matrix/index.md)
+  - [基础教程](zh-CN/packages/zx-matrix/basics.md)
+  - [进阶实战](zh-CN/packages/zx-matrix/advanced.md)
+- zx-http（0.1.0）
+  - [简介与 API](zh-CN/packages/zx-http/index.md)
+  - [基础教程](zh-CN/packages/zx-http/basics.md)
+  - [进阶实战](zh-CN/packages/zx-http/advanced.md)
+- zx-ui（0.1.0）
+  - [简介与 API](zh-CN/packages/zx-ui/index.md)
+  - [基础教程（保留模式）](zh-CN/packages/zx-ui/basics.md)
+  - [进阶实战（即时模式与后端）](zh-CN/packages/zx-ui/advanced.md)
+- zx-example（0.1.0）
+  - [简介与 API](zh-CN/packages/zx-example/index.md)
+  - [基础教程](zh-CN/packages/zx-example/basics.md)
+  - [进阶实战](zh-CN/packages/zx-example/advanced.md)
 - [离线 .zp 打包与使用指南](zh-CN/packages/guide.md)
 
 ## 6. 参考与附录（Reference）
@@ -114,12 +128,26 @@
 
 ## 5. Official Packages (Zynx-Packages)
 - [Official Packages Overview](en/packages/index.md)
-- [zx-crypto (0.1.0)](en/packages/zx-crypto.md)
-- [zx-matrix (0.2.0)](en/packages/zx-matrix.md)
-- [zx-http (0.1.0)](en/packages/zx-http.md)
-- [zx-ui (0.1.0): Basics & Retained Mode](en/packages/zx-ui.md)
-- [zx-ui Advanced: Immediate Mode, Canvas & Backends](en/packages/zx-ui-advanced.md)
-- [zx-example (0.1.0)](en/packages/zx-example.md)
+- zx-crypto (0.1.0)
+  - [Overview & API](en/packages/zx-crypto/index.md)
+  - [Basics](en/packages/zx-crypto/basics.md)
+  - [Advanced](en/packages/zx-crypto/advanced.md)
+- zx-matrix (0.2.0)
+  - [Overview & API](en/packages/zx-matrix/index.md)
+  - [Basics](en/packages/zx-matrix/basics.md)
+  - [Advanced](en/packages/zx-matrix/advanced.md)
+- zx-http (0.1.0)
+  - [Overview & API](en/packages/zx-http/index.md)
+  - [Basics](en/packages/zx-http/basics.md)
+  - [Advanced](en/packages/zx-http/advanced.md)
+- zx-ui (0.1.0)
+  - [Overview & API](en/packages/zx-ui/index.md)
+  - [Basics (Retained Mode)](en/packages/zx-ui/basics.md)
+  - [Advanced (Immediate & Backends)](en/packages/zx-ui/advanced.md)
+- zx-example (0.1.0)
+  - [Overview & API](en/packages/zx-example/index.md)
+  - [Basics](en/packages/zx-example/basics.md)
+  - [Advanced](en/packages/zx-example/advanced.md)
 - [Offline .zp Packaging & Usage Guide](en/packages/guide.md)
 
 ## 6. Reference

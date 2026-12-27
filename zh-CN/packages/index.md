@@ -36,13 +36,13 @@ flowchart TD
 
 | 包名 | 版本 | 定位与核心能力 | 隐式 `std/` 依赖 | 形态 | 文档入口 |
 | --- | :---: | --- | --- | --- | --- |
-| `zx-example` | `0.1.0` | 最小 `.zp` 打包与导入验证模板（`greeting` / `hello` / `helloTo`） | `std/console` | 单文件 | [教程](zx-example.md) |
-| `zx-crypto` | `0.1.0` | SHA-256/512、HMAC、HKDF、PBKDF2、ChaCha20-Poly1305 AEAD、严格 Hex/Base64/Base64URL、CSPRNG、常量时间比较/清零 | `std/entropy`, `std/mem`, `std/result`, `std/sync` | 单文件 | [教程](zx-crypto.md) |
-| `zx-matrix` | `0.2.0` | `Complex` 与 IEEE-754 `f64` 稠密 RAII `Matrix`（工厂、广播、归约、范数、`det`/`solveInto`/`invInto`/`luInto`/`qrInto`/`cholInto`） | `std/math`, `std/mem`, `std/result` | 单文件 | [教程](zx-matrix.md) |
-| `zx-http` | `0.1.0` | 明文 HTTP/1.1 编解码（含 `chunked`）、防 CRLF/走私守卫、`HttpHeaders`、IPv4 阻塞客户端与单线程 `HttpServer` | `std/mem`, `std/net`, `std/result` | 单文件 | [教程](zx-http.md) |
-| `zx-ui` | `0.1.0` | 跨平台通用 UI：保留模式 `UiContext` + 即时模式 `ImContext`、`UiApp`、Flex 布局、`DisplayList`、`ARGB8888` 软件光栅器、5×7 ASCII 字体、Win32 / Wayland+X11 / AppKit 后端 | `std/ffi`, `std/math`, `std/mem`, `std/os`, `std/result` | 多模块 `ZXA1` | [基础与保留模式](zx-ui.md) · [即时模式与后端](zx-ui-advanced.md) |
+| `zx-example` | `0.1.0` | 最小 `.zp` 打包与导入验证模板（`greeting` / `hello` / `helloTo`） | `std/console` | 单文件 | [简介](zx-example/index.md) · [基础](zx-example/basics.md) · [进阶](zx-example/advanced.md) |
+| `zx-crypto` | `0.1.0` | SHA-256/512、HMAC、HKDF、PBKDF2、ChaCha20-Poly1305 AEAD、严格 Hex/Base64/Base64URL、CSPRNG、常量时间比较/清零 | `std/entropy`, `std/mem`, `std/result`, `std/sync` | 单文件 | [简介](zx-crypto/index.md) · [基础](zx-crypto/basics.md) · [进阶](zx-crypto/advanced.md) |
+| `zx-matrix` | `0.2.0` | `Complex` 与 IEEE-754 `f64` 稠密 RAII `Matrix`（工厂、广播、归约、范数、`det`/`solveInto`/`invInto`/`luInto`/`qrInto`/`cholInto`） | `std/math`, `std/mem`, `std/result` | 单文件 | [简介](zx-matrix/index.md) · [基础](zx-matrix/basics.md) · [进阶](zx-matrix/advanced.md) |
+| `zx-http` | `0.1.0` | 明文 HTTP/1.1 编解码（含 `chunked`）、防 CRLF/走私守卫、`HttpHeaders`、IPv4 阻塞客户端与单线程 `HttpServer` | `std/mem`, `std/net`, `std/result` | 单文件 | [简介](zx-http/index.md) · [基础](zx-http/basics.md) · [进阶](zx-http/advanced.md) |
+| `zx-ui` | `0.1.0` | 跨平台通用 UI：保留模式 `UiContext` + 即时模式 `ImContext`、`UiApp`、Flex 布局、`DisplayList`、`ARGB8888` 软件光栅器、5×7 ASCII 字体、Win32 / Wayland+X11 / AppKit 后端 | `std/ffi`, `std/math`, `std/mem`, `std/os`, `std/result` | 多模块 `ZXA1` | [简介](zx-ui/index.md) · [基础](zx-ui/basics.md) · [进阶](zx-ui/advanced.md) |
 
-> **说明**：`zx-ui` 文档已拆分为两篇——先读 [基础与保留模式](zx-ui.md)，再读 [即时模式、自定义绘图与平台后端](zx-ui-advanced.md)。`zx-crypto` 为纯 Zynx 参考实现（尚未经独立第三方安全审计）；`zx-http` 仅支持明文 IPv4（不含 TLS/DNS）；`zx-ui` 已在 Windows 完成弹窗实测，Linux/macOS 后端待实机验证。
+> **说明**：所有官方包均统一采用 **「简介与 API / 基础教程 / 进阶实战」** 三页结构。`zx-crypto` 为纯 Zynx 参考实现（尚未经独立第三方安全审计）；`zx-http` 仅支持明文 IPv4（不含 TLS/DNS）；`zx-ui` 已在 Windows 完成弹窗实测，Linux/macOS 后端待实机验证。
 
 ## 3. 三分钟上手任意官方包
 
@@ -130,12 +130,11 @@ Hello, Zynx!
 
 按概念递进顺序学习，每一站只在前一站基础上新增一类工程模式：
 
-1. [`zx-example`](zx-example.md) — 掌握 `.zp` 打包、双校验、`zxpkg` 导入与 `-L` 内存加载。
-2. [`zx-crypto`](zx-crypto.md) — 学会 `Result<T, CryptoError>` 错误处理、堆字符串 `str_free` 释放与常量时间比较。
-3. [`zx-matrix`](zx-matrix.md) — 掌握 RAII `Matrix` 所有权、`*Into` 预分配缓冲与 `zx_matrix::Matrix` 类型限定。
-4. [`zx-http`](zx-http.md) — 结合 `std/net` 编写协议解析、边界校验与本地回环测试。
-5. [`zx-ui`](zx-ui.md) — 入门多模块 `ZXA1` 包、保留模式 `UiContext` 与 Flex 布局。
-6. [`zx-ui-advanced`](zx-ui-advanced.md) — 进阶即时模式 `ImContext`、自定义 `ARGB8888` 画布与跨平台后端。
+1. [`zx-example`](zx-example/index.md)（[基础](zx-example/basics.md) · [进阶](zx-example/advanced.md)）— 掌握 `.zp` 打包、双校验、`zxpkg` 导入、回归测试与多模块演进。
+2. [`zx-crypto`](zx-crypto/index.md)（[基础](zx-crypto/basics.md) · [进阶](zx-crypto/advanced.md)）— 学会哈希/编码/HMAC、`Result<T, CryptoError>`、KDF 链与 AEAD 信封加密。
+3. [`zx-matrix`](zx-matrix/index.md)（[基础](zx-matrix/basics.md) · [进阶](zx-matrix/advanced.md)）— 掌握 `Complex`、矩阵工厂、广播归约、LU/QR/Cholesky 分解与最小二乘拟合。
+4. [`zx-http`](zx-http/index.md)（[基础](zx-http/basics.md) · [进阶](zx-http/advanced.md)）— 掌握 HTTP/1.1 严格编解码、防 CRLF/走私与多线程回环微型 REST API。
+5. [`zx-ui`](zx-ui/index.md)（[基础](zx-ui/basics.md) · [进阶](zx-ui/advanced.md)）— 掌握 12 模块 `ZXA1` 保留/即时双模 UI、自定义画布与三端原生后端。
 
 ### 跨包架构灵感
 
@@ -166,5 +165,5 @@ Hello, Zynx!
 
 原 `v0.5.0` 标准库拆出的密码学（原 `std/crypto.zx`）、复数与矩阵（原 `std/math.zx`）以及 HTTP 解析辅助（原 `std/net.zx`）已全部迁入上述官方包；完整对照表与替换代码见 [从 `v0.5.0` 迁移至 `v0.6.0`](../reference/v05-to-v06-migration.md)。
 
-- **第一动手站**：从零编写、打包并回归测试你的第一个包 → [`zx-example` 完整教程](zx-example.md)
+- **第一动手站**：从零编写、打包并回归测试你的第一个包 → [`zx-example` 完整教程](zx-example/index.md)
 - **容器与多模块规范**：`ZPX1` + `ZXA1` 格式与 `zx-hello-multi` 实战 → [离线 `.zp` 打包与使用指南](guide.md)

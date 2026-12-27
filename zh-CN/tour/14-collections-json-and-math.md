@@ -1,6 +1,6 @@
 # 14 泛型容器、JSON 与标量数学
 
-> **一句话定位**：使用 `std/vec`、`std/collections`、`std/json` 冻结 API 与纯 Zynx `std/math` FDLIBM 标量数学库，并了解复数/矩阵的独立官方包 [`zx-matrix`](../packages/zx-matrix.md)。 · **预计耗时**：12 分钟 · **前置**：[13 类、接口、多态与 E0248 Move-Only](13-classes-and-interfaces.md)
+> **一句话定位**：使用 `std/vec`、`std/collections`、`std/json` 冻结 API 与纯 Zynx `std/math` FDLIBM 标量数学库，并了解复数/矩阵的独立官方包 [`zx-matrix`](../packages/zx-matrix/index.md)。 · **预计耗时**：12 分钟 · **前置**：[13 类、接口、多态与 E0248 Move-Only](13-classes-and-interfaces.md)
 
 ## 1. 第一个 `Vec<T>` 与 `HashMap<K, V>` 示例
 
@@ -125,7 +125,7 @@ name=(true, zynxc) ver=(true, 6)
 
 `std/math` 为纯 Zynx IEEE-754 双精度实现，包含 `PI` / `E`、`absInt`/`minInt`/`maxInt`/`clampInt`/`absFloat`/`sqrtFloat`/`powInt`，以及 `isnan`/`isinf`/`floor`/`ceil`/`round`/`fmod`/`exp`/`log`/`log2`/`pow`/`sin`/`cos`/`tan`/`atan`/`atan2`。
 
-> 需要复数（`Complex`）或矩阵（`Matrix`）？它们已拆分为独立官方包，请使用 [`zx-matrix`](../packages/zx-matrix.md)（`std/math` 仅保留标量与超越函数）。
+> 需要复数（`Complex`）或矩阵（`Matrix`）？它们已拆分为独立官方包，请使用 [`zx-matrix`](../packages/zx-matrix/index.md)（`std/math` 仅保留标量与超越函数）。
 
 ```zynx
 import "std/console";
@@ -220,6 +220,6 @@ fn main() => int {
 | `std/vec` | `Vec<T>`（`push`/`pop`/`get`/`set`/`len`/`clear`/`asSlice`） |
 | `std/collections` | `Deque<T>`、`RingBuf<T>`、`BitSet`、`HashMap<K, V>`（`hashInt`/`eqInt`/`hashStr`/`eqStr`） |
 | `std/json` | `JsonBuf`、`jb_*`、`json_find_raw`、`json_get_str`、`json_get_int` |
-| `std/math` | `PI`/`E`、标量辅助、FDLIBM 超越函数（复数/矩阵见 [`zx-matrix`](../packages/zx-matrix.md)） |
+| `std/math` | `PI`/`E`、标量辅助、FDLIBM 超越函数（复数/矩阵见 [`zx-matrix`](../packages/zx-matrix/index.md)） |
 
 - **下一站**：[15 裸指针、`@repr(C)` 布局与 `new`/`delete`](15-pointers-and-layout.md)

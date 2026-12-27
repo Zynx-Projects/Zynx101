@@ -1,19 +1,19 @@
-# `zx-ui` 进阶：即时模式、自定义绘图、双模切换与平台后端
+# `zx-ui` Advanced: Immediate Mode, Custom Canvas, Dual-Mode Toggle & Backends
 
-> **前置阅读**：请先完成 [`zx-ui`（`0.1.0`）：基础与保留模式教程](./zx-ui.md)。本篇所有无头示例均使用 `// requires-pkg: zx-ui`，原生桌面事件循环蓝图标记为 `// compile-only` 以避免在 CI 中阻塞弹窗。
+> **Prerequisite**: Complete [`zx-ui` Basics (Retained Mode)](basics.md) first (see also [`zx-ui` Overview & API Guide](index.md)). All headless examples below use `// requires-pkg: zx-ui`; the live native window blueprint is marked `// compile-only` so CI never blocks on a GUI window.
 
-本篇深入 `zx-ui` 的高阶能力：用 `uiCanvas` 直接绘制 `DisplayList` 图元、使用即时模式 `ImContext` 构建紧凑工具面板、在同一个 `DemoState` 上热切换双模与深浅主题、编写原生桌面事件循环，以及理解三大平台后端与 5×7 字库实现。
+This tutorial covers the advanced layers of `zx-ui`: custom `DisplayList` rendering inside `uiCanvas`, compact immediate-mode tool panels with `ImContext`, live dual-mode and theme switching over a shared `DemoState`, the native desktop event loop, and how the three platform backends and 5×7 font atlas work.
 
-## 1. Step 1：`uiCanvas` 自定义绘图与裁剪栈
+## 1. Step 1: Custom `uiCanvas` Drawing & Clipping Stack
 
-`uiCanvas(ctx, w, h, drawFn, userData)` 会把控件区域自动压入裁剪栈，并把 `&ctx.dl` 与 `Rect r` 交给回调。回调可以直接组合 `DisplayList` 全部基础图元：
+`uiCanvas(ctx, w, h, drawFn, userData)` pushes the node rectangle onto the clip stack and passes `&ctx.dl` and `Rect r` to your callback. Inside, you can emit any `DisplayList` primitive:
 
-- 填充与渐变：`dlFillRect`、`dlFillRectGrad`
-- 边线与拟态立体框：`dlStrokeRect`、`dlBevelRect`、`dlEtchedDivider`
-- 矢量与文本：`dlDrawLine`、`dlFillCircle`、`dlDrawText`
-- 裁剪与透明度栈：`dlPushClip` / `dlPopClip`、`dlPushOpacity` / `dlPopOpacity`
+- Fills & gradients: `dlFillRect`, `dlFillRectGrad`
+- Borders & bevels: `dlStrokeRect`, `dlBevelRect`, `dlEtchedDivider`
+- Vector & text: `dlDrawLine`, `dlFillCircle`, `dlDrawText`
+- State stacks: `dlPushClip` / `dlPopClip`, `dlPushOpacity` / `dlPopOpacity`
 
-下面构建一个任务管理器风格的实时正弦波画布，并故意在裁剪区外绘制红色方块，验证裁剪边界是否生效：
+The example below builds a Task-Manager-style sine-wave canvas and intentionally draws a red square outside the clip rectangle to prove clipping holds:
 
 ```zynx
 // requires-pkg: zx-ui
@@ -30,7 +30,7 @@ fn drawWaveCanvas(*DisplayList dl, Rect r, *u8 raw) => void {
     *WaveData wd = raw as *WaveData;
     dlFillRectGrad(dl, r, colorHex(0xFFFFFF, 255), colorHex(0xF3F6FA, 255));
 
-    // 任务管理器风格淡灰网格线
+    // Faint Task-Manager-style grid
     Color grid = colorHex(0xE6E6E6, 255);
     float gx = r.x + 24.0;
     while gx < r.x + r.w - 2.0 {
@@ -38,7 +38,7 @@ fn drawWaveCanvas(*DisplayList dl, Rect r, *u8 raw) => void {
         gx = gx + 24.0;
     }
 
-    // 裁剪内部波形并验证越界绘制被拦截
+    // Clip inner waveform & test overflow safety
     dlPushClip(dl, rectInset(r, 2.0, 2.0, 2.0, 2.0));
     float midY = r.y + r.h * 0.5;
     float amp = (r.h * 0.34) * (wd.level / 100.0);
@@ -53,11 +53,11 @@ fn drawWaveCanvas(*DisplayList dl, Rect r, *u8 raw) => void {
         x = x + 6.0;
     }
     dlFillCircle(dl, prevX, prevY, 3.0, colorHex(0x005499, 255));
-    // 故意越过画布右边界绘制，验证裁剪栈安全
+    // Intentionally draw outside clip bounds to prove clipping holds
     dlFillRect(dl, rectNew(r.x + r.w + 20.0, r.y, 16.0, 16.0), rgb(255, 0, 0));
     dlPopClip(dl);
 
-    // 下凹边线与左上角说明文字
+    // Sunken bevel border + caption
     dlBevelRect(dl, r, colorHex(0x7A7A7A, 255), colorHex(0xFFFFFF, 255), 1.0);
     dlStrokeRect(dl, rectInset(r, 1.0, 1.0, 1.0, 1.0), colorHex(0xADADAD, 255), 1.0);
     dlDrawText(dl, r.x + 6.0, r.y + 6.0, "CPU 75%", 12.0, colorHex(0x1A1A1A, 255));
@@ -87,7 +87,7 @@ fn main() => int {
 }
 ```
 
-预计输出：
+Expected output:
 
 ```text
 canvas=(12, 12, 240, 110)
@@ -96,13 +96,13 @@ overflowClipped=true
 surfaceHash=-8685899441855464423
 ```
 
-`topR=122`（`0x7A`）与 `botR=255`（`0xFF`）证实下凹边线已按预期着色，`overflowClipped=true` 证实越界红色方块已被裁剪拦截。
+`topR=122` (`0x7A`) and `botR=255` (`0xFF`) confirm the sunken bevel orientation, and `overflowClipped=true` confirms the out-of-bounds rectangle was clipped away.
 
-## 2. Step 2：即时模式 `ImContext` 与点击模拟
+## 2. Step 2: Immediate Mode `ImContext` & Click Simulation
 
-即时模式无需维护节点树：每帧在 `imBegin` 与 `imEnd` 之间依次声明控件，`imButton`、`imCheckbox`、`imSliderFloat` 直接返回本帧是否被点击或修改。控件通过 `uiWidgetId(label)` 生成稳定交互 ID，状态保存在 `hotId` / `activeId` / `focusedId` 中。
+Immediate mode skips retaining a node tree: each frame emits controls between `imBegin` and `imEnd`, and `imButton`, `imCheckbox`, and `imSliderFloat` return `true` on the frame an interaction fires. Controls derive stable IDs via `uiWidgetId(label)` tracked in `hotId`, `activeId`, and `focusedId`.
 
-注意按钮只有在“按下且同位置释放”的那一帧返回 `true`，因此仅投递 `evPointerDown` 时不会提前触发：
+A button fires only when pressed and released over the same rect, so feeding `evPointerDown` alone returns `false`:
 
 ```zynx
 // requires-pkg: zx-ui
@@ -134,7 +134,7 @@ fn main() => int {
     bool opt = false;
     float vol = 0.25;
 
-    // 第 1 帧：收集命令并读取“Run”按钮内框（首个 CMD_FILL_RECT_GRAD）
+    // Frame 1: emit widgets and discover "Run" button inner rect (first CMD_FILL_RECT_GRAD)
     drawFrame(&im, &opt, &vol);
     Rect runRect = rectNew(0.0, 0.0, 0.0, 0.0);
     int i = 0;
@@ -146,11 +146,11 @@ fn main() => int {
         i += 1;
     }
 
-    // 第 2 帧：仅按下（点击尚未触发）
+    // Frame 2: press down (click must NOT fire yet)
     imFeedEvent(&im, evPointerDown(runRect.x + 8.0, runRect.y + 8.0, BTN_LEFT));
     bool cDown = drawFrame(&im, &opt, &vol);
 
-    // 第 3 帧：同位置释放（触发点击）
+    // Frame 3: release inside button (click fires)
     imFeedEvent(&im, evPointerUp(runRect.x + 8.0, runRect.y + 8.0, BTN_LEFT));
     bool cUp = drawFrame(&im, &opt, &vol);
 
@@ -162,7 +162,7 @@ fn main() => int {
 }
 ```
 
-预计输出：
+Expected output:
 
 ```text
 runRect=(15, 82, 62, 31)
@@ -170,9 +170,9 @@ clickedOnDown=false clickedOnUp=true
 cmds=29 surfaceHash=7244742583940347442
 ```
 
-## 3. Step 3：共享 `DemoState` 的双模热切换与深浅主题
+## 3. Step 3: Dual-Mode Hot Toggle & Theme Switching Over One `DemoState`
 
-由于 `UiApp` 同时持有 `app.ui` 与 `app.im`，只需一份 `DemoState` 结构体就能在保留模式与即时模式之间即时切换，并同步切换 `themeLight()` / `themeDark()`：
+Because `UiApp` owns both `app.ui` and `app.im`, a single `DemoState` struct can drive both retained and immediate views while hot-swapping `themeLight()` and `themeDark()`:
 
 ```zynx
 // requires-pkg: zx-ui
@@ -241,7 +241,7 @@ fn main() => int {
 }
 ```
 
-预计输出：
+Expected output:
 
 ```text
 retLight!=retDark: true
@@ -251,9 +251,9 @@ hRetDark=-4955355812433574050
 hImLight=8443361641520751018
 ```
 
-## 4. Step 4：原生桌面事件循环蓝图
+## 4. Step 4: Native Desktop Event Loop Blueprint
 
-把 `UiApp` 的第三个参数改为 `false` 即可打开原生 OS 窗口。以下示例标记了 `// compile-only`，校验编译但不在无桌面 CI 中弹出阻塞窗口：
+Flipping the third argument of `UiApp` to `false` opens a real native OS window. This block is marked `// compile-only` so build checks verify it without opening a blocking GUI window in CI:
 
 ```zynx
 // requires-pkg: zx-ui
@@ -263,7 +263,7 @@ import "zx-ui" as zx_ui;
 
 fn main() => int {
     WindowConfig cfg = zx_ui::makeWindowConfig("Zynx Native Window", 640, 420);
-    // headless = false 打开 Win32 / Wayland+X11 / AppKit 原生窗口
+    // headless = false opens a native Win32 / Wayland+X11 / AppKit window
     UiApp app = UiApp(cfg, false, false);
     int clicks = 0;
 
@@ -292,46 +292,46 @@ fn main() => int {
 }
 ```
 
-## 5. Step 5：三大平台后端与 5×7 字库深入剖析
+## 5. Step 5: Deep Dive into the Three Platform Backends & 5×7 Font Atlas
 
-| 后端文件 | 核心机制 | 关键细节与实测状态 |
+| Backend File | Mechanism | Key Details & Verification Status |
 | --- | --- | --- |
-| `backend_win32.zx` | `std/ffi` 加载 `user32.dll` / `gdi32.dll` / `kernel32.dll`（及可选 `imm32.dll`） | `@export("c")` 导出 `zxUiWin32WndProc` 回调；`ffi_call_abi` 调用 12 参数 `CreateWindowExW` 与 `SetDIBitsToDevice`（负高度顶向下 32bpp DIB）；支持 `PER_MONITOR_AWARE_V2` DPI；**已完成桌面弹窗实测** |
-| `backend_linux.zx` | 纯 Zynx 静态 ELF64（`linux_syscall6`，零 `dlopen`、零 C 库） | 直连 `AF_UNIX` 套接字；优先走 **Wayland `wl_shm`**（`memfd_create` 319 + `ftruncate` + `mmap` + `sendmsg`/`SCM_RIGHTS` 传 fd）；失败自动回退 **X11** 协议（`CreateWindow` / `CreateGC` / `MapWindow` / `PutImage` `ZPixmap`）；交叉编译与 binfmt 通过，**待实机验证** |
-| `backend_macos.zx` | `std/ffi` 加载 `libobjc.A.dylib`、`AppKit`、`CoreGraphics` | 通过 `objc_msgSend` 构建 `NSApplication`/`NSWindow`；使用 `ffi_call_abi` + `kinds` 数组把 `NSRect`（4×`f64` HFA）放入 `D0..D3` 寄存器，`ffi_call_abi_f64` 读取 `backingScaleFactor`；交叉编译与 binfmt 通过，**待实机验证** |
+| `backend_win32.zx` | Loads `user32.dll`, `gdi32.dll`, `kernel32.dll` (and optional `imm32.dll`) via `std/ffi` | `@export("c")` trampoline for `zxUiWin32WndProc`; `ffi_call_abi` drives 12-arg `CreateWindowExW` and `SetDIBitsToDevice` (top-down 32bpp DIB via negative height); enables `PER_MONITOR_AWARE_V2` DPI; **desktop popup verified** |
+| `backend_linux.zx` | Pure-Zynx static ELF64 (`linux_syscall6`, zero `dlopen`, zero C libs) | Direct `AF_UNIX` socket; tries **Wayland `wl_shm`** first (`memfd_create` 319 + `ftruncate` + `mmap` + `sendmsg`/`SCM_RIGHTS`), falls back to **X11** wire protocol (`CreateWindow` / `CreateGC` / `MapWindow` / `PutImage` `ZPixmap`); cross-compiled & binfmt verified, **awaiting live hardware test** |
+| `backend_macos.zx` | Loads `libobjc.A.dylib`, `AppKit`, and `CoreGraphics` via `std/ffi` | `objc_msgSend` creates `NSApplication`/`NSWindow`; `ffi_call_abi` with explicit `kinds` array passes `NSRect` (4×`f64` HFA) in `D0..D3`, and `ffi_call_abi_f64` reads `backingScaleFactor`; cross-compiled & binfmt verified, **awaiting live hardware test** |
 
-字体方面，`font.zx` 内置单色 **5×7 ASCII 位图图集**（`GLYPH_W = 5`, `GLYPH_H = 7`，覆盖 `0x20..0x7E`），不依赖系统字体或外部 TTF 文件，未知码点回退为空心替换框，保证三端排版度量与光栅像素完全确定。此外 `FontProvider` 结构体预留了 `sampleCoverage` 回调钩子，方便未来接入 OS / TTF 字体后端。
+For typography, `font.zx` embeds a monochrome **5×7 ASCII glyph atlas** (`GLYPH_W = 5`, `GLYPH_H = 7`, covering `0x20..0x7E`) with zero external font files or OS font libraries, replacing unknown codepoints with a hollow box. That guarantees identical metrics and pixel hashes on every OS, while `FontProvider` (`sampleCoverage` callback) leaves an extension hook for future TTF/OS font providers.
 
-## 6. 视觉与安全边界陷阱
+## 6. Visual & Safety Pitfalls
 
-- **裁剪与透明度栈上限**：`raster.zx` 中 `MAX_CLIP_STACK = 32`、`MAX_OPACITY_STACK = 16`（初始深度为 `1`，即全画布裁剪与不透明度 `1.0`）。超出上限的 `dlPushClip` / `dlPushOpacity` 会被静默忽略，不会越界崩溃；务必保持 push/pop 配对。
-- **`surfaceResize(&s, 0, 0)` 安全行为**：传入 `0` 会释放像素缓冲并将宽高与 `stride` 归零，随后 `rasterizeDisplayList` 检测到 `s.pixels == null` 会安全返回。
-- **`dlBevelRect` 凹凸方向**：凸起控件（如按钮）传 `(bevelLight, bevelDark)`；凹陷区域（如输入框、进度槽、画布井）交换为 `(bevelDark, bevelLight)`。
-- **`colorPackPremul` 预乘格式**：`Surface` 像素采用预乘 `0xAARRGGBB`，与 Win32 DIB、Wayland `WL_SHM_FORMAT_ARGB8888`、X11 `ZPixmap` 及 macOS `kCGImageAlphaPremultipliedFirst | kCGBitmapByteOrder32Little` 原生对齐。
-- **动态标签泄漏**：无论保留模式还是即时模式，调用 `uiFormatLabelInt` 后都必须立即 `str_free`。
+- **Clip & opacity stack caps**: `raster.zx` defines `MAX_CLIP_STACK = 32` and `MAX_OPACITY_STACK = 16` (depth starts at `1`). Pushes beyond the cap are silently ignored rather than overflowing; always balance push/pop pairs.
+- **`surfaceResize(&s, 0, 0)` safety**: resizing to `0×0` frees the pixel buffer and sets dimensions and `stride` to `0`; `rasterizeDisplayList` safely returns early when `s.pixels == null`.
+- **`dlBevelRect` edge ordering**: raised controls pass `(bevelLight, bevelDark)`; sunken wells (inputs, progress tracks, canvas wells) swap to `(bevelDark, bevelLight)`.
+- **`colorPackPremul` premultiplied format**: `Surface` stores premultiplied `0xAARRGGBB`, natively matching Win32 32bpp DIBs, Wayland `WL_SHM_FORMAT_ARGB8888`, X11 `ZPixmap`, and macOS `kCGImageAlphaPremultipliedFirst | kCGBitmapByteOrder32Little`.
+- **Dynamic label leaks**: always pair `uiFormatLabelInt` with `str_free` in both retained and immediate modes.
 
-## 7. 分级练习
+## 7. Graded Exercises
 
-1. **入门**：修改 Step 1 的 `drawWaveCanvas`，在波形下方再画一条相位偏移 `1.5` 的淡青色副曲线，并确认 `overflowClipped` 仍为 `true`。
-2. **进阶**：在 Step 2 中定位复选框 `"Opt"` 的点击位置，先模拟按下再释放，断言 `opt` 由 `false` 变为 `true`。
-3. **挑战**：在 Step 3 中给 `DemoState` 新增一个 `bool showBar` 字段，在两种模式下同步控制 `ProgressBar` 的显隐，并验证 `showBar` 切换前后像素哈希发生变化。
+1. **Starter**: Extend Step 1's `drawWaveCanvas` with a second cyan curve shifted by phase `1.5`, and confirm `overflowClipped` stays `true`.
+2. **Intermediate**: In Step 2, compute the hit point for the `"Opt"` checkbox, feed pointer down and up, and assert `opt` flips from `false` to `true`.
+3. **Challenge**: Add a `bool showBar` field to `DemoState` in Step 3 that toggles `ProgressBar` visibility in both modes, and confirm the pixel hash changes when `showBar` flips.
 
 <details>
-<summary>练习提示</summary>
+<summary>Hints</summary>
 
-- **练习 1**：在同一个 `dlPushClip` / `dlPopClip` 块内再跑一遍 `while` 循环，使用 `sin(...) + 1.5` 与 `colorHex(0x1084DD, 255)` 即可。
-- **练习 2**：`imCheckbox` 绘制在 `imButton` 同一行右侧（`runRect.x + runRect.w + 1.0 + im.spacing + 6.0`），释放那帧会自动翻转 `*state`。
-- **练习 3**：保留模式在 `renderRetained` 中用 `if st.showBar { uiProgressBar(...); }`，即时模式在 `renderImmediate` 中用同样条件包裹 `imProgressBar(...)`。
+- **Exercise 1**: Run a second `while` loop inside the same `dlPushClip` / `dlPopClip` pair using `sin(...) + 1.5` and `colorHex(0x1084DD, 255)`.
+- **Exercise 2**: `imCheckbox` sits to the right of `imButton` on the same row (`runRect.x + runRect.w + 1.0 + im.spacing + 6.0`); releasing toggles `*state`.
+- **Exercise 3**: Wrap `uiProgressBar` in `renderRetained` and `imProgressBar` in `renderImmediate` with `if st.showBar { ... }`.
 
 </details>
 
-## 8. 即时模式与 `DisplayList` 速查表
+## 8. Immediate-Mode & `DisplayList` Cheat Sheet
 
-| 分类 | 核心 API |
+| Category | Key APIs |
 | --- | --- |
-| **即时模式上下文** | `imContextNew`、`imContextFree`、`imFeedEvent`、`imBegin`、`imEnd`、`imBeginRow`、`imEndRow` |
-| **即时模式控件** | `imHeading`、`imLabel`、`imSeparator`、`imPanelBox`、`imButton`、`imCheckbox`、`imSliderFloat`、`imProgressBar` |
-| **绘制图元** | `dlClear`、`dlFillRect`、`dlFillRectGrad`、`dlStrokeRect`、`dlBevelRect`、`dlEtchedDivider`、`dlFillRoundRect`、`dlStrokeRoundRect`、`dlShadowRoundRect`、`dlFillCircle`、`dlDrawLine`、`dlDrawText`、`dlDrawImage` |
-| **状态栈与哈希** | `dlPushClip`/`dlPopClip`、`dlPushOpacity`/`dlPopOpacity`、`displayListReset`/`Hash`、`surfaceResize`/`GetPixel`/`Hash` |
+| **Immediate context** | `imContextNew`, `imContextFree`, `imFeedEvent`, `imBegin`, `imEnd`, `imBeginRow`, `imEndRow` |
+| **Immediate widgets** | `imHeading`, `imLabel`, `imSeparator`, `imPanelBox`, `imButton`, `imCheckbox`, `imSliderFloat`, `imProgressBar` |
+| **Draw primitives** | `dlClear`, `dlFillRect`, `dlFillRectGrad`, `dlStrokeRect`, `dlBevelRect`, `dlEtchedDivider`, `dlFillRoundRect`, `dlStrokeRoundRect`, `dlShadowRoundRect`, `dlFillCircle`, `dlDrawLine`, `dlDrawText`, `dlDrawImage` |
+| **Stacks & hashes** | `dlPushClip`/`dlPopClip`, `dlPushOpacity`/`dlPopOpacity`, `displayListReset`/`Hash`, `surfaceResize`/`GetPixel`/`Hash` |
 
-接下来可以查看完整包示例说明 [zx-example（`0.1.0`）](./zx-example.md) 或 [离线 `.zp` 打包与使用指南](./guide.md)。
+Next, explore the minimal package walkthrough in [zx-example (`0.1.0`)](../zx-example/index.md) or the [Offline `.zp` Packaging & Usage Guide](../guide.md), or return to [`zx-ui` Overview](index.md) and [Official Packages Overview](../index.md).

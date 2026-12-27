@@ -47,4 +47,4 @@ Zynx **没有异常与栈展开机制**：
 
 ## `zx-crypto` 经过安全审计了吗？
 
-**没有。** `zx-crypto` 是纯 Zynx Tier 1 实现（复用 `std/entropy` 的 OS 硬件熵源与清零原语），**未经独立第三方密码学安全审计**。它适合学习、内部原型与非高风险工具；涉及资金、监管合规或高威胁边界的生产系统，请通过 `std/ffi` 调用经过审计的系统或成熟密码学库。参见 [`zx-crypto`](../packages/zx-crypto.md)。
+**没有。** `zx-crypto` 是纯 Zynx Tier 1 实现（复用 `std/entropy` 的 OS 硬件熵源与清零原语），**未经独立第三方密码学安全审计**。它适合学习、内部原型与非高风险工具；涉及资金、监管合规或高威胁边界的生产系统，请通过 `std/ffi` 调用经过审计的系统或成熟密码学库。参见 [`zx-crypto`](../packages/zx-crypto/index.md)。

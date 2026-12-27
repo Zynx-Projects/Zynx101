@@ -47,7 +47,7 @@ a=... b=... pick=... entropy=windows:bcrypt-BCryptGenRandom
 
 ### 2.1 Platform Backends
 
-`std/net` intentionally stays at **socket-level transport (TCP/UDP, timeouts, non-blocking, `poll`) and Layer-2 Ethernet/data-link primitives**. For HTTP, use the official package [`zx-http`](../packages/zx-http.md).
+`std/net` intentionally stays at **socket-level transport (TCP/UDP, timeouts, non-blocking, `poll`) and Layer-2 Ethernet/data-link primitives**. For HTTP, use the official package [`zx-http`](../packages/zx-http/index.md).
 
 | Platform | Implementation | Raw L2 Frames |
 | --- | --- | --- |
@@ -183,7 +183,7 @@ fn main() => int {
 
 ## 4. `std/rand`: Fast Non-Crypto PRNG & Device Entropy Bridges
 
-> **Security Warning**: `SplitMix64` and `Rng` (`Xoshiro256**`) are **NOT cryptographically secure**. Never use them for keys, tokens, nonces, salts, or passwords. For cryptographic primitives, see [`zx-crypto`](../packages/zx-crypto.md) and [04 Randomness & Cryptography Recipes](../guides/04-crypto-and-random-recipes.md).
+> **Security Warning**: `SplitMix64` and `Rng` (`Xoshiro256**`) are **NOT cryptographically secure**. Never use them for keys, tokens, nonces, salts, or passwords. For cryptographic primitives, see [`zx-crypto`](../packages/zx-crypto/index.md) and [04 Randomness & Cryptography Recipes](../guides/04-crypto-and-random-recipes.md).
 
 | Tier | API | Use Case |
 | --- | --- | --- |

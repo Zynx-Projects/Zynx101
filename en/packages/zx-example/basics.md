@@ -1,8 +1,8 @@
-# `zx-example` (`0.1.0`): Build, Pack, Verify, and Consume Your First `.zp` Package
+# `zx-example` (`0.1.0`): Basics Tutorial
 
-> **Package metadata**: Version `0.1.0` · Requires **`Zynx >= 0.6.0` (stable)** · Layout: single-file `.zp` · Implicit `std/` deps: `std/console` · **Prereqs**: `zynxc`, `zxpkg`, `zxtest`, and `std/`
+> **Prerequisites**: Read [`zx-example` Overview & API Reference](index.md), with `zynxc`, `zxpkg`, `zxtest`, and `std/` installed.
 
-`zx-example` is the minimal official template in [`Zynx-Projects/Zynx-Packages`](https://github.com/Zynx-Projects/Zynx-Packages). This five-step walkthrough covers the full lifecycle with both import paths: **`zxpkg import`** (verifies SHA-256, unpacks to `deps/`, updates lockfiles) and **`zynxc -L`** (loads `<spec>.zp` directly in memory).
+Steps 1–4 below cover consuming `zx-example`, authoring it from scratch, deterministic packing and verification, and consuming it via both import paths.
 
 ## Step 1: Consume `zx-example` Directly
 
@@ -142,31 +142,7 @@ cp dist/zx-example-0.1.0.zp libs/zx-example.zp
 zynxc build --std-dir <std> -L libs my_app/src/main.zx -o my_app/app
 ```
 
-## Step 5: Write an Out-of-Package Regression Test (`tests/zx-example/`)
-
-Keep regression tests at repo root under `tests/zx-example/` (`expected.out` uses LF; verification scripts also normalize `\r\n` to `\n`):
-
-```zynx
-// requires-pkg: zx-example
-import "std/console";
-import "zx-example" as zx_example;
-
-fn main() => int {
-    println(greeting());
-    hello();
-    helloTo("World");
-    return 0;
-}
-```
-
-```text
-# tests/zx-example/expected.out
-Hello, Zynx!
-Hello, Zynx!
-Hello, World!
-```
-
-## 6. Common Errors & Pitfalls
+## Common Errors & Pitfalls
 
 Unqualified `greeting()` compiles without an alias when unambiguous, but qualifying `zx-example::greeting()` parses `-` as subtraction and triggers `E0200` / `E0211` (fix: `import "zx-example" as zx_example;` and call `zx_example::greeting()`):
 
@@ -189,34 +165,18 @@ fn main() => int {
 | Wrong `exports` path or `kind != "lib"` in `manifest.zm` | `scripts/build.*` rejects the package | Keep `kind = "lib"` and ensure `exports = ["src/lib.zx"]` exists |
 | Keeping `-0.1.0` in `libs/` with `zynxc -L` | Compiler cannot find `libs/zx-example.zp` | Rename to `libs/<spec>.zp` (or use `zxpkg import`) |
 
-## 7. Deep Dive
+## Beginner Exercise
+
+1. **Easy**: Append `helloTo("")` to Step 5's `tests/zx-example/main.zx` test in [Advanced Practice](advanced.md) and update `expected.out` to confirm the extra `Hello, Zynx!` line.
 
 <details>
-<summary>Inspect the exact <code>ZPX1</code> + <code>ZXA1</code> header of <code>zx-example.zp</code> (2,064 B)</summary>
+<summary>Show hint</summary>
 
-Layout emitted by `zynxc 0.6.0` (little-endian `u32` integers): `ZPX1` (`abi = 1`, `target_id = 0`, `name = zx-example`, `comp_ver = zynxc-0.6.0`), `interface_sha256 = d862bb447d6abb69ce81c97a8ea47ccf7b8bf879c5b72d70c5b026e9624c5b30`, `src_len = 807` B (LF); inner `ZXA1` v1 (`obj_len = 1144` B, `count = 3`, ASCII-sorted): `CHECKSUMS` (`0o644`, `mtime = 0`, 155 B), `manifest.zm` (92 B), `src/lib.zx` (807 B); trailing `payload_sha256 = 1f1c6db04e58422fc5d7b8d89180b224caee9e5446d82096ae0b4b88b8c9bf8d`.
+- `helloTo("")` hits `name.len == 0` and prints `greeting()`.
 
 </details>
 
-## 8. Graded Exercises
+## Next Step
 
-1. **Easy**: Append `helloTo("")` to Step 5's test and update `expected.out` to confirm the extra `Hello, Zynx!` line.
-2. **Medium**: Copy to `packages/zx-demo/` (set `name = "zx-demo"`), add `pub fn greetLine(str name) => str` returning a heap-owned string documented for `str_free`, pre-check, double-pack, and run `zxtest --verify-binfmt`.
-3. **Hard**: Split into `src/core.zx` + `src/lib.zx` as a multi-module `ZXA1` package (`import "./core" as core;`), passing an out-of-package test via both `zxpkg import` and `zynxc -L`.
-
-<details>
-<summary>Show hints</summary>
-
-- Exercise 1: `helloTo("")` hits `name.len == 0` and prints `greeting()`.
-- Exercise 2: `name` must match the folder name; avoid mixing static and heap returns so callers can safely `str_free`.
-- Exercise 3: Keep `exports = ["src/lib.zx"]`; see Section 2 of the [Offline `.zp` Packaging & Usage Guide](guide.md).
-
-</details>
-
-## API Cheat Sheet & Next Step
-
-| Function | Signature | Memory Contract |
-| --- | --- | --- |
-| `greeting` / `hello` / `helloTo` | `greeting() => str` · `hello() => void` · `helloTo(str name) => void` | Zero allocation; `greeting()` is borrowed static — do not `str_free` |
-
-- **Next package**: [`zx-crypto` (`0.1.0`)](zx-crypto.md) · **Multi-module guide**: [Offline `.zp` Packaging & Usage Guide](guide.md)
+- **Continue**: Out-of-package regression test, `ZPX1` + `ZXA1` header breakdown, and multi-module upgrade → [Advanced Practice](advanced.md)
+- **Back to overview**: [`zx-example` Overview & API Reference](index.md)

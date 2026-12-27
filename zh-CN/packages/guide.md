@@ -182,4 +182,4 @@ pwsh -NoProfile -File scripts/verify.ps1
 
 ## 下一站
 
-- 回到全部 5 个官方包 → [官方包总览](index.md) · 最小单文件实战 → [`zx-example`](zx-example.md) · 7 工具工程流水线 → [02 7 大纯 Zynx 工具工作流](../guides/02-toolchain-workflow.md)
+- 回到全部 5 个官方包 → [官方包总览](index.md) · 最小单文件实战 → [`zx-example`](zx-example/index.md) · 7 工具工程流水线 → [02 7 大纯 Zynx 工具工作流](../guides/02-toolchain-workflow.md)

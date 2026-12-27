@@ -47,4 +47,4 @@ Until a hosted registry exists, keeping package tooling strictly offline, determ
 
 ## Is `zx-crypto` audited?
 
-**No.** `zx-crypto` is a pure-Zynx Tier 1 implementation (backed by `std/entropy` OS hardware entropy and zeroing) and has **not undergone an independent third-party cryptographic security audit**. Use it for learning, prototypes, and low-risk tooling; for regulated or high-stakes production workloads, call an audited system or mature library via `std/ffi`. See [`zx-crypto`](../packages/zx-crypto.md).
+**No.** `zx-crypto` is a pure-Zynx Tier 1 implementation (backed by `std/entropy` OS hardware entropy and zeroing) and has **not undergone an independent third-party cryptographic security audit**. Use it for learning, prototypes, and low-risk tooling; for regulated or high-stakes production workloads, call an audited system or mature library via `std/ffi`. See [`zx-crypto`](../packages/zx-crypto/index.md).

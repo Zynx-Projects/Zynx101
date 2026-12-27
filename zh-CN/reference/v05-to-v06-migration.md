@@ -8,9 +8,9 @@
 
 | `v0.5.0` 原位置 | `v0.6.0` 独立包 | 说明 |
 | --- | --- | --- |
-| `std/crypto.zx` | [`zx-crypto`](../packages/zx-crypto.md) | 仍为纯 Zynx Tier 1（**未经独立第三方安全审计**）；OS 硬件熵源与清零保留在 `std/entropy` |
-| `std/math.zx` 中的 `Complex` / `complex*` / `Matrix` | [`zx-matrix`](../packages/zx-matrix.md) | 基础标量与 FDLIBM 超越函数留在 `std/math` |
-| `std/net.zx` 中的 `HttpRequestLine` / `parseHttpRequestLine` | [`zx-http`](../packages/zx-http.md) | 基础 TCP/UDP/poll 与二层原语留在 `std/net` |
+| `std/crypto.zx` | [`zx-crypto`](../packages/zx-crypto/index.md) | 仍为纯 Zynx Tier 1（**未经独立第三方安全审计**）；OS 硬件熵源与清零保留在 `std/entropy` |
+| `std/math.zx` 中的 `Complex` / `complex*` / `Matrix` | [`zx-matrix`](../packages/zx-matrix/index.md) | 基础标量与 FDLIBM 超越函数留在 `std/math` |
+| `std/net.zx` 中的 `HttpRequestLine` / `parseHttpRequestLine` | [`zx-http`](../packages/zx-http/index.md) | 基础 TCP/UDP/poll 与二层原语留在 `std/net` |
 
 ## 2. 已移除的旧非泛型 / 弃用 API 对照表
 

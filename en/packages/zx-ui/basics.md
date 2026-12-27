@@ -1,52 +1,10 @@
-# `zx-ui` (`0.1.0`): Basics & Retained Mode
+# `zx-ui` Basics (Retained Mode)
 
-> **Package metadata**: Version `0.1.0` · Requires **`Zynx >= 0.6.0` (stable)** · Layout: **multi-module `ZXA1` package** (12 modules, `exports = ["src/lib.zx"]`) · Implicit `std/` deps: `std/ffi`, `std/math`, `std/mem`, `std/os`, `std/result`
+> **Package & navigation**: [Overview & API Guide](index.md) · Version `0.1.0` · Requires `Zynx >= 0.6.0` · All examples below use `// requires-pkg: zx-ui` and verify deterministically in headless mode.
 
-`zx-ui` is a pure-Zynx, zero-framework cross-platform UI library styled with a plain native Windows utility aesthetic: **`0px` sharp corners, `1px` raised/sunken/etched bevel borders, and `+1px` pressed button travel**. This guide walks through headless window verification, color and geometry helpers, two-pass Flex layout, and retained-mode (`UiContext`) widgets and events.
+This guide walks through headless window verification, color and geometry helpers, two-pass Flex layout, and retained-mode (`UiContext`) widgets and events.
 
-> **Verification status (`0.1.0`)**: **Windows x64** desktop popup and interaction have been verified live. **Linux x64** (Wayland / X11) and **macOS ARM64** (AppKit / CoreGraphics) backends pass cross-compilation and binary-format (binfmt) checks on build, and are **awaiting live desktop hardware testing**.
-
-## 1. 12-Module `ZXA1` Architecture & Rendering Pipeline
-
-`packages/zx-ui/manifest.zm` sets `exports = ["src/lib.zx"]` with zero external package dependencies. All 12 modules under `src/` are bundled into one `ZXA1` archive:
-
-| Layer | Modules | Responsibilities |
-| --- | --- | --- |
-| **Entry & shell** | `lib.zx` | `openNativeWindow`, RAII `UiApp`, `defaultLightTheme`/`defaultDarkTheme`/`makeWindowConfig` |
-| **Core & font** | `core.zx`, `font.zx` | Color, geometry, theme tokens, events, `UiError`, UTF-8; built-in 5×7 ASCII glyph atlas |
-| **Rendering** | `display_list.zx`, `raster.zx` | Reusable `DisplayList` command buffer; deterministic pure-Zynx `ARGB8888` `Surface` |
-| **Dual-mode UI** | `layout.zx`, `widgets.zx`, `immediate.zx` | Flat-arena two-pass Flex layout; retained-mode `UiContext`; immediate-mode `ImContext` |
-| **Platform** | `platform.zx`, `backend_win32.zx`, `backend_linux.zx`, `backend_macos.zx` | Window abstraction & event queue; Win32, Wayland+X11, and AppKit backends |
-
-Both retained and immediate modes feed the exact same rendering pipeline:
-
-```mermaid
-flowchart LR
-    UI["UiContext (Retained Mode)"] --> DL["DisplayList (Flat Cmd Buffer)"]
-    IM["ImContext (Immediate Mode)"] --> DL
-    DL --> SURF["ARGB8888 Surface (Software Rasterizer)"]
-    SURF --> WIN["Win32 (user32/gdi32)"]
-    SURF --> LIN["Linux (Wayland wl_shm / X11)"]
-    SURF --> MAC["macOS (AppKit / CoreGraphics)"]
-```
-
-## 2. Two Import Paths
-
-- **Path A (`zxpkg import`)**: Verifies SHA-256 and unpacks into `deps/zx-ui/` for reproducible project builds:
-
-```text
-zxpkg import zx-ui-0.1.0.zp --dir my_app --sha256 <64-hex-sha256>
-```
-
-- **Path B (`zynxc -L` direct in-memory `ZXA1` loading)**: Place `zx-ui.zp` in `libs/` and let `zynxc` resolve all 12 modules straight from the archive without unpacking:
-
-```text
-zynxc build --std-dir <std-path> -L libs main.zx -o app
-```
-
-Import the package at the top of your source file with `import "zx-ui" as zx_ui;`.
-
-## 3. Step 1: First Headless `UiApp` & Determinism Check
+## 1. Step 1: First Headless `UiApp` & Determinism Check
 
 `UiApp(cfg, darkTheme, headless)` owns the window, `Surface`, `UiContext`, and `ImContext`. Passing `headless = true` skips OS window creation so UI tests run cleanly in CI. Rendering two identical frames must produce matching `surfaceHash` and `displayListHash` values:
 
@@ -99,7 +57,7 @@ surfaceHash=4880905189214337584
 
 `renderRetainedAndPresent()` clears `app.ui.dirty` to `false` once finished; subsequent calls skip rasterization while nothing has changed.
 
-## 4. Step 2: Color, Geometry, Text Metrics & UTF-8
+## 2. Step 2: Color, Geometry, Text Metrics & UTF-8
 
 `core.zx` and `font.zx` expose backend-independent utilities:
 
@@ -160,7 +118,7 @@ measure lines=2 w=48 h=38
 utf8 bytes=3 cp=20013 match=true next=3
 ```
 
-## 5. Step 3: Two-Pass Flex Layout & Exact Coordinates
+## 3. Step 3: Two-Pass Flex Layout & Exact Coordinates
 
 `layout.zx` stores nodes in a flat arena indexed by integer `NodeId`, avoiding recursive heap objects and `E0248` move-only copy pitfalls. `uiLayout(&ctx)` runs two passes:
 
@@ -216,7 +174,7 @@ mid   x=100 y=10 w=66 h=40
 right x=176 y=10 w=133 h=40
 ```
 
-## 6. Step 4: Retained-Mode Widgets, Event Dispatch & Focus
+## 4. Step 4: Retained-Mode Widgets, Event Dispatch & Focus
 
 Retained mode ships `uiLabel`, `uiButton`, `uiCheckbox`, `uiSlider`, `uiTextInput`, `uiProgressBar`, `uiDivider`, `uiSpacer`, and containers `uiBeginPanel` / `uiBeginRow` / `uiBeginColumn` / `uiBeginStack` / `uiBeginScrollView`.
 
@@ -333,14 +291,14 @@ input=Hi scrollY=72
 focus 104 -> 101
 ```
 
-## 7. Common Pitfalls
+## 5. Common Pitfalls
 
 - **Always call `str_free` on `uiFormatLabelInt` / `uiFormatInt`**: both allocate a new heap `str`; `uiLabel` copies text into the node buffer, so free the temporary immediately to avoid per-frame leaks.
 - **Pair `uiBeginPanel` with `uiEndContainer`**: `uiBeginPanel`, `uiBeginRow`, `uiBeginColumn`, `uiBeginStack`, and `uiBeginScrollView` push onto the builder stack. Missing `uiEndContainer` nests subsequent siblings inside the previous container.
 - **Classic native look (`0px` corners, `1px` bevels, `+1px` press shift)**: default themes set `radiusSm/Md/Lg` to `0.0`. While `activeKey == key`, buttons swap to a sunken bevel and shift their caption by `+1px`.
 - **`uiGetInputText` returns a borrowed slice**: it points straight into `ctx.inputs[i].buf`. Never call `str_free` on it; copy bytes out if retaining text past `uiContextFree`.
 
-## 8. Graded Exercises
+## 6. Graded Exercises
 
 1. **Starter**: Switch Step 1 to the dark theme (`UiApp(cfg, true, true)`), confirm its `surfaceHash` differs from light mode, and verify two consecutive frames remain identical (`deterministic=true`).
 2. **Intermediate**: In Step 3, change `right`'s flex weight to `1.0` and set `gap = 12.0`. Predict `mid` and `right` widths and `x` positions by hand before running to verify.
@@ -355,7 +313,7 @@ focus 104 -> 101
 
 </details>
 
-## 9. Retained-Mode API Cheat Sheet
+## 7. Retained-Mode API Cheat Sheet
 
 | Category | Key APIs |
 | --- | --- |
@@ -366,4 +324,4 @@ focus 104 -> 101
 | **Widgets & state** | `uiLabel`, `uiButton`, `uiCheckbox`, `uiSlider`, `uiTextInput`, `uiProgressBar`, `uiDivider`, `uiSpacer`, `uiCanvas`, `uiGetInputText`/`uiSetInputText` |
 | **Events & actions** | `evPointerMove`/`Down`/`Up`/`Wheel`/`Leave`, `evKeyDown`/`Up`, `evTextInput`, `uiDispatchEvent`, `uiPollAction` (`ACTION_CLICK`/`TOGGLE`/`SLIDE`/`TEXT_CHANGE`/`SUBMIT`) |
 
-Continue to **[`zx-ui` Advanced: Immediate Mode, Custom Canvas, Dual-Mode Toggle & Backends](./zx-ui-advanced.md)**, or return to the [Official Packages Overview](./index.md) and [Offline `.zp` Packaging Guide](./guide.md).
+Continue to **[Advanced Guide: Immediate Mode, Custom Canvas & Backends](advanced.md)**, or return to [`zx-ui` Overview](index.md), [Official Packages Overview](../index.md), and [Offline `.zp` Packaging Guide](../guide.md).

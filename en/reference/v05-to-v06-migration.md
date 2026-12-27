@@ -8,9 +8,9 @@
 
 | `v0.5.0` Location | `v0.6.0` Package | Notes |
 | --- | --- | --- |
-| `std/crypto.zx` | [`zx-crypto`](../packages/zx-crypto.md) | Remains pure-Zynx Tier 1 (**not independently audited**); OS entropy and zeroing stay in `std/entropy` |
-| `Complex` / `complex*` / `Matrix` in `std/math.zx` | [`zx-matrix`](../packages/zx-matrix.md) | Scalar math and FDLIBM transcendentals stay in `std/math` |
-| `HttpRequestLine` / `parseHttpRequestLine` in `std/net.zx` | [`zx-http`](../packages/zx-http.md) | Core TCP/UDP/poll and L2 primitives stay in `std/net` |
+| `std/crypto.zx` | [`zx-crypto`](../packages/zx-crypto/index.md) | Remains pure-Zynx Tier 1 (**not independently audited**); OS entropy and zeroing stay in `std/entropy` |
+| `Complex` / `complex*` / `Matrix` in `std/math.zx` | [`zx-matrix`](../packages/zx-matrix/index.md) | Scalar math and FDLIBM transcendentals stay in `std/math` |
+| `HttpRequestLine` / `parseHttpRequestLine` in `std/net.zx` | [`zx-http`](../packages/zx-http/index.md) | Core TCP/UDP/poll and L2 primitives stay in `std/net` |
 
 ## 2. Removed Legacy / Non-Generic APIs
 

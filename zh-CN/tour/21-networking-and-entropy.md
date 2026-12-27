@@ -49,7 +49,7 @@ a=... b=... pick=... entropy=windows:bcrypt-BCryptGenRandom
 
 ### 2.1 三端后端差异
 
-`std/net` 只负责**套接字层传输（TCP/UDP、超时、非阻塞、`poll`）与 L2 以太网/数据链路原语**，不内置 HTTP 或 DNS 客户端；HTTP 协议请使用官方包 [`zx-http`](../packages/zx-http.md)。
+`std/net` 只负责**套接字层传输（TCP/UDP、超时、非阻塞、`poll`）与 L2 以太网/数据链路原语**，不内置 HTTP 或 DNS 客户端；HTTP 协议请使用官方包 [`zx-http`](../packages/zx-http/index.md)。
 
 | 平台 | 实现路径 | L2 原始帧支持 |
 | --- | --- | --- |
@@ -187,7 +187,7 @@ fn main() => int {
 
 ## 4. `std/rand`：高速非密码学 PRNG 与设备熵桥接
 
-> **安全警示**：`SplitMix64` 与 `Rng`（`Xoshiro256**`）**不是密码学安全的 PRNG**！严禁用于密钥、令牌、nonce、盐值或密码。密码学原语请前往 [`zx-crypto`](../packages/zx-crypto.md) 与 [04 随机数与密码学任务配方](../guides/04-crypto-and-random-recipes.md)。
+> **安全警示**：`SplitMix64` 与 `Rng`（`Xoshiro256**`）**不是密码学安全的 PRNG**！严禁用于密钥、令牌、nonce、盐值或密码。密码学原语请前往 [`zx-crypto`](../packages/zx-crypto/index.md) 与 [04 随机数与密码学任务配方](../guides/04-crypto-and-random-recipes.md)。
 
 | 层级 | API | 用途 |
 | --- | --- | --- |
