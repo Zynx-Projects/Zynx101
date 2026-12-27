@@ -19,7 +19,7 @@ Whether you are new to GC-free systems programming or coming from C, Rust, or Go
 | **1. Get Started** | 3 | 15 min | Install all 7 tools, run Hello World, build a multi-file module with an offline `.zp` package | [01 Install](en/get-started/01-install.md) |
 | **2. Tour of Zynx** | 22 | 8–10 hr | Learn every core feature in strict dependency order: syntax, errors, RAII, memory, `async`/`await`, net, FFI, and `@asm` | [01 Console & `printf`](en/tour/01-console-and-printf.md) |
 | **3. Effective Zynx** | 5 | 2 hr | Idiomatic engineering: naming & layering, Move-Only (`E0248`) decisions, error strategy, unsafe boundaries, and `ZIR`/opt tuning | [01 Style & Layering](en/effective/01-style-and-layering.md) |
-| **4. Guides & Packages** | 4 + 7 | As needed | Word-count CLI capstone, 7-tool workflow, debugging checklist, crypto/rand recipes, and 5 official `.zp` packages | [Guides](en/guides/01-capstone-wordcount-cli.md) · [Packages](en/packages/index.md) |
+| **4. Guides & Packages** | 4 + 8 | As needed | Word-count CLI capstone, 7-tool workflow, debugging checklist, crypto/rand recipes, and deep tutorials for all 5 official `.zp` packages | [Guides](en/guides/01-capstone-wordcount-cli.md) · [Packages](en/packages/index.md) |
 | **5. Reference** | 7 | Lookup | Glossary, 43 keywords/grammar/CLI, `E0001`–`E0411` & stdlib matrix, less common syntax, internals, `v0.5 → v0.6` migration, FAQ | [Grammar & CLI](en/reference/grammar-and-cli.md) |
 
 ---

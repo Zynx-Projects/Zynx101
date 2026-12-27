@@ -1,6 +1,7 @@
 ﻿param(
     [string]$Zynxc = "",
     [string]$StdDir = "",
+    [string]$LibDir = "",
     [string]$TmpRoot = "",
     [switch]$Run,
     [switch]$StrictTerms
@@ -21,6 +22,9 @@ $Zynxc = (Resolve-Path $Zynxc).Path
 if ($StdDir) {
     $StdDir = (Resolve-Path $StdDir).Path
 }
+if ($LibDir) {
+    $LibDir = (Resolve-Path $LibDir).Path
+}
 
 $hostArch = if ([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture -eq [System.Runtime.InteropServices.Architecture]::Arm64) { "arm64" } else { "x64" }
 
@@ -28,6 +32,7 @@ Write-Host "check_docs: root=$root"
 Write-Host "check_docs: zynxc=$Zynxc"
 Write-Host "check_docs: host_arch=$hostArch run=$Run strict_terms=$StrictTerms"
 if ($StdDir) { Write-Host "check_docs: std_dir=$StdDir" }
+if ($LibDir) { Write-Host "check_docs: lib_dir=$LibDir" }
 
 # 1. Verify zh-CN/ and en/ file parity (recursive, all tracks)
 $zhRoot = Join-Path $root "zh-CN"
@@ -205,6 +210,28 @@ try {
                         continue
                     }
 
+                    $reqPkgMatch = [regex]::Match($code, '(?m)^//\s*requires-pkg:\s*(.+?)\s*$')
+                    $useLibDir = $false
+                    if ($reqPkgMatch.Success) {
+                        if (-not $LibDir) {
+                            $skipped += 1
+                            continue
+                        }
+                        $pkgs = @($reqPkgMatch.Groups[1].Value -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+                        $missingPkg = $false
+                        foreach ($pk in $pkgs) {
+                            if (-not (Test-Path (Join-Path $LibDir "$pk.zp"))) {
+                                Write-Host "[FAIL] $file block#$blockIdx requires package '$pk.zp' not found in $LibDir"
+                                $missingPkg = $true
+                            }
+                        }
+                        if ($missingPkg) {
+                            $failed += 1
+                            continue
+                        }
+                        $useLibDir = $true
+                    }
+
                     $archMatch = [regex]::Match($code, '(?m)^//\s*arch:\s*(x64|arm64)\s*$')
                     if ($archMatch.Success -and $archMatch.Groups[1].Value -ne $hostArch) {
                         $skipped += 1
@@ -225,6 +252,7 @@ try {
                         [System.IO.File]::WriteAllText($src, $code, (New-Object System.Text.UTF8Encoding($false)))
                         $argsList = @("build")
                         if ($StdDir) { $argsList += @("--std-dir", $StdDir) }
+                        if ($useLibDir) { $argsList += @("-L", $LibDir) }
                         if ($extraFlags.Count -gt 0) { $argsList += $extraFlags }
                         $argsList += @($src, "-o", $out)
                         $diagOut = (& $Zynxc @argsList 2>&1) -join "`n"
@@ -247,6 +275,7 @@ try {
                         [System.IO.File]::WriteAllText($src, $code, (New-Object System.Text.UTF8Encoding($false)))
                         $argsList = @("build")
                         if ($StdDir) { $argsList += @("--std-dir", $StdDir) }
+                        if ($useLibDir) { $argsList += @("-L", $LibDir) }
                         if ($extraFlags.Count -gt 0) { $argsList += $extraFlags }
                         $argsList += @($src, "-o", $out)
                         $errOut = & $Zynxc @argsList 2>&1

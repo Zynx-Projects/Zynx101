@@ -4,6 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 ZYNXC="${ZYNXC:-}"
 STD_DIR="${STD_DIR:-}"
+LIB_DIR="${LIB_DIR:-}"
 RUN_BLOCKS="0"
 STRICT_TERMS="0"
 
@@ -11,9 +12,10 @@ while [ "$#" -gt 0 ]; do
     case "$1" in
         --zynxc) ZYNXC="$2"; shift 2 ;;
         --std-dir) STD_DIR="$2"; shift 2 ;;
+        --lib-dir) LIB_DIR="$2"; shift 2 ;;
         --run) RUN_BLOCKS="1"; shift ;;
         --strict-terms) STRICT_TERMS="1"; shift ;;
-        *) echo "usage: check_docs.sh [--zynxc <path>] [--std-dir <dir>] [--run] [--strict-terms]" >&2; exit 2 ;;
+        *) echo "usage: check_docs.sh [--zynxc <path>] [--std-dir <dir>] [--lib-dir <dir>] [--run] [--strict-terms]" >&2; exit 2 ;;
     esac
 done
 
@@ -25,10 +27,10 @@ if [ -z "$ZYNXC" ] || [ ! -x "$ZYNXC" ]; then
     exit 2
 fi
 
-python3 - "$ROOT" "$ZYNXC" "$STD_DIR" "$RUN_BLOCKS" "$STRICT_TERMS" <<'PY'
+python3 - "$ROOT" "$ZYNXC" "$STD_DIR" "$LIB_DIR" "$RUN_BLOCKS" "$STRICT_TERMS" <<'PY'
 import os, platform, re, shutil, subprocess, sys, tempfile
 
-root, zynxc, std_dir, run_blocks, strict_terms = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4] == "1", sys.argv[5] == "1"
+root, zynxc, std_dir, lib_dir, run_blocks, strict_terms = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5] == "1", sys.argv[6] == "1"
 mach = platform.machine().lower()
 host_arch = "arm64" if mach in ("arm64", "aarch64") else "x64"
 
@@ -145,6 +147,19 @@ try:
                     if "// no-compile" in code or 'import "./' in code:
                         skipped += 1
                         continue
+                    pm = re.search(r'^//\s*requires-pkg:\s*(.+?)\s*$', code, re.M)
+                    use_lib = False
+                    if pm:
+                        if not lib_dir:
+                            skipped += 1
+                            continue
+                        pkgs = [p.strip() for p in pm.group(1).split(",") if p.strip()]
+                        miss = [p for p in pkgs if not os.path.exists(os.path.join(lib_dir, f"{p}.zp"))]
+                        if miss:
+                            print(f"[FAIL] {path} block#{bidx} missing .zp in {lib_dir}: {', '.join(miss)}")
+                            failed += 1
+                            continue
+                        use_lib = True
                     am = re.search(r'^//\s*arch:\s*(x64|arm64)\s*$', code, re.M)
                     if am and am.group(1) != host_arch:
                         skipped += 1
@@ -158,7 +173,7 @@ try:
                         out = os.path.join(tmp, "neg.bin")
                         with open(src, "w", encoding="utf-8") as oh:
                             oh.write(code)
-                        cmd = [zynxc, "build"] + (["--std-dir", std_dir] if std_dir else []) + extra + [src, "-o", out]
+                        cmd = [zynxc, "build"] + (["--std-dir", std_dir] if std_dir else []) + (["-L", lib_dir] if use_lib else []) + extra + [src, "-o", out]
                         res = subprocess.run(cmd, capture_output=True, text=True)
                         comb = (res.stderr or "") + "\n" + (res.stdout or "")
                         if res.returncode == 0 or want not in comb:
@@ -174,7 +189,7 @@ try:
                         out = os.path.join(tmp, "block.bin")
                         with open(src, "w", encoding="utf-8") as oh:
                             oh.write(code)
-                        cmd = [zynxc, "build"] + (["--std-dir", std_dir] if std_dir else []) + extra + [src, "-o", out]
+                        cmd = [zynxc, "build"] + (["--std-dir", std_dir] if std_dir else []) + (["-L", lib_dir] if use_lib else []) + extra + [src, "-o", out]
                         res = subprocess.run(cmd, capture_output=True, text=True)
                         if res.returncode != 0:
                             print(f"[FAIL] {path} block#{bidx}\n{res.stderr}")

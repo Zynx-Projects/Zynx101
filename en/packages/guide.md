@@ -1,27 +1,36 @@
 # Offline `.zp` Packaging & Usage Guide
 
-> **In one sentence**: Pack, verify, import, and load deterministic `.zp` (`ZPX1` + `ZXA1` v1) single- and multi-file library packages with **`zxpkg` — shipped as one of all 7 tools in `Zynx v0.6.0`**. · **Requires**: `Zynx >= 0.6.0` (stable)
+> **In one sentence**: Master the `ZPX1` + `ZXA1` v1 spec, a full multi-module `zx-hello-multi` walkthrough, all `zxpkg` commands, `zynxc -L`, `zxtest --verify-binfmt`, and automation scripts — with **`zxpkg` shipped as one of all 7 tools in `Zynx >= 0.6.0`**. · **Requires**: `Zynx >= 0.6.0` (stable)
 
 In `v0.6.0`, **`zxpkg` ships by default alongside all 7 tools** (`zynxc`, `zxtest`, `zxfmt`, `zxdoc`, `zxdb`, `zxprof`, `zxpkg`). It is an **offline, deterministic, `lib`-only** local `.zp` library packager with zero network features and no central registry required.
 
-## 1. `.zp` Format: `ZPX1` + `ZXA1` v1
-
-Each platform-independent library package wraps a `ZXA1` v1 source archive inside a `ZPX1` envelope:
+## 1. `.zp` Format: `ZPX1` + `ZXA1` v1 & Security Rules
 
 | Layer | Fields & Guarantees |
 | --- | --- |
-| **Outer `ZPX1`** | Magic `"ZPX1"`, ABI version `1`, **`target_id = 0` (platform-independent lib)**, package name, `comp_ver` (e.g. `zynxc-0.6.0`), **`interface_sha256`** (covers ABI/`target_id`/entry source), and **`payload_sha256`** (covers source + archive) |
-| **Inner `ZXA1` v1** | Magic `"ZXA1"`, format version `1`, lexicographically sorted entries (`/` separators, `mode = 0o644`, `mtime = 0`, LF line endings), containing pure source, `manifest.zm`, and `CHECKSUMS` |
-| **Security rules** | **No binary artifacts** (`.obj`/`.o`/`.lib`/`.a`/`.dll`/`.so`/`.dylib`/`.exe`); loader and importer reject Zip-Slip path traversal, symlinks, duplicate paths, and trailing bytes |
+| **Outer `ZPX1`** | Magic `"ZPX1"`, ABI version `1`, **`target_id = 0` (platform-independent lib)**, package name, `comp_ver` (e.g. `zynxc-0.6.0`), **`interface_sha256`** = `SHA256(abi_version \|\| target_id \|\| source)`, LF primary source, embedded `ZXA1`, trailing **`payload_sha256`** = `SHA256(source \|\| obj/ZXA1)` |
+| **Inner `ZXA1` v1** | Magic `"ZXA1"`, format version `1`, strictly sorted entries (`/` separators, `mode = 0o644`, `mtime = 0`, LF line endings), containing pure source, `manifest.zm` (must declare `kind = "lib"`), and `CHECKSUMS` |
+| **Security rules** | **No binary artifacts** (`.obj`/`.o`/`.lib`/`.a`/`.dll`/`.so`/`.dylib`/`.exe`); rejects Zip-Slip traversal (`..`, `\`, absolute paths, drive colons), symlinks, duplicate paths, and trailing bytes |
 
-> Because `ZPX1` records `comp_ver`, different `zxpkg` minor versions produce different outer SHA-256 values, while the same toolchain version emits byte-identical `.zp` files on Windows, Linux, and macOS.
+> Because `ZPX1` embeds `comp_ver`, different `zxpkg` minor versions emit different outer SHA-256 values, while the same toolchain version emits byte-identical `.zp` files on Windows, Linux, and macOS.
 
-## 2. Package Layout and `manifest.zm` (Single- & Multi-File)
+## 2. Walkthrough: Build a Multi-Module `ZXA1` Package (`zx-hello-multi`)
 
-Simple packages (like `zx-example`) and **multi-module packages (like `zx-ui`)** share the same manifest format:
+Single-file and multi-module packages (like `zx-ui`) share one manifest format. Below, build a two-module package `zx-hello-multi` (`src/lib.zx` imports `./core`) with tests kept outside the package folder:
+
+```text
+my-pkg-workspace/
+├── packages/zx-hello-multi/{manifest.zm, src/core.zx, src/lib.zx}
+└── tests/zx-hello-multi/{main.zx, expected.out}
+```
+
+> **Entry resolution order**: `manifest.zm` `exports[0]` → `src/lib.zx` → first lexicographic `.zx` entry. **Never place test `.zx` files sorting before `src/` inside a package directory**; `std/*` modules are implicit toolchain dependencies and are never bundled into `.zp`.
+
+### 2.1 Manifest and Two-Module Source
 
 ```toml
-name = "zx-ui"
+# packages/zx-hello-multi/manifest.zm
+name = "zx-hello-multi"
 version = "0.1.0"
 kind = "lib"
 exports = ["src/lib.zx"]
@@ -29,63 +38,148 @@ exports = ["src/lib.zx"]
 [dependencies]
 ```
 
-Conventions:
-- Place packages under `packages/zx-<name>/` matching `name`;
-- `kind` currently supports `"lib"` only;
-- `exports = ["src/lib.zx"]` sets the default entry point. Resolution order is `manifest.zm` `exports[0]` → `src/lib.zx` → first `.zx` entry, so **never place test `.zx` files sorting before `src/` inside a package directory** (keep tests under `tests/<pkg>/main.zx`);
-- `std/*` modules are implicit toolchain dependencies and are **not** bundled inside `.zp`.
+`packages/zx-hello-multi/src/core.zx` (separates borrowed static vs heap-owned returns):
 
-## 3. `zxpkg` Command Reference
+```zynx
+//! Internal formatting helper for `zx-hello-multi`.
 
-```text
-# 1. Pack a single- or multi-file library directory into a deterministic .zp
-zxpkg pack --dir packages/zx-ui -o dist/zx-ui-0.1.0.zp
+/// Returns the default borrowed greeting. Callers must not call `str_free`.
+pub fn defaultBanner() => str {
+    return "[zx-hello-multi] Hello, Zynx!";
+}
 
-# 2. Verify SHA-256 and import (atomic extract to deps/<name>/ + lock update)
-zxpkg import dist/zx-ui-0.1.0.zp --dir my_app --sha256 <64-hex-sha256>
+/// Formats a greeting for a non-empty `target`.
+/// Returns a heap-owned `str` that callers must release with `str_free`.
+pub fn formatBanner(str target) => str {
+    return "[zx-hello-multi] Hello, " + target + "!";
+}
 
-# 3. Verify consistency across deps/, zynx.zm, and TOML zynx.lock (lock_version = 2)
-zxpkg verify --dir my_app
-
-# 4. List imported local library packages
-zxpkg list --dir my_app
-
-# Additional local project / legacy lock helpers
-zxpkg init my_app --dir .
-zxpkg build --dir my_app --zynxc zynxc --std-dir std
-zxpkg lock --dir my_app
+/// Computes the printed byte length for `target` (empty falls back to default).
+pub fn greetingLen(str target) => int {
+    if target.len == 0 {
+        return 29;
+    }
+    return 24 + target.len + 1;
+}
 ```
 
-## 4. Direct In-Memory Loading with `zynxc -L`
+`packages/zx-hello-multi/src/lib.zx` (relative-imports `./core` and frees heap memory internally):
 
-To skip unpacking with `zxpkg import` and load directly from `libs/`:
+```zynx
+//! Public entry module for the multi-module `ZXA1` package `zx-hello-multi`.
 
-1. Rename the archive to **`<spec>.zp`** (e.g. copy `zx-ui-0.1.0.zp` to `libs/zx-ui.zp`);
-2. For multi-module `ZXA1` packages like `zx-ui`, `zynxc` resolves relative imports (such as `import "./core";`) directly in memory with zero unpacking;
-3. Alias hyphenated names on import: `import "zx-ui" as zx_ui;`;
-4. Qualify types when disambiguating: `zx_matrix::Matrix`, `zx_matrix::Complex`.
+import "std/console";
+import "std/mem";
+import "./core" as core;
 
-```text
-zynxc build -L libs my_app/src/main.zx -o my_app/app
+/// Returns a borrowed static package identifier. Do not call `str_free`.
+pub fn tag() => str {
+    return "zx-hello-multi/0.1.0";
+}
+
+/// Prints a formatted greeting for `target`, freeing any heap buffer internally.
+pub fn greet(str target) => void {
+    if target.len == 0 {
+        println(core::defaultBanner());
+        return;
+    }
+    str msg = core::formatBanner(target);
+    println(msg);
+    str_free(msg);
+}
+
+/// Returns the expected printed byte length of `greet(target)`.
+pub fn expectedLen(str target) => int {
+    return core::greetingLen(target);
+}
 ```
 
-## 5. Verifying `.zp` & Windows Integrity-Label Tip
+### 2.2 Pre-Check, Double-Pack, and `zxtest --verify-binfmt`
 
-### Verify with Pure-Zynx `zxtest`
+`zxpkg pack --dir` does not invoke the compiler, so pre-check with `zynxc build --lib=zp` and double-pack to prove determinism:
 
-```text
-zxtest --verify-binfmt dist/zx-ui-0.1.0.zp
+```powershell
+zynxc build --lib=zp --std-dir <std> packages/zx-hello-multi/src/lib.zx -o check.zp; Remove-Item check.zp
+zxpkg pack --dir packages/zx-hello-multi -o dist/zx-hello-multi-0.1.0.zp --zynxc zynxc --std-dir <std>
+zxpkg pack --dir packages/zx-hello-multi -o dist/zx-hello-multi-repro.zp --zynxc zynxc --std-dir <std>
+zxtest --verify-binfmt dist/zx-hello-multi-0.1.0.zp
 ```
 
-Checks both `ZPX1` SHA-256 hashes, `ZXA1` headers, safe entry paths, and `CHECKSUMS` with zero Python dependency.
+Verified output with `zynxc 0.6.0`:
 
-### Windows `.toolchain\` Integrity-Label Tip
+```text
+zxpkg: packed dist/zx-hello-multi-0.1.0.zp (checksum 55a1d318db6e795b20264c72a70852c3522fe047a55f3f1d91e0d7c5f668ae77)
+zxpkg: packed dist/zx-hello-multi-repro.zp (checksum 55a1d318db6e795b20264c72a70852c3522fe047a55f3f1d91e0d7c5f668ae77)
+PASS zp 2619 B  dist/zx-hello-multi-0.1.0.zp
+```
 
-On Windows, binaries built in a restricted sandbox or downloaded from a browser may carry `Mandatory Label\Low Mandatory Level` (visible via `icacls`). A low-integrity process cannot write `.exe` or `.zp` files into a medium-integrity directory, causing exit code `3` (`error: failed to write ...`).
+### 2.3 Out-of-Package Test & Dual Consumption
 
-[`Zynx-Packages`](https://github.com/Zynx-Projects/Zynx-Packages) scripts (`scripts/build.ps1` / `scripts/verify.ps1`) check a local **`.toolchain\`** directory before `<ZynxHome>/target/bootstrap-native` (lookup order: `-BinDir` → `ZYNX_BIN_DIR` → `.toolchain\` → `<ZynxHome>/target/bootstrap-native`). Run `Unblock-File` on downloaded portable archives, or place clean copies of `zynxc.exe` and `zxpkg.exe` in `.toolchain\` to avoid exit-3 write errors.
+```zynx
+// no-compile: requires packing zx-hello-multi.zp first
+import "std/console";
+import "zx-hello-multi" as hm;
 
-## Next Step
+fn main() => int {
+    println(hm::tag());
+    hm::greet("World");
+    hm::greet("");
+    printf("len(World)={}, len(\"\")={}\n", hm::expectedLen("World"), hm::expectedLen(""));
+    return 0;
+}
+```
 
-- Return to all 5 official packages → [Official Packages Overview](index.md)
-- Review the full 7-tool workflow → [02 Workflow for All 7 Pure-Zynx Tools](../guides/02-toolchain-workflow.md)
+- **Option A (`zxpkg import`)**:
+
+```text
+zxpkg import dist/zx-hello-multi-0.1.0.zp --dir consumer --sha256 55a1d318db6e795b20264c72a70852c3522fe047a55f3f1d91e0d7c5f668ae77
+zxpkg verify --dir consumer && zxpkg list --dir consumer
+# Output: zx-hello-multi 0.1.0 local deps/zx-hello-multi ok
+```
+
+- **Option B (`zynxc -L` in-memory `ZXA1`)**: copy to `libs/zx-hello-multi.zp` and run `zynxc build --std-dir <std> -L libs tests/zx-hello-multi/main.zx -o consumer/test_hm && ./consumer/test_hm`, matching `expected.out`:
+
+```text
+zx-hello-multi/0.1.0
+[zx-hello-multi] Hello, World!
+[zx-hello-multi] Hello, Zynx!
+len(World)=30, len("")=29
+```
+
+## 3. Full `zxpkg` Command Reference
+
+| Command | Usage | Purpose |
+| --- | --- | --- |
+| `pack` | `zxpkg pack [<entry.zx>] [--dir <dir>] [-o <out.zp>] [--zynxc <bin>] [--std-dir <dir>] [--lock <file>]` | Pack single- or multi-module lib into deterministic `.zp` |
+| `import` | `zxpkg import <file.zp> [--dir <dir>] [--sha256 <hex>]` | Verify SHA-256, unpack atomically to `deps/<name>/`, update `zynx.zm`/`zynx.lock` |
+| `verify` | `zxpkg verify [--dir <dir>] [--lock <file>]` | Check `deps/`, `zynx.zm`, and TOML `zynx.lock` (`lock_version = 2`) or legacy lock |
+| `list` | `zxpkg list [--dir <dir>] [--lock <file>]` | List imported local library packages and status |
+| `init` | `zxpkg init <name> [--dir <dir>]` | Scaffold `zynx.pkg.json` and `src/main.zx` |
+| `build` | `zxpkg build [--dir <dir>] [--zynxc <bin>] [--std-dir <dir>]` | Incremental cached build + lock update |
+| `lock` | `zxpkg lock [--dir <dir>] [--lock <file>]` | Update legacy dep SHA-256 lock entries |
+
+## 4. `zynxc -L` and `zxtest --verify-binfmt` Details
+
+- **`zynxc -L <dir>`**: resolves `<spec>.zp` (drop version suffix, e.g. `libs/zx-ui.zp`); parses `ZXA1` relative imports in memory with zero unpacking; alias hyphenated names (`import "zx-ui" as zx_ui;`); qualify colliding types (`zx_matrix::Matrix`, `zx_matrix::Complex`).
+- **`zxtest --verify-binfmt`** (pure Zynx, zero Python): `zxtest --verify-binfmt [-q] [--allow-no-gnu-stack] [--allow-no-aslr] <file>...`
+
+## 5. `Zynx-Packages` Automation (`scripts/build.*` & `scripts/verify.*`)
+
+[`Zynx-Projects/Zynx-Packages`](https://github.com/Zynx-Projects/Zynx-Packages) scripts locate `zxpkg` and `zynxc` in priority order: `-BinDir` / `--bin-dir` → `ZYNX_BIN_DIR` → `.toolchain/` (requires both tools) → `<ZynxHome>/target/bootstrap-native` (`-ZynxHome` / `--zynx-home` / `ZYNX_HOME`).
+
+```powershell
+# PowerShell (on Bash use: bash scripts/build.sh [--package zx-ui] and bash scripts/verify.sh)
+pwsh -NoProfile -File scripts/build.ps1 [-Package zx-ui]
+pwsh -NoProfile -File scripts/verify.ps1
+```
+
+- **`build.{ps1,sh}`**: validates `manifest.zm` (`name` matches folder and starts with `zx-`, `kind = "lib"`, non-empty `exports`), runs `zynxc build --lib=zp` pre-checks, packs `dist/<name>-<version>.zp`, and writes `dist/SHA256SUMS`.
+- **`verify.{ps1,sh}`**: checks `SHA256SUMS`, `ZPX1`/`ZXA1` & `CHECKSUMS`, double-pack determinism, `zxpkg import`/`verify`/`list`, cross-target builds (`windows-x64` / `linux-x64` / `macos-arm64`), optional `verify_binfmt.py`, and host `tests/<pkg>/expected.out` (`\r\n` → `\n`). Companions `validate_version.py` and `generate_index.py` maintain `VERSION` and `index.json`.
+
+## 6. Windows `.toolchain\` Integrity-Label Troubleshooting
+
+On Windows, binaries built in a restricted sandbox or downloaded via a browser may carry `Mandatory Label\Low Mandatory Level` (visible with `icacls`), failing to write into medium-integrity folders (exit code `3`: `error: failed to write ...`). Run `Unblock-File <archive.zip>` before extracting portable releases, or place clean copies of `zynxc.exe` and `zxpkg.exe` together in **`.toolchain\`** so [`Zynx-Packages`](https://github.com/Zynx-Projects/Zynx-Packages) scripts pick them up automatically.
+
+## Next Steps
+
+- All 5 official packages → [Overview](index.md) · Minimal single-file tutorial → [`zx-example`](zx-example.md) · 7-tool pipeline → [02 Workflow for All 7 Pure-Zynx Tools](../guides/02-toolchain-workflow.md)

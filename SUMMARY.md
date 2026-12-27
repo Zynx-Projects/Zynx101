@@ -52,7 +52,8 @@
 - [zx-crypto（0.1.0）](zh-CN/packages/zx-crypto.md)
 - [zx-matrix（0.2.0）](zh-CN/packages/zx-matrix.md)
 - [zx-http（0.1.0）](zh-CN/packages/zx-http.md)
-- [zx-ui（0.1.0）](zh-CN/packages/zx-ui.md)
+- [zx-ui（0.1.0）：基础与保留模式](zh-CN/packages/zx-ui.md)
+- [zx-ui 进阶：即时模式、自定义绘图与平台后端](zh-CN/packages/zx-ui-advanced.md)
 - [zx-example（0.1.0）](zh-CN/packages/zx-example.md)
 - [离线 .zp 打包与使用指南](zh-CN/packages/guide.md)
 
@@ -116,7 +117,8 @@
 - [zx-crypto (0.1.0)](en/packages/zx-crypto.md)
 - [zx-matrix (0.2.0)](en/packages/zx-matrix.md)
 - [zx-http (0.1.0)](en/packages/zx-http.md)
-- [zx-ui (0.1.0)](en/packages/zx-ui.md)
+- [zx-ui (0.1.0): Basics & Retained Mode](en/packages/zx-ui.md)
+- [zx-ui Advanced: Immediate Mode, Canvas & Backends](en/packages/zx-ui-advanced.md)
 - [zx-example (0.1.0)](en/packages/zx-example.md)
 - [Offline .zp Packaging & Usage Guide](en/packages/guide.md)
 

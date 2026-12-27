@@ -30,14 +30,14 @@
 ├── index.md / index.en.md   # 站点门户首页（含 MkDocs 属性标记）
 ├── README.md / README.en.md # 仓库说明（纯 Markdown）
 ├── SUMMARY.md               # 中英双语五轨总目录
-├── zh-CN/                   # 中文教程（48 篇，五轨目录）
+├── zh-CN/                   # 中文教程（49 篇，五轨目录）
 │   ├── get-started/         # 快速上手（3 篇）
 │   ├── tour/                # 语言导览（22 篇）
 │   ├── effective/           # 地道 Zynx（5 篇）
 │   ├── guides/              # 工程实战（4 篇）
-│   ├── packages/            # 官方包专题（7 篇）
+│   ├── packages/            # 官方包专题（8 篇）
 │   └── reference/           # 参考与附录（7 篇）
-├── en/                      # 英文教程（与 zh-CN/ 1:1 对齐，48 篇）
+├── en/                      # 英文教程（与 zh-CN/ 1:1 对齐，49 篇）
 └── scripts/                 # 双语对齐、链接、编译、负例断言与运行校验脚本
 ```
 

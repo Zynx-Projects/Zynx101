@@ -30,13 +30,13 @@
 ├── index.md / index.en.md   # Site home pages (with MkDocs attr_list markers)
 ├── README.md / README.en.md # Repository overview (plain Markdown)
 ├── SUMMARY.md               # Bilingual five-track table of contents
-├── zh-CN/                   # Chinese tutorial (48 pages across 6 dirs)
-├── en/                      # English tutorial (48 pages, 1:1 parity)
+├── zh-CN/                   # Chinese tutorial (49 pages across 6 dirs)
+├── en/                      # English tutorial (49 pages, 1:1 parity)
 │   ├── get-started/         # 3 onboarding tutorials
 │   ├── tour/                # 22 progressive code-first lessons
 │   ├── effective/           # 5 idiomatic guides
 │   ├── guides/              # 4 end-to-end recipes
-│   ├── packages/            # 7 official .zp package pages
+│   ├── packages/            # 8 official .zp package pages
 │   └── reference/           # 7 lookup & migration pages
 └── scripts/                 # Parity, links, compile, expect-error, run & term checks
 ```
