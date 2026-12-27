@@ -84,6 +84,8 @@ class ZynxLexer(RegexLexer):
         "Fn",
     )
 
+    _CONTEXTUAL = ("where", "async", "await")
+
     _PRELUDE = (
         "Option",
         "Result",
@@ -101,6 +103,13 @@ class ZynxLexer(RegexLexer):
         "Arena",
         "Rc",
         "Arc",
+        "Weak",
+        "ArcWeak",
+        "Poll",
+        "Waker",
+        "Reactor",
+        "Channel",
+        "Poller",
         "Matrix",
         "Complex",
     )
@@ -120,11 +129,15 @@ class ZynxLexer(RegexLexer):
                 bygroups(Keyword.Reserved, Whitespace, Name.Class),
             ),
             (words(_KEYWORDS, suffix=r"\b"), Keyword.Reserved),
+            (words(_CONTEXTUAL, suffix=r"\b"), Keyword.Pseudo),
             (words(_CONSTANTS, suffix=r"\b"), Keyword.Constant),
             (words(_TYPES, suffix=r"\b"), Keyword.Type),
             (words(_PRELUDE, suffix=r"\b"), Name.Builtin),
+            (r"'(?:\\[\\'\x22nrt0]|\\x[0-9a-fA-F]{2}|[^\\'\n])'", String.Char),
             (r'"', String.Double, "string"),
             (r"0[xX][0-9a-fA-F_]+", Number.Hex),
+            (r"0[bB][01_]+", Number.Bin),
+            (r"0[oO][0-7_]+", Number.Oct),
             (r"\d[\d_]*\.\d[\d_]*(?:[eE][+-]?\d+)?", Number.Float),
             (r"\d[\d_]*[eE][+-]?\d+", Number.Float),
             (r"\d[\d_]*", Number.Integer),

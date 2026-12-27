@@ -1,44 +1,77 @@
-# `zx-http`（0.1.0）：HTTP/1.1 客户端与服务端
+# `zx-http`（`0.1.0`）
 
-[总览](index.md) | [English](../../en/packages/zx-http.md)
+> **包元数据**：版本 `0.1.0` · 适用 **`Zynx >= 0.6.0`（正式版）** · 形态：单文件 `.zp` · 隐式 `std/` 依赖：`std/mem`、`std/net`、`std/result`
 
-`zx-http` 是基于 `std/net`、`std/mem` 与 `std/result` 构建的跨平台纯 Zynx 明文 HTTP/1.1 库包，替代了已从 `std/net.zx` 移除的 `HttpRequestLine` / `parseHttpRequestLine`。
+构建于 `std/net` 之上的纯 Zynx **明文 HTTP/1.1** 客户端、编解码器与单线程阻塞服务端库。
 
-## 范围与安全边界（`0.1.0`）
+## 1. 安全边界与限制（`0.1.0`）
 
-- 仅支持**明文 HTTP/1.1**（不含 TLS/HTTPS）。
-- 仅支持 **IPv4 直连**（不含 DNS 解析与 IPv6；`Host` 请求头允许填写域名）。
-- 内置安全校验：限制头部与请求体大小，拒绝头字段中的 `CR`/`LF`/`NUL` 注入，拒绝裸 `CR` 以及同时出现冲突的 `Transfer-Encoding` + `Content-Length`（防请求走私）。
-- 服务端为**单线程阻塞式 `HttpServer`**。
+- **仅明文 HTTP/1.1**：不含 TLS / HTTPS（传入 `https://` 直接返回 `Err`）。
+- **仅 IPv4 字面量直连**：不含 DNS 解析（传入 `http://example.com/` 会拒绝；但 `Host` 请求头可填域名）。
+- **反 CRLF 注入与反请求走私守卫**：
+  - 限制头部最大 `HTTP_MAX_HEADER_BYTES = 16384`（16 KiB）、最多 `HTTP_MAX_HEADERS = 64` 个头部字段、默认请求/响应体最大 `HTTP_MAX_BODY_BYTES = 4194304`（4 MiB）、默认超时 `HTTP_DEFAULT_TIMEOUT_MS = 10000`（10 s）；
+  - 拒绝请求头名/值中的 CR / LF / NUL 注入；
+  - 拒绝请求行、状态行与头部中的裸 `\r`；
+  - 拒绝冲突的 `Transfer-Encoding` + `Content-Length` 组合，防止请求走私。
 
-## 常量与主要 API
+## 2. 导入与核心 API
 
-| 分类 | 符号 | 说明 |
+```text
+zxpkg import zx-http-0.1.0.zp --dir my_app --sha256 <64位十六进制SHA-256>
+```
+
+| 分类 | API | 说明 |
 | --- | --- | --- |
-| 常量 | `HTTP_MAX_HEADER_BYTES` (16 KiB)、`HTTP_MAX_HEADERS` (64)、`HTTP_MAX_BODY_BYTES` (4 MiB)、`HTTP_DEFAULT_TIMEOUT_MS` (10 s) | 默认限额与超时 |
-| 错误与核心类型 | `HttpError`、`HttpUrl`、`HttpHeaders`、`HttpRequest`、`HttpResponse`、`HttpConn`、`HttpServer` | 均通过 `Result<T, HttpError>` 返回解析与网络错误 |
-| 解析与编码 | `httpStatusReason`、`parseHttpUrl`、`parseRequestLine`、`parseStatusLine`、`decodeChunked`、`encodeHttpRequest`、`encodeHttpResponse` | 支持 `chunked` 传输解码 |
-| 客户端 | `httpRequest`、`httpGet`、`httpPost` | 阻塞式 IPv4 HTTP/1.1 请求 |
+| **错误类型** | `HttpError` | `InvalidUrl`、`MalformedMessage`、`HeaderTooLarge`、`BodyTooLarge`、`UnsupportedEncoding`、`InvalidHeaderNameOrValue`、`ConnectFailed`、`IoFailed`、`Timeout`、`Closed`、`OutOfMemory` |
+| **编解码** | `parseHttpUrl`、`parseRequestLine`、`parseStatusLine`、`decodeChunked(raw, maxBytes)`、`encodeHttpRequest`、`encodeHttpResponse`、`httpStatusReason` | 严格校验端口范围、`chunked` 截断与大小上限 |
+| **消息模型** | `HttpHeaders`（`set`/`append`/`get`/`has`/`clear`/`count`）、`HttpUrl`、`HttpRequest`、`HttpResponse` | `HttpHeaders` 大小写不敏感查找；堆对象用 `delete` 释放 |
+| **客户端** | `httpRequest(...)`、`httpGet(url, timeoutMs)`、`httpPost(url, contentType, body, timeoutMs)` | 阻塞式 IPv4 直连，自动处理 `chunked` 解码 |
+| **单线程服务端** | `HttpServer`（`bind(a, b, c, d, port, backlog)`、`acceptConn(timeoutMs)`、`close`）、`HttpConn`（`setRecvTimeout`、`setSendTimeout`、`readRequest(maxBodyBytes)`、`writeResponse`、`writeText`、`sendRaw`、`close`） | 典型调用：`conn.readRequest(HTTP_MAX_BODY_BYTES)` |
 
-> **显式传参提示**：调用 `conn.readRequest(HTTP_MAX_BODY_BYTES)` 时请显式传入最大字节数上限；在 `if`/`while`/`match` 分支内请显式 `delete` 句柄（避免触发 `E0218` 分支内 `defer` 限制）。
-
-## 示例：解析请求行与构造响应
+## 3. 最小服务端与客户端示例
 
 ```zynx
-// no-compile
-import "zx-http" as zx_http;
+// no-compile: 需要官方包 zx-http (0.1.0)
 import "std/console";
+import "std/result";
+import "zx-http" as zx_http;
 
-fn main() => int {
-    match zx_http::parseRequestLine("GET /health HTTP/1.1") {
-        Ok(parts) => {
-            m, target, ver = parts;
-            printf("%s %s %s\n", m, target, ver);
+fn runServerOnce(int port) => int {
+    HttpServer srv = HttpServer();
+    match srv.bind(127, 0, 0, 1, port, backlog: 4) {
+        Ok(fd) => {},
+        Err(e) => { return 1; },
+    }
+    match srv.acceptConn(timeoutMs: 5000) {
+        Ok(conn) => {
+            conn.setRecvTimeout(5000);
+            conn.setSendTimeout(5000);
+            match conn.readRequest(HTTP_MAX_BODY_BYTES) {
+                Ok(req) => {
+                    if req.method() == "GET" && req.target() == "/ping" {
+                        conn.writeText(200, "pong");
+                    } else {
+                        conn.writeText(404, "missing");
+                    }
+                    delete req;
+                },
+                Err(e) => {},
+            }
+            delete conn;
         },
-        Err(_) => { return 1; },
+        Err(e) => { return 1; },
     }
     return 0;
 }
-```
 
-- 底层 TCP/UDP  socket 编程见[第 22 课](../22-networking-with-std-net.md)。
+fn fetchPing() => bool {
+    return match httpGet("http://127.0.0.1:19400/ping", timeoutMs: 5000) {
+        Ok(resp) => {
+            bool ok = resp.statusCode() == 200 && resp.body() == "pong";
+            delete resp;
+            ok
+        },
+        Err(e) => false,
+    };
+}
+```

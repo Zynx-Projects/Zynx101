@@ -1,5 +1,5 @@
 site_name: Zynx101
-site_description: Standalone bilingual deep-dive tutorial for the Zynx systems programming language (v0.6.0-beta.1 preview & v0.5.0 stable).
+site_description: Standalone bilingual systems-programming tutorial for Zynx v0.6.0 (stable) — Go Doc five-track structure.
 site_url: https://zynx101.arriles.com/
 repo_url: https://github.com/Zynx-Projects/Zynx101
 repo_name: Zynx-Projects/Zynx101
@@ -24,7 +24,6 @@ theme:
     - search.highlight
     - content.code.copy
     - toc.follow
-    - announce.dismiss
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
@@ -98,103 +97,116 @@ extra:
       link: https://github.com/Zynx-Projects/Zynx101
       name: Zynx101 Tutorial Repository
 
-# REMOVE-AT-RELEASE: stable-not-in-nav
-not_in_nav: |
-  /stable/**
-# /REMOVE-AT-RELEASE: stable-not-in-nav
-
 nav:
   - 中文教程:
       - 首页 / 总览: index.md
-      - 00 快速开始: zh-CN/00-quick-start.md
-      - Part I · 起步与值模型:
-          - 01 第一个程序: zh-CN/01-first-program.md
-          - 02 值、类型与表达式: zh-CN/02-values-types-and-expressions.md
-          - 03 定宽类型与位运算: zh-CN/03-fixed-width-and-casts.md
-          - 04 控制流与 goto: zh-CN/04-control-flow-and-expressions.md
-      - Part II · 类型系统与抽象:
-          - 05 枚举、match 与 any: zh-CN/05-enums-match-and-any.md
-          - 06 Option、Result 与 try: zh-CN/06-option-result-and-try.md
-          - 07 函数、重载与参数: zh-CN/07-functions-overloads-and-ergonomics.md
-          - 08 泛型与 where 约束: zh-CN/08-generics-and-monomorphization.md
-          - 09 结构体、指针与对齐: zh-CN/09-structs-pointers-and-layout.md
-          - 10 切片与 UTF-8 字符串: zh-CN/10-slices-strings-and-utf8.md
-      - Part III · 资源、OOP 与函数式:
-          - 11 闭包与 std/scope: zh-CN/11-closures-and-scope-helpers.md
-          - 12 defer 与 RAII: zh-CN/12-defer-and-raii-lifetime.md
-          - 13 类、接口与多态: zh-CN/13-classes-interfaces-and-oop.md
-      - Part IV · 内存、容器与数值:
-          - 14 内存分配与 Arena: zh-CN/14-memory-alloc-and-arena.md
-          - 15 引用计数 Rc / Arc / Weak: zh-CN/15-reference-counting-rc-arc.md
-          - 16 泛型容器与 JSON: zh-CN/16-collections-and-json.md
-          - 17 标量数学与 FDLIBM: zh-CN/17-math-complex-and-matrix.md
-      - Part V · 模块、系统、并发与网络:
-          - 18 模块、.zm 与 .zp: zh-CN/18-modules-manifests-and-packages.md
-          - 19 文件、路径与进程: zh-CN/19-os-fs-dir-process-and-time.md
-          - 20 C ABI 与 std/ffi: zh-CN/20-ffi-and-c-abi.md
-          - 21 并发、std/poll 与 async: zh-CN/21-concurrency-threads-and-async.md
-          - 22 TCP/UDP 网络编程: zh-CN/22-networking-with-std-net.md
-      - Part VI · 工程实战与工具链:
-          - 23 错误码与 CLI 实战: zh-CN/23-diagnostics-and-capstone.md
-          - 24 工具链、优化与 zxdoc: zh-CN/24-toolchain-style-and-docs.md
-          - 25 密码学迁移与随机数: zh-CN/25-crypto-and-rand.md
-      - 附录与参考:
-          - 术语表: zh-CN/glossary.md
-          - 附录 A · 文法与 CLI: zh-CN/appendix-a-grammar-and-cli.md
-          - 附录 B · 错误码与标准库: zh-CN/appendix-b-errors-and-stdlib-matrix.md
-          - 附录 C · 冷门语法边界: zh-CN/appendix-c-less-common-syntax.md
-          - 附录 D · 内部机制与 ZIR: zh-CN/appendix-d-internals-and-perf.md
-  - 官方库:
-      - 官方库总览: zh-CN/packages/index.md
+      - 1 · 快速上手:
+          - 01 安装 7 个工具: zh-CN/get-started/01-install.md
+          - 02 Hello World: zh-CN/get-started/02-hello-world.md
+          - 03 第一个模块与 .zp: zh-CN/get-started/03-first-module.md
+      - 2 · 语言导览:
+          - 01 控制台与 printf: zh-CN/tour/01-console-and-printf.md
+          - 02 变量与原始类型: zh-CN/tour/02-variables-and-primitives.md
+          - 03 定宽类型与优先级: zh-CN/tour/03-fixed-width-and-casts.md
+          - 04 控制流与 goto: zh-CN/tour/04-control-flow.md
+          - 05 函数、重载与解构: zh-CN/tour/05-functions-and-ergonomics.md
+          - 06 结构体与扩展函数: zh-CN/tour/06-structs-and-methods.md
+          - 07 切片与 UTF-8 字符串: zh-CN/tour/07-slices-and-strings.md
+          - 08 枚举、match 与 any: zh-CN/tour/08-enums-match-and-any.md
+          - 09 Option、Result 与 try: zh-CN/tour/09-option-result-and-try.md
+          - 10 泛型与 where 约束: zh-CN/tour/10-generics-and-where.md
+          - 11 闭包与 std/scope: zh-CN/tour/11-closures-and-scope.md
+          - 12 defer、RAII 与 panic: zh-CN/tour/12-defer-and-raii.md
+          - 13 类、接口与 E0248: zh-CN/tour/13-classes-and-interfaces.md
+          - 14 容器、JSON 与数学: zh-CN/tour/14-collections-json-and-math.md
+          - 15 裸指针与 @repr(C): zh-CN/tour/15-pointers-and-layout.md
+          - 16 分层内存与 Arena: zh-CN/tour/16-allocators-and-arena.md
+          - 17 Rc / Arc 与 Weak: zh-CN/tour/17-rc-arc-and-weak.md
+          - 18 模块、.zm 与 ZXA1: zh-CN/tour/18-modules-and-packages.md
+          - 19 文件、进程与时间: zh-CN/tour/19-files-process-and-time.md
+          - 20 并发、poll 与 async: zh-CN/tour/20-concurrency-and-async.md
+          - 21 网络、熵源与随机: zh-CN/tour/21-networking-and-entropy.md
+          - 22 FFI 与 @asm 汇编: zh-CN/tour/22-ffi-and-inline-asm.md
+      - 3 · 地道 Zynx:
+          - 01 风格、分层与注释: zh-CN/effective/01-style-and-layering.md
+          - 02 所有权与 Move-Only: zh-CN/effective/02-ownership-and-borrowing.md
+          - 03 错误处理与 --strict: zh-CN/effective/03-error-handling.md
+          - 04 互操作与不安全边界: zh-CN/effective/04-interop-and-unsafe.md
+          - 05 性能优化与 ZIR: zh-CN/effective/05-performance-and-opt.md
+      - 4 · 工程实战:
+          - 01 词频统计 CLI: zh-CN/guides/01-capstone-wordcount-cli.md
+          - 02 7 工具工作流: zh-CN/guides/02-toolchain-workflow.md
+          - 03 诊断排障与回溯: zh-CN/guides/03-debugging-and-diagnostics.md
+          - 04 随机与密码学配方: zh-CN/guides/04-crypto-and-random-recipes.md
+      - 5 · 参考与附录:
+          - 术语表: zh-CN/reference/glossary.md
+          - 文法、关键字与 CLI: zh-CN/reference/grammar-and-cli.md
+          - 错误码与标准库矩阵: zh-CN/reference/errors-and-stdlib.md
+          - 冷门语法与自由边界: zh-CN/reference/less-common-syntax.md
+          - 编译器内部机制与基准: zh-CN/reference/compiler-internals.md
+          - v0.5.0 → v0.6.0 迁移: zh-CN/reference/v05-to-v06-migration.md
+          - 常见问题 FAQ: zh-CN/reference/faq.md
+  - 官方包:
+      - 官方包总览: zh-CN/packages/index.md
       - zx-crypto (0.1.0): zh-CN/packages/zx-crypto.md
       - zx-matrix (0.2.0): zh-CN/packages/zx-matrix.md
       - zx-http (0.1.0): zh-CN/packages/zx-http.md
+      - zx-ui (0.1.0): zh-CN/packages/zx-ui.md
       - zx-example (0.1.0): zh-CN/packages/zx-example.md
-      - 离线 .zp 使用指南: zh-CN/packages/guide.md
+      - 离线 .zp 指南: zh-CN/packages/guide.md
   - English:
       - Overview: index.en.md
-      - 00 Quick Start: en/00-quick-start.md
-      - Part I · Foundations:
-          - 01 First Program: en/01-first-program.md
-          - 02 Values & Expressions: en/02-values-types-and-expressions.md
-          - 03 Fixed-Width & Bitwise: en/03-fixed-width-and-casts.md
-          - 04 Control Flow & goto: en/04-control-flow-and-expressions.md
-      - Part II · Type System:
-          - 05 Enums, match & any: en/05-enums-match-and-any.md
-          - 06 Option, Result & try: en/06-option-result-and-try.md
-          - 07 Functions & Overloads: en/07-functions-overloads-and-ergonomics.md
-          - 08 Generics & where Bounds: en/08-generics-and-monomorphization.md
-          - 09 Structs & Raw Pointers: en/09-structs-pointers-and-layout.md
-          - 10 Slices & UTF-8 Strings: en/10-slices-strings-and-utf8.md
-      - Part III · Resources & OOP:
-          - 11 Closures & std/scope: en/11-closures-and-scope-helpers.md
-          - 12 defer & RAII: en/12-defer-and-raii-lifetime.md
-          - 13 Classes & Interfaces: en/13-classes-interfaces-and-oop.md
-      - Part IV · Memory & Math:
-          - 14 Memory & Arena: en/14-memory-alloc-and-arena.md
-          - 15 Rc / Arc / Weak: en/15-reference-counting-rc-arc.md
-          - 16 Collections & JSON: en/16-collections-and-json.md
-          - 17 Scalar Math & FDLIBM: en/17-math-complex-and-matrix.md
-      - Part V · Modules & Systems:
-          - 18 Modules, .zm & .zp: en/18-modules-manifests-and-packages.md
-          - 19 Files, Process & Time: en/19-os-fs-dir-process-and-time.md
-          - 20 C ABI & std/ffi: en/20-ffi-and-c-abi.md
-          - 21 Concurrency & async: en/21-concurrency-threads-and-async.md
-          - 22 Networking (std/net): en/22-networking-with-std-net.md
-      - Part VI · Engineering:
-          - 23 Diagnostics & Capstone: en/23-diagnostics-and-capstone.md
-          - 24 Toolchain & Opt: en/24-toolchain-style-and-docs.md
-          - 25 Crypto Migration & Rand: en/25-crypto-and-rand.md
-      - Reference & Appendices:
-          - Glossary: en/glossary.md
-          - Appendix A · Grammar & CLI: en/appendix-a-grammar-and-cli.md
-          - Appendix B · Errors & Stdlib: en/appendix-b-errors-and-stdlib-matrix.md
-          - Appendix C · Less Common: en/appendix-c-less-common-syntax.md
-          - Appendix D · Internals & ZIR: en/appendix-d-internals-and-perf.md
+      - 1 · Get Started:
+          - 01 Install (7 Tools): en/get-started/01-install.md
+          - 02 Hello World: en/get-started/02-hello-world.md
+          - 03 First Module & .zp: en/get-started/03-first-module.md
+      - 2 · Tour of Zynx:
+          - 01 Console & printf: en/tour/01-console-and-printf.md
+          - 02 Variables & Primitives: en/tour/02-variables-and-primitives.md
+          - 03 Fixed-Width & Casts: en/tour/03-fixed-width-and-casts.md
+          - 04 Control Flow & goto: en/tour/04-control-flow.md
+          - 05 Functions & Overloads: en/tour/05-functions-and-ergonomics.md
+          - 06 Structs & Extensions: en/tour/06-structs-and-methods.md
+          - 07 Slices & UTF-8 Strings: en/tour/07-slices-and-strings.md
+          - 08 Enums, match & any: en/tour/08-enums-match-and-any.md
+          - 09 Option, Result & try: en/tour/09-option-result-and-try.md
+          - 10 Generics & where: en/tour/10-generics-and-where.md
+          - 11 Closures & std/scope: en/tour/11-closures-and-scope.md
+          - 12 defer, RAII & panic: en/tour/12-defer-and-raii.md
+          - 13 Classes & E0248: en/tour/13-classes-and-interfaces.md
+          - 14 Collections, JSON & Math: en/tour/14-collections-json-and-math.md
+          - 15 Pointers & @repr(C): en/tour/15-pointers-and-layout.md
+          - 16 Memory & Arena: en/tour/16-allocators-and-arena.md
+          - 17 Rc / Arc & Weak: en/tour/17-rc-arc-and-weak.md
+          - 18 Modules, .zm & ZXA1: en/tour/18-modules-and-packages.md
+          - 19 Files, Process & Time: en/tour/19-files-process-and-time.md
+          - 20 Concurrency & async: en/tour/20-concurrency-and-async.md
+          - 21 Networking & Entropy: en/tour/21-networking-and-entropy.md
+          - 22 FFI & @asm: en/tour/22-ffi-and-inline-asm.md
+      - 3 · Effective Zynx:
+          - 01 Style & Layering: en/effective/01-style-and-layering.md
+          - 02 Ownership & Move-Only: en/effective/02-ownership-and-borrowing.md
+          - 03 Error Handling: en/effective/03-error-handling.md
+          - 04 Interop & Unsafe: en/effective/04-interop-and-unsafe.md
+          - 05 Performance & ZIR: en/effective/05-performance-and-opt.md
+      - 4 · Guides:
+          - 01 Word-Count CLI: en/guides/01-capstone-wordcount-cli.md
+          - 02 7-Tool Workflow: en/guides/02-toolchain-workflow.md
+          - 03 Debugging & Traces: en/guides/03-debugging-and-diagnostics.md
+          - 04 Crypto & Rand Recipes: en/guides/04-crypto-and-random-recipes.md
+      - 5 · Reference:
+          - Glossary: en/reference/glossary.md
+          - Grammar & CLI: en/reference/grammar-and-cli.md
+          - Errors & Stdlib Matrix: en/reference/errors-and-stdlib.md
+          - Less Common Syntax: en/reference/less-common-syntax.md
+          - Compiler Internals: en/reference/compiler-internals.md
+          - v0.5.0 → v0.6.0 Migration: en/reference/v05-to-v06-migration.md
+          - FAQ: en/reference/faq.md
   - Official Packages:
-      - Packages Overview: en/packages/index.md
+      - Overview: en/packages/index.md
       - zx-crypto (0.1.0): en/packages/zx-crypto.md
       - zx-matrix (0.2.0): en/packages/zx-matrix.md
       - zx-http (0.1.0): en/packages/zx-http.md
+      - zx-ui (0.1.0): en/packages/zx-ui.md
       - zx-example (0.1.0): en/packages/zx-example.md
       - Offline .zp Guide: en/packages/guide.md

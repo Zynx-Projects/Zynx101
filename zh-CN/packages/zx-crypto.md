@@ -1,54 +1,66 @@
-# `zx-crypto`（0.1.0）：密码学套件
+# `zx-crypto`（`0.1.0`）
 
-[总览](index.md) | [English](../../en/packages/zx-crypto.md)
+> **包元数据**：版本 `0.1.0` · 适用 **`Zynx >= 0.6.0`（正式版）** · 形态：单文件 `.zp` · 隐式 `std/` 依赖：`std/entropy`、`std/mem`、`std/result`、`std/sync`
 
-`zx-crypto` 由原 `std/crypto.zx` 迁出，是纯 Zynx、零第三方依赖的 Tier 1 跨平台 `.zp` 库包，覆盖 Windows x64、Linux x64（静态 ELF64）与 macOS ARM64。
+纯 Zynx、零外部依赖的 Tier 1 密码学参考套件，覆盖 Windows x64、Linux x64（静态 ELF64）与 macOS ARM64。
 
-> **安全声明**：`zx-crypto` 是纯 Zynx v1 参考实现，**尚未经过独立第三方密码学安全审计**。`ctEqual` 与 `secureZero` 表达了常量时间比较与内存清零意图，但未来引入更激进优化的后端时仍需配合显式编译器屏障 / volatile 原语。
+> **安全声明**：`zx-crypto` `0.1.0` 为纯 Zynx 参考实现，**尚未经过独立第三方密码学安全审计**。`ctEqual` 与 `secureZero` 表达常量时间比较与清零意图；当前 Zynx 无激进死存储消除优化器，未来更强优化后端将需要显式编译器屏障 / volatile 写入原语。
 
-## 隐式 `std/` 依赖
+## 1. 导入方式
 
-- `std/entropy`（CSPRNG 与 OS 硬件熵源已独立保留在标准库）
-- `std/mem`、`std/result`、`std/sync`
-
-## 核心特性与公开 API
-
-| 能力域 | 常量 / 类型 / 函数 | 说明 |
-| --- | --- | --- |
-| 常量 | `SHA256_DIGEST_SIZE` (32)、`SHA256_BLOCK_SIZE` (64)、`SHA512_DIGEST_SIZE` (64)、`SHA512_BLOCK_SIZE` (128)、`CHACHA20_KEY_SIZE` (32)、`CHACHA20_NONCE_SIZE` (12)、`CHACHA20_BLOCK_SIZE` (64)、`POLY1305_TAG_SIZE` (16)、`MAX_CHACHA20_BYTES` | 与 RFC / FIPS 标准对齐的定长常量 |
-| 错误类型 | `CryptoError` | 通过 `Result<T, CryptoError>` 显式传播错误 |
-| 常量时间与清零 | `ctEqualRaw`/`ctEqual`、`secureZeroRaw`/`secureZero` | 摘要比较与敏感缓冲清零 |
-| 编码 | `hexEncode`/`hexDecode`、`base64Encode`/`base64Decode`、`base64UrlEncodeNoPad`/`base64UrlDecodeNoPad` | 严格解码，拒绝非法字符/填充 |
-| CSPRNG | `rngBackendName`、`randomBytesRaw`/`randomBytes`/`randomBytesOrPanic`、`randomU64`、`randomHex` | 委托 `std/entropy`（Win `BCryptGenRandom`、Linux `getrandom`、macOS `arc4random_buf`） |
-| 哈希（FIPS 180-4） | `Sha256`、`sha256Raw`/`sha256`/`sha256Hex`、`Sha512`、`sha512Raw`/`sha512`/`sha512Hex` | 支持一次性调用与流式 RAII 类 |
-| MAC / KDF | `hmacSha256Raw` 等（RFC 2104 / 4231）、HKDF-SHA256（RFC 5869）、PBKDF2-HMAC-SHA256（RFC 8018） | 密钥派生与消息认证 |
-| AEAD | ChaCha20-Poly1305（RFC 8439） | 含随机 nonce 辅助接口；**切勿重用 `(key, nonce)`** |
-
-暂不包含：X25519 / Ed25519、AES-256-GCM、BLAKE2b/3、TLS。
-
-## 从 `std/crypto` 迁移
+```text
+zxpkg import zx-crypto-0.1.0.zp --dir my_app --sha256 <64位十六进制SHA-256>
+```
 
 ```zynx
-// no-compile
-// 旧写法（v0.5.0 及以前）：
-// import "std/crypto";
-
-// 新写法（v0.6.0-beta.1+ / 预览版）：
+// no-compile: 需先通过 `zxpkg import` 或 `zynxc -L` 引入 zx-crypto
 import "zx-crypto" as zx_crypto;
+```
+
+从 `v0.5.0` 的旧标准库路径迁移的完整对照与替换说明，请见 [从 `v0.5.0` 迁移至 `v0.6.0`](../reference/v05-to-v06-migration.md)。底层 OS 熵源仍由工具链 `std/entropy` 提供。
+
+## 2. 常量与错误枚举
+
+- **常量**：`SHA256_DIGEST_SIZE` (`32`)、`SHA256_BLOCK_SIZE` (`64`)、`SHA512_DIGEST_SIZE` (`64`)、`SHA512_BLOCK_SIZE` (`128`)、`CHACHA20_KEY_SIZE` (`32`)、`CHACHA20_NONCE_SIZE` (`12`)、`CHACHA20_BLOCK_SIZE` (`64`)、`POLY1305_TAG_SIZE` (`16`)、`MAX_CHACHA20_BYTES` (`274877906816`)。
+- **`CryptoError`**：`InvalidInput`、`InvalidKeyLength`、`InvalidNonceLength`、`InvalidEncoding`、`BufferTooSmall`、`AlreadyFinalized`、`AuthFailed`、`RngUnavailable`、`RngFailed`、`OutOfMemory`。
+
+## 3. 核心 API 速查
+
+| 分类 | 主要函数 / 类 | 说明 |
+| --- | --- | --- |
+| **安全辅助** | `ctEqual(a, b)` / `ctEqualRaw(a, b, len)`、`secureZero(buf)` / `secureZeroRaw(dst, len)` | 等长字节切片异或累积比较与缓冲清零 |
+| **严格编解码** | `hexEncode`/`hexDecode`、`base64Encode`/`base64Decode`、`base64UrlEncodeNoPad`/`base64UrlDecodeNoPad` | 拒绝奇数长度 Hex、空白字符、非规范填充位 |
+| **CSPRNG** | `rngBackendName()`、`randomBytes(out)` / `randomBytesRaw`、`randomBytesOrPanic(out)`、`randomU64()`、`randomHex(n)` | 委派至 `std/entropy`；`randomHex` 返回堆所有权 `str`（须 `str_free`） |
+| **哈希（FIPS 180-4）** | `Sha256` / `Sha512`（流式 `update`/`updateStr`/`finalizeInto`/`reset`）、`sha256`/`sha256Hex`、`sha512`/`sha512Hex` | 流式重复 finalize 报 `AlreadyFinalized`；`*Hex` 须 `str_free` |
+| **MAC / KDF** | `hmacSha256` / `hmacSha256Hex`、`hmacSha512` / `hmacSha512Hex`、`hkdfSha256Extract`/`Expand`/`hkdfSha256`、`pbkdf2HmacSha256` | 对齐 RFC 4231 / RFC 5869（含 `>8160` 字节溢出拒绝）/ RFC 8018 |
+| **AEAD（RFC 8439）** | `chacha20BlockRaw`、`chacha20Xor`、`poly1305Raw`、`chacha20Poly1305Seal`、`chacha20Poly1305SealRandomNonce`、`chacha20Poly1305Open` | 计数器溢出保护；原地解封认证失败时自动清零输出缓冲 |
+
+## 4. 最小用法示例
+
+```zynx
+// no-compile: 需要官方包 zx-crypto (0.1.0)
 import "std/console";
+import "std/mem";
+import "std/result";
+import "zx-crypto" as zx_crypto;
 
 fn main() => int {
-    match zx_crypto::sha256Hex("hello") {
+    match zx_crypto::sha256Hex("abc") {
         Ok(hex) => {
-            println(hex);
+            println(hex); // ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
             str_free(hex);
         },
-        Err(_) => { return 1; },
+        Err(e) => { return 1; },
+    }
+    match zx_crypto::hmacSha256Hex("Jefe", "what do ya want for nothing?") {
+        Ok(mac) => {
+            println(mac);
+            str_free(mac);
+        },
+        Err(e) => { return 1; },
     }
     return 0;
 }
 ```
 
-- 若仅需要 OS 真随机数与敏感缓冲清零，无需引入 `zx-crypto`，直接 `import "std/entropy";` 即可。
-- `*Hex` 返回的 `str` 为堆所有权，使用完毕后须调用 `str_free`。
-- 深入原理与随机源分层说明见[第 25 课](../25-crypto-and-rand.md)。
+更多与 `std/entropy` / `std/rand` 结合的洗牌、随机 Nonce 密封与安全避坑清单见 [04 随机数与密码学任务配方](../guides/04-crypto-and-random-recipes.md)。

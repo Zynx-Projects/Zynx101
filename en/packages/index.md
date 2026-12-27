@@ -1,53 +1,69 @@
-# Official Packages Overview (`Zynx-Packages`)
+# Official Packages Overview (Zynx-Packages)
 
-[中文](../../zh-CN/packages/index.md) | [English](index.md)
+> **In one sentence**: Five official deterministic `.zp` library packages targeting **`Zynx >= 0.6.0` (stable)**, covering cryptography, complex/dense matrices, HTTP/1.1, cross-platform UI, and a minimal template. · **Stdlib baseline**: `std/` = **29 `.zx` modules / 8,022 lines**
 
-> **Preview Notice (`v0.6.0-beta.1` + `main` preview)**: This dedicated menu documents the official standalone offline `.zp` packages extracted from `std/` and maintained separately. These packages are iterating quickly; some APIs and layouts may change before the stable release.
+Zynx keeps its core standard library compact (29 `.zx` modules / 8,022 lines) and ships cryptography, dense linear algebra, HTTP/1.1, and cross-platform UI as standalone official packages in [`Zynx-Projects/Zynx-Packages`](https://github.com/Zynx-Projects/Zynx-Packages), distributed as deterministic cross-platform `.zp` (`ZPX1` + `ZXA1`) archives via `zxpkg`.
 
-To keep the external `std/` directory lean (now **29 `.zx` modules / 7,452 lines**), domain libraries live in standalone official `.zp` packages that rely only on toolchain-implicit `std/*` modules and ship zero native binaries.
+## 1. All 5 Official Packages
 
-## Package Matrix
+| Package | Version | Scope & Capabilities | Implicit `std/` Deps | Layout |
+| --- | :---: | --- | --- | --- |
+| [`zx-crypto`](zx-crypto.md) | `0.1.0` | SHA-256/512, HMAC, HKDF, PBKDF2, ChaCha20-Poly1305 AEAD, strict Hex/Base64/Base64URL, CSPRNG, constant-time compare & zeroization (un-audited) | `std/entropy`, `std/mem`, `std/result`, `std/sync` | Single-file |
+| [`zx-matrix`](zx-matrix.md) | `0.2.0` | `Complex` and IEEE-754 `f64` dense RAII `Matrix` (factories, broadcasting, reductions, norms, `det`/`solveInto`/`invInto`/`luInto`/`qrInto`/`cholInto`) | `std/math`, `std/mem`, `std/result` | Single-file |
+| [`zx-http`](zx-http.md) | `0.1.0` | Plaintext HTTP/1.1 codecs (incl. `chunked`), anti-CRLF/smuggling guards, `HttpHeaders`, blocking IPv4 client & single-threaded `HttpServer` | `std/mem`, `std/net`, `std/result` | Single-file |
+| [`zx-ui`](zx-ui.md) | `0.1.0` | Cross-platform general-purpose UI: retained `UiContext` + immediate `ImContext`, `UiApp`, Flex layout, `DisplayList`, pure-Zynx `ARGB8888` rasterizer, 5×7 ASCII font atlas, Win32 / Wayland+X11 / AppKit backends | `std/ffi`, `std/math`, `std/mem`, `std/os`, `std/result` | Multi-module `ZXA1` |
+| [`zx-example`](zx-example.md) | `0.1.0` | Minimal `.zp` packaging and import verification template (`greeting` / `hello` / `helloTo`) | `std/console` | Single-file |
 
-| Package | Version | Focus | Implicit `std/` Deps | Origin / Status |
-| --- | --- | --- | --- | --- |
-| [`zx-crypto`](zx-crypto.md) | `0.1.0` | Pure-Zynx Tier 1 cryptography suite (SHA-256/512, HMAC, HKDF, PBKDF2, ChaCha20-Poly1305, Hex/Base64/Base64URL, CSPRNG) | `std/entropy`, `std/mem`, `std/result`, `std/sync` | Extracted from `std/crypto.zx`; **not independently security-audited** |
-| [`zx-matrix`](zx-matrix.md) | `0.2.0` | `Complex` and IEEE-754 `f64` dense RAII `Matrix` (factories, slicing/concat, broadcasting, reductions, norms, `luInto`/`qrInto`/`cholInto`/`solveInto`/`invInto`) | `std/math`, `std/mem`, `std/result` | Extracted from `std/math.zx` (`Complex`/`Matrix`) and expanded |
-| [`zx-http`](zx-http.md) | `0.1.0` | Plaintext HTTP/1.1 codec (incl. `chunked`), `HttpHeaders`, blocking IPv4 client, and single-threaded `HttpServer` | `std/mem`, `std/net`, `std/result` | Replaces removed `std/net::HttpRequestLine`; no TLS/DNS/IPv6 |
-| [`zx-example`](zx-example.md) | `0.1.0` | Minimal sample library (`greeting`/`hello`/`helloTo`) for validating `.zp` pack/import flows | `std/console` | Starter template |
+## 2. Quick Import Commands
 
-## Quick Import
+After downloading `<name>-<version>.zp` and `SHA256SUMS` (or checking `index.json`) from Releases or building locally:
 
-Import a built `.zp` package into a consumer project (see the [Offline `.zp` Guide](guide.md) for packing and verification):
+### Option A: Verify & Import with `zxpkg` (Recommended)
 
 ```text
-# 1. Verify SHA-256 and record in deps/<name>/ + zynx.lock (lock_version = 2)
-zxpkg import dist/zx-matrix-0.2.0.zp --dir <project> --sha256 <sha256>
-zxpkg verify --dir <project>
-zxpkg list --dir <project>
-
-# 2. Or load directly via zynxc -L <dir> as <spec>.zp (alias packages containing '-')
-zynxc build --std-dir <std> -L <lib-dir> main.zx -o app
+zxpkg import zx-example-0.1.0.zp --dir my_app --sha256 <64-hex-sha256>
+zxpkg verify --dir my_app
+zxpkg list --dir my_app
 ```
 
-Import with an alias (qualified types such as `zx_matrix::Matrix` / `zx_matrix::Complex` require `Zynx >= 0.6.0-beta.1`):
+### Option B: Load Directly into Memory with `zynxc -L`
+
+The compiler looks up `<spec>.zp` (drop the version suffix, e.g. `zx-ui.zp`). Multi-module `ZXA1` archives are parsed directly in memory without unpacking:
+
+```text
+zynxc build -L libs my_app/src/main.zx -o my_app/app
+```
+
+Packages containing `-` in their name should be imported with an alias:
 
 ```zynx
-// no-compile
-import "zx-matrix" as zx_matrix;
-import "std/console";
-
-fn main() => int {
-    *zx_matrix::Matrix a = zx_matrix::eye(3);
-    defer delete a;
-    printf("trace=%.1f\n", zx_matrix::trace(a));
-    return 0;
-}
+// no-compile: requires importing the corresponding official .zp package
+import "zx-example" as zx_example;
 ```
 
-## Menu Guide
+## 3. Global Versioning (`V<MAJOR>.<MINOR>.<PATCH>`)
 
-- [`zx-crypto` 0.1.0](zx-crypto.md): hashes, MACs, KDFs, AEAD, encodings, and security caveats
-- [`zx-matrix` 0.2.0](zx-matrix.md): complex numbers, dense matrices, decompositions, and memory layout
-- [`zx-http` 0.1.0](zx-http.md): HTTP/1.1 codec, client, single-threaded server, and security boundaries
-- [`zx-example` 0.1.0](zx-example.md): minimal starter package template
-- [Offline `.zp` Guide](guide.md): `ZPX1`/`ZXA1` structure, deterministic rebuilds, `zxpkg`, and Windows tips
+Individual packages carry independent SemVer numbers; the monorepo compatibility version and Git release tags use `VERSION` (currently `V0.1.0`) with an uppercase `V` prefix:
+
+- **`MAJOR`**: compatible Zynx major version (`Zynx v0.x.y` → `0`, `Zynx v1.x.y` → `1`).
+- **`MINOR`**: incremented on **breaking** package changes; **does not reset** when `MAJOR` bumps alone.
+- **`PATCH`**: incremented on regular updates; **resets to `0` only when `MINOR` bumps**.
+
+| Change | Example | Valid? |
+| --- | --- | :---: |
+| Regular update | `V0.0.0` → `V0.0.1` | Valid |
+| Breaking update | `V0.0.5` → `V0.1.0` | Valid |
+| Zynx major bump only | `V0.1.3` → `V1.1.3` | Valid |
+| Zynx major bump + breaking change | `V0.1.3` → `V1.2.0` | Valid |
+| Resetting `MINOR` on `MAJOR` bump | `V0.1.3` → `V1.0.0` | Invalid |
+| Non-zero `PATCH` after `MINOR` bump | `V0.1.3` → `V0.2.1` | Invalid |
+| Lowercase `v` / prerelease / leading zero | `v0.0.0` / `V0.0.0-rc.1` / `V0.01.0` | Invalid |
+
+## 4. Items Extracted from `v0.5.0`
+
+Crypto, matrix, and HTTP helper APIs removed from `std/` in `v0.6.0` live in the official packages above; see [Migrating from `v0.5.0` to `v0.6.0`](../reference/v05-to-v06-migration.md) for the exact replacement table.
+
+## Next Step
+
+- Learn `ZPX1` + `ZXA1` packaging and `manifest.zm` rules → [Offline `.zp` Packaging & Usage Guide](guide.md)
+- Jump to a package page: [`zx-crypto`](zx-crypto.md) · [`zx-matrix`](zx-matrix.md) · [`zx-http`](zx-http.md) · [`zx-ui`](zx-ui.md) · [`zx-example`](zx-example.md)

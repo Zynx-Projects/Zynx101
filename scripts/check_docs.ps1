@@ -1,7 +1,9 @@
-param(
+﻿param(
     [string]$Zynxc = "",
     [string]$StdDir = "",
-    [string]$TmpRoot = ""
+    [string]$TmpRoot = "",
+    [switch]$Run,
+    [switch]$StrictTerms
 )
 
 $ErrorActionPreference = "Stop"
@@ -20,13 +22,18 @@ if ($StdDir) {
     $StdDir = (Resolve-Path $StdDir).Path
 }
 
+$hostArch = if ([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture -eq [System.Runtime.InteropServices.Architecture]::Arm64) { "arm64" } else { "x64" }
+
 Write-Host "check_docs: root=$root"
 Write-Host "check_docs: zynxc=$Zynxc"
+Write-Host "check_docs: host_arch=$hostArch run=$Run strict_terms=$StrictTerms"
 if ($StdDir) { Write-Host "check_docs: std_dir=$StdDir" }
 
-# 1. Verify zh-CN/ and en/ file parity (recursive, incl. packages/)
-$zhFiles = @(Get-ChildItem (Join-Path $root "zh-CN") -Filter "*.md" -Recurse | ForEach-Object { $_.FullName.Substring((Join-Path $root "zh-CN").Length + 1).Replace('\', '/') } | Sort-Object)
-$enFiles = @(Get-ChildItem (Join-Path $root "en") -Filter "*.md" -Recurse | ForEach-Object { $_.FullName.Substring((Join-Path $root "en").Length + 1).Replace('\', '/') } | Sort-Object)
+# 1. Verify zh-CN/ and en/ file parity (recursive, all tracks)
+$zhRoot = Join-Path $root "zh-CN"
+$enRoot = Join-Path $root "en"
+$zhFiles = @(Get-ChildItem $zhRoot -Filter "*.md" -Recurse | ForEach-Object { $_.FullName.Substring($zhRoot.Length + 1).Replace('\', '/') } | Sort-Object)
+$enFiles = @(Get-ChildItem $enRoot -Filter "*.md" -Recurse | ForEach-Object { $_.FullName.Substring($enRoot.Length + 1).Replace('\', '/') } | Sort-Object)
 $diff = Compare-Object -ReferenceObject $zhFiles -DifferenceObject $enFiles
 if ($diff) {
     Write-Host "[FAIL] zh-CN/ and en/ file lists differ:"
@@ -35,34 +42,14 @@ if ($diff) {
 }
 Write-Host "[PASS] zh-CN/ and en/ parity ($($zhFiles.Count) pages each)"
 
-# 1b. Verify frozen stable/ snapshot parity (REMOVE-AT-RELEASE: stable-check)
-$stableRoot = Join-Path $root "stable"
-if (Test-Path $stableRoot) {
-    $szh = @(Get-ChildItem (Join-Path $stableRoot "zh-CN") -Filter "*.md" -Recurse | ForEach-Object { $_.FullName.Substring((Join-Path $stableRoot "zh-CN").Length + 1).Replace('\', '/') } | Sort-Object)
-    $sen = @(Get-ChildItem (Join-Path $stableRoot "en") -Filter "*.md" -Recurse | ForEach-Object { $_.FullName.Substring((Join-Path $stableRoot "en").Length + 1).Replace('\', '/') } | Sort-Object)
-    $sdiff = Compare-Object -ReferenceObject $szh -DifferenceObject $sen
-    if ($sdiff) {
-        Write-Host "[FAIL] stable/ zh-CN/ and en/ file lists differ:"
-        $sdiff | ForEach-Object { Write-Host "  $($_.SideIndicator) $($_.InputObject)" }
-        exit 1
-    }
-    Write-Host "[PASS] stable/ zh-CN/ and en/ parity ($($szh.Count) pages each)"
-}
-
-# 2. Gather all markdown files (compile checks skip frozen stable/ snapshot)
+# 2. Gather all markdown files
 $mdFiles = @()
-$compileFiles = @()
 foreach ($top in @("README.md", "README.en.md", "index.md", "index.en.md", "SUMMARY.md")) {
     $p = Join-Path $root $top
-    if (Test-Path $p) { $mdFiles += $p; $compileFiles += $p }
+    if (Test-Path $p) { $mdFiles += $p }
 }
-$activeZh = Get-ChildItem (Join-Path $root "zh-CN") -Filter "*.md" -Recurse | Sort-Object FullName | Select-Object -ExpandProperty FullName
-$activeEn = Get-ChildItem (Join-Path $root "en") -Filter "*.md" -Recurse | Sort-Object FullName | Select-Object -ExpandProperty FullName
-$mdFiles += $activeZh; $compileFiles += $activeZh
-$mdFiles += $activeEn; $compileFiles += $activeEn
-if (Test-Path $stableRoot) {
-    $mdFiles += (Get-ChildItem $stableRoot -Filter "*.md" -Recurse | Sort-Object FullName | Select-Object -ExpandProperty FullName)
-}
+$mdFiles += (Get-ChildItem $zhRoot -Filter "*.md" -Recurse | Sort-Object FullName | Select-Object -ExpandProperty FullName)
+$mdFiles += (Get-ChildItem $enRoot -Filter "*.md" -Recurse | Sort-Object FullName | Select-Object -ExpandProperty FullName)
 
 # 3. Check relative links and forbid cross-repo coupling links to Zynx main repo
 $linkErrors = 0
@@ -71,7 +58,6 @@ $forbiddenRegex = [regex]'(creationwong/Zynx(\.git)?/|\.\./Zynx|(?<!github\.com/
 foreach ($file in $mdFiles) {
     $dir = Split-Path -Parent $file
     $raw = [System.IO.File]::ReadAllText($file, [System.Text.Encoding]::UTF8)
-    # Strip fenced code blocks before checking links
     $lines = $raw -split "`r?`n"
     $inFence = $false
     $lineNo = 0
@@ -105,14 +91,99 @@ if ($linkErrors -gt 0) {
 }
 Write-Host "[PASS] All relative links valid and zero main-repo coupling links ($($mdFiles.Count) markdown files)"
 
-# 4. Extract and compile every complete ```zynx block containing `fn main(`
+# 3b. Optional stale-term / removed-API regression check
+if ($StrictTerms) {
+    $termErrors = 0
+    $globalBanned = @(
+        'v0\.6\.0-beta',
+        'main 预演',
+        'main preview',
+        '不含\s*`?zxpkg`?',
+        'omits\s+`?zxpkg`?',
+        'does not ship\s+`?zxpkg`?',
+        '7,452',
+        'appendix-e-version-status',
+        'REMOVE-AT-RELEASE'
+    )
+    $removedApiBanned = @(
+        '\bOptionInt\b',
+        '\bResultInt\b',
+        '\bResultStr\b',
+        '\bIntList\b',
+        '\bStrIntMap\b',
+        '\bIntChannel\b',
+        '\bchan_new\b',
+        '\blastDlError\b',
+        '\bW0205\b'
+    )
+    foreach ($file in $mdFiles) {
+        $normRel = $file.Substring($root.Length + 1).Replace('\', '/')
+        $isMigration = ($normRel -match 'reference/v05-to-v06-migration\.md$')
+        $raw = [System.IO.File]::ReadAllText($file, [System.Text.Encoding]::UTF8)
+        $lines = $raw -split "`r?`n"
+        $lineNo = 0
+        foreach ($ln in $lines) {
+            $lineNo += 1
+            foreach ($pat in $globalBanned) {
+                if ($ln -match $pat) {
+                    Write-Host "[FAIL] Stale term ($pat) at ${normRel}:${lineNo}: $ln"
+                    $termErrors += 1
+                }
+            }
+            if (-not $isMigration) {
+                foreach ($pat in $removedApiBanned) {
+                    if ($ln -match $pat) {
+                        Write-Host "[FAIL] Removed API/diag ($pat) at ${normRel}:${lineNo}: $ln"
+                        $termErrors += 1
+                    }
+                }
+            }
+        }
+    }
+    if ($termErrors -gt 0) {
+        Write-Host "[FAIL] $termErrors stale-term / removed-API errors found"
+        exit 1
+    }
+    Write-Host "[PASS] Zero stale terms or removed v0.5 APIs across $($mdFiles.Count) files"
+}
+
+# 4. Extract, compile, optionally run, and assert negative diagnostics for ```zynx blocks
 $baseTmp = if ($TmpRoot) { $TmpRoot } else { [System.IO.Path]::GetTempPath() }
 $tmpDir = Join-Path $baseTmp ("zynx101_check_" + [Guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $tmpDir -Force | Out-Null
+
 $compiled = 0
+$ran = 0
+$negPassed = 0
+$skipped = 0
 $failed = 0
+
+function Invoke-WithTimeout {
+    param(
+        [string]$ExePath,
+        [int]$TimeoutMs = 5000
+    )
+    $psi = New-Object System.Diagnostics.ProcessStartInfo
+    $psi.FileName = $ExePath
+    $psi.UseShellExecute = $false
+    $psi.RedirectStandardOutput = $true
+    $psi.RedirectStandardError = $true
+    $psi.CreateNoWindow = $true
+    $proc = [System.Diagnostics.Process]::Start($psi)
+    $ok = $proc.WaitForExit($TimeoutMs)
+    if (-not $ok) {
+        try { $proc.Kill($true) } catch {}
+        return @{ TimedOut = $true; ExitCode = -1; Stdout = ""; Stderr = "timed out after ${TimeoutMs}ms" }
+    }
+    $so = $proc.StandardOutput.ReadToEnd()
+    $se = $proc.StandardError.ReadToEnd()
+    return @{ TimedOut = $false; ExitCode = $proc.ExitCode; Stdout = $so; Stderr = $se }
+}
+
+$interactivePattern = '\b(input|read_line|read_line_checked|read_byte|TcpListener|UdpSocket|tcpConnectFd|tcpConnectTimeout|write_file|append_file|remove_file|rename_file|mkdir|mkdir_all|rmdir|remove_dir_all|run_cmd|run_capture|run_capture_clean|runProcessInto|openLib|dl_open|chdir|exit_proc|sleep_ms|L2Socket)\s*\('
+
 try {
-    foreach ($file in $compileFiles) {
+    foreach ($file in $mdFiles) {
         $raw = [System.IO.File]::ReadAllText($file, [System.Text.Encoding]::UTF8)
         $lines = $raw -split "`r?`n"
         $inZynx = $false
@@ -129,12 +200,54 @@ try {
                 if ($ln -eq '```') {
                     $inZynx = $false
                     $code = $buf.ToString()
-                    if ($code.Contains("fn main(") -and $code.Contains("}") -and (-not $code.Contains("// no-compile")) -and (-not $code.Contains('import "./'))) {
+                    if ($code.Contains("// no-compile") -or $code.Contains('import "./')) {
+                        $skipped += 1
+                        continue
+                    }
+
+                    $archMatch = [regex]::Match($code, '(?m)^//\s*arch:\s*(x64|arm64)\s*$')
+                    if ($archMatch.Success -and $archMatch.Groups[1].Value -ne $hostArch) {
+                        $skipped += 1
+                        continue
+                    }
+
+                    $expectErrMatch = [regex]::Match($code, '(?m)^//\s*expect-error:\s*(\S+)\s*$')
+                    $flagsMatch = [regex]::Match($code, '(?m)^//\s*flags:\s*(.+?)\s*$')
+                    $extraFlags = @()
+                    if ($flagsMatch.Success) {
+                        $extraFlags = @($flagsMatch.Groups[1].Value -split '\s+' | Where-Object { $_ })
+                    }
+
+                    if ($expectErrMatch.Success) {
+                        $wantCode = $expectErrMatch.Groups[1].Value
+                        $src = Join-Path $tmpDir "neg.zx"
+                        $out = Join-Path $tmpDir "neg.exe"
+                        [System.IO.File]::WriteAllText($src, $code, (New-Object System.Text.UTF8Encoding($false)))
+                        $argsList = @("build")
+                        if ($StdDir) { $argsList += @("--std-dir", $StdDir) }
+                        if ($extraFlags.Count -gt 0) { $argsList += $extraFlags }
+                        $argsList += @($src, "-o", $out)
+                        $diagOut = (& $Zynxc @argsList 2>&1) -join "`n"
+                        if ($LASTEXITCODE -eq 0) {
+                            Write-Host "[FAIL] $file block#$blockIdx expected error $wantCode but compiled cleanly"
+                            $failed += 1
+                        } elseif (-not $diagOut.Contains($wantCode)) {
+                            Write-Host "[FAIL] $file block#$blockIdx expected error $wantCode, got:`n$diagOut"
+                            $failed += 1
+                        } else {
+                            $negPassed += 1
+                        }
+                        if (Test-Path $out) { Remove-Item $out -Force }
+                        continue
+                    }
+
+                    if ($code.Contains("fn main(") -and $code.Contains("}")) {
                         $src = Join-Path $tmpDir "block.zx"
                         $out = Join-Path $tmpDir "block.exe"
                         [System.IO.File]::WriteAllText($src, $code, (New-Object System.Text.UTF8Encoding($false)))
                         $argsList = @("build")
                         if ($StdDir) { $argsList += @("--std-dir", $StdDir) }
+                        if ($extraFlags.Count -gt 0) { $argsList += $extraFlags }
                         $argsList += @($src, "-o", $out)
                         $errOut = & $Zynxc @argsList 2>&1
                         if ($LASTEXITCODE -ne 0) {
@@ -143,6 +256,23 @@ try {
                             $failed += 1
                         } else {
                             $compiled += 1
+                            if ($Run) {
+                                $skipRun = $code.Contains("// compile-only") -or $code.Contains("// skip-run")
+                                $exitMatch = [regex]::Match($code, '(?m)^//\s*expect-exit:\s*(-?\d+)\s*$')
+                                $isInteractive = (-not $exitMatch.Success) -and ($code -match $interactivePattern)
+                                if (-not $skipRun -and -not $isInteractive) {
+                                    $wantExit = if ($exitMatch.Success) { [int]$exitMatch.Groups[1].Value } else { 0 }
+                                    $runRes = Invoke-WithTimeout -ExePath $out -TimeoutMs 5000
+                                    if ($runRes.TimedOut -or $runRes.ExitCode -ne $wantExit) {
+                                        Write-Host "[FAIL] RUN $file block#$blockIdx expected exit=$wantExit got=$($runRes.ExitCode) timedOut=$($runRes.TimedOut)"
+                                        if ($runRes.Stdout) { Write-Host "  stdout: $($runRes.Stdout)" }
+                                        if ($runRes.Stderr) { Write-Host "  stderr: $($runRes.Stderr)" }
+                                        $failed += 1
+                                    } else {
+                                        $ran += 1
+                                    }
+                                }
+                            }
                         }
                         if (Test-Path $out) { Remove-Item $out -Force }
                     }
@@ -157,7 +287,7 @@ try {
 }
 
 if ($failed -gt 0) {
-    Write-Host "[FAIL] $failed code block(s) failed to compile ($compiled passed)"
+    Write-Host "[FAIL] $failed block(s) failed ($compiled compiled, $negPassed neg-ok, $ran ran, $skipped skipped)"
     exit 1
 }
-Write-Host ('[PASS] All {0} complete ```zynx code blocks compiled cleanly' -f $compiled)
+Write-Host ("[PASS] {0} compiled, {1} negative assertions passed, {2} executed, {3} skipped" -f $compiled, $negPassed, $ran, $skipped)
