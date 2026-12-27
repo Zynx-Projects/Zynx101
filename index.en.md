@@ -57,7 +57,7 @@ Zynx has no Rust-style borrow checker and no implicit copy constructors. Values 
 
 ## How This Tutorial Is Built { #about }
 
-- **Code First (Rust By Example)**: Run a 10–20 line self-contained example first, then read short bullets explaining the key lines.
+- **Code First**: Run a 10–20 line self-contained example first, then read short bullets explaining the key lines.
 - **Paired Error Examples**: Negative snippets use `// expect-error:` verified automatically by `scripts/check_docs.{ps1,sh}`, so compiler diagnostics stay accurate.
 - **Current Truth Only**: Body pages describe `v0.6.0` cleanly with zero beta patches; upgrades from `v0.5.0` live in the dedicated [Migration Guide](en/reference/v05-to-v06-migration.md).
 - **Progressive Depth**: ABI layouts, internals, and C/Rust/Go comparisons sit inside collapsible `<details>` sections so beginners stay in flow.

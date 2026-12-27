@@ -1,6 +1,6 @@
 # 03 第一个多文件模块与离线 `.zp` 包
 
-> **一句话定位**：仿照 Go 的 *Create a Module*，把程序拆成 `zynx.zm` + 多文件源码 + 离线 `.zp` 依赖，并用 `zxfmt` / `zxdoc` 保持整洁。 · **预计耗时**：7 分钟 · **前置**：[02 Hello World](02-hello-world.md)
+> **一句话定位**：把程序拆成 `zynx.zm` + 多文件源码 + 离线 `.zp` 依赖，并用 `zxfmt` / `zxdoc` 保持整洁。 · **预计耗时**：7 分钟 · **前置**：[02 Hello World](02-hello-world.md)
 
 ## 1. 创建多文件项目骨架
 

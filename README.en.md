@@ -4,8 +4,6 @@
 
 **Zynx101** is the bilingual systems-programming tutorial for **Zynx `v0.6.0` (stable)** (CC-BY-4.0). The core tutorial requires only the shipped `zynxc` compiler and its external `std/` directory (29 `.zx` modules / 8,022 lines, 30 files including `std.zm`); the official-package track documents offline deterministic `.zp` libraries from [`Zynx-Packages`](https://github.com/Zynx-Projects/Zynx-Packages).
 
-This `v0.6.0` rewrite adopts a **Go Doc five-track architecture**, blending **Runoob Rust**'s zero-friction linear progression with **Rust By Example**'s code-first, verified-output, error-pair, and *Try it* pedagogy.
-
 ## Five-Track Reading Map
 
 | Track | Audience | What You Get | Entry |

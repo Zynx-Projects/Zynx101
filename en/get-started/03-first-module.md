@@ -1,6 +1,6 @@
 # 03 First Multi-File Module & Offline `.zp` Package
 
-> **In one sentence**: Inspired by Go's *Create a Module*, split your app into `zynx.zm`, multiple `.zx` files, and an offline `.zp` dependency — then verify with `zxfmt` and `zxdoc`. · **Time**: 7 min · **Prereq**: [02 Hello World](02-hello-world.md)
+> **In one sentence**: Split your app into `zynx.zm`, multiple `.zx` files, and an offline `.zp` dependency — then verify with `zxfmt` and `zxdoc`. · **Time**: 7 min · **Prereq**: [02 Hello World](02-hello-world.md)
 
 ## 1. Create a Multi-File Project
 
