@@ -5,6 +5,7 @@
   // and renders stdout/stderr/metrics inline below the code block (no duplicate editor/iframe).
   var enc = typeof TextEncoder === "function" ? new TextEncoder() : null;
   var TIMEOUT_MS = 10000;
+  var LOAD_TIMEOUT_MS = 90000;
 
   var NATIVE_IMPORT_RE = /import\s+"std\/(net\/net|sync\/thread|sys\/ffi|sys\/process|sync\/poll|io\/fs|io\/dir|math\/entropy)"/;
   var NATIVE_CALL_RE = /\b(TcpListener|UdpSocket|tcpConnectFd|tcpConnectTimeout|L2Socket|dl_open|openLib|openLibResult|ffi_call6|ffi_call_abi|ffi_call_abi_f64|run_cmd|run_capture|run_capture_clean|runProcessInto|write_file|append_file|remove_file|rename_file|mkdir|mkdir_all|rmdir|remove_dir_all|read_dir|chdir|linux_syscall6|spawnThread|thread_spawn)\s*\(/;
@@ -215,6 +216,7 @@
         badge.className = "zynx-pg-badge";
         badge.textContent = info.reason;
         bar.appendChild(badge);
+        host.setAttribute("data-zynx-pg-bar", "1");
         host.insertAdjacentElement("afterend", bar);
         return;
       }
@@ -281,6 +283,7 @@
       var currentRunId = 0;
 
       function ensurePanel() {
+        bar.classList.add("has-out");
         if (outPanel) {
           outPanel.hidden = false;
           return;
@@ -326,6 +329,7 @@
       toggleBtn.addEventListener("click", function () {
         if (!outPanel) return;
         outPanel.hidden = true;
+        bar.classList.remove("has-out");
         toggleBtn.hidden = true;
         runBtn.textContent = zh ? "运行" : "Run";
       });
@@ -377,9 +381,10 @@
         var stderrAcc = "";
         var warnAcc = "";
 
-        var runState = {
-          id: id,
-          timer: setTimeout(function () {
+        var startExecTimer = function () {
+          if (runState.timer) clearTimeout(runState.timer);
+          runState.execStarted = true;
+          runState.timer = setTimeout(function () {
             if (!activeRun || activeRun.id !== id) return;
             terminateWorker();
             finishActive(
@@ -387,15 +392,31 @@
               zh ? "运行超过 10 秒，已自动停止。" : "Timed out after 10 s and stopped.",
               true
             );
-          }, TIMEOUT_MS),
+          }, TIMEOUT_MS);
+        };
+
+        var runState = {
+          id: id,
+          execStarted: false,
+          timer: setTimeout(function () {
+            if (!activeRun || activeRun.id !== id) return;
+            terminateWorker();
+            finishActive(
+              "timeout",
+              zh ? "加载 zynxc.wasm 超时（>90s），请检查网络后重试。" : "Timed out loading zynxc.wasm (>90s). Check network and retry.",
+              true
+            );
+          }, LOAD_TIMEOUT_MS),
           onStatus: function (stage, message) {
             if (stage === "loading") {
               outMeta.textContent = zh ? "正在加载 zynxc.wasm…" : "Loading zynxc.wasm…";
             } else if (stage === "compiling") {
+              if (!runState.execStarted) startExecTimer();
               outMeta.textContent = zh
                 ? (cachedSeed ? "编译中（已缓存）…" : "编译中…")
                 : (cachedSeed ? "Compiling (cached)…" : "Compiling…");
             } else if (stage === "running") {
+              if (!runState.execStarted) startExecTimer();
               outMeta.textContent = zh ? "运行中…" : "Running…";
             } else if (message) {
               outMeta.textContent = message;
@@ -506,6 +527,7 @@
       bar.appendChild(stopBtn);
       bar.appendChild(toggleBtn);
       bar.appendChild(openLink);
+      host.setAttribute("data-zynx-pg-bar", "1");
       host.insertAdjacentElement("afterend", bar);
     });
   }
