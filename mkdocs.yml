@@ -72,6 +72,7 @@ markdown_extensions:
   - pymdownx.highlight:
       anchor_linenums: true
       use_pygments: true
+      pygments_lang_class: true
       linenums: true
       linenums_style: table
   - pymdownx.inlinehilite
