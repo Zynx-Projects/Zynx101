@@ -11,8 +11,8 @@
 | **1. Get Started（快速上手）** | 首次安装 / 零基础 | 安装 7 个随包工具、跑通 Hello World、创建第一个多文件模块与离线 `.zp` 依赖 | [中文](zh-CN/get-started/01-install.md) · [English](en/get-started/01-install.md) |
 | **2. Tour of Zynx（语言导览）** | 系统学习全部核心语法 | 22 篇短平快示例课：严格无前向依赖，覆盖 `where`、`E0248`、`async`/`await`、`ffi_call_abi` 与 `@asm` | [中文](zh-CN/tour/01-console-and-printf.md) · [English](en/tour/01-console-and-printf.md) |
 | **3. Effective Zynx（地道编程）** | 写工程代码的开发者 | 5 篇最佳实践：风格与分层、值语义与 Move-Only、错误选型、互操作与不安全边界、优化与 `ZIR` | [中文](zh-CN/effective/01-style-and-layering.md) · [English](en/effective/01-style-and-layering.md) |
-| **4. Guides & Packages（实战与官方包）** | 落地项目与选型 | 词频统计 CLI、7 工具工作流、排障清单、随机与密码学配方，以及 5 个官方 `.zp` 包（`zx-crypto`/`zx-matrix`/`zx-http`/`zx-ui`/`zx-example`） | [实战](zh-CN/guides/01-capstone-wordcount-cli.md) · [官方包](zh-CN/packages/index.md) |
-| **5. Reference（参考与附录）** | 随时查阅 / 版本升级 | 术语表、43 关键字与 CLI 全表、`E0001`–`E0416` 与 38 模块目录、冷门语法、编译器内部机制、`v0.5.0 → v0.6.0` 迁移、FAQ | [参考总览](zh-CN/reference/grammar-and-cli.md) · [迁移指南](zh-CN/reference/v05-to-v06-migration.md) |
+| **4. Guides & Packages（实战与官方包）** | 落地项目与选型 | 词频统计 CLI、7 工具工作流、排障清单、随机与密码学配方、WASM 与 32 位目标，以及 8 个官方 `.zp` 包（`zx-core`/`zx-bigint`/`zx-dns`/`zx-crypto`/`zx-matrix`/`zx-http`/`zx-ui`/`zx-example`） | [实战](zh-CN/guides/01-capstone-wordcount-cli.md) · [官方包](zh-CN/packages/index.md) |
+| **5. Reference（参考与附录）** | 随时查阅 / 版本升级 | 术语表、43 关键字与 CLI 全表、`E0001`–`E0416` 与 38 模块目录、冷门语法、编译器内部机制、`v0.5.0 → v0.6.0` 与 `v0.6.0 → v0.8.0-alpha.1` 迁移、FAQ | [参考总览](zh-CN/reference/grammar-and-cli.md) · [迁移指南](zh-CN/reference/v06-to-v08-migration.md) |
 
 ## `v0.8.0-alpha.1` 重点变化
 
@@ -30,14 +30,14 @@
 ├── index.md / index.en.md   # 站点门户首页（含 MkDocs 属性标记）
 ├── README.md / README.en.md # 仓库说明（纯 Markdown）
 ├── SUMMARY.md               # 中英双语五轨总目录
-├── zh-CN/                   # 中文教程（58 篇，五轨目录）
+├── zh-CN/                   # 中文教程（69 篇，五轨目录）
 │   ├── get-started/         # 快速上手（3 篇）
 │   ├── tour/                # 语言导览（22 篇）
 │   ├── effective/           # 地道 Zynx（5 篇）
-│   ├── guides/              # 工程实战（4 篇）
-│   ├── packages/            # 官方包专题（17 篇：每包简介/基础/进阶）
-│   └── reference/           # 参考与附录（7 篇）
-├── en/                      # 英文教程（与 zh-CN/ 1:1 对齐，58 篇）
+│   ├── guides/              # 工程实战（5 篇）
+│   ├── packages/            # 官方包专题（26 篇：8 包 × 简介/基础/进阶 + 总览/指南）
+│   └── reference/           # 参考与附录（8 篇）
+├── en/                      # 英文教程（与 zh-CN/ 1:1 对齐，69 篇）
 ├── playground/              # 浏览器在线游乐场（Worker + 超时 + 缓存 + #code= 分享/嵌入）
 ├── assets/                  # 文档页内“在游乐场运行”注入脚本与样式
 └── scripts/                 # 双语对齐、链接、编译、负例、WASM 与运行校验脚本

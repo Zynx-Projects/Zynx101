@@ -7,7 +7,7 @@
 ```mermaid
 flowchart TD
     A["Something is missing or failed?"] --> B{"Detectable at compile time?"}
-    B -->|Compiler rule| E0["Compiler diagnostic E0xxx (E0001..E0411)"]
+    B -->|Compiler rule| E0["Compiler diagnostic E0xxx (E0001..E0416)"]
     B -->|Library/project rule| EU_CT["@error('EUXXX', 'msg') (compile-time error)"]
     B -->|No, runtime| C{"Can the caller reasonably recover?"}
     C -->|Yes, simply absent| OPT["Option<T> (Some / None)"]
@@ -29,7 +29,7 @@ flowchart TD
 | `!!` | Tests or proven-non-null invariants | **`101`** (trap) | Warns **`W0204`**; skips `defer`/destructors |
 | `panicCode("EUXXX", msg)` | Hard failure with user-defined error code | **`1`** | Prints `error[EUXXX]: msg` to `stderr`; skips `defer`/destructors |
 | `panic(msg)` | Unrecoverable internal error | **`1`** | Prints `panic: msg` to `stderr`; skips `defer`/destructors |
-| Compiler `E0xxx` | Lex/parse/sema/backend errors | **`1`** (compile) | Frozen numbering (`E0001`–`E0411`) |
+| Compiler `E0xxx` | Lex/parse/sema/backend errors | **`1`** (compile) | Frozen numbering (`E0001`–`E0416`) |
 
 > Exit-code rule: **runtime safety traps** (bounds, div-by-zero, `INT_MIN / -1`, null/None `!!`) exit **`101`** (set `ZYNX_BACKTRACE=1` for hex frame trace); library **`panic` / `panicCode`** exit **`1`**.
 

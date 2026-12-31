@@ -64,7 +64,7 @@ Hello, Zynx 0.6!
 
 ## 2. 打包并离线导入一个 `.zp` 库包
 
-`v0.6.0` 的 `zxpkg` 是完全**离线、确定性**的库包工具，支持 `pack`、`import`、`verify`、`list`（无需包服务器）。假设你已经有一个纯库包目录 `my_pkg/`（含 `manifest.zm` 与 `src/lib.zx`）：
+`v0.8.0-alpha.1` 的 `zxpkg` 是完全**离线、确定性**的库包工具，支持 `pack`、`install`/`import`、`uninstall`、`inspect`、`repair`、`verify`、`list` 与 Project/User/Global 三作用域（无需包服务器）。假设你已经有一个纯库包目录 `my_pkg/`（含 `manifest.zm` 与 `src/lib.zx`）：
 
 ```toml
 # my_pkg/manifest.zm

@@ -1,18 +1,18 @@
 # 02 Workflow for All 7 Pure-Zynx Tools
 
-> **In one sentence**: Put all 7 pure-Zynx tools shipped with `v0.6.0` into one repeatable workflow — from optimization tiers and `ZIR` dumps to formatting, doc gates, DWARF/DAP debugging, `ZPROF1` profiling, binary verification, and offline `.zp` packaging. · **Time**: 10 min · **Prereq**: [01 Install All 7 Shipped Tools](../get-started/01-install.md)
+> **In one sentence**: Put all 7 pure-Zynx tools shipped with `v0.8.0-alpha.1` into one repeatable workflow — from optimization tiers, `ZIR` dumps, and WASM builds to formatting, doc gates, DWARF/DAP debugging, `ZPROF1` profiling, binary verification, and `ZPX1` offline `.zp` packaging. · **Time**: 10 min · **Prereq**: [01 Install All 7 Shipped Tools](../get-started/01-install.md)
 
-`Zynx v0.6.0` installers and portable archives ship all **7 zero-dependency pure-Zynx tools** by default:
+`Zynx v0.8.0-alpha.1` installers and portable archives ship all **7 zero-dependency pure-Zynx tools** by default:
 
 | Tool | Responsibility | Key Subcommands / Flags |
 | --- | --- | --- |
-| `zynxc` | Native compiler, runner, lex/parse inspector | `build`, `run`, `lex`, `parse`, `-O0`..`-O3`, `--zir`, `--emit=zir`, `--strict`, `-g`, `--timings` |
+| `zynxc` | Native/WASM compiler, runner, diagnostic explainer & lex/parse inspector | `build`, `run`, `lex`, `parse`, `explain <code>`, `-O0`..`-O3`, `--zir`, `--emit=zir`, `--strict`, `--diag=short`, `--reproducible`, `--no-prelude` |
 | `zxfmt` | Lossless CST formatter | `--write`, `--check`, `--verify`, `-r`/`--recursive`, multi-path |
 | `zxdoc` | Doc extractor & marker checker | `-o <dir> --format md\|txt\|html`, `--all`, `--symbol`, `--check`, `--deny-missing`, `--check-markers` |
 | `zxdb` | Standalone DWARF v4 debugger & DAP server | `inspect`, `symbols`, `addr2line`, `run --break`, `dap` |
 | `zxprof` | `ZPROF1` trace analyzer | `summary`, `flamegraph`, `chrome`, `--binary` |
-| `zxtest` | Native test runner & binary verifier | `--root`, `--opt`, `--binfmt-verify`, `--fixed-point`, `--verify-binfmt` |
-| `zxpkg` | Offline deterministic local `.zp` library packager (no network) | `pack`, `import --sha256`, `verify`, `list`, `init`, `build`, `lock` |
+| `zxtest` | Native/WASM test runner & binary verifier | `--root`, `--opt`, `--binfmt-verify`, `--wasm`, `--fixed-point`, `--verify-binfmt` |
+| `zxpkg` | Offline deterministic local `.zp` (`ZPX1`) library packager (no network) | `pack`, `install`/`import`, `uninstall`, `inspect`, `repair`, `verify`, `list`, `init`, `build`, `lock` |
 
 ## 1. `zynxc`: Optimization Tiers and `ZIR`
 
@@ -132,21 +132,27 @@ Both `--binfmt-verify` and `--verify-binfmt` use the pure-Zynx **`lib/zynx_binfm
 
 For legacy artifacts you can pass `--allow-no-aslr`, `--allow-no-gnu-stack`, or `-q` to `--verify-binfmt`.
 
-## 7. `zxpkg`: Offline Deterministic `.zp` Library Packager
+## 7. `zxpkg`: Offline Deterministic `.zp` (`ZPX1`) Library Packager
 
-`v0.6.0` ships `zxpkg` as an offline, deterministic `lib`-only packager (zero network features):
+`v0.8.0-alpha.1` ships `zxpkg` as an offline, deterministic `lib`-only packager (zero network features), producing 8-section `ZPX1` packages (`ZXB1` + `ZXI1` + `ZHF1` + `ZXC1` + `ZPE1` with `RS-GF256` recovery) and supporting Project / User / Global scopes:
 
 ```text
-# Pack a platform-independent deterministic .zp (ZPX1 target_id=0 + ZXA1 v1)
-zxpkg pack --dir my_pkg -o my-pkg-0.1.0.zp
+# Pack a platform-independent deterministic .zp (default -O2, --with-source embeds compressed source, --recovery 1..10)
+zxpkg pack --dir my_pkg -o my-pkg-0.1.0.zp --with-source --recovery 5
 
-# Import into a consumer project with SHA-256 verification
-zxpkg import my-pkg-0.1.0.zp --dir my_app --sha256 <64-hex-sha256>
+# Install with SHA-256 verification (--project / --user / --global)
+zxpkg install my-pkg-0.1.0.zp --dir my_app --sha256 <64-hex-sha256>
 
-# Check deps/, zynx.zm, and zynx.lock consistency and list imported packages
+# Inspect ZPX1 metadata and public API / repair a damaged package
+zxpkg inspect my-pkg-0.1.0.zp
+zxpkg repair damaged.zp -o repaired.zp
+
+# Verify and list installed packages (pass --all for all three scopes)
 zxpkg verify --dir my_app
-zxpkg list --dir my_app
+zxpkg list --all
 ```
+
+> All 7 tools now emit unified `<tool>: error: <msg>` prefixes. See [05 WASM & 32-Bit Targets](05-wasm-and-32bit.md) for `wasm32-browser` / `wasm32-wasi` and 32-bit builds.
 
 See [Offline `.zp` Packaging & Usage Guide](../packages/guide.md) for `manifest.zm` `exports = ["src/lib.zx"]` and in-memory `zynxc -L` loading.
 

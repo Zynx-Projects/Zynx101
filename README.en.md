@@ -11,8 +11,8 @@
 | **1. Get Started** | First install / beginners | Install all 7 shipped tools, run Hello World, build your first multi-file module and offline `.zp` dependency | [English](en/get-started/01-install.md) · [中文](zh-CN/get-started/01-install.md) |
 | **2. Tour of Zynx** | Systematic learners | 22 concise code-first lessons with zero forward dependencies, covering `where`, `E0248`, `async`/`await`, `ffi_call_abi`, and `@asm` | [English](en/tour/01-console-and-printf.md) · [中文](zh-CN/tour/01-console-and-printf.md) |
 | **3. Effective Zynx** | Production developers | 5 idiomatic guides: style & layering, value semantics & Move-Only, error selection, interop/unsafe boundaries, optimization & `ZIR` | [English](en/effective/01-style-and-layering.md) · [中文](zh-CN/effective/01-style-and-layering.md) |
-| **4. Guides & Packages** | Real projects & libraries | Word-count CLI capstone, 7-tool workflow, debugging checklist, crypto/rand recipes, and 5 official `.zp` packages (`zx-crypto`/`zx-matrix`/`zx-http`/`zx-ui`/`zx-example`) | [Guides](en/guides/01-capstone-wordcount-cli.md) · [Packages](en/packages/index.md) |
-| **5. Reference** | Lookup & upgrades | Glossary, 43 keywords & CLI table, `E0001`–`E0416` & 38-module overview, less common syntax, compiler internals, `v0.5.0 → v0.6.0` migration, FAQ | [Reference](en/reference/grammar-and-cli.md) · [Migration](en/reference/v05-to-v06-migration.md) |
+| **4. Guides & Packages** | Real projects & libraries | Word-count CLI capstone, 7-tool workflow, debugging checklist, crypto/rand recipes, WASM & 32-bit targets, and 8 official `.zp` packages (`zx-core`/`zx-bigint`/`zx-dns`/`zx-crypto`/`zx-matrix`/`zx-http`/`zx-ui`/`zx-example`) | [Guides](en/guides/01-capstone-wordcount-cli.md) · [Packages](en/packages/index.md) |
+| **5. Reference** | Lookup & upgrades | Glossary, 43 keywords & CLI table, `E0001`–`E0416` & 38-module overview, less common syntax, compiler internals, `v0.5.0 → v0.6.0` & `v0.6.0 → v0.8.0-alpha.1` migrations, FAQ | [Reference](en/reference/grammar-and-cli.md) · [Migration](en/reference/v06-to-v08-migration.md) |
 
 ## What's New in `v0.8.0-alpha.1`
 
@@ -30,14 +30,14 @@
 ├── index.md / index.en.md   # Site home pages (with MkDocs attr_list markers)
 ├── README.md / README.en.md # Repository overview (plain Markdown)
 ├── SUMMARY.md               # Bilingual five-track table of contents
-├── zh-CN/                   # Chinese tutorial (58 pages across 6 dirs)
-├── en/                      # English tutorial (58 pages, 1:1 parity)
+├── zh-CN/                   # Chinese tutorial (69 pages across 6 dirs)
+├── en/                      # English tutorial (69 pages, 1:1 parity)
 │   ├── get-started/         # 3 onboarding tutorials
 │   ├── tour/                # 22 progressive code-first lessons
 │   ├── effective/           # 5 idiomatic guides
-│   ├── guides/              # 4 end-to-end recipes
-│   ├── packages/            # 17 official .zp package pages (overview/basics/advanced)
-│   └── reference/           # 7 lookup & migration pages
+│   ├── guides/              # 5 end-to-end recipes
+│   ├── packages/            # 26 official .zp package pages (8 × overview/basics/advanced + index/guide)
+│   └── reference/           # 8 lookup & migration pages
 ├── playground/              # Browser Playground (Worker + timeout + cache + #code= share/embed)
 ├── assets/                  # Docs-page inline "Run in Playground" injector JS/CSS
 └── scripts/                 # Parity, links, compile, expect-error, WASM & run checks

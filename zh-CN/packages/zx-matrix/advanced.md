@@ -1,4 +1,4 @@
-# `zx-matrix`（`0.2.0`）：进阶实战
+# `zx-matrix`（`0.2.1`）：进阶实战
 
 > **前置条件**：已完成 [基础教程（`basics.md`）](basics.md) 中的 `Complex`、工厂函数、`defer freeMat` 所有权模式与 `*Into` 缓冲复用（完整 API 清单见 [简介与 API 总览](index.md)）。
 
@@ -187,4 +187,4 @@ flowchart LR
 
 ---
 
-返回：[简介与 API 总览](index.md) · [基础教程（`basics.md`）](basics.md) · [官方包总览](../index.md) · 下一步：[zx-http（0.1.0）](../zx-http/index.md)
+返回：[简介与 API 总览](index.md) · [基础教程（`basics.md`）](basics.md) · [官方包总览](../index.md) · 下一步：[zx-http（0.2.1）](../zx-http/index.md)

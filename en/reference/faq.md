@@ -1,6 +1,6 @@
-# FAQ (Zynx `v0.6.0`)
+# FAQ (Zynx `v0.8.0-alpha.1`)
 
-> Concise Go-Doc-style answers to the most common design and runtime questions about Zynx `v0.6.0`.
+> Concise Go-Doc-style answers to the most common design and runtime questions about Zynx `v0.8.0-alpha.1`.
 
 ## Why does Zynx have no borrow checker?
 
@@ -12,7 +12,7 @@ To protect backwards compatibility: existing identifiers (`let`, `where`, `async
 
 ## Why are `crypto`, `http`, and `matrix` not in `std/`?
 
-To keep core `std/` compact and auditable (29 `.zx` modules / 8,022 lines; 30 files with `std.zm`) without slowing bootstrap or tying domain libraries to compiler releases. Cryptography, complex/matrix math, and HTTP request-line parsing live in official packages (`zx-crypto`, `zx-matrix`, `zx-http`), while `std/` focuses on cross-platform fundamentals (`std/math/entropy`, TCP/UDP/L2 `std/net/net`, FDLIBM scalar `std/math/math`). See [Official Packages](../packages/index.md).
+To keep core `std/` compact and auditable (38 `.zx` modules / 13,827 lines; 49 files with `std.zm` and category `mod.zm` manifests) without slowing bootstrap or tying domain libraries to compiler releases. Cryptography, complex/matrix math, HTTP, and DNS live in official packages (`zx-core`, `zx-bigint`, `zx-dns`, `zx-crypto`, `zx-matrix`, `zx-http`, `zx-ui`, `zx-example`), while `std/` focuses on cross-platform fundamentals (`std/math/entropy`, TCP/UDP/L2 `std/net/net`, FDLIBM scalar `std/math/math`). See [Official Packages](../packages/index.md).
 
 ## Why does `dl_open` return `null` on Linux static ELF64?
 

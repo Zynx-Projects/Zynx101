@@ -1,4 +1,4 @@
-# Compiler Internals, ZIR & Historical Benchmarks (Zynx `v0.6.0`)
+# Compiler Internals, ZIR & Historical Benchmarks (Zynx `v0.8.0-alpha.1`)
 
 > Deep dive into how `zynxc` compiles code: pipeline architecture, `-O0`–`-O3` optimization tiers, the opt-in `ZIR` SSA prototype, `async_lower.zx`, zero-opt `@asm`, in-memory `ZXA1` loading, binary hardening, and dated historical benchmark tables (**not guarantees or CI gates**).
 
@@ -54,7 +54,7 @@ Default is **permanently `-O0`**; `-g`/`--debug` forces `-O0`; library builds ke
   - Windows x64: **6** registers
   - SysV x64 (Linux): **4** registers
   - ARM64: **9** callee-saved registers (`X19`–`X27`)
-- **`v0.6.0` snapshot**: `sumLoop` compiles to `spills=0`; all 35 `tests/cases/*.zx` `.out` tests pass under `--zir -O2` (including float test `037_zir_float`).
+- **Historical snapshot (`v0.6.0` baseline)**: `sumLoop` compiles to `spills=0`; all 35 `tests/cases/*.zx` `.out` tests pass under `--zir -O2` (including float test `037_zir_float`).
 
 ## 4. `async_lower.zx` & `@asm` Internals
 
@@ -72,7 +72,7 @@ Supports top-level LIFO `defer` across `.await`/early returns and `.await` insid
 
 - Functions containing `ST_ASM` skip `opt.zx`, bypass `ZIR`, and disable leaf regalloc, mini-LSRA, and peepholes; frame slots preserve callee-saved registers excluding `rsp`/`rbp`/`sp`/`x29`/`x30`, emitting instructions 1:1 in written order.
 - No artificial language bans; the assembler validates encoding legality (`E0411`) while cross-arch targets hard-fail (`E0251`).
-- **`v0.6.0` fix (`inline_asm_arm64.zx`)**: System-register encoding mask for `mrs`/`msr` widened from `0x3FFF` to **`0x7FFF`**, preserving bit 14 (`op0`) so `mrs x0, cntvct_el0` encodes `0xD53BE040` instead of illegal `0xD533E040` on Apple Silicon.
+- **Historical fix (`v0.6.0`, `inline_asm_arm64.zx`)**: System-register encoding mask for `mrs`/`msr` widened from `0x3FFF` to **`0x7FFF`**, preserving bit 14 (`op0`) so `mrs x0, cntvct_el0` encodes `0xD53BE040` instead of illegal `0xD533E040` on Apple Silicon.
 
 ## 5. Historical Performance Baselines (Dated, Non-Guaranteed)
 

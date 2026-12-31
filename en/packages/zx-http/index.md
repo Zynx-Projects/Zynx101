@@ -1,6 +1,6 @@
-# `zx-http` (`0.1.0`) Overview & API Reference
+# `zx-http` (`0.2.1`) Overview & API Reference
 
-> **Package metadata**: Version `0.1.0` · Requires **`Zynx >= 0.6.0` (stable)** · Layout: single-file `.zp` · Implicit `std/` deps: `std/core/mem`, `std/net/net`, `std/core/result`
+> **Package metadata**: Version `0.2.1` · Requires **`Zynx >= 0.6.0`** (verified on `v0.8.0-alpha.1`) · Layout: single-file `.zp` · **Package deps: `zx-core 0.1.0, zx-dns 0.1.0`** · Implicit `std/` deps: `std/core/mem`, `std/net/net`, `std/core/result`
 
 Pure-Zynx **plaintext HTTP/1.1** client, strict codecs, and single-threaded blocking server built on `std/net/net`. It intentionally omits TLS/HTTPS and DNS resolution, focusing on strict IPv4 HTTP/1.1 framing and safety guards.
 
@@ -36,12 +36,12 @@ Pure-Zynx **plaintext HTTP/1.1** client, strict codecs, and single-threaded bloc
 ## Prerequisites and Two Import Paths
 
 - `Zynx >= 0.6.0` toolchain installed (`zynxc` and `std/`).
-- `zx-http-0.1.0.zp` (or local `zx-http.zp` inside your package directory).
+- `zx-http-0.2.1.zp` (or local `zx-http.zp` inside your package directory).
 
 **Option 1: `zxpkg import`** (verifies SHA-256; recommended for applications):
 
 ```text
-zxpkg import zx-http-0.1.0.zp --dir my_app --sha256 <64-hex-sha256>
+zxpkg import zx-http-0.2.1.zp --dir my_app --sha256 <64-hex-sha256>
 ```
 
 **Option 2: `zynxc -L <pkg-dir>`** (recommended for local experiments and testing):
@@ -50,7 +50,7 @@ zxpkg import zx-http-0.1.0.zp --dir my_app --sha256 <64-hex-sha256>
 zynxc build main.zx --std-dir <std-dir> -L <dir-containing-zx-http.zp> -o app.exe
 ```
 
-> **Named-argument note**: In `zynxc 0.6.0`, top-level functions called with named arguments (`decodeChunked(..., maxBytes: 4)`, `httpGet(..., timeoutMs: 5000)`, `srv.acceptConn(timeoutMs: 5000)`) must be called unqualified without `zx_http::`.
+> **Named-argument note**: In `zynxc 0.8.0-alpha.1`, top-level functions called with named arguments (`decodeChunked(..., maxBytes: 4)`, `httpGet(..., timeoutMs: 5000)`, `srv.acceptConn(timeoutMs: 5000)`) must be called unqualified without `zx_http::`.
 
 For packaging and container details, see [Offline `.zp` Packaging & Usage Guide](../guide.md) and [Official Packages Overview](../index.md).
 
@@ -79,6 +79,6 @@ For packaging and container details, see [Offline `.zp` Packaging & Usage Guide]
 Related references:
 - Underlying sockets and entropy: [Chapter 21: Networking and Entropy](../../tour/21-networking-and-entropy.md)
 - Extraction notes from `v0.5.0` `std/net/net.zx`: [Migrating from `v0.5.0` to `v0.6.0`](../../reference/v05-to-v06-migration.md)
-- Back to [Official Packages Overview](../index.md) · Next package: [`zx-ui` (`0.1.0`)](../zx-ui/index.md)
+- Back to [Official Packages Overview](../index.md) · Next package: [`zx-ui` (`0.1.1`)](../zx-ui/index.md)
 
 Next step: [Basics Tutorial (`basics.md`)](basics.md)

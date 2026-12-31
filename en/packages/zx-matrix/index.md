@@ -1,24 +1,24 @@
-# `zx-matrix` (`0.2.0`): Overview & API Reference
+# `zx-matrix` (`0.2.1`): Overview & API Reference
 
-> **Package metadata**: Version `0.2.0` · Requires **`Zynx >= 0.6.0` (stable)** · Layout: single-file `.zp` · Implicit `std/` deps: `std/math/math`, `std/core/mem`, `std/core/result`
+> **Package metadata**: Version `0.2.1` · Requires **`Zynx >= 0.6.0`** (verified on `v0.8.0-alpha.1`) · Layout: single-file `.zp` · Implicit `std/` deps: `std/math/math`, `std/core/mem`, `std/core/result`
 
 `zx-matrix` provides double-precision `Complex` numbers and row-major IEEE-754 `f64` dense RAII `Matrix` storage (scalar math helpers and transcendentals stay in `std/math/math`; see [14 Collections, JSON & Scalar Math](../../tour/14-collections-json-and-math.md)). Plotting and dynamic script evaluation are out of scope.
 
 ## Key Conventions & Diagnostic Boundaries
 
 - **Explicit qualification**: Always qualify types as `zx_matrix::Matrix` and `zx_matrix::Complex` to keep call sites unambiguous.
-- **Unqualified named-argument boundary (`E0100`)**: In `zynxc 0.6.0`, calls with named arguments (`linspace(..., count: 5)`, `sumInto(..., axis: 0)`, `meanInto(..., axis: 1)`) must be called unqualified (e.g., `linspace(0.0, 1.0, count: 5)`). Adding a module prefix (such as `zx_matrix::linspace(..., count: 5)`) triggers syntax error `E0100` (see [Errors & Stdlib Reference](../../reference/errors-and-stdlib.md)).
+- **Unqualified named-argument boundary (`E0100`)**: In `zynxc 0.8.0-alpha.1`, calls with named arguments (`linspace(..., count: 5)`, `sumInto(..., axis: 0)`, `meanInto(..., axis: 1)`) must be called unqualified (e.g., `linspace(0.0, 1.0, count: 5)`). Adding a module prefix (such as `zx_matrix::linspace(..., count: 5)`) triggers syntax error `E0100` (see [Errors & Stdlib Reference](../../reference/errors-and-stdlib.md)).
 - **Singularity threshold `MATRIX_SINGULAR_EPS`**: Defaults to `1e-12`, scaled by `maxAbs` (`absFloat(pivot) <= 1e-12 * maxAbs`). Singular or zero matrices return `det() == 0.0` and `false` from `solveInto` / `invInto` / `cholInto`.
 
 ## Prerequisites and Two Import Paths
 
 - `Zynx >= 0.6.0` toolchain installed (`zynxc` and `std/`).
-- `zx-matrix-0.2.0.zp` (or local `zx-matrix.zp` inside your package directory).
+- `zx-matrix-0.2.1.zp` (or local `zx-matrix.zp` inside your package directory).
 
 **Option 1: `zxpkg import`** (verifies SHA-256; recommended for applications):
 
 ```text
-zxpkg import zx-matrix-0.2.0.zp --dir my_app --sha256 <64-hex-sha256>
+zxpkg import zx-matrix-0.2.1.zp --dir my_app --sha256 <64-hex-sha256>
 ```
 
 **Option 2: `zynxc -L <pkg-dir>`** (recommended for local experiments and testing):

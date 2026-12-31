@@ -78,4 +78,4 @@ See Section 2 of the [Offline `.zp` Packaging & Usage Guide](../guide.md) for th
 | --- | --- | --- |
 | `greeting` / `hello` / `helloTo` | `greeting() => str` · `hello() => void` · `helloTo(str name) => void` | Zero allocation; `greeting()` is borrowed static — do not `str_free` |
 
-- **Next package**: [`zx-crypto` (`0.1.0`)](../zx-crypto/index.md) · **Multi-module guide**: [Offline `.zp` Packaging & Usage Guide](../guide.md) · **Back to overview**: [Official Packages Overview](../index.md)
+- **Next package**: [`zx-crypto` (`0.1.1`)](../zx-crypto/index.md) · **Multi-module guide**: [Offline `.zp` Packaging & Usage Guide](../guide.md) · **Back to overview**: [Official Packages Overview](../index.md)

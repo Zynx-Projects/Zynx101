@@ -234,4 +234,4 @@ flowchart TD
 
 ---
 
-上一步：[基础教程（`basics.md`）](basics.md) · 总览：[`zx-http` 简介（`index.md`）](index.md) · 下一步：[`zx-ui`（`0.1.0`）](../zx-ui/index.md)
+上一步：[基础教程（`basics.md`）](basics.md) · 总览：[`zx-http` 简介（`index.md`）](index.md) · 下一步：[`zx-ui`（`0.1.1`）](../zx-ui/index.md)

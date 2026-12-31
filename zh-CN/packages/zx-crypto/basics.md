@@ -4,7 +4,7 @@
 
 ## 前置条件
 
-- 已安装 `Zynx >= 0.6.0` 工具链，并已通过 `zxpkg import` 或 `zynxc -L` 配置 `zx-crypto` `0.1.0`（完整命令与安全声明见 [简介与 API 总览](index.md)）。
+- 已安装 `Zynx >= 0.6.0` 工具链，并已通过 `zxpkg import` 或 `zynxc -L` 配置 `zx-crypto` `0.1.1`（完整命令与安全声明见 [简介与 API 总览](index.md)）。
 - 源码中使用 `import "zx-crypto" as zx_crypto;` 引入；本页所有代码示例均带有 `// requires-pkg: zx-crypto`，可直接由编译与运行脚本验证。
 
 ---

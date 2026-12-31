@@ -78,4 +78,4 @@ tests/zx-demo/
 | --- | --- | --- |
 | `greeting` / `hello` / `helloTo` | `greeting() => str` · `hello() => void` · `helloTo(str name) => void` | 均为零堆分配；`greeting()` 静态借用，勿 `str_free` |
 
-- **下一个官方包**：[`zx-crypto`（`0.1.0`）](../zx-crypto/index.md) · **多模块规范**：[离线 `.zp` 打包与使用指南](../guide.md) · **返回总览**：[官方包总览](../index.md)
+- **下一个官方包**：[`zx-core`（`0.1.0`）](../zx-core/index.md) · **多模块规范**：[离线 `.zp` 打包与使用指南](../guide.md) · **返回总览**：[官方包总览](../index.md)

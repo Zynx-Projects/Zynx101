@@ -1,10 +1,10 @@
-# `zx-ui` (`0.1.0`): Overview & API Guide
+# `zx-ui` (`0.1.1`): Overview & API Guide
 
-> **Package metadata**: Version `0.1.0` · Requires **`Zynx >= 0.6.0` (stable)** · Layout: **multi-module `ZXA1` package** (12 modules, `exports = ["src/lib.zx"]`) · Implicit `std/` deps: `std/sys/ffi`, `std/math/math`, `std/core/mem`, `std/sys/os`, `std/core/result`
+> **Package metadata**: Version `0.1.1` · Requires **`Zynx >= 0.6.0`** (verified on `v0.8.0-alpha.1`) · Layout: **multi-module `ZXA1` package** (12 modules, `exports = ["src/lib.zx"]`) · **Package deps: `zx-core 0.1.0`** · Implicit `std/` deps: `std/sys/ffi`, `std/math/math`, `std/core/mem`, `std/sys/os`, `std/core/result`
 
 `zx-ui` is a pure-Zynx, zero-framework cross-platform UI library styled with a plain native Windows utility aesthetic: **`0px` sharp corners, `1px` raised/sunken/etched bevel borders, and `+1px` pressed button travel**. It provides both retained mode (`UiContext`) and immediate mode (`ImContext`) over one shared `DisplayList` command buffer and pure-Zynx `ARGB8888` software rasterizer.
 
-> **Verification status (`0.1.0`)**: **Windows x64** desktop popup and interaction have been verified live. **Linux x64** (Wayland / X11) and **macOS ARM64** (AppKit / CoreGraphics) backends pass cross-compilation and binary-format (binfmt) checks on build, and are **awaiting live desktop hardware testing**.
+> **Verification status (`0.1.1`)**: **Windows x64** desktop popup and interaction have been verified live. **Linux x64** (Wayland / X11) and **macOS ARM64** (AppKit / CoreGraphics) backends pass cross-compilation and binary-format (binfmt) checks on build, and are **awaiting live desktop hardware testing**.
 
 ## 1. 12-Module `ZXA1` Architecture & Rendering Pipeline
 
@@ -35,7 +35,7 @@ flowchart LR
 - **Path A (`zxpkg import`)**: Verifies SHA-256 and unpacks into `deps/zx-ui/` for reproducible project builds:
 
 ```text
-zxpkg import zx-ui-0.1.0.zp --dir my_app --sha256 <64-hex-sha256>
+zxpkg import zx-ui-0.1.1.zp --dir my_app --sha256 <64-hex-sha256>
 ```
 
 - **Path B (`zynxc -L` direct in-memory `ZXA1` loading)**: Place `zx-ui.zp` in `libs/` and let `zynxc` resolve all 12 modules straight from the archive without unpacking:

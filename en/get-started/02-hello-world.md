@@ -118,7 +118,7 @@ Executable builds without `fn main` fail with `E0220` (library modes `--lib=stat
 ```mermaid
 flowchart LR
     Src["hello.zx (UTF-8)"] --> Lex["Lexer & Parser"]
-    Std["std/ (29 .zx modules)"] --> Sema["Sema & Monomorphization"]
+    Std["std/ (38 .zx modules)"] --> Sema["Sema & Monomorphization"]
     Lex --> Sema
     Sema --> Gen["Native Codegen (x86-64 / ARM64)"]
     Gen --> Bin["PE32+ / Static ELF64 / Signed Mach-O"]

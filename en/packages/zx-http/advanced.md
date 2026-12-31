@@ -234,4 +234,4 @@ Public constants: `HTTP_MAX_HEADER_BYTES` (`16384`), `HTTP_MAX_HEADERS` (`64`), 
 
 ---
 
-Previous: [Basics Tutorial (`basics.md`)](basics.md) · Overview: [`zx-http` (`index.md`)](index.md) · Next: [`zx-ui` (`0.1.0`)](../zx-ui/index.md)
+Previous: [Basics Tutorial (`basics.md`)](basics.md) · Overview: [`zx-http` (`index.md`)](index.md) · Next: [`zx-ui` (`0.1.1`)](../zx-ui/index.md)

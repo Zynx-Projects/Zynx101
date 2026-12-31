@@ -6,7 +6,7 @@
 
 Diagnostics emit deterministic, uncolored `error[CODE]: message` / `warning[CODE]: message` lines (with optional `--> rel-path:line:col`) and never leak absolute build-machine paths.
 
-| Prefix | Base | Scope | Default CLI Exit | `v0.6.0` Status |
+| Prefix | Base | Scope | Default CLI Exit | `v0.8.0-alpha.1` Status |
 | --- | --- | --- | --- | --- |
 | `E0xxx` | Decimal | `zynxc` compiler diagnostics (lex/parse/module/sema/native & WASM backends) | `1` (`2` for CLI/target) | **Shipped** (`E0001`–`E0416`) |
 | `E1xxx` | Decimal | Environment & system diagnostics (missing `std/`, `std_hash`, I/O, OOM) | `3` for I/O, else `1` | Planned (existing `E0xxx` stay put) |
@@ -123,37 +123,46 @@ As of `v0.7.0` / `v0.8.0-alpha.1`, `std/` is organized into 10 category director
 
 | # | Module | Lines | Key Types & Functions | Notes / Platform Boundaries |
 | ---: | --- | ---: | --- | --- |
-| 1 | `std/core/arena` | 199 | `Arena` (`allocBytes`/`registerDrop`/`reset`/`bytesUsed`), `arenaAlloc<T>`, `arenaAllocZeroed<T>` | Chunked bump allocator; LIFO drop callbacks on `reset()`/`~Arena()` |
-| 2 | `std/sync/async` | 358 | `Poll<T>`, `Waker`/`wakerWake`/`noopWaker`, `YieldOnce`/`yieldOnce`, `Reactor`, `Channel<T>`, `Executor` | Backs `async fn`/`.await`; `~Channel()` drops unread elements |
-| 3 | `std/collections/collections` | 506 | `Deque<T>`, `RingBuf<T>`, `BitSet`, `HashMap<K, V>` (`hashInt`/`eqInt`/`hashStr`/`eqStr`) | Generic RAII containers calling `dropInPlace<T>` |
-| 4 | `std/io/console` | 574 | `print`/`println`/`eprint`/`eprintln`, `read_byte`/`read_line`/`read_line_checked`/`input`, `print_bool`/`print_int`/`print_float`, `printf`, `flush_stdout`/`flush_stderr` | Unified `{name}`/`{}`/`%spec`; `read_line*` return heap-owned `str` on success |
-| 5 | `std/diag/dbg` | 62 | `dbg_validate_range`, `dbg_read_checked`, `dbg_write_checked`, `dbg_launch_child` | Isolated primitives imported only by `zxdb` |
-| 6 | `std/io/dir` | 258 | `is_dir`/`is_file`/`is_symlink`, `mkdir`/`mkdir_all`/`rmdir`/`remove_dir_all`, `dir_open`/`try_dir_open`/`dir_next`/`dir_close`, `read_dir`, `getcwd`/`chdir` | Does not follow symlinks; free `DirEntries` via `dir_entries_free` |
-| 7 | `std/math/entropy` | 278 | `EntropyError`, `entropyBackendName`, `entropyBytesRaw`/`entropyBytes`/`entropyBytesOrPanic`/`entropyU64`, `zeroSensitiveRaw` | OS entropy (`BCryptGenRandom` / `getrandom`→`/dev/urandom` / `arc4random_buf`) |
-| 8 | `std/sys/ffi` | 225 | `C_INT_SIZE`/`C_SIZE_T_BYTES`/`C_CHAR_SIZE`, `dl_open`/`dl_sym`/`dl_close`/`dl_error`, `openLib`/`loadSym`/`closeLib`, `openLibResult`/`loadSymResult`, `ffi_call6`/`ffi_call_abi`/`ffi_call_abi_f64`/`ffiCall0..5`/`ffiCallAbi`/`ffiCallAbiF64`/`ffiCallInts` | Win64/macOS dynamic loading works; Linux static ELF64 `dl_open` returns `null`; `openLibResult`/`loadSymResult` are mutex-serialized & thread-safe |
-| 9 | `std/io/fs` | 33 | `read_file`/`try_read_file`, `write_file`/`append_file`, `file_exists`/`file_size`/`try_file_size`, `remove_file`/`rename_file` | UTF-8 paths; prefer `try_read_file` or `std/core/result::fs_read_file` |
-| 10 | `std/io/io` | 53 | Re-exports `std/io/console` & `std/io/fs`; adds `readTextInto`/`writeText`/`appendText` | Returns `Result<int, IoError>` backed by RAII `String` |
-| 11 | `std/text/json` | 252 | `JsonBuf` (`jb_new`/`jb_as_str`/`jb_free`), `json_find_raw`, `json_get_str`, `json_get_int` | **Frozen**; `json_get_str` returns heap-owned `str` on `true` (`str_free`) |
-| 12 | `std/math/math` | 686 | `PI`/`E`, scalar ops, `isnan`/`isinf`/`floor`/`ceil`/`round`/`fmod`/`exp`/`log`/`log2`/`pow`/`sin`/`cos`/`tan`/`atan`/`atan2` | Pure-Zynx IEEE-754 `f64` FDLIBM (`pow` max error `<= 13 ULP`) |
-| 13 | `std/core/mem` | 178 | `alloc`/`realloc_bytes`/`copy_bytes`/`free`/`str_from_parts`/`str_free`, `zeroBytes`/`allocArray<T>`/`allocZeroed<T>`/`reallocArray<T>`/`allocBytesAligned`/`freeAligned`/`sliceFromParts<T>` | Contents unspecified; OOM returns `null`; `str_free` only for heap-owned strings |
-| 14 | `std/net/net` | 1,270 | `TcpListener`/`TcpStream`/`UdpSocket`, `tcpConnectFd`/`tcpConnectTimeout`/`parseIpv4`, `PollFd`/`pollFds`/`pollOne`, L2 `MacAddr`/`EthHeader`/`parseMac`/`ifaceIndex`/`ifaceMacAddr`/`L2Socket` | Basic C/S, TCP/UDP & L2 only (no raw L2 on Winsock2); no DNS/HTTP |
-| 15 | `std/core/option` | 46 | `Option<T>`, `option_is_some`/`option_is_none`/`option_unwrap_or`, `isSome`/`isNone`/`unwrapOr` | Monomorphized generic option |
-| 16 | `std/sys/os` | 96 | `OS_*`/`ARCH_*`, `os_id`/`arch_id`, `arg_count`/`arg_get`/`arg_or`, `env_get`/`env_or`/`env_get_owned`, `run_cmd`/`exit_proc`/`panic`/`panicCode`, `linux_syscall6` | `arg_get`/`env_get` borrowed (never `str_free`); `env_get_owned` heap-owned |
-| 17 | `std/io/path` | 61 | `path_is_abs`, `path_basename`, `path_dirname`, `path_ext`, `path_join` | `path_join` returns heap-owned `str` (`str_free`) |
-| 18 | `std/sync/poll` | 514 | RAII `Poller` (`isValid`/`backendName`/`add`/`modify`/`remove`/`post`/`wait`/`close`), `PollEvent`, `POLL_READ`/`POLL_WRITE`/`POLL_ERROR`/`POLL_HUP` | Linux `epoll` / Windows `IOCP` / macOS `kqueue` |
-| 19 | `std/sys/process` | 83 | `run_capture`/`run_capture_clean`/`run_cmd_capture_raw`, RAII `ProcessOutput`/`runProcessInto` | Non-empty `stdout`/`stderr` from `run_capture*` must be `str_free`'d |
-| 20 | `std/diag/prof` | 96 | `prof_reset`, `prof_begin`, `prof_end`, `prof_flush` | Emits `ZPROF1` trace for `zxprof` |
-| 21 | `std/math/rand` | 494 | `RandError`, `SplitMix64`, `Rng` (`Xoshiro256**`), `shuffleSlice`/`shuffleRaw`/`choose`, `deviceRandom*` | `Rng`/`SplitMix64` are **NOT cryptographic**; use `deviceRandom*` or `std/math/entropy` |
-| 22 | `std/core/rc` | 383 | `Rc<T>`/`Weak<T>`/`Arc<T>`/`ArcWeak<T>`, `RcBox<T>`/`ArcBox<T>`, `rcNewBox<T>`/`arcNewBox<T>`, `tryGet` | Drops via `dropInPlace<T>` at count 0; no cycle collector |
-| 23 | `std/core/result` | 47 | `Result<T, E>`, `IoError`, `result_is_ok`/`result_is_err`/`result_unwrap_or`, `fs_read_file`/`fs_write_file` | Integrates with `try` for LIFO cleanup |
-| 24 | `std/core/scope` | 19 | `let(value, transform)`, `also(value, action)`, `run(block)` | `let` is not a reserved keyword |
-| 25 | `std/text/string` | 711 | `str_starts_with`/`str_ends_with`/`str_contains`/`str_trim`, `indexOf`/`strDup`/`split`/`join`/`replace`/`parseInt`/`parseFloat`/`formatFloat`, RAII `String`/`StringBuilder` | `strDup`/`join`/`replace`/`formatFloat` heap-owned; `split` yields borrowed slices |
-| 26 | `std/sync/sync` | 155 | `sleep_ms`, `ORDER_*`, `AtomicInt`, `Mutex`, RAII `Lock`, `WaitGroup` | Native atomic instructions; `Mutex`/`WaitGroup` spin-wait |
-| 27 | `std/sync/thread` | 19 | `Thread`, `spawn_thread`, `join_thread` | Native OS threads (`pthread` / `clone`+`futex` / `CreateThread`) |
-| 28 | `std/time/time` | 271 | `clock_monotonic_ns`/`monotonicNs`, `wallClockUnixSec`/`wallClockNs`, `DateTime`/`unixToUtcDateTime`, `formatRfc3339`/`formatRfc3339Ns` | `formatRfc3339*` heap-owned (`str_free`) |
-| 29 | `std/collections/vec` | 95 | Generic RAII `Vec<T>` (`push`/`pop`/`get`/`set`/`len`/`is_empty`/`clear`/`asSlice`) | `pop`/`get` return `Option<T>`; drops elements via `dropInPlace<T>` |
+| 1 | `std/core/arena` | 204 | `Arena` (`allocBytes`/`registerDrop`/`reset`/`bytesUsed`), `arenaAlloc<T>`, `arenaAllocZeroed<T>` | Chunked bump allocator; LIFO drop callbacks on `reset()`/`~Arena()` |
+| 2 | `std/core/mem` | 263 | `alloc`/`realloc_bytes`/`copy_bytes`/`free`/`str_from_parts`/`str_free`, `allocArray<T>`/`allocZeroed<T>`/`reallocArray<T>`/`allocBytesAligned` | Overflow/OOM returns `null`; `reallocArray` preserves original ptr on failure |
+| 3 | `std/core/option` | 46 | `Option<T>`, `isSome`/`isNone`/`unwrapOr` | Monomorphized generic option |
+| 4 | `std/core/rc` | 383 | `Rc<T>`/`Weak<T>`/`Arc<T>`/`ArcWeak<T>`, `rcNewBox<T>`/`arcNewBox<T>`, `tryGet` | Drops via `dropInPlace<T>` at count 0; no cycle collector |
+| 5 | `std/core/result` | 47 | `Result<T, E>`, `IoError`, `fs_read_file`/`fs_write_file` | Integrates with `try` for LIFO cleanup |
+| 6 | `std/core/scope` | 19 | `let(value, transform)`, `also(value, action)`, `run(block)` | `let` is not a reserved keyword |
+| 7 | `std/collections/collections` | 506 | `Deque<T>`, `RingBuf<T>`, `BitSet`, `HashMap<K, V>` | Generic RAII containers calling `dropInPlace<T>` |
+| 8 | `std/collections/sort` | 574 | Zero-destructor generic sorting helpers | Added in `v0.7.0`; WASM compatible |
+| 9 | `std/collections/vec` | 95 | `Vec<T>` (`push`/`pop`/`get`/`set`/`len`/`clear`/`asSlice`) | Drops elements via `dropInPlace<T>` |
+| 10 | `std/text/charset` | 483 | Charset detection & transcoding (UTF-8 / ASCII / common encodings) | Added in `v0.7.0` |
+| 11 | `std/text/charset_tables` | 226 | Charset mapping lookup tables | Internal companion to `std/text/charset` |
+| 12 | `std/text/i18n` | 445 | BCP 47 tags & plural rules (`pluralCategory`) | Added in `v0.7.0`; `INT_MIN` magnitude fixed |
+| 13 | `std/text/i18n_data` | 98 | Localization & plural rule data tables | Internal companion to `std/text/i18n` |
+| 14 | `std/text/json` | 259 | `JsonBuf`, `json_find_raw`, `json_get_str`, `json_get_int` | **Frozen**; `json_get_int` negative boundary fixed |
+| 15 | `std/text/regex` | 938 | Linear-time Thompson NFA regex matcher | Added in `v0.7.0`, immune to catastrophic backtracking |
+| 16 | `std/text/string` | 731 | String split/search/replace/parse + RAII `String`/`StringBuilder` | Distinguish borrowed slices from heap-owned strings |
+| 17 | `std/io/console` | 578 | `print`/`println`/`eprint`/`eprintln`, `read_line*`/`input`, `printf` | Unified `{name}`/`{}`/`%spec` |
+| 18 | `std/io/dir` | 258 | Directory walk/create/remove, `getcwd`/`chdir` | No symlink following; free `DirEntries` |
+| 19 | `std/io/fs` | 33 | `read_file`/`try_read_file`, `write_file`/`append_file`, `file_exists`/`file_size` | UTF-8 paths; prefer `try_read_file` |
+| 20 | `std/io/io` | 53 | Re-exports `console`/`fs` + `readTextInto`/`writeText`/`appendText` | Returns `Result<int, IoError>` |
+| 21 | `std/io/path` | 61 | `path_is_abs`/`path_basename`/`path_dirname`/`path_ext`/`path_join` | `path_join` returns heap-owned `str` |
+| 22 | `std/sys/ffi` | 225 | `dl_*`, `openLibResult`/`loadSymResult`, `ffi_call_abi`/`ffi_call_abi_f64` | Unavailable on static Linux ELF and WASM |
+| 23 | `std/sys/os` | 101 | `OS_*`/`ARCH_*`, `os_id`/`arch_id`, `arg_*`/`env_*`, `run_cmd`/`panic`/`panicCode` | `OS_WASM=4`, `OS_WASI=5`, `ARCH_WASM32=5` |
+| 24 | `std/sys/process` | 83 | `run_capture*`/`run_cmd_capture_raw`, RAII `ProcessOutput`/`runProcessInto` | Native OS targets only |
+| 25 | `std/sys/sys` | 840 | Cross-platform system info & 32/64-bit OS structs (`SYSTEM_INFO`/`Elf32_auxv_t`) | Added in `v0.7.0` |
+| 26 | `std/sys/wasm_rt` | 45 | WASM host adapter (auto-loaded on WASM targets) | Added in `v0.8.0-alpha.1` |
+| 27 | `std/net/net` | 1,937 | `TcpListener`/`TcpStream`/`UdpSocket`, IPv4/IPv6/CIDR/MAC, `PollFd`, `L2Socket` | Native sockets only; IPv6/CIDR added in `v0.7.0` |
+| 28 | `std/sync/async` | 365 | `Poll<T>`, `Waker`, `YieldOnce`, `Reactor`, `Channel<T>`, `Executor` | Backs `async fn`/`.await` |
+| 29 | `std/sync/poll` | 529 | RAII `Poller`, `PollEvent` (Linux `epoll` / Win `IOCP` / macOS `kqueue`) | Native OS targets only |
+| 30 | `std/sync/sync` | 155 | `sleep_ms`, `AtomicInt`, `Mutex`, RAII `Lock`, `WaitGroup` | Native atomics & spin-wait primitives |
+| 31 | `std/sync/thread` | 19 | `Thread`, `spawn_thread`, `join_thread` | Native OS threads (Linux x86 uses `clone`/`futex`) |
+| 32 | `std/time/time` | 1,189 | `monotonicNs`/`wallClock*`, `Duration`/`DateTime`/`TimeZone`/RFC3339/ISO | TZif & time zones added in `v0.7.0` |
+| 33 | `std/time/tzdata` | 238 | TZif timezone parser helper | Added in `v0.7.0` |
+| 34 | `std/math/entropy` | 292 | OS hardware entropy & `zeroSensitiveRaw` | `BCryptGenRandom` / `getrandom` / `arc4random_buf` |
+| 35 | `std/math/math` | 809 | FDLIBM scalar/transcendental + **`INT_MIN`/`INT_MAX`/`checked*`/`divCeil`/`divFloor`** | Overflow-safe helpers added in `v0.8.0-alpha.1` |
+| 36 | `std/math/rand` | 492 | `SplitMix64`, `Rng` (`Xoshiro256**`), `shuffle*`/`choose`/`deviceRandom*` | `Rng` is **NOT** cryptographic |
+| 37 | `std/diag/dbg` | 112 | `dbg_validate_range`/`dbg_read_checked`/`dbg_write_checked`/`dbg_launch_child` | Isolated primitives for `zxdb` |
+| 38 | `std/diag/prof` | 96 | `prof_reset`/`prof_begin`/`prof_end`/`prof_flush` | Emits `ZPROF1` trace for `zxprof` |
 
-> Total: `std/*.zx` = **29 modules / 8,022 lines** (+ `std.zm` = **30 files**).
+> Total: `std/**/*.zx` = **38 modules / 13,827 lines** (**49 files** including `std.zm` and 10 category `mod.zm` manifests).
 
 ## 5. `std/` Raw-`null` Return Audit Table (Non-Breaking Policy)
 

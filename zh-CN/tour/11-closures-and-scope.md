@@ -173,7 +173,7 @@ fn main() => int {
 <details>
 <summary>深入：闭包堆环境头、原子 RC 与逐闭包 <code>drop_fn</code></summary>
 
-逃逸闭包的堆环境布局如下（`v0.6.0` 已升级为原子引用计数）：
+逃逸闭包的堆环境布局如下（原子引用计数）：
 
 ```text
 offset  0 : int   rc          // 原子引用计数；非逃逸栈闭包使用哨兵值 0（不 free）

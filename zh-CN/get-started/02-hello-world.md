@@ -118,7 +118,7 @@ fn hello() => void {
 ```mermaid
 flowchart LR
     Src["hello.zx (UTF-8)"] --> Lex["词法与语法解析"]
-    Std["std/ (29 个 .zx)"] --> Sema["语义检查与单态化"]
+    Std["std/ (38 个 .zx)"] --> Sema["语义检查与单态化"]
     Lex --> Sema
     Sema --> Gen["原生机器码 (x86-64 / ARM64)"]
     Gen --> Bin["PE32+ / 静态 ELF64 / 签名 Mach-O"]

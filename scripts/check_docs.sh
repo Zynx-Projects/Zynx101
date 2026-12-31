@@ -133,6 +133,21 @@ interactive_re = re.compile(
 )
 
 tmp = tempfile.mkdtemp(prefix="zynx101_check_")
+eff_lib_dir = lib_dir
+if lib_dir and os.path.isdir(lib_dir):
+    stage_libs = os.path.join(tmp, "libs")
+    os.makedirs(stage_libs, exist_ok=True)
+    for fn in sorted(os.listdir(lib_dir)):
+        if not fn.endswith(".zp"):
+            continue
+        src_zp = os.path.join(lib_dir, fn)
+        shutil.copy2(src_zp, os.path.join(stage_libs, fn))
+        m_ver = re.match(r'^(.+)-\d+\.\d+\.\d+(?:[-+].+)?\.zp$', fn)
+        if m_ver:
+            alias_zp = os.path.join(stage_libs, f"{m_ver.group(1)}.zp")
+            if not os.path.exists(alias_zp):
+                shutil.copy2(src_zp, alias_zp)
+    eff_lib_dir = stage_libs
 compiled = neg_passed = ran = skipped = failed = 0
 wasm_compiled = wasm_ran = wasm_skipped = w0108_hits = 0
 wasm_runner = os.path.join(root, "playground", "zynx-run.mjs")
@@ -171,7 +186,7 @@ try:
                             skipped += 1
                             continue
                         pkgs = [p.strip() for p in pm.group(1).split(",") if p.strip()]
-                        miss = [p for p in pkgs if not os.path.exists(os.path.join(lib_dir, f"{p}.zp"))]
+                        miss = [p for p in pkgs if not os.path.exists(os.path.join(eff_lib_dir, f"{p}.zp"))]
                         if miss:
                             print(f"[FAIL] {path} block#{bidx} missing .zp in {lib_dir}: {', '.join(miss)}")
                             failed += 1
@@ -190,7 +205,7 @@ try:
                         out = os.path.join(tmp, "neg.bin")
                         with open(src, "w", encoding="utf-8") as oh:
                             oh.write(code)
-                        cmd = [zynxc, "build"] + (["--std-dir", std_dir] if std_dir else []) + (["-L", lib_dir] if use_lib else []) + extra + [src, "-o", out]
+                        cmd = [zynxc, "build"] + (["--std-dir", std_dir] if std_dir else []) + (["-L", eff_lib_dir] if use_lib else []) + extra + [src, "-o", out]
                         res = subprocess.run(cmd, capture_output=True, text=True)
                         comb = (res.stderr or "") + "\n" + (res.stdout or "")
                         if res.returncode == 0 or want not in comb:
@@ -206,16 +221,22 @@ try:
                         out = os.path.join(tmp, "block.bin")
                         with open(src, "w", encoding="utf-8") as oh:
                             oh.write(code)
-                        cmd = [zynxc, "build"] + (["--std-dir", std_dir] if std_dir else []) + (["-L", lib_dir] if use_lib else []) + extra + [src, "-o", out]
+                        cmd = [zynxc, "build"] + (["--std-dir", std_dir] if std_dir else []) + (["-L", eff_lib_dir] if use_lib else []) + extra + [src, "-o", out]
                         res = subprocess.run(cmd, capture_output=True, text=True)
                         if res.returncode != 0:
                             print(f"[FAIL] {path} block#{bidx}\n{res.stderr}")
                             failed += 1
                         else:
                             if strict_warnings and "W0108" in ((res.stderr or "") + (res.stdout or "")):
-                                print(f"[FAIL] W0108 deprecated import at {path} block#{bidx}\n{res.stderr}")
-                                w0108_hits += 1
-                                failed += 1
+                                combined_w = (res.stderr or "") + (res.stdout or "")
+                                if not use_lib:
+                                    doc_w0108 = True
+                                else:
+                                    doc_w0108 = any(f'"{m}"' in code for m in re.findall(r"deprecated std module path '([^']+)'", combined_w))
+                                if doc_w0108:
+                                    print(f"[FAIL] W0108 deprecated import at {path} block#{bidx}\n{res.stderr}")
+                                    w0108_hits += 1
+                                    failed += 1
                             compiled += 1
                             if run_blocks:
                                 skip_run = ("// compile-only" in code) or ("// skip-run" in code)

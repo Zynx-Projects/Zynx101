@@ -173,7 +173,7 @@ fn main() => int {
 <details>
 <summary>Under the hood: Heap env header, atomic RC, and per-lambda <code>drop_fn</code></summary>
 
-Escaping closures allocate a reference-counted environment block with atomic RC (`v0.6.0`):
+Escaping closures allocate a reference-counted environment block with atomic RC:
 
 ```text
 offset  0 : int   rc          // atomic refcount; stack non-escaping envs use sentinel 0 (never freed)

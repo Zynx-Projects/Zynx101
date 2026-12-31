@@ -8,7 +8,7 @@
 | --- | --- | :---: |
 | 游戏、模拟、压测、可复现单测 | `std/math/rand`（`Rng` / `SplitMix64`） | **否**（确定性 PRNG） |
 | 密钥、盐、Nonce、会话令牌、随机种子 | `std/math/entropy` 或 `std/math/rand::deviceRandom*` | **是**（OS 硬件种子熵池） |
-| SHA-256/512、HMAC、HKDF、PBKDF2、ChaCha20-Poly1305、Hex/Base64 | 官方包 `zx-crypto`（`0.1.0`） | **参考实现（未经独立第三方审计）** |
+| SHA-256/512、HMAC、HKDF、PBKDF2、ChaCha20-Poly1305、Hex/Base64 | 官方包 `zx-crypto`（`0.1.1`） | **参考实现（未经独立第三方审计）** |
 
 `std/math/entropy` 在三端直连操作系统熵池（Windows `BCryptGenRandom`、Linux `SYS_getrandom(318)` 并在 `ENOSYS`/`EPERM` 时回退 `/dev/urandom`、macOS `arc4random_buf`），**绝不回退到弱用户态 PRNG**。
 
@@ -122,12 +122,12 @@ fn main() => int {
 | 用普通 `==` 比较 MAC 或认证标签 | 可能存在早退时序差异 | 使用 `zx-crypto::ctEqual`（仍须留意下方的优化器说明） |
 | 误以为 `zeroSensitiveRaw` / `ctEqual` 自带硬件屏障 | 目前 Zynx 无激进死存储消除，但未来更强优化后端需要显式 volatile/barrier 原语 | 按官方安全声明审慎评估生产密码学部署 |
 
-## 5. 配方三：使用官方包 `zx-crypto`（`0.1.0`）
+## 5. 配方三：使用官方包 `zx-crypto`（`0.1.1`）
 
-`v0.6.0` 的密码学原语由独立官方包 `zx-crypto`（`0.1.0`）提供。安装、校验与完整 API 见 [zx-crypto（0.1.0）](../packages/zx-crypto/index.md)。
+`v0.8.0-alpha.1` 的密码学原语由独立官方包 `zx-crypto`（`0.1.1`，依赖 `zx-core` `0.1.0`）提供。安装、校验与完整 API 见 [zx-crypto（0.1.1）](../packages/zx-crypto/index.md)。
 
 ```zynx
-// no-compile: 需要通过 `zxpkg import` 或 `zynxc -L` 引入官方包 zx-crypto (0.1.0)
+// no-compile: 需要通过 `zxpkg install` 或 `zynxc -L` 引入官方包 zx-core (0.1.0) 与 zx-crypto (0.1.1)
 import "std/io/console";
 import "std/core/mem";
 import "std/core/result";
@@ -191,5 +191,5 @@ fn main() => int {
 
 ## 下一站
 
-- 浏览 `zx-crypto` 全部 API 与安全声明 → [zx-crypto（0.1.0）](../packages/zx-crypto/index.md)
+- 浏览 `zx-crypto` 全部 API 与安全声明 → [zx-crypto（0.1.1）](../packages/zx-crypto/index.md)
 - 查看官方包仓库全览 → [官方包总览](../packages/index.md)

@@ -6,7 +6,7 @@
 
 [3 分钟开始写第一个程序 →](zh-CN/get-started/01-install.md){ .zynx-cta-primary } [打开在线游乐场](playground/index.html){ .zynx-cta-secondary } [进入语言导览](zh-CN/tour/01-console-and-printf.md){ .zynx-cta-secondary }
 
-快捷通道：[快速搭建第一个模块](zh-CN/get-started/03-first-module.md) · [Effective Zynx 地道指南](zh-CN/effective/01-style-and-layering.md) · [`v0.5.0 → v0.6.0` 迁移](zh-CN/reference/v05-to-v06-migration.md) · [FAQ](zh-CN/reference/faq.md)
+快捷通道：[快速搭建第一个模块](zh-CN/get-started/03-first-module.md) · [Effective Zynx 地道指南](zh-CN/effective/01-style-and-layering.md) · [`v0.6.0 → v0.8.0-alpha.1` 迁移](zh-CN/reference/v06-to-v08-migration.md) · [WASM 与 32 位目标](zh-CN/guides/05-wasm-and-32bit.md) · [FAQ](zh-CN/reference/faq.md)
 
 ---
 
@@ -19,8 +19,8 @@
 | **1. 快速上手（Get Started）** | 3 | 15 分钟 | 装好全部 7 个工具、跑通 Hello World、建多文件模块与离线 `.zp` 依赖 | [01 安装](zh-CN/get-started/01-install.md) |
 | **2. 语言导览（Tour of Zynx）** | 22 | 8–10 小时 | 按依赖顺序逐个击破语法、类型、错误处理、RAII、内存、并发/`async`、网络、`FFI` 与 `@asm` | [01 控制台与 `printf`](zh-CN/tour/01-console-and-printf.md) |
 | **3. 地道 Zynx（Effective Zynx）** | 5 | 2 小时 | 掌握项目惯例：命名分层、Move-Only (`E0248`) 决策树、错误处理选型、不安全边界与优化心法 | [01 风格与分层](zh-CN/effective/01-style-and-layering.md) |
-| **4. 实战与官方包（Guides & Packages）** | 4 + 17 | 按需查阅 | 词频 CLI 实战、7 工具工作流、排障手册、随机与密码学配方，以及 5 个官方 `.zp` 包（每包简介 / 基础 / 进阶） | [实战](zh-CN/guides/01-capstone-wordcount-cli.md) · [官方包](zh-CN/packages/index.md) |
-| **5. 参考与附录（Reference）** | 7 | 随时查表 | 术语表、43 关键字/文法/CLI、`E0001`–`E0416` 与 38 模块目录、冷门语法、编译器内部、`v0.5 → v0.6` 迁移、FAQ | [文法与 CLI](zh-CN/reference/grammar-and-cli.md) |
+| **4. 实战与官方包（Guides & Packages）** | 5 + 26 | 按需查阅 | 词频 CLI 实战、7 工具工作流、排障手册、随机与密码学配方、WASM 与 32 位目标，以及 8 个官方 `.zp` 包（每包简介 / 基础 / 进阶） | [实战](zh-CN/guides/01-capstone-wordcount-cli.md) · [官方包](zh-CN/packages/index.md) |
+| **5. 参考与附录（Reference）** | 8 | 随时查表 | 术语表、43 关键字/文法/CLI、`E0001`–`E0416` 与 38 模块目录、冷门语法、编译器内部、`v0.5 → v0.6` 与 `v0.6 → v0.8` 迁移、FAQ | [文法与 CLI](zh-CN/reference/grammar-and-cli.md) |
 
 ---
 

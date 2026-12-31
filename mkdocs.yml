@@ -141,6 +141,7 @@ nav:
           - 02 7 工具工作流: zh-CN/guides/02-toolchain-workflow.md
           - 03 诊断排障与回溯: zh-CN/guides/03-debugging-and-diagnostics.md
           - 04 随机与密码学配方: zh-CN/guides/04-crypto-and-random-recipes.md
+          - 05 WASM 与 32 位目标: zh-CN/guides/05-wasm-and-32bit.md
       - 5 · 参考与附录:
           - 术语表: zh-CN/reference/glossary.md
           - 文法、关键字与 CLI: zh-CN/reference/grammar-and-cli.md
@@ -148,22 +149,35 @@ nav:
           - 冷门语法与自由边界: zh-CN/reference/less-common-syntax.md
           - 编译器内部机制与基准: zh-CN/reference/compiler-internals.md
           - v0.5.0 → v0.6.0 迁移: zh-CN/reference/v05-to-v06-migration.md
+          - v0.6.0 → v0.8.0-alpha.1 迁移: zh-CN/reference/v06-to-v08-migration.md
           - 常见问题 FAQ: zh-CN/reference/faq.md
   - 官方包:
       - 官方包总览: zh-CN/packages/index.md
-      - zx-crypto (0.1.0):
+      - zx-core (0.1.0):
+          - 简介与 API: zh-CN/packages/zx-core/index.md
+          - 基础教程: zh-CN/packages/zx-core/basics.md
+          - 进阶实战: zh-CN/packages/zx-core/advanced.md
+      - zx-bigint (0.1.0):
+          - 简介与 API: zh-CN/packages/zx-bigint/index.md
+          - 基础教程: zh-CN/packages/zx-bigint/basics.md
+          - 进阶实战: zh-CN/packages/zx-bigint/advanced.md
+      - zx-dns (0.1.1):
+          - 简介与 API: zh-CN/packages/zx-dns/index.md
+          - 基础教程: zh-CN/packages/zx-dns/basics.md
+          - 进阶实战: zh-CN/packages/zx-dns/advanced.md
+      - zx-crypto (0.1.1):
           - 简介与 API: zh-CN/packages/zx-crypto/index.md
           - 基础教程: zh-CN/packages/zx-crypto/basics.md
           - 进阶实战: zh-CN/packages/zx-crypto/advanced.md
-      - zx-matrix (0.2.0):
+      - zx-matrix (0.2.1):
           - 简介与 API: zh-CN/packages/zx-matrix/index.md
           - 基础教程: zh-CN/packages/zx-matrix/basics.md
           - 进阶实战: zh-CN/packages/zx-matrix/advanced.md
-      - zx-http (0.1.0):
+      - zx-http (0.2.1):
           - 简介与 API: zh-CN/packages/zx-http/index.md
           - 基础教程: zh-CN/packages/zx-http/basics.md
           - 进阶实战: zh-CN/packages/zx-http/advanced.md
-      - zx-ui (0.1.0):
+      - zx-ui (0.1.1):
           - 简介与 API: zh-CN/packages/zx-ui/index.md
           - 基础教程（保留模式）: zh-CN/packages/zx-ui/basics.md
           - 进阶实战（即时模式与后端）: zh-CN/packages/zx-ui/advanced.md
@@ -212,6 +226,7 @@ nav:
           - 02 7-Tool Workflow: en/guides/02-toolchain-workflow.md
           - 03 Debugging & Traces: en/guides/03-debugging-and-diagnostics.md
           - 04 Crypto & Rand Recipes: en/guides/04-crypto-and-random-recipes.md
+          - 05 WASM & 32-Bit Targets: en/guides/05-wasm-and-32bit.md
       - 5 · Reference:
           - Glossary: en/reference/glossary.md
           - Grammar & CLI: en/reference/grammar-and-cli.md
@@ -219,22 +234,35 @@ nav:
           - Less Common Syntax: en/reference/less-common-syntax.md
           - Compiler Internals: en/reference/compiler-internals.md
           - v0.5.0 → v0.6.0 Migration: en/reference/v05-to-v06-migration.md
+          - v0.6.0 → v0.8.0-alpha.1 Migration: en/reference/v06-to-v08-migration.md
           - FAQ: en/reference/faq.md
   - Official Packages:
       - Overview: en/packages/index.md
-      - zx-crypto (0.1.0):
+      - zx-core (0.1.0):
+          - Overview & API: en/packages/zx-core/index.md
+          - Basics: en/packages/zx-core/basics.md
+          - Advanced: en/packages/zx-core/advanced.md
+      - zx-bigint (0.1.0):
+          - Overview & API: en/packages/zx-bigint/index.md
+          - Basics: en/packages/zx-bigint/basics.md
+          - Advanced: en/packages/zx-bigint/advanced.md
+      - zx-dns (0.1.1):
+          - Overview & API: en/packages/zx-dns/index.md
+          - Basics: en/packages/zx-dns/basics.md
+          - Advanced: en/packages/zx-dns/advanced.md
+      - zx-crypto (0.1.1):
           - Overview & API: en/packages/zx-crypto/index.md
           - Basics: en/packages/zx-crypto/basics.md
           - Advanced: en/packages/zx-crypto/advanced.md
-      - zx-matrix (0.2.0):
+      - zx-matrix (0.2.1):
           - Overview & API: en/packages/zx-matrix/index.md
           - Basics: en/packages/zx-matrix/basics.md
           - Advanced: en/packages/zx-matrix/advanced.md
-      - zx-http (0.1.0):
+      - zx-http (0.2.1):
           - Overview & API: en/packages/zx-http/index.md
           - Basics: en/packages/zx-http/basics.md
           - Advanced: en/packages/zx-http/advanced.md
-      - zx-ui (0.1.0):
+      - zx-ui (0.1.1):
           - Overview & API: en/packages/zx-ui/index.md
           - Basics (Retained Mode): en/packages/zx-ui/basics.md
           - Advanced (Immediate & Backends): en/packages/zx-ui/advanced.md
@@ -243,3 +271,4 @@ nav:
           - Basics: en/packages/zx-example/basics.md
           - Advanced: en/packages/zx-example/advanced.md
       - Offline .zp Guide: en/packages/guide.md
+  - 在线游乐场 / Playground: /playground/

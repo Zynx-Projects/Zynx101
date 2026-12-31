@@ -1,4 +1,4 @@
-# `zx-matrix` (`0.2.0`): Advanced Practice
+# `zx-matrix` (`0.2.1`): Advanced Practice
 
 > **Prerequisites**: Complete [Basics Tutorial (`basics.md`)](basics.md) for `Complex`, factory functions, `defer freeMat` ownership, and `*Into` buffer reuse (full API list in [Overview & API Reference](index.md)).
 
@@ -187,4 +187,4 @@ flowchart LR
 
 ---
 
-Back: [Overview & API Reference](index.md) · [Basics Tutorial (`basics.md`)](basics.md) · [Official Packages Overview](../index.md) · Next: [`zx-http` (0.1.0)](../zx-http/index.md)
+Back: [Overview & API Reference](index.md) · [Basics Tutorial (`basics.md`)](basics.md) · [Official Packages Overview](../index.md) · Next: [`zx-http` (0.2.1)](../zx-http/index.md)

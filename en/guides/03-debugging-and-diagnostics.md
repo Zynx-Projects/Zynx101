@@ -14,7 +14,9 @@
 
 ## 2. Unified Exit-3 Write Error Format
 
-In `v0.6.0`, every file-write failure in `zynxc` uses the same format:
+In `v0.8.0-alpha.1`, every error and warning prints source snippets (`| line` + `^`), related `note:` spans (up to 10 code lines), and a default one-line `help:` fix. Pass `--diag=short` for single-line output, run `zynxc explain <code>` to inspect any `E0xxx`/`W0xxx`/`EUxxx` code, and expect unified `<tool>: error: <msg>` prefixes across all 7 tools.
+
+File-write failures use the same format:
 
 ```text
 error: failed to write <kind> '<path>'
@@ -157,5 +159,6 @@ fn main() => int {
 
 ## Next Step
 
-- Full error code and stdlib matrix → [Error Codes (`E0001`–`E0411`) & 29-Module Stdlib Matrix](../reference/errors-and-stdlib.md)
+- Full error code and stdlib matrix → [Error Codes (`E0001`–`E0416`) & 38-Module Stdlib Matrix](../reference/errors-and-stdlib.md)
+- WASM and 32-bit diagnostics (`E0412`–`E0416`) → [05 WASM & 32-Bit Targets](05-wasm-and-32bit.md)
 - Randomness and cryptography recipes → [04 Randomness & Cryptography Recipes](04-crypto-and-random-recipes.md)

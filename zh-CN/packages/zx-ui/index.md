@@ -1,10 +1,10 @@
-# `zx-ui`（`0.1.0`）：简介与 API 总览
+# `zx-ui`（`0.1.1`）：简介与 API 总览
 
-> **包元数据**：版本 `0.1.0` · 适用 **`Zynx >= 0.6.0`（正式版）** · 形态：**多模块 `ZXA1` 包**（12 个模块，`exports = ["src/lib.zx"]`） · 隐式 `std/` 依赖：`std/sys/ffi`、`std/math/math`、`std/core/mem`、`std/sys/os`、`std/core/result`
+> **包元数据**：版本 `0.1.1` · 适用 **`Zynx >= 0.6.0`**（`v0.8.0-alpha.1` 已验证） · 形态：**多模块 `ZXA1` 包**（12 个模块，`exports = ["src/lib.zx"]`） · **官方包依赖：`zx-core 0.1.0`** · 隐式 `std/` 依赖：`std/sys/ffi`、`std/math/math`、`std/core/mem`、`std/sys/os`、`std/core/result`
 
 `zx-ui` 是纯 Zynx、零外部 UI 框架依赖的跨平台通用 UI 库，默认采用朴素清晰的 Windows 原生工具风：**`0px` 直角、`1px` 凹凸/蚀刻边线与按钮按下 `+1px` 键程**。它同时提供保留模式（`UiContext`）与即时模式（`ImContext`），共享同一套 `DisplayList` 指令缓冲与纯 Zynx `ARGB8888` 软件光栅器。
 
-> **平台实测状态（`0.1.0`）**：**Windows x64** 已完成真实桌面弹窗与交互实测；**Linux x64**（Wayland / X11）与 **macOS ARM64**（AppKit / CoreGraphics）后端已通过交叉编译与二进制格式检查（binfmt 校验），**尚待实机硬件桌面环境验证**。
+> **平台实测状态（`0.1.1`）**：**Windows x64** 已完成真实桌面弹窗与交互实测；**Linux x64**（Wayland / X11）与 **macOS ARM64**（AppKit / CoreGraphics）后端已通过交叉编译与二进制格式检查（binfmt 校验），**尚待实机硬件桌面环境验证**。
 
 ## 1. 12 模块 `ZXA1` 架构与渲染管线
 
@@ -35,7 +35,7 @@ flowchart LR
 - **方式 A（项目依赖管理 `zxpkg import`）**：校验 SHA-256 并解包到 `deps/zx-ui/`，适合可复现工程构建：
 
 ```text
-zxpkg import zx-ui-0.1.0.zp --dir my_app --sha256 <64位十六进制SHA-256>
+zxpkg import zx-ui-0.1.1.zp --dir my_app --sha256 <64位十六进制SHA-256>
 ```
 
 - **方式 B（`zynxc -L` 直接内存加载 `ZXA1`）**：将 `zx-ui.zp` 放入目录 `libs/`，编译时直接从归档解析全部 12 个模块，无需解包：

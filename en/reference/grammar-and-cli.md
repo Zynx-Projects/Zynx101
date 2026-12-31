@@ -1,6 +1,6 @@
-# Grammar, 43 Keywords, Precedence & CLI (Zynx `v0.6.0`)
+# Grammar, 43 Keywords, Precedence & CLI (Zynx `v0.8.0-alpha.1`)
 
-> Complete quick-reference for Zynx `v0.6.0` lexing, reserved keywords, literals, operator precedence, core EBNF, the 5 uses of `=>`, and CLI flags/exit codes for all **7 shipped tools**.
+> Complete quick-reference for Zynx `v0.8.0-alpha.1` lexing, reserved keywords, literals, operator precedence, core EBNF, the 5 uses of `=>`, and CLI flags/exit codes for all **7 shipped tools**.
 
 ## 1. Lexing & 43 Reserved Keywords
 
@@ -46,10 +46,10 @@ new         delete      is          link        try
 | **`INT_MIN`** | `-9223372036854775808` is accepted directly (including `match` patterns) via parser folding; bare positive `9223372036854775808` emits `E0005` unless typed as `u64` |
 | **Char** | Single-quoted single-byte ASCII `'a'`, `'\n'`, `'\x41'`; defaults to `u8` (infers integer context; `i8` checks `<= 127`). Empty `''`, multi-byte `'ab'`, and non-ASCII emit `E0004` |
 | **Float** | Decimal `1.5` or exponent `1e9`, `1.5e-3`; digits required after `.`; must be finite |
-| **String** | Double-quoted UTF-8 supporting `\\`, `\"`, `\'`, `\n`, `\r`, `\t`, `\0`, `\xNN` (`\xNN` encodes Unicode scalar U+00NN as UTF-8); raw newlines rejected |
+| **String** | Double-quoted UTF-8 supporting `\\`, `\"`, `\'`, `\n`, `\r`, `\t`, `\0`, `\xNN`, `\uXXXX`, `\u{H...}` (no raw newlines), plus raw strings `r"..."` / `r#"..."#` |
 | **Bool / Null** | `true`, `false`, `null` (reserved keywords) |
 
-> Raw strings (`r"..."`) and Unicode char escapes (`'\u{...}'`) are not supported.
+> Raw strings (`r"..."`, `r#"..."#`) and Unicode escapes (`\uXXXX`, `\u{H...}`, no surrogates) are supported.
 
 ## 3. 13-Level Operator Precedence (Highest → Lowest)
 
@@ -71,9 +71,10 @@ new         delete      is          link        try
 
 Assignments (`=`, `+=`, `-=`, `*=`, `/=`, `%=`, `&=`, `|=`, `^=`, `<<=`, `>>=`) and `delete expr;` are statement-level and yield no value (chaining `a = b = c;` is invalid). Nested generic closing `>>` (e.g., `Option<Option<int>>`) splits automatically in type/type-arg context.
 
-## 4. Core EBNF (Including `v0.6.0` Additions)
+## 4. Core EBNF (Including `v0.8.0-alpha.1` Additions)
 
 ```ebnf
+ImportDecl   := "import" ( STRING ("as" IDENT)? | "std" "::" "{" IDENT ("," IDENT)* "}" ) ";"
 Program      := TopLevelItem* EOF
 FnDecl       := FnAttr* Vis? "async"? "fn" IDENT TypeParams? "(" ParamList? ")"
                 ( "=>" Type )? WhereClause? ( Block | "=>" Expr ";" )
@@ -112,23 +113,32 @@ PostfixExpr  := PrimaryExpr (CallSuffix | IndexSuffix | FieldSuffix
 
 ## 6. CLI Reference for All 7 Shipped Tools
 
-`v0.6.0` ships all **7 pure-Zynx tools** by default (all print `0.6.0` on `--version`).
+`v0.8.0-alpha.1` ships all **7 pure-Zynx tools** by default (all print `0.8.0-alpha.1` on `--version`).
 
-### 6.1 `zynxc` (Native Compiler / Runner)
+### 6.1 `zynxc` (Native & WASM Compiler / Runner)
 
 ```text
-zynxc lex   <file.zx>
-zynxc parse <file.zx>
-zynxc build <file.zx|file.zm> [options] [-o <out>]
-zynxc run   <file.zx|file.zm> [options]
+zynxc lex     <file.zx>
+zynxc parse   <file.zx>
+zynxc explain <code>
+zynxc build   <file.zx|file.zm> [options] [-o <out>]
+zynxc run     <file.zx|file.zm> [options]
 zynxc --help | -h | --version | -V
 ```
 
 | Flag | `build` | `run` | Description |
 | --- | :---: | :---: | --- |
 | `--std-dir <dir>` | Yes | Yes | Level-1 `std/` directory override |
-| `--target windows-x64\|linux-x64\|macos-arm64` | Yes | Host only | Target triple (aliases: `win64`, `linux`, `darwin-arm64`, `macos`) |
+| `--target <triple>` | Yes | Host only | 10 targets: `windows-x64`, `linux-x64`, `linux-arm64`, `macos-arm64`, `linux-x86`, `windows-x86`, `linux-arm`, `windows-arm`, `wasm32-browser` (`wasm32`/`wasm`), `wasm32-wasi` (`wasi`) |
 | `-O0` / `-O1` / `-O` (`-O2`) / `-O3` | Yes | Yes | Optimization level (default `-O0`; `-g` forces `-O0`) |
+| `--diag=short` | Yes | Yes | Single-line compact diagnostic format (default includes source snippet, `note:`, and `help:`) |
+| `--no-prelude` | Yes | Yes | Disable auto-imported `std/core/{mem,option,result}` prelude |
+| `--no-system-pkgs` | Yes | Yes | Disable User/Global system `.zp` lookup (same as `ZYNX_NO_SYSTEM_PKGS=1`) |
+| `--reproducible` | Yes | No | Zero PE32+/COFF timestamps for byte-identical builds |
+| `--wasm-stack-size <bytes>` | Yes | Yes | Configure WASM shadow stack size |
+| `--wasm-initial-memory <pages>` | Yes | Yes | Initial WASM linear memory in 64 KiB pages |
+| `--wasm-max-memory <pages>` | Yes | Yes | Max WASM linear memory in 64 KiB pages (up to 65536) |
+| `--wasm-reactor` | Yes | No | Emit a WASM reactor module (init only, no `exit`) |
 | `--zir` | Yes | Yes | Enable opt-in ZIR scalar SSA backend |
 | `--emit=zir` | Yes | No | Emit textual ZIR dump (default suffix `.zir`) |
 | `-g` / `--debug` | Yes | Yes | Emit DWARF v4 debug info (forces `-O0`) |
@@ -140,7 +150,7 @@ zynxc --help | -h | --version | -V
 | `--emit=obj` | Yes | No | Emit object file (`.obj` / `.o`); `main` optional |
 | `--lib=static` (alias `--lib`) | Yes | No | Emit static archive (`.lib` / `.a`); `main` optional |
 | `--lib=dynamic` (alias `--lib=shared`) | Yes | No | Emit shared library (`.dll` / `.so` / `.dylib`); `main` optional |
-| `--lib=zp` (alias `--emit=zp`) | Yes | No | Emit `ZPX1` `.zp` package (`std/*` treated as implicit toolchain deps) |
+| `--lib=zp` (alias `--emit=zp`) | Yes | No | Emit 8-section `ZPX1` `.zp` package (`std/*` treated as implicit toolchain deps) |
 | `--emit-header <path.h>` | Yes | No | Emit matching C header file |
 | `-L <dir>` / `-L<dir>` | Yes | Yes | Add library and `.zp` search directory |
 | `-l <lib>` / `-l<lib>` | Yes | Yes | Link external library name |
@@ -207,16 +217,21 @@ zxprof --help | --version
 ### 6.7 `zxpkg` (Offline `.zp` Local Library Tool — No Network)
 
 ```text
-zxpkg pack [<entry.zx>] [--dir <dir>] [-o <out.zp>] [--zynxc <bin>] [--std-dir <dir>] [--lock <file>]
-zxpkg import <file.zp> [--dir <dir>] [--sha256 <hex>]
-zxpkg verify [--dir <dir>] [--lock <file>]
-zxpkg list [--dir <dir>] [--lock <file>]
-zxpkg init <name> [--dir <dir>]                              # Scaffold helper (retained)
-zxpkg build [--dir <dir>] [--zynxc <bin>] [--std-dir <dir>]  # Incremental cached build (retained)
-zxpkg lock [--dir <dir>] [--lock <file>]                     # Legacy dep SHA-256 lock helper (retained)
+zxpkg pack [<entry.zx>] [--dir <dir>] [-o <out.zp>] [-L <dir>...] [-O0|-O1|-O2|-O3] [--with-source] [--recovery <1..10>] [--zynxc <bin>] [--std-dir <dir>] [--lock <file>]
+zxpkg install <file.zp> [--project|--user|--global|--scope <s>] [--dir <dir>] [--sha256 <hex>] [--auto-repair]
+zxpkg import <file.zp> [--project|--user|--global|--scope <s>] [--dir <dir>] [--sha256 <hex>] [--auto-repair]
+zxpkg uninstall <name> [--project|--user|--global|--scope <s>] [--dir <dir>]
+zxpkg inspect <file.zp>
+zxpkg repair <damaged.zp> [-o <out.zp>]
+zxpkg verify [--project|--user|--global|--all|--scope <s>] [--dir <dir>] [--lock <file>]
+zxpkg list [--project|--user|--global|--all|--scope <s>] [--dir <dir>] [--lock <file>]
+zxpkg init <name> [--dir <dir>]
+zxpkg build [--dir <dir>] [--zynxc <bin>] [--std-dir <dir>]
+zxpkg lock [--dir <dir>] [--lock <file>]
 zxpkg --help | --version
 ```
 
-- `pack`: `lib`-only; wraps a deterministic `ZXA1` multi-file archive inside `ZPX1` `.zp` (`std/*` remains implicit and is not bundled).
-- `import`: verifies SHA-256 (plus optional `--sha256 <hex>`), blocks path traversal and symlinks (`0xA000`), atomically extracts to `deps/<name>/`, and updates `zynx.zm` and TOML `zynx.lock` (`lock_version = 2`).
-- `verify` / `list`: validate/list imported local packages (supports TOML `lock_version = 2` and legacy line-style `ZYNXLOCK1`/`ZYNXLOCK2`).
+- `pack`: `lib`-only; emits an 8-section `ZPX1` precompiled package (`ZXB1` + `ZXI1` + `ZHF1` + `ZXC1` + `ZPE1`), defaulting to `-O2` and `--recovery 5`; `--with-source` also embeds compressed `ZXA1` source.
+- `install` / `import`: verifies SHA-256 (with optional `--sha256 <hex>` / `--auto-repair`), blocks path traversal and symlinks, supports Project / User / Global scopes, and updates `zynx.zm` and TOML `zynx.lock` (`lock_version = 2`).
+- `inspect` / `repair`: inspects `ZPX1` metadata and `ZXI1` public interface, or repairs damaged `.zp` archives using `RS-GF256` recovery records.
+- `verify` / `list`: validate/list installed packages and lockfiles (pass `--all` to cover all three scopes).

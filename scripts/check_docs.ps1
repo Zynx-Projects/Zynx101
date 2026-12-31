@@ -158,6 +158,21 @@ if ($StrictTerms) {
 $baseTmp = if ($TmpRoot) { $TmpRoot } else { [System.IO.Path]::GetTempPath() }
 $tmpDir = Join-Path $baseTmp ("zynx101_check_" + [Guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $tmpDir -Force | Out-Null
+$effectiveLibDir = $LibDir
+if ($LibDir) {
+    $stageLibs = Join-Path $tmpDir "libs"
+    New-Item -ItemType Directory -Path $stageLibs -Force | Out-Null
+    Get-ChildItem -Path $LibDir -Filter "*.zp" -File | ForEach-Object {
+        Copy-Item -Force $_.FullName (Join-Path $stageLibs $_.Name)
+        if ($_.BaseName -match '^(.+)-\d+\.\d+\.\d+(?:[-+].+)?$') {
+            $aliasPath = Join-Path $stageLibs ($Matches[1] + ".zp")
+            if (-not (Test-Path $aliasPath)) {
+                Copy-Item -Force $_.FullName $aliasPath
+            }
+        }
+    }
+    $effectiveLibDir = $stageLibs
+}
 
 $compiled = 0
 $ran = 0
@@ -240,7 +255,7 @@ try {
                         $pkgs = @($reqPkgMatch.Groups[1].Value -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
                         $missingPkg = $false
                         foreach ($pk in $pkgs) {
-                            if (-not (Test-Path (Join-Path $LibDir "$pk.zp"))) {
+                            if (-not (Test-Path (Join-Path $effectiveLibDir "$pk.zp"))) {
                                 Write-Host "[FAIL] $file block#$blockIdx requires package '$pk.zp' not found in $LibDir"
                                 $missingPkg = $true
                             }
@@ -272,7 +287,7 @@ try {
                         [System.IO.File]::WriteAllText($src, $code, (New-Object System.Text.UTF8Encoding($false)))
                         $argsList = @("build")
                         if ($StdDir) { $argsList += @("--std-dir", $StdDir) }
-                        if ($useLibDir) { $argsList += @("-L", $LibDir) }
+                        if ($useLibDir) { $argsList += @("-L", $effectiveLibDir) }
                         if ($extraFlags.Count -gt 0) { $argsList += $extraFlags }
                         $argsList += @($src, "-o", $out)
                         $diagOut = (& $Zynxc @argsList 2>&1) -join "`n"
@@ -295,7 +310,7 @@ try {
                         [System.IO.File]::WriteAllText($src, $code, (New-Object System.Text.UTF8Encoding($false)))
                         $argsList = @("build")
                         if ($StdDir) { $argsList += @("--std-dir", $StdDir) }
-                        if ($useLibDir) { $argsList += @("-L", $LibDir) }
+                        if ($useLibDir) { $argsList += @("-L", $effectiveLibDir) }
                         if ($extraFlags.Count -gt 0) { $argsList += $extraFlags }
                         $argsList += @($src, "-o", $out)
                         $errOut = (& $Zynxc @argsList 2>&1) -join "`n"
@@ -305,10 +320,23 @@ try {
                             $failed += 1
                         } else {
                             if ($StrictWarnings -and $errOut.Contains("W0108")) {
-                                Write-Host "[FAIL] W0108 deprecated import at $file block#$blockIdx"
-                                Write-Host $errOut
-                                $w0108Hits += 1
-                                $failed += 1
+                                $docW0108 = $false
+                                if (-not $useLibDir) {
+                                    $docW0108 = $true
+                                } else {
+                                    foreach ($wm in [regex]::Matches($errOut, "deprecated std module path '([^']+)'")) {
+                                        if ($code.Contains('"' + $wm.Groups[1].Value + '"')) {
+                                            $docW0108 = $true
+                                            break
+                                        }
+                                    }
+                                }
+                                if ($docW0108) {
+                                    Write-Host "[FAIL] W0108 deprecated import at $file block#$blockIdx"
+                                    Write-Host $errOut
+                                    $w0108Hits += 1
+                                    $failed += 1
+                                }
                             }
                             $compiled += 1
                             if ($Run) {

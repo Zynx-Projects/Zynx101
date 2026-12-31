@@ -4,7 +4,7 @@ Back to [Overview & API Reference](index.md) · Next: [Advanced Recipes](advance
 
 ## Prerequisites
 
-- `Zynx >= 0.6.0` toolchain installed with `zx-crypto` `0.1.0` configured via `zxpkg import` or `zynxc -L` (full commands and security notice are in [Overview & API Reference](index.md)).
+- `Zynx >= 0.6.0` toolchain installed with `zx-crypto` `0.1.1` configured via `zxpkg import` or `zynxc -L` (full commands and security notice are in [Overview & API Reference](index.md)).
 - Import the package with `import "zx-crypto" as zx_crypto;`. Every Zynx code block below carries `// requires-pkg: zx-crypto` so automated docs verification compiles and runs it.
 
 ---

@@ -1,24 +1,24 @@
-# `zx-matrix`（`0.2.0`）：简介与 API 总览
+# `zx-matrix`（`0.2.1`）：简介与 API 总览
 
-> **包元数据**：版本 `0.2.0` · 适用 **`Zynx >= 0.6.0`（正式版）** · 形态：单文件 `.zp` · 隐式 `std/` 依赖：`std/math/math`、`std/core/mem`、`std/core/result`
+> **包元数据**：版本 `0.2.1` · 适用 **`Zynx >= 0.6.0`**（`v0.8.0-alpha.1` 已验证） · 形态：单文件 `.zp` · 隐式 `std/` 依赖：`std/math/math`、`std/core/mem`、`std/core/result`
 
 `zx-matrix` 提供双精度复数 `Complex` 与行主序 IEEE-754 `f64` 稠密 RAII 矩阵 `Matrix`（标量数学辅助函数与超越函数仍留在 `std/math/math`，详见 [14 集合、JSON 与标量数学](../../tour/14-collections-json-and-math.md)）。绘图与动态脚本执行不在本包范围内。
 
 ## 关键约定与诊断边界
 
 - **推荐类型限定**：始终使用模块限定名 `zx_matrix::Matrix` 与 `zx_matrix::Complex`，既清晰又避免同名冲突。
-- **命名参数调用边界（`E0100`）**：在 `zynxc 0.6.0` 中，带命名参数的调用（`linspace(..., count: 5)`、`sumInto(..., axis: 0)`、`meanInto(..., axis: 1)`）必须省略模块前缀直接调用（例如 `linspace(0.0, 1.0, count: 5)`）；若添加模块前缀（如 `zx_matrix::linspace(..., count: 5)`）会触发语法错误 `E0100`（见 [错误码与标准库速查](../../reference/errors-and-stdlib.md)）。
+- **命名参数调用边界（`E0100`）**：在 `zynxc 0.8.0-alpha.1` 中，带命名参数的调用（`linspace(..., count: 5)`、`sumInto(..., axis: 0)`、`meanInto(..., axis: 1)`）必须省略模块前缀直接调用（例如 `linspace(0.0, 1.0, count: 5)`）；若添加模块前缀（如 `zx_matrix::linspace(..., count: 5)`）会触发语法错误 `E0100`（见 [错误码与标准库速查](../../reference/errors-and-stdlib.md)）。
 - **奇异阈值 `MATRIX_SINGULAR_EPS`**：默认值为 `1e-12`，按 `maxAbs` 缩放判定（`absFloat(pivot) <= 1e-12 * maxAbs`）。奇异矩阵或零矩阵的 `det` 返回 `0.0`，`solveInto` / `invInto` / `cholInto` 返回 `false`。
 
 ## 前置条件与两种导入方式
 
 - 已安装 `Zynx >= 0.6.0` 工具链（含 `zynxc` 与 `std/`）。
-- 已获取 `zx-matrix-0.2.0.zp`（或本地包目录中的 `zx-matrix.zp`）。
+- 已获取 `zx-matrix-0.2.1.zp`（或本地包目录中的 `zx-matrix.zp`）。
 
 **方式一：`zxpkg import`**（校验 SHA-256，适用于工程项目）：
 
 ```text
-zxpkg import zx-matrix-0.2.0.zp --dir my_app --sha256 <64位十六进制SHA-256>
+zxpkg import zx-matrix-0.2.1.zp --dir my_app --sha256 <64位十六进制SHA-256>
 ```
 
 **方式二：`zynxc -L <包目录>`**（适用于本地开发与文档验证）：

@@ -276,4 +276,4 @@ b64_ok=true mac_ok=true roundtrip_ok=true
 
 ---
 
-Next step: [`zx-matrix` (0.2.0) Overview & API Reference](../zx-matrix/index.md)
+Next step: [`zx-matrix` (0.2.1) Overview & API Reference](../zx-matrix/index.md)

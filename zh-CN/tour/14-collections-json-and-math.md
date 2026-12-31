@@ -157,6 +157,31 @@ pow(2,10)=1024.0 atan2(1,1)=0.785398
 | `tan` | `<= 3` | `\|x\| <= 1e6`（远离 `pi/2` 奇数倍） |
 | `pow` | `<= 13` | `\|y\| <= 1048576` 整数幂走快速平方；一般正底数误差随 `\|y * log(x)\|` 增长 |
 
+#### 溢出安全整数运算与四象限取整（`v0.8.0-alpha.1`）
+
+常规 `int` 运算采用静默二补码回绕；处理边界算术时请使用 `std/math/math` 的 `INT_MIN` / `INT_MAX`、`checkedAdd` / `checkedSub` / `checkedMul` / `checkedDiv` / `checkedRem` / `checkedNeg` / `checkedAbs`（返回 `Option<int>`，溢出返回 `None`），以及对正负数四象限都精确的 `divCeil` / `checkedDivCeil`、`divFloor` / `checkedDivFloor`：
+
+```zynx
+import "std/io/console";
+import "std/core/option";
+import "std/math/math";
+
+fn main() => int {
+    Option<int> ov = checkedAdd(INT_MAX, 1);
+    printf("ov_none={} divCeil(-7,2)={} divFloor(-7,2)={}\n",
+        isNone(ov), divCeil(-7, 2), divFloor(-7, 2));
+    return 0;
+}
+```
+
+输出：
+
+```text
+ov_none=true divCeil(-7,2)=-3 divFloor(-7,2)=-4
+```
+
+> 标准库还扩展了 `std/collections/sort`（零析构排序）、`std/text/regex`（线性时间 Thompson NFA）、`std/text/charset`、`std/text/i18n` 与 `std/time/tzdata`（IANA 时区），完整模块表见 [错误码与 38 模块标准库矩阵](../reference/errors-and-stdlib.md)。
+
 ## 3. 常见编译错误（负例配对）
 
 ### 3.1 `HashMap<K, V>` 未提供哈希/相等函数（`E0206`）

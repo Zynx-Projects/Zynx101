@@ -1,8 +1,8 @@
-# `zx-crypto` (`0.1.0`): Overview & API Reference
+# `zx-crypto` (`0.1.1`): Overview & API Reference
 
-> **Package metadata**: Version `0.1.0` · Requires **`Zynx >= 0.6.0` (stable)** · Layout: single-file `.zp` · Implicit `std/` deps: `std/math/entropy`, `std/core/mem`, `std/core/result`, `std/sync/sync` · Tier 1 (Windows x64 / Linux x64 static ELF64 / macOS ARM64)
+> **Package metadata**: Version `0.1.1` · Requires **`Zynx >= 0.6.0`** (verified on `v0.8.0-alpha.1`) · Layout: single-file `.zp` · **Package deps: `zx-core 0.1.0`** · Implicit `std/` deps: `std/math/entropy`, `std/core/mem`, `std/core/result`, `std/sync/sync` · Tier 1 (Windows x64 / Linux x64 static ELF64 / macOS ARM64)
 
-> **Security notice**: `zx-crypto` `0.1.0` is a pure-Zynx, zero-dependency reference implementation and has **NOT undergone an independent third-party cryptographic security audit**. `ctEqual` and `secureZero` express constant-time comparison and zeroization intent; Zynx currently has no aggressive dead-store-elimination optimizer, and future optimizing backends will require explicit compiler barriers or volatile store intrinsics.
+> **Security notice**: `zx-crypto` `0.1.1` is a pure-Zynx, zero-dependency reference implementation and has **NOT undergone an independent third-party cryptographic security audit**. `ctEqual` and `secureZero` express constant-time comparison and zeroization intent; Zynx currently has no aggressive dead-store-elimination optimizer, and future optimizing backends will require explicit compiler barriers or volatile store intrinsics.
 
 This page covers requirements, import paths, error variants, public constants, the complete API overview, and RFC/FIPS alignment for `zx-crypto`. Runnable `// requires-pkg: zx-crypto` walkthroughs are organized into two progressive pages. Back to [Packages Index](../index.md) · [Package Management Guide](../guide.md).
 
@@ -21,12 +21,12 @@ This page covers requirements, import paths, error variants, public constants, t
 ## Prerequisites and Two Import Paths
 
 - `Zynx >= 0.6.0` toolchain installed (`zynxc` and `std/`).
-- `zx-crypto-0.1.0.zp` (or local `zx-crypto.zp` inside your package directory).
+- `zx-crypto-0.1.1.zp` (or local `zx-crypto.zp` inside your package directory).
 
 **Option 1: `zxpkg import`** (recommended for applications; verifies SHA-256):
 
 ```text
-zxpkg import zx-crypto-0.1.0.zp --dir my_app --sha256 <64-hex-sha256>
+zxpkg import zx-crypto-0.1.1.zp --dir my_app --sha256 <64-hex-sha256>
 ```
 
 **Option 2: `zynxc -L <pkg-dir>`** (recommended for local experiments and testing):

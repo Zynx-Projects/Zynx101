@@ -1,6 +1,6 @@
-# `zx-http`（`0.1.0`）简介与 API 总览
+# `zx-http`（`0.2.1`）简介与 API 总览
 
-> **包元数据**：版本 `0.1.0` · 适用 **`Zynx >= 0.6.0`（正式版）** · 形态：单文件 `.zp` · 隐式 `std/` 依赖：`std/core/mem`、`std/net/net`、`std/core/result`
+> **包元数据**：版本 `0.2.1` · 适用 **`Zynx >= 0.6.0`**（`v0.8.0-alpha.1` 已验证） · 形态：单文件 `.zp` · **官方包依赖：`zx-core 0.1.0, zx-dns 0.1.0`** · 隐式 `std/` 依赖：`std/core/mem`、`std/net/net`、`std/core/result`
 
 构建于 `std/net/net` 之上的纯 Zynx **明文 HTTP/1.1** 客户端、严格编解码器与单线程阻塞服务端库。当前版本不含 TLS/HTTPS 与 DNS 解析，专注于安全边界清晰的 IPv4 HTTP/1.1 通信与协议解析。
 
@@ -36,12 +36,12 @@
 ## 前置条件与两种导入方式
 
 - 已安装 `Zynx >= 0.6.0` 工具链（含 `zynxc` 与 `std/`）。
-- 已获取 `zx-http-0.1.0.zp`（或本地包目录中的 `zx-http.zp`）。
+- 已获取 `zx-http-0.2.1.zp`（或本地包目录中的 `zx-http.zp`）。
 
 **方式一：`zxpkg import`**（校验 SHA-256，适用于工程项目）：
 
 ```text
-zxpkg import zx-http-0.1.0.zp --dir my_app --sha256 <64位十六进制SHA-256>
+zxpkg import zx-http-0.2.1.zp --dir my_app --sha256 <64位十六进制SHA-256>
 ```
 
 **方式二：`zynxc -L <包目录>`**（适用于本地开发与文档验证）：
@@ -50,7 +50,7 @@ zxpkg import zx-http-0.1.0.zp --dir my_app --sha256 <64位十六进制SHA-256>
 zynxc build main.zx --std-dir <std目录> -L <包含 zx-http.zp 的目录> -o app.exe
 ```
 
-> **命名参数调用提示**：当前 `zynxc 0.6.0` 调用带命名参数的函数（如 `decodeChunked(..., maxBytes: 4)`、`httpGet(..., timeoutMs: 5000)`、`srv.acceptConn(timeoutMs: 5000)`）时，顶层自由函数须省略 `zx_http::` 前缀调用。
+> **命名参数调用提示**：当前 `zynxc 0.8.0-alpha.1` 调用带命名参数的函数（如 `decodeChunked(..., maxBytes: 4)`、`httpGet(..., timeoutMs: 5000)`、`srv.acceptConn(timeoutMs: 5000)`）时，顶层自由函数须省略 `zx_http::` 前缀调用。
 
 更多打包与容器规范见 [离线 `.zp` 打包与使用指南](../guide.md) 与 [官方包总览](../index.md)。
 
@@ -79,6 +79,6 @@ zynxc build main.zx --std-dir <std目录> -L <包含 zx-http.zp 的目录> -o ap
 相关参考：
 - 底层套接字与熵源：[第 21 章：网络与熵源](../../tour/21-networking-and-entropy.md)
 - 从 `v0.5.0` `std/net/net.zx` 迁出说明：[从 `v0.5.0` 迁移至 `v0.6.0`](../../reference/v05-to-v06-migration.md)
-- 返回 [官方包总览](../index.md) · 下一包：[`zx-ui`（`0.1.0`）](../zx-ui/index.md)
+- 返回 [官方包总览](../index.md) · 下一包：[`zx-ui`（`0.1.1`）](../zx-ui/index.md)
 
 下一步：[基础教程（`basics.md`）](basics.md)

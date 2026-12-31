@@ -8,7 +8,7 @@ Start at the top and drop down only when a higher rung cannot satisfy your requi
 
 ```mermaid
 flowchart TD
-    S1["1. std/ (29 pure-Zynx modules)"] --> S2["2. @repr(C) + @extern('c') (static / link-time signatures)"]
+    S1["1. std/ (38 pure-Zynx modules)"] --> S2["2. @repr(C) + @extern('c') (static / link-time signatures)"]
     S2 --> S3["3. openLibResult / loadSymResult + ffi_call_abi* (runtime dynamic libs & mixed f64)"]
     S3 --> S4["4. linux_syscall6 (Linux static ELF64 with no dynamic loader)"]
     S4 --> S5["5. @asm('x64'|'arm64') { ... } (hardware regs / custom encodings / zero opt)"]

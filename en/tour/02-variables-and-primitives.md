@@ -102,7 +102,19 @@ min=-9223372036854775808 hi=9223372036854775808 nl=10 ch=A utf8=你好! bytes=7
 
 - Integers support decimal, `0b`/`0B`, `0o`/`0O`, `0x`/`0X`, and `_` separators. `-9223372036854775808` is folded directly by the parser as `INT_MIN` (including inside `match` patterns).
 - Character literals (`'a'`, `'\n'`, `'\x41'`) are **single-byte** values defaulting to `u8`. Empty `''`, multi-char `'ab'`, and Unicode `'\u{...}'` are disallowed.
-- Strings support `\\`, `\"`, `\'`, `\n`, `\r`, `\t`, `\0`, and `\xNN` (no raw newlines; no raw strings).
+- Strings support `\\`, `\"`, `\'`, `\n`, `\r`, `\t`, `\0`, `\xNN`, and Unicode escapes **`\uXXXX`** / **`\u{H...}`** (surrogates and out-of-range code points fail with `E0004`).
+- Rust-style multiline raw strings **`r"..."`** and **`r#"..."#`** (up to 255 `#` delimiters) preserve backslashes and newlines verbatim:
+
+```zynx
+import "std/io/console";
+
+fn main() => int {
+    str raw = r#"path = C:\zynx\std, quote = "ok""#;
+    str uni = "\u{1F600} \u0041";
+    printf("{raw}\n{uni}\n");
+    return 0;
+}
+```
 
 ## 3. Common Compiler Errors
 

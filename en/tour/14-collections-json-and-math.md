@@ -157,6 +157,31 @@ Measured worst-case ULP accuracy vs C `libm` (macOS ARM64):
 | `tan` | `<= 3` | `\|x\| <= 1e6` (away from odd multiples of `pi/2`) |
 | `pow` | `<= 13` | Binary squaring for integer `\|y\| <= 1048576`; general bases scale with `\|y * log(x)\|` |
 
+#### Overflow-Safe Integer Math & Four-Quadrant Rounding (`v0.8.0-alpha.1`)
+
+Regular `int` arithmetic wraps silently in two's complement. For boundary arithmetic, use `INT_MIN` / `INT_MAX`, `checkedAdd` / `checkedSub` / `checkedMul` / `checkedDiv` / `checkedRem` / `checkedNeg` / `checkedAbs` (returning `Option<int>` — `None` on overflow), and exact four-quadrant `divCeil` / `checkedDivCeil` and `divFloor` / `checkedDivFloor` in `std/math/math`:
+
+```zynx
+import "std/io/console";
+import "std/core/option";
+import "std/math/math";
+
+fn main() => int {
+    Option<int> ov = checkedAdd(INT_MAX, 1);
+    printf("ov_none={} divCeil(-7,2)={} divFloor(-7,2)={}\n",
+        isNone(ov), divCeil(-7, 2), divFloor(-7, 2));
+    return 0;
+}
+```
+
+Output:
+
+```text
+ov_none=true divCeil(-7,2)=-3 divFloor(-7,2)=-4
+```
+
+> The standard library also includes `std/collections/sort` (zero-destructor sort), `std/text/regex` (linear-time Thompson NFA), `std/text/charset`, `std/text/i18n`, and `std/time/tzdata` (IANA time zones); see [Error Codes & 38-Module Stdlib Matrix](../reference/errors-and-stdlib.md).
+
 ## 3. Common Compiler Errors
 
 ### 3.1 Missing Hash/Equality Functions on `HashMap<K, V>` (`E0206`)

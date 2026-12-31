@@ -1,4 +1,4 @@
-# 编译器内部机制、ZIR 与历史性能基线（Zynx `v0.6.0`）
+# 编译器内部机制、ZIR 与历史性能基线（Zynx `v0.8.0-alpha.1`）
 
 > 本页面向对 `zynxc` 内部工作原理感兴趣的系统工程师：介绍编译管线、四级优化、`ZIR` SSA 原型、`async_lower.zx` 状态机、`@asm` 零优化发射、`ZXA1` 内存加载与二进制加固，并收录带日期的历史性能基线（**非当前版本承诺或 CI 门禁**）。
 
@@ -54,7 +54,7 @@ flowchart LR
   - Windows x64：**6** 个寄存器
   - SysV x64（Linux）：**4** 个寄存器
   - ARM64：**9** 个 callee-saved 寄存器（`X19`–`X27`）
-- **`v0.6.0` 验证快照**：`sumLoop` 编译至 `spills=0`；35 个 `tests/cases/*.zx` `.out` 用例在 `--zir -O2` 下全部通过（含浮点回归测试 `037_zir_float`）。
+- **历史验证快照（`v0.6.0` 基线）**：`sumLoop` 编译至 `spills=0`；35 个 `tests/cases/*.zx` `.out` 用例在 `--zir -O2` 下全部通过（含浮点回归测试 `037_zir_float`）。
 
 ## 4. `async_lower.zx` 与 `@asm` 内部实现
 
@@ -72,7 +72,7 @@ flowchart LR
 
 - 包含 `ST_ASM` 的函数整体跳过 `opt.zx`、绕过 `ZIR`，并禁用叶子寄存器分配、mini-LSRA 与窥孔优化；帧槽保护除 `rsp`/`rbp`/`sp`/`x29`/`x30` 外的 callee-saved 寄存器，按书写顺序 1:1 发射机器码。
 - 不设人为语言禁令，仅在目标汇编器校验客观编码规则（`E0411`）；跨架构声明硬拒绝（`E0251`）。
-- **`v0.6.0` 关键修复（`inline_asm_arm64.zx`）**：`mrs`/`msr` 系统寄存器掩码由 `0x3FFF` 修正为 **`0x7FFF`**，保留第 14 位（`op0`），使 `mrs x0, cntvct_el0` 正确编码为 `0xD53BE040`（修复此前 `0xD533E040` 在 Apple Silicon 上的非法指令错误）。
+- **关键历史修复（`v0.6.0`，`inline_asm_arm64.zx`）**：`mrs`/`msr` 系统寄存器掩码由 `0x3FFF` 修正为 **`0x7FFF`**，保留第 14 位（`op0`），使 `mrs x0, cntvct_el0` 正确编码为 `0xD53BE040`（修复此前 `0xD533E040` 在 Apple Silicon 上的非法指令错误）。
 
 ## 5. 历史性能基线（带日期，非当前承诺）
 

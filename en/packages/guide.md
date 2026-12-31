@@ -1,16 +1,18 @@
 # Offline `.zp` Packaging & Usage Guide
 
-> **In one sentence**: Master the `ZPX1` + `ZXA1` v1 spec, a full multi-module `zx-hello-multi` walkthrough, all `zxpkg` commands, `zynxc -L`, `zxtest --verify-binfmt`, and automation scripts — with **`zxpkg` shipped as one of all 7 tools in `Zynx >= 0.6.0`**. · **Requires**: `Zynx >= 0.6.0` (stable)
+> **In one sentence**: Master the 8-section precompiled `ZPX1` format (with `ZPE1` recovery records) and optional `ZXA1` source bundle, all `zxpkg` commands (including 3-scope `install`/`inspect`/`repair`), and `zynxc -L` in **`Zynx v0.8.0-alpha.1`**. · **Requires**: `Zynx >= 0.6.0` (repack legacy `.zp` files for `v0.8.0-alpha.1`)
 
-In `v0.6.0`, **`zxpkg` ships by default alongside all 7 tools** (`zynxc`, `zxtest`, `zxfmt`, `zxdoc`, `zxdb`, `zxprof`, `zxpkg`). It is an **offline, deterministic, `lib`-only** local `.zp` library packager with zero network features and no central registry required.
+In `v0.8.0-alpha.1`, **`zxpkg` ships by default alongside all 7 tools** (`zynxc`, `zxtest`, `zxfmt`, `zxdoc`, `zxdb`, `zxprof`, `zxpkg`). It is an **offline, deterministic, `lib`-only** local `.zp` library packager with zero network features and no central registry required.
 
-## 1. `.zp` Format: `ZPX1` + `ZXA1` v1 & Security Rules
+> **Compatibility note**: Legacy `v0.6.0` `.zp` files lack the `ZPE1` footer and fail with **`E0108`** under `zynxc 0.8.0-alpha.1`. Repack them with the current `zxpkg pack --dir <pkg> -o <out.zp>`.
+
+## 1. `.zp` Format: 8-Section `ZPX1` & Optional `ZXA1`
 
 | Layer | Fields & Guarantees |
 | --- | --- |
-| **Outer `ZPX1`** | Magic `"ZPX1"`, ABI version `1`, **`target_id = 0` (platform-independent lib)**, package name, `comp_ver` (e.g. `zynxc-0.6.0`), **`interface_sha256`** = `SHA256(abi_version \|\| target_id \|\| source)`, LF primary source, embedded `ZXA1`, trailing **`payload_sha256`** = `SHA256(source \|\| obj/ZXA1)` |
-| **Inner `ZXA1` v1** | Magic `"ZXA1"`, format version `1`, strictly sorted entries (`/` separators, `mode = 0o644`, `mtime = 0`, LF line endings), containing pure source, `manifest.zm` (must declare `kind = "lib"`), and `CHECKSUMS` |
-| **Security rules** | **No binary artifacts** (`.obj`/`.o`/`.lib`/`.a`/`.dll`/`.so`/`.dylib`/`.exe`); rejects Zip-Slip traversal (`..`, `\`, absolute paths, drive colons), symlinks, duplicate paths, and trailing bytes |
+| **Outer `ZPX1` (8 sections)** | Magic `"ZPX1"`, ABI version, package name, `comp_ver`, plus precompiled `ZXB1` + `ZXI1` (public interface) + `ZHF1` + `ZXC1` + **`ZPE1`** (`RS-GF256` recovery records, default `--recovery 5`) |
+| **Optional `ZXA1` v1** | Passing `--with-source` embeds a deterministic pure-source archive (sorted entries, `/` separators, `mode = 0o644`, `mtime = 0`, LF line endings, `manifest.zm`, and `CHECKSUMS`) |
+| **Security rules** | Rejects arbitrary unverified native blobs, Zip-Slip traversal (`..`, `\`, absolute paths, drive colons), symlinks, duplicate paths, and trailing bytes |
 
 > Because `ZPX1` embeds `comp_ver`, different `zxpkg` minor versions emit different outer SHA-256 values, while the same toolchain version emits byte-identical `.zp` files on Windows, Linux, and macOS.
 
@@ -150,11 +152,14 @@ len(World)=30, len("")=29
 
 | Command | Usage | Purpose |
 | --- | --- | --- |
-| `pack` | `zxpkg pack [<entry.zx>] [--dir <dir>] [-o <out.zp>] [--zynxc <bin>] [--std-dir <dir>] [--lock <file>]` | Pack single- or multi-module lib into deterministic `.zp` |
-| `import` | `zxpkg import <file.zp> [--dir <dir>] [--sha256 <hex>]` | Verify SHA-256, unpack atomically to `deps/<name>/`, update `zynx.zm`/`zynx.lock` |
-| `verify` | `zxpkg verify [--dir <dir>] [--lock <file>]` | Check `deps/`, `zynx.zm`, and TOML `zynx.lock` (`lock_version = 2`) or legacy lock |
-| `list` | `zxpkg list [--dir <dir>] [--lock <file>]` | List imported local library packages and status |
-| `init` | `zxpkg init <name> [--dir <dir>]` | Scaffold `zynx.pkg.json` and `src/main.zx` |
+| `pack` | `zxpkg pack [<entry.zx>] [--dir <dir>] [-o <out.zp>] [-L <dir>...] [-O0\|-O1\|-O2\|-O3] [--with-source] [--recovery <1..10>] [--zynxc <bin>] [--std-dir <dir>] [--lock <file>]` | Pack single- or multi-module lib into 8-section precompiled `ZPX1` `.zp` (default `-O2`, `--recovery 5`) |
+| `install` / `import` | `zxpkg install <file.zp> [--project\|--user\|--global\|--scope <s>] [--dir <dir>] [--sha256 <hex>] [--auto-repair]` | Verify SHA-256 (with optional repair), install into Project / User / Global scope, update `zynx.zm`/`zynx.lock` |
+| `uninstall` | `zxpkg uninstall <name> [--project\|--user\|--global\|--scope <s>] [--dir <dir>]` | Remove package from the selected scope |
+| `inspect` | `zxpkg inspect <file.zp>` | Inspect `ZPX1` metadata and `ZXI1` public interface |
+| `repair` | `zxpkg repair <damaged.zp> [-o <out.zp>]` | Recover damaged `.zp` archives using `RS-GF256` `ZPE1` records |
+| `verify` | `zxpkg verify [--project\|--user\|--global\|--all\|--scope <s>] [--dir <dir>] [--lock <file>]` | Verify installed packages and lockfiles (`lock_version = 2` or legacy) |
+| `list` | `zxpkg list [--project\|--user\|--global\|--all\|--scope <s>] [--dir <dir>] [--lock <file>]` | List installed packages and scopes |
+| `init` | `zxpkg init <name> [--dir <dir>]` | Scaffold project files |
 | `build` | `zxpkg build [--dir <dir>] [--zynxc <bin>] [--std-dir <dir>]` | Incremental cached build + lock update |
 | `lock` | `zxpkg lock [--dir <dir>] [--lock <file>]` | Update legacy dep SHA-256 lock entries |
 
@@ -182,4 +187,4 @@ On Windows, binaries built in a restricted sandbox or downloaded via a browser m
 
 ## Next Steps
 
-- All 5 official packages → [Overview](index.md) · Minimal single-file tutorial → [`zx-example`](zx-example/index.md) · 7-tool pipeline → [02 Workflow for All 7 Pure-Zynx Tools](../guides/02-toolchain-workflow.md)
+- All 8 official packages → [Overview](index.md) · Minimal single-file tutorial → [`zx-example`](zx-example/index.md) · 7-tool pipeline → [02 Workflow for All 7 Pure-Zynx Tools](../guides/02-toolchain-workflow.md)

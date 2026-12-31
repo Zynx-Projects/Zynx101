@@ -6,7 +6,7 @@
 
 所有诊断输出采用固定无色格式 `error[CODE]: message` / `warning[CODE]: message`（可选 `--> rel-path:line:col`），绝不写入构建机绝对路径。
 
-| 前缀 | 进制 | 定位 | 默认 CLI 退出码 | `v0.6.0` 状态 |
+| 前缀 | 进制 | 定位 | 默认 CLI 退出码 | `v0.8.0-alpha.1` 状态 |
 | --- | --- | --- | --- | --- |
 | `E0xxx` | 十进制 | `zynxc` 编译器诊断（词法/语法/模块/语义/原生与 WASM 后端） | `1`（用法/目标为 `2`） | **已实施**（`E0001`–`E0416`） |
 | `E1xxx` | 十进制 | 环境与系统引发诊断（缺 `std/`、`std_hash` 不匹配、I/O、OOM） | I/O 为 `3`，其余 `1` | 规划中（不迁移既有 `E0xxx`） |
@@ -123,37 +123,46 @@
 
 | # | 模块 | 行数 | 主要类型与函数 | 备注 / 平台边界 |
 | ---: | --- | ---: | --- | --- |
-| 1 | `std/core/arena` | 199 | `Arena`（`allocBytes`/`registerDrop`/`reset`/`bytesUsed`）、`arenaAlloc<T>`、`arenaAllocZeroed<T>` | 分块 bump 分配；`reset()`/`~Arena()` LIFO 调析构回调 |
-| 2 | `std/sync/async` | 358 | `Poll<T>`、`Waker`/`wakerWake`/`noopWaker`、`YieldOnce`/`yieldOnce`、`Reactor`、`Channel<T>`、`Executor` | 支撑 `async fn`/`.await`；`~Channel()` 析构未读元素 |
-| 3 | `std/collections/collections` | 506 | `Deque<T>`、`RingBuf<T>`、`BitSet`、`HashMap<K, V>`（`hashInt`/`eqInt`/`hashStr`/`eqStr`） | 泛型 RAII 容器，自动调用 `dropInPlace<T>` |
-| 4 | `std/io/console` | 574 | `print`/`println`/`eprint`/`eprintln`、`read_byte`/`read_line`/`read_line_checked`/`input`、`print_bool`/`print_int`/`print_float`、`printf`、`flush_stdout`/`flush_stderr` | 统一 `{name}`/`{}`/`%spec`；`read_line*` 成功返回堆所有权 `str` |
-| 5 | `std/diag/dbg` | 62 | `dbg_validate_range`、`dbg_read_checked`、`dbg_write_checked`、`dbg_launch_child` | 仅供 `zxdb` 使用的隔离调试原语 |
-| 6 | `std/io/dir` | 258 | `is_dir`/`is_file`/`is_symlink`、`mkdir`/`mkdir_all`/`rmdir`/`remove_dir_all`、`dir_open`/`try_dir_open`/`dir_next`/`dir_close`、`read_dir`、`getcwd`/`chdir` | 不跟随符号链接；`DirEntries` 须 `dir_entries_free` |
-| 7 | `std/math/entropy` | 278 | `EntropyError`、`entropyBackendName`、`entropyBytesRaw`/`entropyBytes`/`entropyBytesOrPanic`/`entropyU64`、`zeroSensitiveRaw` | OS 硬件熵源（Win `BCryptGenRandom` / Linux `getrandom`→`/dev/urandom` / macOS `arc4random_buf`） |
-| 8 | `std/sys/ffi` | 225 | `C_INT_SIZE`/`C_SIZE_T_BYTES`/`C_CHAR_SIZE`、`dl_open`/`dl_sym`/`dl_close`/`dl_error`、`openLib`/`loadSym`/`closeLib`、`openLibResult`/`loadSymResult`、`ffi_call6`/`ffi_call_abi`/`ffi_call_abi_f64`/`ffiCall0..5`/`ffiCallAbi`/`ffiCallAbiF64`/`ffiCallInts` | Win64/macOS 动态加载可用；Linux 静态 ELF64 `dl_open` 返回 `null`；`openLibResult`/`loadSymResult` 互斥锁线程安全 |
-| 9 | `std/io/fs` | 33 | `read_file`/`try_read_file`、`write_file`/`append_file`、`file_exists`/`file_size`/`try_file_size`、`remove_file`/`rename_file` | UTF-8 路径；优先 `try_read_file` 或 `std/core/result::fs_read_file` |
-| 10 | `std/io/io` | 53 | 聚合 `std/io/console` 与 `std/io/fs`，提供 `readTextInto`/`writeText`/`appendText` | 返回 `Result<int, IoError>` 并由 `String` 管理缓冲 |
-| 11 | `std/text/json` | 252 | `JsonBuf`（`jb_new`/`jb_as_str`/`jb_free`）、`json_find_raw`、`json_get_str`、`json_get_int` | **冻结不扩张**；`json_get_str` 成功时须 `str_free` |
-| 12 | `std/math/math` | 686 | `PI`/`E`、标量运算、`isnan`/`isinf`/`floor`/`ceil`/`round`/`fmod`/`exp`/`log`/`log2`/`pow`/`sin`/`cos`/`tan`/`atan`/`atan2` | 纯 Zynx IEEE-754 双精度 FDLIBM（`pow` 最大约 `<= 13 ULP`） |
-| 13 | `std/core/mem` | 178 | `alloc`/`realloc_bytes`/`copy_bytes`/`free`/`str_from_parts`/`str_free`、`zeroBytes`/`allocArray<T>`/`allocZeroed<T>`/`reallocArray<T>`/`allocBytesAligned`/`freeAligned`/`sliceFromParts<T>` | 内容未指定；OOM 统一返回 `null`；`str_free` 仅用于堆拥有串 |
-| 14 | `std/net/net` | 1,270 | `TcpListener`/`TcpStream`/`UdpSocket`、`tcpConnectFd`/`tcpConnectTimeout`/`parseIpv4`、`PollFd`/`pollFds`/`pollOne`、L2 `MacAddr`/`EthHeader`/`parseMac`/`ifaceIndex`/`ifaceMacAddr`/`L2Socket` | 仅基础 C/S、TCP/UDP 与二层原语（Win 无内置原始 L2）；无 DNS/HTTP 扩张 |
-| 15 | `std/core/option` | 46 | `Option<T>`、`option_is_some`/`option_is_none`/`option_unwrap_or`、`isSome`/`isNone`/`unwrapOr` | 单态化泛型可选值 |
-| 16 | `std/sys/os` | 96 | `OS_*`/`ARCH_*`、`os_id`/`arch_id`、`arg_count`/`arg_get`/`arg_or`、`env_get`/`env_or`/`env_get_owned`、`run_cmd`/`exit_proc`/`panic`/`panicCode`、`linux_syscall6` | `arg_get`/`env_get` 为借用（禁 `str_free`）；`env_get_owned` 须 `str_free` |
-| 17 | `std/io/path` | 61 | `path_is_abs`、`path_basename`、`path_dirname`、`path_ext`、`path_join` | `path_join` 返回堆所有权 `str` 须 `str_free` |
-| 18 | `std/sync/poll` | 514 | RAII `Poller`（`isValid`/`backendName`/`add`/`modify`/`remove`/`post`/`wait`/`close`）、`PollEvent`、`POLL_READ`/`POLL_WRITE`/`POLL_ERROR`/`POLL_HUP` | Linux `epoll` / Windows `IOCP` / macOS `kqueue` |
-| 19 | `std/sys/process` | 83 | `run_capture`/`run_capture_clean`/`run_cmd_capture_raw`、RAII `ProcessOutput`/`runProcessInto` | `run_capture*` 非空 `stdout`/`stderr` 须 `str_free` |
-| 20 | `std/diag/prof` | 96 | `prof_reset`、`prof_begin`、`prof_end`、`prof_flush` | 生成 `ZPROF1` 追踪供 `zxprof` 消费 |
-| 21 | `std/math/rand` | 494 | `RandError`、`SplitMix64`、`Rng`（`Xoshiro256**`）、`shuffleSlice`/`shuffleRaw`/`choose`、`deviceRandom*` | `Rng`/`SplitMix64` **非密码学安全**；密码学用途选 `deviceRandom*` 或 `std/math/entropy` |
-| 22 | `std/core/rc` | 383 | `Rc<T>`/`Weak<T>`/`Arc<T>`/`ArcWeak<T>`、`RcBox<T>`/`ArcBox<T>`、`rcNewBox<T>`/`arcNewBox<T>`、`tryGet` | 归零调 `dropInPlace<T>`；无环检测 |
-| 23 | `std/core/result` | 47 | `Result<T, E>`、`IoError`、`result_is_ok`/`result_is_err`/`result_unwrap_or`、`fs_read_file`/`fs_write_file` | 配合 `try` 传播错误并按 LIFO 清理 |
-| 24 | `std/core/scope` | 19 | `let(value, transform)`、`also(value, action)`、`run(block)` | `let` 不是保留关键字 |
-| 25 | `std/text/string` | 711 | `str_starts_with`/`str_ends_with`/`str_contains`/`str_trim`、`indexOf`/`strDup`/`split`/`join`/`replace`/`parseInt`/`parseFloat`/`formatFloat`、RAII `String`/`StringBuilder` | `strDup`/`join`/`replace`/`formatFloat` 返回堆串须 `str_free`；`split` 写借用切片 |
-| 26 | `std/sync/sync` | 155 | `sleep_ms`、`ORDER_*`、`AtomicInt`、`Mutex`、RAII `Lock`、`WaitGroup` | 原生原子指令；`Mutex`/`WaitGroup` 为自旋原语 |
-| 27 | `std/sync/thread` | 19 | `Thread`、`spawn_thread`、`join_thread` | 原生 OS 线程（`pthread` / `clone`+`futex` / `CreateThread`） |
-| 28 | `std/time/time` | 271 | `clock_monotonic_ns`/`monotonicNs`、`wallClockUnixSec`/`wallClockNs`、`DateTime`/`unixToUtcDateTime`、`formatRfc3339`/`formatRfc3339Ns` | `formatRfc3339*` 返回堆串须 `str_free` |
-| 29 | `std/collections/vec` | 95 | 泛型 RAII `Vec<T>`（`push`/`pop`/`get`/`set`/`len`/`is_empty`/`clear`/`asSlice`） | `pop`/`get` 返回 `Option<T>`；自动调 `dropInPlace<T>` |
+| 1 | `std/core/arena` | 204 | `Arena`（`allocBytes`/`registerDrop`/`reset`/`bytesUsed`）、`arenaAlloc<T>`、`arenaAllocZeroed<T>` | 分块 bump 分配；`reset()`/`~Arena()` LIFO 调析构回调 |
+| 2 | `std/core/mem` | 263 | `alloc`/`realloc_bytes`/`copy_bytes`/`free`/`str_from_parts`/`str_free`、`allocArray<T>`/`allocZeroed<T>`/`reallocArray<T>`/`allocBytesAligned` | 溢出与 OOM 返回 `null`；`reallocArray` 失败保留原指针 |
+| 3 | `std/core/option` | 46 | `Option<T>`、`isSome`/`isNone`/`unwrapOr` | 单态化泛型可选值 |
+| 4 | `std/core/rc` | 383 | `Rc<T>`/`Weak<T>`/`Arc<T>`/`ArcWeak<T>`、`rcNewBox<T>`/`arcNewBox<T>`、`tryGet` | 归零调 `dropInPlace<T>`；无环检测 |
+| 5 | `std/core/result` | 47 | `Result<T, E>`、`IoError`、`fs_read_file`/`fs_write_file` | 配合 `try` 传播错误并按 LIFO 清理 |
+| 6 | `std/core/scope` | 19 | `let(value, transform)`、`also(value, action)`、`run(block)` | `let` 不是保留关键字 |
+| 7 | `std/collections/collections` | 506 | `Deque<T>`、`RingBuf<T>`、`BitSet`、`HashMap<K, V>` | 泛型 RAII 容器，自动调用 `dropInPlace<T>` |
+| 8 | `std/collections/sort` | 574 | 泛型零析构排序辅助（比较函数排序 / 插入 / 归并） | 新增于 `v0.7.0`，兼容 WASM |
+| 9 | `std/collections/vec` | 95 | `Vec<T>`（`push`/`pop`/`get`/`set`/`len`/`clear`/`asSlice`） | 自动调 `dropInPlace<T>` |
+| 10 | `std/text/charset` | 483 | 字符集检测与转码（UTF-8 / ASCII / 常见编码） | 新增于 `v0.7.0` |
+| 11 | `std/text/charset_tables` | 226 | 字符集映射查找表 | 供 `std/text/charset` 内部引用 |
+| 12 | `std/text/i18n` | 445 | BCP 47 语言标签与复数规则（`pluralCategory`） | 新增于 `v0.7.0`；已修 `INT_MIN` 负数取模溢出 |
+| 13 | `std/text/i18n_data` | 98 | 本地化与复数分类数据表 | 供 `std/text/i18n` 内部引用 |
+| 14 | `std/text/json` | 259 | `JsonBuf`、`json_find_raw`、`json_get_str`、`json_get_int` | **冻结不扩张**；`json_get_int` 已修负边界溢出 |
+| 15 | `std/text/regex` | 938 | 线性时间 Thompson NFA 正则匹配器 | 新增于 `v0.7.0`，防回溯灾难 |
+| 16 | `std/text/string` | 731 | 字符串切分/查找/替换/数值解析与 RAII `String`/`StringBuilder` | 区分借用切片与堆拥有串 |
+| 17 | `std/io/console` | 578 | `print`/`println`/`eprint`/`eprintln`、`read_line*`/`input`、`printf` | 统一 `{name}`/`{}`/`%spec` |
+| 18 | `std/io/dir` | 258 | 目录遍历/创建/删除、`getcwd`/`chdir` | 不跟随符号链接；`DirEntries` 须释放 |
+| 19 | `std/io/fs` | 33 | `read_file`/`try_read_file`、`write_file`/`append_file`、`file_exists`/`file_size` | UTF-8 路径；优先 `try_read_file` |
+| 20 | `std/io/io` | 53 | 聚合 `console`/`fs` 与 `readTextInto`/`writeText`/`appendText` | 返回 `Result<int, IoError>` |
+| 21 | `std/io/path` | 61 | `path_is_abs`/`path_basename`/`path_dirname`/`path_ext`/`path_join` | `path_join` 返回堆串须 `str_free` |
+| 22 | `std/sys/ffi` | 225 | `dl_*`、`openLibResult`/`loadSymResult`、`ffi_call_abi`/`ffi_call_abi_f64` | Linux 静态 ELF 与 WASM 下 `dl_open` 不可用 |
+| 23 | `std/sys/os` | 101 | `OS_*`/`ARCH_*`、`os_id`/`arch_id`、`arg_*`/`env_*`、`run_cmd`/`panic`/`panicCode` | `OS_WASM=4`、`OS_WASI=5`、`ARCH_WASM32=5` |
+| 24 | `std/sys/process` | 83 | `run_capture*`/`run_cmd_capture_raw`、RAII `ProcessOutput`/`runProcessInto` | 仅原生 OS 目标 |
+| 25 | `std/sys/sys` | 840 | 跨平台系统信息与 32/64 位 OS 结构体适配（`SYSTEM_INFO`/`Elf32_auxv_t` 等） | 新增于 `v0.7.0` |
+| 26 | `std/sys/wasm_rt` | 45 | WASM 宿主适配层（编译器编 WASM 时自动载入） | 新增于 `v0.8.0-alpha.1` |
+| 27 | `std/net/net` | 1,937 | `TcpListener`/`TcpStream`/`UdpSocket`、IPv4/IPv6/CIDR/MAC、`PollFd`、`L2Socket` | 仅原生套接字；`v0.7.0` 扩展 IPv6/CIDR |
+| 28 | `std/sync/async` | 365 | `Poll<T>`、`Waker`、`YieldOnce`、`Reactor`、`Channel<T>`、`Executor` | 支撑 `async fn`/`.await` |
+| 29 | `std/sync/poll` | 529 | RAII `Poller`、`PollEvent`（Linux `epoll` / Win `IOCP` / macOS `kqueue`） | 仅原生 OS 目标 |
+| 30 | `std/sync/sync` | 155 | `sleep_ms`、`AtomicInt`、`Mutex`、RAII `Lock`、`WaitGroup` | 原生原子指令与自旋原语 |
+| 31 | `std/sync/thread` | 19 | `Thread`、`spawn_thread`、`join_thread` | 原生 OS 线程（Linux x86 已支持 `clone`/`futex`） |
+| 32 | `std/time/time` | 1,189 | `monotonicNs`/`wallClock*`、`Duration`/`DateTime`/`TimeZone`/RFC3339/ISO | `v0.7.0` 扩展 TZif 与时区 |
+| 33 | `std/time/tzdata` | 238 | TZif 时区数据解析辅助 | 新增于 `v0.7.0` |
+| 34 | `std/math/entropy` | 292 | OS 硬件熵源与 `zeroSensitiveRaw` | `BCryptGenRandom` / `getrandom` / `arc4random_buf` |
+| 35 | `std/math/math` | 809 | FDLIBM 标量/超越函数 + **`INT_MIN`/`INT_MAX`/`checked*`/`divCeil`/`divFloor`** | `v0.8.0-alpha.1` 补齐溢出安全算术 |
+| 36 | `std/math/rand` | 492 | `SplitMix64`、`Rng`（`Xoshiro256**`）、`shuffle*`/`choose`/`deviceRandom*` | `Rng` 非密码学安全 |
+| 37 | `std/diag/dbg` | 112 | `dbg_validate_range`/`dbg_read_checked`/`dbg_write_checked`/`dbg_launch_child` | 仅供 `zxdb` 调试原语 |
+| 38 | `std/diag/prof` | 96 | `prof_reset`/`prof_begin`/`prof_end`/`prof_flush` | 生成 `ZPROF1` 追踪供 `zxprof` 分析 |
 
-> 合计：`std/*.zx` = **29 个模块 / 8,022 行**（+ `std.zm` = **30 个文件**）。
+> 合计：`std/**/*.zx` = **38 个模块 / 13,827 行**（含 `std.zm` 与 10 个分类 `mod.zm` 共 **49 个文件**）。
 
 ## 5. `std/` 裸 `null` 返回审计表（非破坏性策略）
 

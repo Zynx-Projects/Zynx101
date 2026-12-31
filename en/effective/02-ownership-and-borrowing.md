@@ -24,7 +24,7 @@
 
 ## 2. `E0248` Move-Only Decision Tree
 
-In `v0.6.0`, copying or capturing by value any class with `~Class()` fails by default with **`E0248`**:
+Since `v0.6.0` (still enforced by default in `v0.8.0-alpha.1`), copying or capturing by value any class with `~Class()` fails by default with **`E0248`**:
 
 ```mermaid
 flowchart TD

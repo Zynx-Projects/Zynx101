@@ -1,6 +1,6 @@
 # `zx-ui` Basics (Retained Mode)
 
-> **Package & navigation**: [Overview & API Guide](index.md) · Version `0.1.0` · Requires `Zynx >= 0.6.0` · All examples below use `// requires-pkg: zx-ui` and verify deterministically in headless mode.
+> **Package & navigation**: [Overview & API Guide](index.md) · Version `0.1.1` · Requires `Zynx >= 0.6.0` · All examples below use `// requires-pkg: zx-ui` and verify deterministically in headless mode.
 
 This guide walks through headless window verification, color and geometry helpers, two-pass Flex layout, and retained-mode (`UiContext`) widgets and events.
 

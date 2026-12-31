@@ -8,7 +8,7 @@
 
 ```mermaid
 flowchart TD
-    S1["1. std/（29 个纯 Zynx 模块）"] --> S2["2. @repr(C) + @extern('c')（静态或链接期已知签名）"]
+    S1["1. std/（38 个纯 Zynx 模块）"] --> S2["2. @repr(C) + @extern('c')（静态或链接期已知签名）"]
     S2 --> S3["3. openLibResult / loadSymResult + ffi_call_abi*（运行期动态库/混合浮点）"]
     S3 --> S4["4. linux_syscall6（Linux 静态 ELF64 无动态链接器）"]
     S4 --> S5["5. @asm('x64'|'arm64') { ... }（硬件寄存器 / 特殊指令 / 零优化编码）"]

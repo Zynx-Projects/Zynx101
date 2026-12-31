@@ -1,8 +1,8 @@
-# `zx-crypto`（`0.1.0`）：简介与 API 总览
+# `zx-crypto`（`0.1.1`）：简介与 API 总览
 
-> **包元数据**：版本 `0.1.0` · 适用 **`Zynx >= 0.6.0`（正式版）** · 形态：单文件 `.zp` · 隐式 `std/` 依赖：`std/math/entropy`、`std/core/mem`、`std/core/result`、`std/sync/sync` · Tier 1（Windows x64 / Linux x64 静态 ELF64 / macOS ARM64）
+> **包元数据**：版本 `0.1.1` · 适用 **`Zynx >= 0.6.0`**（`v0.8.0-alpha.1` 已验证） · 形态：单文件 `.zp` · **官方包依赖：`zx-core 0.1.0`** · 隐式 `std/` 依赖：`std/math/entropy`、`std/core/mem`、`std/core/result`、`std/sync/sync` · Tier 1（Windows x64 / Linux x64 静态 ELF64 / macOS ARM64）
 
-> **安全声明**：`zx-crypto` `0.1.0` 为纯 Zynx、零外部依赖的参考实现，**尚未经过独立第三方密码学安全审计**。`ctEqual` 与 `secureZero` 表达常量时间比较与敏感内存清零意图；当前 Zynx 无激进死存储消除优化器，未来更强优化后端将需要显式编译器屏障或 volatile 写入原语。
+> **安全声明**：`zx-crypto` `0.1.1` 为纯 Zynx、零外部依赖的参考实现，**尚未经过独立第三方密码学安全审计**。`ctEqual` 与 `secureZero` 表达常量时间比较与敏感内存清零意图；当前 Zynx 无激进死存储消除优化器，未来更强优化后端将需要显式编译器屏障或 volatile 写入原语。
 
 本页提供 `zx-crypto` 的环境要求、导入方式、错误枚举、公开常量、完整 API 速查与标准映射；可运行的 `// requires-pkg: zx-crypto` 教程按由浅入深分为两篇。返回 [包目录](../index.md) · [包管理与发布指南](../guide.md)。
 
@@ -21,12 +21,12 @@
 ## 前置条件与两种导入方式
 
 - 已安装 `Zynx >= 0.6.0` 工具链（含 `zynxc` 与 `std/`）。
-- 已获取 `zx-crypto-0.1.0.zp`（或本地包目录中的 `zx-crypto.zp`）。
+- 已获取 `zx-crypto-0.1.1.zp`（或本地包目录中的 `zx-crypto.zp`）。
 
 **方式一：通过 `zxpkg import` 引入项目**（推荐用于业务工程，校验 SHA-256）：
 
 ```text
-zxpkg import zx-crypto-0.1.0.zp --dir my_app --sha256 <64位十六进制SHA-256>
+zxpkg import zx-crypto-0.1.1.zp --dir my_app --sha256 <64位十六进制SHA-256>
 ```
 
 **方式二：通过 `zynxc -L <包目录>` 直接构建**（推荐用于本地实验与教学验证）：

@@ -14,7 +14,9 @@
 
 ## 2. 统一 exit-3 写入错误格式
 
-`v0.6.0` 把 `zynxc` 所有输出写入失败统一为：
+`v0.8.0-alpha.1` 的所有报错与警告默认输出源码片段（`| 行号` + `^` 指示符）、多位置关联 `note:`（最多 10 行代码）与一行 `help:` 修正建议；传 `--diag=short` 可切回单行简版，运行 `zynxc explain <code>` 可查询任意 `E0xxx`/`W0xxx`/`EUxxx` 详细原因与示例；7 个工具的错误统一采用 `<tool>: error: <msg>` 前缀。
+
+输出写入失败统一为：
 
 ```text
 error: failed to write <kind> '<path>'
@@ -157,5 +159,6 @@ fn main() => int {
 
 ## 下一站
 
-- 查看全部错误码与标准库矩阵 → [错误码（`E0001`–`E0411`）与 29 模块标准库矩阵](../reference/errors-and-stdlib.md)
+- 查看全部错误码与标准库矩阵 → [错误码（`E0001`–`E0416`）与 38 模块标准库矩阵](../reference/errors-and-stdlib.md)
+- WASM 与 32 位诊断（`E0412`–`E0416`）→ [05 WASM 与 32 位目标实战](05-wasm-and-32bit.md)
 - 掌握随机数与密码学安全边界 → [04 随机数与密码学任务配方](04-crypto-and-random-recipes.md)

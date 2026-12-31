@@ -6,7 +6,7 @@
 
 [Start Building in 3 Minutes →](en/get-started/01-install.md){ .zynx-cta-primary } [Open Playground](playground/index.html){ .zynx-cta-secondary } [Take the Tour](en/tour/01-console-and-printf.md){ .zynx-cta-secondary }
 
-Quick links: [Create Your First Module](en/get-started/03-first-module.md) · [Effective Zynx](en/effective/01-style-and-layering.md) · [`v0.5.0 → v0.6.0` Migration](en/reference/v05-to-v06-migration.md) · [FAQ](en/reference/faq.md)
+Quick links: [Create Your First Module](en/get-started/03-first-module.md) · [Effective Zynx](en/effective/01-style-and-layering.md) · [`v0.6.0 → v0.8.0-alpha.1` Migration](en/reference/v06-to-v08-migration.md) · [WASM & 32-Bit Targets](en/guides/05-wasm-and-32bit.md) · [FAQ](en/reference/faq.md)
 
 ---
 
@@ -19,8 +19,8 @@ Whether you are new to GC-free systems programming or coming from C, Rust, or Go
 | **1. Get Started** | 3 | 15 min | Install all 7 tools, run Hello World, build a multi-file module with an offline `.zp` package | [01 Install](en/get-started/01-install.md) |
 | **2. Tour of Zynx** | 22 | 8–10 hr | Learn every core feature in strict dependency order: syntax, errors, RAII, memory, `async`/`await`, net, FFI, and `@asm` | [01 Console & `printf`](en/tour/01-console-and-printf.md) |
 | **3. Effective Zynx** | 5 | 2 hr | Idiomatic engineering: naming & layering, Move-Only (`E0248`) decisions, error strategy, unsafe boundaries, and `ZIR`/opt tuning | [01 Style & Layering](en/effective/01-style-and-layering.md) |
-| **4. Guides & Packages** | 4 + 17 | As needed | Word-count CLI capstone, 7-tool workflow, debugging checklist, crypto/rand recipes, and 5 official `.zp` packages (overview / basics / advanced each) | [Guides](en/guides/01-capstone-wordcount-cli.md) · [Packages](en/packages/index.md) |
-| **5. Reference** | 7 | Lookup | Glossary, 43 keywords/grammar/CLI, `E0001`–`E0416` & 38-module overview, less common syntax, internals, `v0.5 → v0.6` migration, FAQ | [Grammar & CLI](en/reference/grammar-and-cli.md) |
+| **4. Guides & Packages** | 5 + 26 | As needed | Word-count CLI capstone, 7-tool workflow, debugging checklist, crypto/rand recipes, WASM & 32-bit targets, and 8 official `.zp` packages (overview / basics / advanced each) | [Guides](en/guides/01-capstone-wordcount-cli.md) · [Packages](en/packages/index.md) |
+| **5. Reference** | 8 | Lookup | Glossary, 43 keywords/grammar/CLI, `E0001`–`E0416` & 38-module overview, less common syntax, internals, `v0.5 → v0.6` & `v0.6 → v0.8` migrations, FAQ | [Grammar & CLI](en/reference/grammar-and-cli.md) |
 
 ---
 

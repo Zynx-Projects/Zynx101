@@ -1,6 +1,6 @@
-# 常见问题 FAQ（Zynx `v0.6.0`）
+# 常见问题 FAQ（Zynx `v0.8.0-alpha.1`）
 
-> 简洁解答开发者使用 Zynx `v0.6.0` 时最常遇到的设计取舍与运行期行为问题。
+> 简洁解答开发者使用 Zynx `v0.8.0-alpha.1` 时最常遇到的设计取舍与运行期行为问题。
 
 ## 为什么 Zynx 没有 Rust 式借用检查器？
 
@@ -12,7 +12,7 @@ Zynx 的目标是保持编译器简单、纯自举、编译迅速且心智模型
 
 ## 为什么 `std/` 里没有 `crypto`、`http`、`matrix`？
 
-为了把核心标准库控制在紧凑可审计的体积内（当前 29 个 `.zx` 模块 / 8,022 行，含 `std.zm` 共 30 个文件），避免领域协议拖慢自举或绑架发布节奏。密码学、矩阵/复数和 HTTP 请求行解析已拆出至官方包仓库（`zx-crypto`、`zx-matrix`、`zx-http`）；核心 `std/` 只保留跨平台基础原语（如 OS 熵源 `std/math/entropy`、TCP/UDP/L2 `std/net/net` 与 FDLIBM 标量数学 `std/math/math`）。参见 [官方包总览](../packages/index.md)。
+为了把核心标准库控制在紧凑可审计的体积内（当前 38 个 `.zx` 模块 / 13,827 行，含 `std.zm` 与分类 `mod.zm` 共 49 个文件），避免领域协议拖慢自举或绑架发布节奏。密码学、矩阵/复数、HTTP 请求行解析与 DNS 已拆出至官方包仓库（`zx-core`、`zx-bigint`、`zx-dns`、`zx-crypto`、`zx-matrix`、`zx-http`、`zx-ui`、`zx-example`）；核心 `std/` 只保留跨平台基础原语（如 OS 熵源 `std/math/entropy`、TCP/UDP/L2 `std/net/net` 与 FDLIBM 标量数学 `std/math/math`）。参见 [官方包总览](../packages/index.md)。
 
 ## 为什么 `dl_open` 在 Linux 静态 ELF64 上返回 `null`？
 

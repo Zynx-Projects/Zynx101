@@ -1,16 +1,18 @@
 # 离线 `.zp` 打包与使用指南
 
-> **一句话定位**：掌握 `Zynx >= 0.6.0`（全部 **7 个随包工具已含 `zxpkg`**）下的 `ZPX1` + `ZXA1` v1 规范、多模块 `zx-hello-multi` 实战、`zxpkg` 全命令、`zynxc -L`、`zxtest --verify-binfmt` 与自动化构建脚本。 · **适用版本**：`Zynx >= 0.6.0`（正式版）
+> **一句话定位**：掌握 `Zynx v0.8.0-alpha.1`（全部 **7 个随包工具已含 `zxpkg`**）下的 8 节预编译 `ZPX1`（含 `ZPE1` 纠错恢复记录）与可选 `ZXA1` 规范、`zxpkg` 全命令（含三作用域 `install`/`inspect`/`repair`）及 `zynxc -L`。 · **适用版本**：`Zynx >= 0.6.0`（`v0.8.0-alpha.1` 请重打包旧 `.zp`）
 
-`v0.6.0` 中 **`zxpkg` 作为全部 7 个随包工具之一默认分发**（`zynxc`、`zxtest`、`zxfmt`、`zxdoc`、`zxdb`、`zxprof`、`zxpkg`），定位为**完全离线、确定性、仅限 `lib` 的本地 `.zp` 库包工具**（零网络依赖、无需中央包服务器）。
+在 `v0.8.0-alpha.1` 中，**`zxpkg` 作为全部 7 个随包工具之一默认分发**（`zynxc`、`zxtest`、`zxfmt`、`zxdoc`、`zxdb`、`zxprof`、`zxpkg`），定位为**完全离线、确定性、仅限 `lib` 的本地 `.zp` 库包工具**（零网络依赖、无需中央包服务器）。
 
-## 1. `.zp` 容器格式：`ZPX1` + `ZXA1` v1 与安全约束
+> **兼容性提醒**：旧 `v0.6.0` 打包的 `.zp` 缺少 `ZPE1` 节，在 `zynxc 0.8.0-alpha.1` 下会触发 **`E0108`**。请使用新版 `zxpkg pack --dir <pkg> -o <out.zp>` 重新打包。
+
+## 1. `.zp` 容器格式：8 节 `ZPX1`（预编译）与可选 `ZXA1`
 
 | 层级 | 字段与确定性保证 |
 | --- | --- |
-| **外层 `ZPX1`** | 魔数 `"ZPX1"`、ABI 版本 `1`、**`target_id = 0`（平台无关库包）**、包名、`comp_ver`（如 `zynxc-0.6.0`）、**`interface_sha256`** = `SHA256(abi_version \|\| target_id \|\| source)`、LF 入口源码、内嵌 `ZXA1`、尾部 **`payload_sha256`** = `SHA256(source \|\| obj/ZXA1)` |
-| **内嵌 `ZXA1` v1** | 魔数 `"ZXA1"`、格式版本 `1`、字典序排序条目（`/` 分隔、`mode = 0o644`、`mtime = 0`、LF 行尾），含纯源码、`manifest.zm`（必须含 `kind = "lib"`）与 `CHECKSUMS` |
-| **安全约束** | **严禁二进制产物**（`.obj`/`.o`/`.lib`/`.a`/`.dll`/`.so`/`.dylib`/`.exe`）；拒绝 Zip-Slip 穿越（`..`、`\`、绝对路径、盘符）、符号链接、重复路径与尾随字节 |
+| **外层 `ZPX1`（8 节）** | 魔数 `"ZPX1"`、ABI 版本、包名、`comp_ver`，内含预编译节 `ZXB1` + `ZXI1`（公开接口）+ `ZHF1` + `ZXC1` + **`ZPE1`**（`RS-GF256` 纠错恢复记录，默认 `--recovery 5`） |
+| **可选 `ZXA1` v1** | 传 `--with-source` 时额外嵌入确定性纯源码归档（字典序、`/` 分隔、`mode = 0o644`、`mtime = 0`、LF 行尾、`manifest.zm` 与 `CHECKSUMS`） |
+| **安全约束** | **严禁任意未校验二进制产物**；拒绝 Zip-Slip 穿越（`..`、`\`、绝对路径、盘符）、符号链接、重复路径与尾随字节 |
 
 > 不同 `zxpkg` 小版本的 `comp_ver` 不同，外层 `.zp` 的 SHA-256 会随之变化；同一版本工具链在 Windows、Linux、macOS 三端产出逐字节一致。
 
@@ -150,11 +152,14 @@ len(World)=30, len("")=29
 
 | 命令 | 用法 | 说明 |
 | --- | --- | --- |
-| `pack` | `zxpkg pack [<entry.zx>] [--dir <dir>] [-o <out.zp>] [--zynxc <bin>] [--std-dir <dir>] [--lock <file>]` | 打包单/多模块库为确定性 `.zp` |
-| `import` | `zxpkg import <file.zp> [--dir <dir>] [--sha256 <hex>]` | 校验 SHA-256，原子解包至 `deps/<name>/` 并更新 `zynx.zm`/`zynx.lock` |
-| `verify` | `zxpkg verify [--dir <dir>] [--lock <file>]` | 核验 `deps/`、`zynx.zm` 与 TOML `zynx.lock`（`lock_version = 2`）或旧锁 |
-| `list` | `zxpkg list [--dir <dir>] [--lock <file>]` | 列出已导入的本地库包及其状态 |
-| `init` | `zxpkg init <name> [--dir <dir>]` | 生成 `zynx.pkg.json` 与 `src/main.zx` 脚手架 |
+| `pack` | `zxpkg pack [<entry.zx>] [--dir <dir>] [-o <out.zp>] [-L <dir>...] [-O0\|-O1\|-O2\|-O3] [--with-source] [--recovery <1..10>] [--zynxc <bin>] [--std-dir <dir>] [--lock <file>]` | 打包单/多模块库为 8 节 `ZPX1` 预编译 `.zp`（默认 `-O2`、`--recovery 5`） |
+| `install` / `import` | `zxpkg install <file.zp> [--project\|--user\|--global\|--scope <s>] [--dir <dir>] [--sha256 <hex>] [--auto-repair]` | 校验 SHA-256（可选纠错），按三作用域安装并更新 `zynx.zm`/`zynx.lock` |
+| `uninstall` | `zxpkg uninstall <name> [--project\|--user\|--global\|--scope <s>] [--dir <dir>]` | 从指定作用域卸载包 |
+| `inspect` | `zxpkg inspect <file.zp>` | 检查 `ZPX1` 元数据与 `ZXI1` 公开接口 |
+| `repair` | `zxpkg repair <damaged.zp> [-o <out.zp>]` | 利用 `RS-GF256` `ZPE1` 恢复记录修复损坏 `.zp` |
+| `verify` | `zxpkg verify [--project\|--user\|--global\|--all\|--scope <s>] [--dir <dir>] [--lock <file>]` | 核验已安装包与锁文件（`lock_version = 2` 或旧锁） |
+| `list` | `zxpkg list [--project\|--user\|--global\|--all\|--scope <s>] [--dir <dir>] [--lock <file>]` | 列出已安装库包及作用域状态 |
+| `init` | `zxpkg init <name> [--dir <dir>]` | 生成脚手架 |
 | `build` | `zxpkg build [--dir <dir>] [--zynxc <bin>] [--std-dir <dir>]` | 增量缓存构建并更新锁文件 |
 | `lock` | `zxpkg lock [--dir <dir>] [--lock <file>]` | 更新旧式依赖 SHA-256 锁记录 |
 
@@ -182,4 +187,4 @@ pwsh -NoProfile -File scripts/verify.ps1
 
 ## 下一站
 
-- 回到全部 5 个官方包 → [官方包总览](index.md) · 最小单文件实战 → [`zx-example`](zx-example/index.md) · 7 工具工程流水线 → [02 7 大纯 Zynx 工具工作流](../guides/02-toolchain-workflow.md)
+- 回到全部 8 个官方包 → [官方包总览](index.md) · 最小单文件实战 → [`zx-example`](zx-example/index.md) · 7 工具工程流水线 → [02 7 大纯 Zynx 工具工作流](../guides/02-toolchain-workflow.md)
