@@ -2,7 +2,7 @@
 
 [中文](README.md) | [English](README.en.md) | [在线阅读](https://zynx101.arriles.com/) | [在线游乐场](playground/index.html) | [站点首页（中文）](index.md) | [总目录](SUMMARY.md)
 
-**Zynx101** 是面向 **Zynx `v0.8.0-alpha.1`** 的双语系统编程教程（CC-BY-4.0）。核心教程仅依赖随包分发的 `zynxc` 编译器与外置 `std/`（38 个 `.zx` 模块 / 13,827 行，含 `std.zm` 与分类 `mod.zm` 共 49 个文件）；官方包专题对应 [`Zynx-Packages`](https://github.com/Zynx-Projects/Zynx-Packages) 的离线确定性 `.zp` 库包。
+**Zynx101** 是面向 **Zynx `v0.7.0`** 的双语系统编程教程（CC-BY-4.0）。核心教程仅依赖随包分发的 `zynxc` 编译器与外置 `std/`（38 个 `.zx` 模块 / 13,827 行，含 `std.zm` 与分类 `mod.zm` 共 49 个文件）；官方包专题对应 [`Zynx-Packages`](https://github.com/Zynx-Projects/Zynx-Packages) 的离线确定性 `.zp` 库包。
 
 ## 五轨阅读入口
 
@@ -12,9 +12,9 @@
 | **2. Tour of Zynx（语言导览）** | 系统学习全部核心语法 | 22 篇短平快示例课：严格无前向依赖，覆盖 `where`、`E0248`、`async`/`await`、`ffi_call_abi` 与 `@asm` | [中文](zh-CN/tour/01-console-and-printf.md) · [English](en/tour/01-console-and-printf.md) |
 | **3. Effective Zynx（地道编程）** | 写工程代码的开发者 | 5 篇最佳实践：风格与分层、值语义与 Move-Only、错误选型、互操作与不安全边界、优化与 `ZIR` | [中文](zh-CN/effective/01-style-and-layering.md) · [English](en/effective/01-style-and-layering.md) |
 | **4. Guides & Packages（实战与官方包）** | 落地项目与选型 | 词频统计 CLI、7 工具工作流、排障清单、随机与密码学配方、WASM 与 32 位目标，以及 8 个官方 `.zp` 包（`zx-core`/`zx-bigint`/`zx-dns`/`zx-crypto`/`zx-matrix`/`zx-http`/`zx-ui`/`zx-example`） | [实战](zh-CN/guides/01-capstone-wordcount-cli.md) · [官方包](zh-CN/packages/index.md) |
-| **5. Reference（参考与附录）** | 随时查阅 / 版本升级 | 术语表、43 关键字与 CLI 全表、`E0001`–`E0416` 与 38 模块目录、冷门语法、编译器内部机制、`v0.5.0 → v0.6.0` 与 `v0.6.0 → v0.8.0-alpha.1` 迁移、FAQ | [参考总览](zh-CN/reference/grammar-and-cli.md) · [迁移指南](zh-CN/reference/v06-to-v08-migration.md) |
+| **5. Reference（参考与附录）** | 随时查阅 / 版本升级 | 术语表、43 关键字与 CLI 全表、`E0001`–`E0416` 与 38 模块目录、冷门语法、编译器内部机制、`v0.5.0 → v0.6.0` 与 `v0.6.0 → v0.7.0` 迁移、FAQ | [参考总览](zh-CN/reference/grammar-and-cli.md) · [迁移指南](zh-CN/reference/v06-to-v07-migration.md) |
 
-## `v0.8.0-alpha.1` 重点变化
+## `v0.7.0` 重点变化
 
 - **浏览器在线游乐场（`wasm32-browser` / `wasm32-wasi`）**：新增零后端 `playground/`（独立 Web Worker、超时/强制停止、`WebAssembly.Module` 缓存、`#code=` 分享与 `?embed=1` 嵌入模式）及文档页注入脚本 `assets/zynx101-playground.{js,css}`，可直接在浏览器编译运行 `zynxc.wasm`。
 - **诊断体验升级**：所有错误/警告附源码片段（`^`）、关联 `note:` 与默认 `help:`；新增 `zynxc explain <code>` 与 `--diag=short`。
@@ -45,7 +45,7 @@
 
 ## 本地校验
 
-使用本地 `zynxc`（`0.8.0-alpha.1` 及以上）与对应 `std/` 目录运行全套校验：
+使用本地 `zynxc`（`0.7.0` 及以上）与对应 `std/` 目录运行全套校验：
 
 ```powershell
 # Windows（编译 + 负例 E0xxx + WASM 校验 + 禁 W0108 + 运行输出 + 漂移词检查）

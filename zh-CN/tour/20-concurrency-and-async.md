@@ -246,7 +246,7 @@ fn main() => int {
 
 ### 5.2 `void`、顶层 `defer` 与分支/循环中的 `.await`
 
-`v0.8.0-alpha.1` 支持 `void` 返回类型、跨越 `.await` 与早返回的**顶层 LIFO `defer`**，以及在 `if`/`else if`/`else`/`while`/`loop`（含 `break`/`continue`）内部挂起：
+`v0.7.0` 支持 `void` 返回类型、跨越 `.await` 与早返回的**顶层 LIFO `defer`**，以及在 `if`/`else if`/`else`/`while`/`loop`（含 `break`/`continue`）内部挂起：
 
 ```zynx
 import "std/sync/async";

@@ -26,7 +26,7 @@ Output:
 first=42
 ```
 
-**Try it**: drop `as vec` and write `Vec<int>` directly to compare styles. Whenever two visible modules export the same name, unqualified calls trigger `E0206` and suggest `alias::name`. `v0.8.0-alpha.1` also supports grouped imports `import std::{io, text};` and `import "std/core";` (`mod.zm` aggregate), and auto-imports the `std/core/{mem,option,result}` prelude unless `--no-prelude` is passed.
+**Try it**: drop `as vec` and write `Vec<int>` directly to compare styles. Whenever two visible modules export the same name, unqualified calls trigger `E0206` and suggest `alias::name`. `v0.7.0` also supports grouped imports `import std::{io, text};` and `import "std/core";` (`mod.zm` aggregate), and auto-imports the `std/core/{mem,option,result}` prelude unless `--no-prelude` is passed.
 
 ## 2. Module Resolution & Security Boundary
 
@@ -58,7 +58,7 @@ For `import "std/<mod>";`, `zynxc` checks `<mod>.zx` then `<mod>/mod.zm` in this
 ```text
 # Directive-style zynx.zm
 module app;
-version "0.8.0-alpha.1";
+version "0.7.0";
 entry "src/main.zx";
 dep foo "../foo";
 ```
@@ -82,7 +82,7 @@ When `import "spec";` hits `<spec>.zp` under `-L <dir>`, `<entry>/libs/`, or `<e
 
 - Entry selection order: `manifest.zm` `exports[0]` → `src/lib.zx` → first `.zx` file.
 - Relative imports (`./` / `../`) inside the package resolve in memory while rejecting Zip-Slip traversal and symlinks.
-- Zynx `v0.8.0-alpha.1` ships **all 7 pure-Zynx tools** (`zynxc`, `zxtest`, `zxfmt`, `zxdoc`, `zxdb`, `zxprof`, `zxpkg`). The offline packager `zxpkg` supports `pack`, `install`/`import`, `uninstall`, `inspect`, `repair`, `verify`, and `list` (8-section `ZPX1` precompiled packages with Project / User / Global scopes, zero network access). See the [Offline `.zp` Packaging & Usage Guide](../packages/guide.md).
+- Zynx `v0.7.0` ships **all 7 pure-Zynx tools** (`zynxc`, `zxtest`, `zxfmt`, `zxdoc`, `zxdb`, `zxprof`, `zxpkg`). The offline packager `zxpkg` supports `pack`, `install`/`import`, `uninstall`, `inspect`, `repair`, `verify`, and `list` (8-section `ZPX1` precompiled packages with Project / User / Global scopes, zero network access). See the [Offline `.zp` Packaging & Usage Guide](../packages/guide.md).
 
 ## 3. Common Compiler Errors
 

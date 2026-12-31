@@ -26,7 +26,7 @@ fn main() => int {
 first=42
 ```
 
-**动手试一试**：去掉 `as vec` 改成 `import "std/collections/vec";`，直接写 `Vec<int>` 对比两种风格；若多个模块导出了同名符号，无限定调用会触发 `E0206` 并提示改用 `alias::name`。`v0.8.0-alpha.1` 还支持分组导入 `import std::{io, text};` 与 `import "std/core";`（`mod.zm` 聚合子模块），默认自动导入 `std/core/{mem,option,result}` prelude（可用 `--no-prelude` 关闭）。
+**动手试一试**：去掉 `as vec` 改成 `import "std/collections/vec";`，直接写 `Vec<int>` 对比两种风格；若多个模块导出了同名符号，无限定调用会触发 `E0206` 并提示改用 `alias::name`。`v0.7.0` 还支持分组导入 `import std::{io, text};` 与 `import "std/core";`（`mod.zm` 聚合子模块），默认自动导入 `std/core/{mem,option,result}` prelude（可用 `--no-prelude` 关闭）。
 
 ## 2. 模块解析与安全边界
 
@@ -58,7 +58,7 @@ first=42
 ```text
 # 指令式 zynx.zm
 module app;
-version "0.8.0-alpha.1";
+version "0.7.0";
 entry "src/main.zx";
 dep foo "../foo";
 ```
@@ -82,7 +82,7 @@ foo = { version = "0.1.0", source = "local" }
 
 - 入口选择优先级：`manifest.zm` 的 `exports[0]` → `src/lib.zx` → 首个 `.zx` 文件。
 - 包内相对导入（`./` / `../`）在内存中解析，严格拒绝越界（Zip-Slip）与符号链接。
-- Zynx `v0.8.0-alpha.1` 默认随包分发**全部 7 个纯 Zynx 工具**（`zynxc`、`zxtest`、`zxfmt`、`zxdoc`、`zxdb`、`zxprof`、`zxpkg`），其中离线包工具 `zxpkg` 支持 `pack`、`install`/`import`、`uninstall`、`inspect`、`repair`、`verify`、`list`（8 节 `ZPX1` 预编译包，支持 Project / User / Global 三作用域，零网络请求）。完整打包流程见 [离线 `.zp` 打包与使用指南](../packages/guide.md)。
+- Zynx `v0.7.0` 默认随包分发**全部 7 个纯 Zynx 工具**（`zynxc`、`zxtest`、`zxfmt`、`zxdoc`、`zxdb`、`zxprof`、`zxpkg`），其中离线包工具 `zxpkg` 支持 `pack`、`install`/`import`、`uninstall`、`inspect`、`repair`、`verify`、`list`（8 节 `ZPX1` 预编译包，支持 Project / User / Global 三作用域，零网络请求）。完整打包流程见 [离线 `.zp` 打包与使用指南](../packages/guide.md)。
 
 ## 3. 常见编译错误（负例配对）
 

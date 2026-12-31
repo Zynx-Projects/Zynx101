@@ -1,5 +1,5 @@
 site_name: Zynx101
-site_description: Standalone bilingual systems-programming tutorial for Zynx v0.8.0-alpha.1.
+site_description: Standalone bilingual systems-programming tutorial for Zynx v0.7.0.
 site_url: https://zynx101.arriles.com/
 repo_url: https://github.com/Zynx-Projects/Zynx101
 repo_name: Zynx-Projects/Zynx101
@@ -149,7 +149,7 @@ nav:
           - 冷门语法与自由边界: zh-CN/reference/less-common-syntax.md
           - 编译器内部机制与基准: zh-CN/reference/compiler-internals.md
           - v0.5.0 → v0.6.0 迁移: zh-CN/reference/v05-to-v06-migration.md
-          - v0.6.0 → v0.8.0-alpha.1 迁移: zh-CN/reference/v06-to-v08-migration.md
+          - v0.6.0 → v0.7.0 迁移: zh-CN/reference/v06-to-v07-migration.md
           - 常见问题 FAQ: zh-CN/reference/faq.md
   - 官方包:
       - 官方包总览: zh-CN/packages/index.md
@@ -234,7 +234,7 @@ nav:
           - Less Common Syntax: en/reference/less-common-syntax.md
           - Compiler Internals: en/reference/compiler-internals.md
           - v0.5.0 → v0.6.0 Migration: en/reference/v05-to-v06-migration.md
-          - v0.6.0 → v0.8.0-alpha.1 Migration: en/reference/v06-to-v08-migration.md
+          - v0.6.0 → v0.7.0 Migration: en/reference/v06-to-v07-migration.md
           - FAQ: en/reference/faq.md
   - Official Packages:
       - Overview: en/packages/index.md

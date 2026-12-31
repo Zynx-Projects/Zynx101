@@ -1,6 +1,6 @@
-# FAQ (Zynx `v0.8.0-alpha.1`)
+# FAQ (Zynx `v0.7.0`)
 
-> Concise Go-Doc-style answers to the most common design and runtime questions about Zynx `v0.8.0-alpha.1`.
+> Concise Go-Doc-style answers to the most common design and runtime questions about Zynx `v0.7.0`.
 
 ## Why does Zynx have no borrow checker?
 

@@ -1,6 +1,6 @@
 # `zx-example` (`0.1.0`): Overview & API Reference
 
-> **Package metadata**: Version `0.1.0` · Requires **`Zynx >= 0.6.0`** (verified on `v0.8.0-alpha.1`) · Layout: single-file `.zp` · Implicit `std/` deps: `std/io/console` · **Prereqs**: `zynxc`, `zxpkg`, `zxtest`, and `std/`
+> **Package metadata**: Version `0.1.0` · Requires **`Zynx >= 0.6.0`** (verified on `v0.7.0`) · Layout: single-file `.zp` · Implicit `std/` deps: `std/io/console` · **Prereqs**: `zynxc`, `zxpkg`, `zxtest`, and `std/`
 
 `zx-example` is the minimal official library package template in [`Zynx-Projects/Zynx-Packages`](https://github.com/Zynx-Projects/Zynx-Packages). It walks through the full lifecycle of a source-only `.zp` library package: authoring, deterministic packing, SHA-256 verification, and consumption.
 

@@ -2,11 +2,11 @@
 
 [中文](index.md) | [English](index.en.md) | [Playground](playground/index.html) | [SUMMARY](SUMMARY.md) | [Packages](en/packages/index.md) | [Glossary](en/reference/glossary.md)
 
-**Systems programming tutorial for Zynx `v0.8.0-alpha.1`** (CC-BY-4.0): code-first, verified outputs, zero external dependencies beyond `zynxc` and its external `std/` (38 `.zx` modules / 13,827 lines; 49 files with `.zm`), with a built-in browser WebAssembly Playground.
+**Systems programming tutorial for Zynx `v0.7.0`** (CC-BY-4.0): code-first, verified outputs, zero external dependencies beyond `zynxc` and its external `std/` (38 `.zx` modules / 13,827 lines; 49 files with `.zm`), with a built-in browser WebAssembly Playground.
 
 [Start Building in 3 Minutes →](en/get-started/01-install.md){ .zynx-cta-primary } [Open Playground](playground/index.html){ .zynx-cta-secondary } [Take the Tour](en/tour/01-console-and-printf.md){ .zynx-cta-secondary }
 
-Quick links: [Create Your First Module](en/get-started/03-first-module.md) · [Effective Zynx](en/effective/01-style-and-layering.md) · [`v0.6.0 → v0.8.0-alpha.1` Migration](en/reference/v06-to-v08-migration.md) · [WASM & 32-Bit Targets](en/guides/05-wasm-and-32bit.md) · [FAQ](en/reference/faq.md)
+Quick links: [Create Your First Module](en/get-started/03-first-module.md) · [Effective Zynx](en/effective/01-style-and-layering.md) · [`v0.6.0 → v0.7.0` Migration](en/reference/v06-to-v07-migration.md) · [WASM & 32-Bit Targets](en/guides/05-wasm-and-32bit.md) · [FAQ](en/reference/faq.md)
 
 ---
 
@@ -20,7 +20,7 @@ Whether you are new to GC-free systems programming or coming from C, Rust, or Go
 | **2. Tour of Zynx** | 22 | 8–10 hr | Learn every core feature in strict dependency order: syntax, errors, RAII, memory, `async`/`await`, net, FFI, and `@asm` | [01 Console & `printf`](en/tour/01-console-and-printf.md) |
 | **3. Effective Zynx** | 5 | 2 hr | Idiomatic engineering: naming & layering, Move-Only (`E0248`) decisions, error strategy, unsafe boundaries, and `ZIR`/opt tuning | [01 Style & Layering](en/effective/01-style-and-layering.md) |
 | **4. Guides & Packages** | 5 + 26 | As needed | Word-count CLI capstone, 7-tool workflow, debugging checklist, crypto/rand recipes, WASM & 32-bit targets, and 8 official `.zp` packages (overview / basics / advanced each) | [Guides](en/guides/01-capstone-wordcount-cli.md) · [Packages](en/packages/index.md) |
-| **5. Reference** | 8 | Lookup | Glossary, 43 keywords/grammar/CLI, `E0001`–`E0416` & 38-module overview, less common syntax, internals, `v0.5 → v0.6` & `v0.6 → v0.8` migrations, FAQ | [Grammar & CLI](en/reference/grammar-and-cli.md) |
+| **5. Reference** | 8 | Lookup | Glossary, 43 keywords/grammar/CLI, `E0001`–`E0416` & 38-module overview, less common syntax, internals, `v0.5 → v0.6` & `v0.6 → v0.7` migrations, FAQ | [Grammar & CLI](en/reference/grammar-and-cli.md) |
 
 ---
 
@@ -39,7 +39,7 @@ Prefer to ship something small before reading all 22 Tour lessons? Follow this p
 
 ---
 
-## `v0.8.0-alpha.1` Value Semantics & Move-Only Table { #value-semantics }
+## `v0.7.0` Value Semantics & Move-Only Table { #value-semantics }
 
 Zynx has no Rust-style borrow checker and no implicit copy constructors. Types with `~Class()` allow a single move guarded by a runtime `drop_flag` (reusing a moved binding fails with **`E0252`**), and capturing one by value in a closure without `@allow("copy")` fails with **`E0248`**:
 
@@ -59,7 +59,7 @@ Zynx has no Rust-style borrow checker and no implicit copy constructors. Types w
 
 - **Code First**: Run a 10–20 line self-contained example first, then read short bullets explaining the key lines.
 - **Paired Error Examples**: Negative snippets use `// expect-error:` verified automatically by `scripts/check_docs.{ps1,sh}`, so compiler diagnostics stay accurate.
-- **Current Truth Only**: Body pages describe `v0.8.0-alpha.1` cleanly; historical upgrades from `v0.5.0` live in the dedicated [Migration Guide](en/reference/v05-to-v06-migration.md).
+- **Current Truth Only**: Body pages describe `v0.7.0` cleanly; historical upgrades from `v0.5.0` live in the dedicated [Migration Guide](en/reference/v05-to-v06-migration.md).
 - **Progressive Depth**: ABI layouts, internals, and C/Rust/Go comparisons sit inside collapsible `<details>` sections so beginners stay in flow.
 
 ---

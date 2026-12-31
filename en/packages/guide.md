@@ -1,10 +1,10 @@
 # Offline `.zp` Packaging & Usage Guide
 
-> **In one sentence**: Master the 8-section precompiled `ZPX1` format (with `ZPE1` recovery records) and optional `ZXA1` source bundle, all `zxpkg` commands (including 3-scope `install`/`inspect`/`repair`), and `zynxc -L` in **`Zynx v0.8.0-alpha.1`**. · **Requires**: `Zynx >= 0.6.0` (repack legacy `.zp` files for `v0.8.0-alpha.1`)
+> **In one sentence**: Master the 8-section precompiled `ZPX1` format (with `ZPE1` recovery records) and optional `ZXA1` source bundle, all `zxpkg` commands (including 3-scope `install`/`inspect`/`repair`), and `zynxc -L` in **`Zynx v0.7.0`**. · **Requires**: `Zynx >= 0.6.0` (repack legacy `.zp` files for `v0.7.0`)
 
-In `v0.8.0-alpha.1`, **`zxpkg` ships by default alongside all 7 tools** (`zynxc`, `zxtest`, `zxfmt`, `zxdoc`, `zxdb`, `zxprof`, `zxpkg`). It is an **offline, deterministic, `lib`-only** local `.zp` library packager with zero network features and no central registry required.
+In `v0.7.0`, **`zxpkg` ships by default alongside all 7 tools** (`zynxc`, `zxtest`, `zxfmt`, `zxdoc`, `zxdb`, `zxprof`, `zxpkg`). It is an **offline, deterministic, `lib`-only** local `.zp` library packager with zero network features and no central registry required.
 
-> **Compatibility note**: Legacy `v0.6.0` `.zp` files lack the `ZPE1` footer and fail with **`E0108`** under `zynxc 0.8.0-alpha.1`. Repack them with the current `zxpkg pack --dir <pkg> -o <out.zp>`.
+> **Compatibility note**: Legacy `v0.6.0` `.zp` files lack the `ZPE1` footer and fail with **`E0108`** under `zynxc 0.7.0`. Repack them with the current `zxpkg pack --dir <pkg> -o <out.zp>`.
 
 ## 1. `.zp` Format: 8-Section `ZPX1` & Optional `ZXA1`
 

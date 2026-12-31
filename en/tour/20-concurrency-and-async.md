@@ -244,7 +244,7 @@ Supporting primitives in `std/sync/async`:
 
 ### 5.2 `void`, Top-Level `defer`, and `.await` Inside Control Flow
 
-`v0.8.0-alpha.1` supports `void` `async fn`, top-level LIFO `defer` across `.await` and early returns, and `.await` inside `if`/`else if`/`else`/`while`/`loop` (including `break`/`continue`):
+`v0.7.0` supports `void` `async fn`, top-level LIFO `defer` across `.await` and early returns, and `.await` inside `if`/`else if`/`else`/`while`/`loop` (including `break`/`continue`):
 
 ```zynx
 import "std/sync/async";

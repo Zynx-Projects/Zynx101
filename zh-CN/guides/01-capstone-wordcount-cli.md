@@ -9,7 +9,7 @@
 - **无参数运行**：使用内置示例文本，开箱即可直接运行并验证输出；
 - **传入文件路径**：`./wordcount path/to/file.txt`，通过 `std/io/io::readTextInto` 与 `try` 读取并统计。
 
-它同时展示了 `v0.8.0-alpha.1` 地道工程实践的 5 个关键点：
+它同时展示了 `v0.7.0` 地道工程实践的 5 个关键点：
 
 1. **零警告 `--strict`**：显式声明全部局部变量类型，用 `match` 解包 `Option`/`Result`（不用 `!!`），避免触发 `E0243` 与 `W0204`。
 2. **LIFO 析构顺序**：`String buf` 先声明，`Vec<str> unique` 与 `HashMap<str, int> counts` 后声明。作用域退出时按逆序先析构 `counts` 与 `unique`，最后释放 `buf`，保证所有借用自 `buf.view()` 的 `str` 键都不会悬垂。

@@ -157,7 +157,7 @@ pow(2,10)=1024.0 atan2(1,1)=0.785398
 | `tan` | `<= 3` | `\|x\| <= 1e6`（远离 `pi/2` 奇数倍） |
 | `pow` | `<= 13` | `\|y\| <= 1048576` 整数幂走快速平方；一般正底数误差随 `\|y * log(x)\|` 增长 |
 
-#### 溢出安全整数运算与四象限取整（`v0.8.0-alpha.1`）
+#### 溢出安全整数运算与四象限取整（`v0.7.0`）
 
 常规 `int` 运算采用静默二补码回绕；处理边界算术时请使用 `std/math/math` 的 `INT_MIN` / `INT_MAX`、`checkedAdd` / `checkedSub` / `checkedMul` / `checkedDiv` / `checkedRem` / `checkedNeg` / `checkedAbs`（返回 `Option<int>`，溢出返回 `None`），以及对正负数四象限都精确的 `divCeil` / `checkedDivCeil`、`divFloor` / `checkedDivFloor`：
 

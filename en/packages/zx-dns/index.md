@@ -1,6 +1,6 @@
 # `zx-dns` (`0.1.1`): Overview & API Reference
 
-> **Package metadata**: Version `0.1.1` · Requires **`Zynx >= 0.6.0`** (verified on `v0.8.0-alpha.1`) · Layout: single-file `.zp` · **Package dep: `zx-core` `0.1.0`** · Implicit `std/` deps: `std/net/net`, `std/core/mem`, `std/core/result`
+> **Package metadata**: Version `0.1.1` · Requires **`Zynx >= 0.6.0`** (verified on `v0.7.0`) · Layout: single-file `.zp` · **Package dep: `zx-core` `0.1.0`** · Implicit `std/` deps: `std/net/net`, `std/core/mem`, `std/core/result`
 
 `zx-dns` is a pure-Zynx RFC 1035 / RFC 5452 IPv4 DNS resolver providing hostname validation, wire-query encoding, hardened `decodeDnsName`/`decodeDnsARecord` (defending against header/forward/cyclic compression pointers), `CNAME` following, `hosts`/`resolv.conf` parsing, and UDP queries with automatic TCP fallback on `TC=1`. Back to [Official Packages Overview](../index.md) · [Offline `.zp` Guide](../guide.md)
 

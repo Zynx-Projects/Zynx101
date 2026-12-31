@@ -1,7 +1,7 @@
 # Summary
 
-- [中文首页（Zynx v0.8.0-alpha.1）](index.md)
-- [English Home (Zynx v0.8.0-alpha.1)](index.en.md)
+- [中文首页（Zynx v0.7.0）](index.md)
+- [English Home (Zynx v0.7.0)](index.en.md)
 - [在线游乐场 / Online Playground](playground/index.html)
 
 # 中文教程（五轨 48 篇）
@@ -92,7 +92,7 @@
 - [不常用语法与 C 式自由边界](zh-CN/reference/less-common-syntax.md)
 - [编译器内部机制、ZIR 与历史性能基线](zh-CN/reference/compiler-internals.md)
 - [从 v0.5.0 迁移至 v0.6.0](zh-CN/reference/v05-to-v06-migration.md)
-- [从 v0.6.0 迁移至 v0.8.0-alpha.1](zh-CN/reference/v06-to-v08-migration.md)
+- [从 v0.6.0 迁移至 v0.7.0](zh-CN/reference/v06-to-v07-migration.md)
 - [常见问题 FAQ](zh-CN/reference/faq.md)
 
 ---
@@ -185,5 +185,5 @@
 - [Less Common Syntax & C-Style Freedom](en/reference/less-common-syntax.md)
 - [Compiler Internals, ZIR & Historical Benchmarks](en/reference/compiler-internals.md)
 - [Migrating from v0.5.0 to v0.6.0](en/reference/v05-to-v06-migration.md)
-- [Migrating from v0.6.0 to v0.8.0-alpha.1](en/reference/v06-to-v08-migration.md)
+- [Migrating from v0.6.0 to v0.7.0](en/reference/v06-to-v07-migration.md)
 - [FAQ](en/reference/faq.md)

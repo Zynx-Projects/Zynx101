@@ -1,6 +1,6 @@
 # `zx-bigint`（`0.1.0`）：简介与 API 总览
 
-> **包元数据**：版本 `0.1.0` · 适用 **`Zynx >= 0.6.0`**（`v0.8.0-alpha.1` 已验证） · 形态：单文件 `.zp` · 官方包依赖：无 · 隐式 `std/` 依赖：`std/math/entropy`、`std/core/mem`、`std/core/result`
+> **包元数据**：版本 `0.1.0` · 适用 **`Zynx >= 0.6.0`**（`v0.7.0` 已验证） · 形态：单文件 `.zp` · 官方包依赖：无 · 隐式 `std/` 依赖：`std/math/entropy`、`std/core/mem`、`std/core/result`
 
 > **安全声明**：`zx-bigint` 为纯 Zynx、零外部依赖的参考实现（**尚未经独立第三方密码学安全审计**）。`~BigInt()` 析构时自动安全清零所有已分配 limb 容量。
 

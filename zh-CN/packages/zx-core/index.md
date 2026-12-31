@@ -1,6 +1,6 @@
 # `zx-core`（`0.1.0`）：简介与 API 总览
 
-> **包元数据**：版本 `0.1.0` · 适用 **`Zynx >= 0.6.0`**（`v0.8.0-alpha.1` 已验证） · 形态：单文件 `.zp` · 官方包依赖：无 · 隐式 `std/` 依赖：`std/core/mem`、`std/core/result`
+> **包元数据**：版本 `0.1.0` · 适用 **`Zynx >= 0.6.0`**（`v0.7.0` 已验证） · 形态：单文件 `.zp` · 官方包依赖：无 · 隐式 `std/` 依赖：`std/core/mem`、`std/core/result`
 
 `zx-core` 是 `Zynx-Packages` 的零依赖共享基础库，为 `zx-dns`、`zx-crypto`、`zx-http` 与 `zx-ui` 提供统一的无符号 32/64 位位运算、端序编解码、常量时间字节原语、范围重叠判断、ASCII/Hex 工具、零分配整转串以及溢出安全的 `ByteBuf`。返回 [官方包总览](../index.md) · [离线 `.zp` 指南](../guide.md)
 

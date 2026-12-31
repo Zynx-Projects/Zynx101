@@ -6,7 +6,7 @@
 
 - 已阅读 [`zx-http` 简介与 API 总览](index.md)，完成 `zxpkg import` 或 `zynxc -L <包目录>` 环境准备。
 - 熟悉 `Result<T, E>` 与 `match` 匹配（见 [第 9 章：`Option`、`Result` 与 `?`](../../tour/09-option-result-and-try.md)）及基础网络概念（见 [第 21 章：网络与熵源](../../tour/21-networking-and-entropy.md)）。
-- **命名参数提示**：在 `zynxc 0.8.0-alpha.1` 中调用带命名参数的顶层自由函数（如 `decodeChunked(..., maxBytes: 4)`）时，须省略 `zx_http::` 前缀。
+- **命名参数提示**：在 `zynxc 0.7.0` 中调用带命名参数的顶层自由函数（如 `decodeChunked(..., maxBytes: 4)`）时，须省略 `zx_http::` 前缀。
 
 ---
 
@@ -181,7 +181,7 @@ over_limit=true truncated=true
 | 遗漏 `delete u` / `delete hdrs` | `*HttpUrl` 与 `*HttpHeaders` 在堆上分配内部缓冲 | 在每条返回路径（含提前 `return` 与 `Ok` 分支）显式调用 `delete` |
 | `str_free` 释放规则 | `encodeHttpRequest`、`encodeHttpResponse`、`decodeChunked` 返回堆分配 `str` | 使用完调用 `str_free`（空字符串除外） |
 | 入口即拒绝 `https://` 与域名 | `parseHttpUrl` 仅接受明文点分十进制 IPv4 URL | 测试用例使用 `http://127.0.0.1:<port>/...` |
-| 命名参数带模块前缀 | `zynxc 0.8.0-alpha.1` 对带命名参数的顶层自由函数不支持 `zx_http::` 限定 | 调用 `decodeChunked(..., maxBytes: 4)` 时省略 `zx_http::` 前缀 |
+| 命名参数带模块前缀 | `zynxc 0.7.0` 对带命名参数的顶层自由函数不支持 `zx_http::` 限定 | 调用 `decodeChunked(..., maxBytes: 4)` 时省略 `zx_http::` 前缀 |
 
 ---
 

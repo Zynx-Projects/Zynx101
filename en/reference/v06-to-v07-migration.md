@@ -1,6 +1,6 @@
-# Migrating from `v0.6.0` to `v0.8.0-alpha.1`
+# Migrating from `v0.6.0` to `v0.7.0`
 
-> Upgrading from `v0.5.0` to `v0.6.0`? See the historical [Migrating from `v0.5.0` to `v0.6.0`](v05-to-v06-migration.md) guide. This page covers `v0.6.0 → v0.8.0-alpha.1` (including `v0.7.0` changes).
+> Upgrading from `v0.5.0` to `v0.6.0`? See the historical [Migrating from `v0.5.0` to `v0.6.0`](v05-to-v06-migration.md) guide. This page covers `v0.6.0 → v0.7.0` (formal release).
 
 ## 1. Categorized Standard Library (Scheme A2)
 
@@ -23,7 +23,7 @@ Rust + C dual imports (`import std::{...};`, `import "std/core";`, `mod.zm` re-e
 
 ## 2. Ownership, Move Semantics & Diagnostics
 
-| Area | `v0.6.0` | `v0.8.0-alpha.1` | Action |
+| Area | `v0.6.0` | `v0.7.0` | Action |
 | --- | --- | --- | --- |
 | Escaping closure capturing `this` | `W0202` warning | **`E0254` hard error** | Copy needed fields into locals before capturing |
 | Single move of a destructor type (`String b = a;`) | Failed with `E0248` | Allowed (guarded by `drop_flag`); reuse fails with **`E0252`** | Use `*T` to borrow or `Rc`/`Arc` to share |
@@ -47,3 +47,5 @@ zxpkg pack --dir <pkg_dir> -o <name>-<ver>.zp --with-source --recovery 5
 - **Checked math**: `INT_MIN` / `INT_MAX`, `checkedAdd`/`Sub`/`Mul`/`Div`/`Rem`/`Neg`/`Abs`, `divCeil`/`checkedDivCeil`, and `divFloor`/`checkedDivFloor` in `std/math/math`.
 - **Reproducible builds**: PE32+/COFF default to current wall-clock timestamp; pass `--reproducible` for byte-identical outputs.
 - **String literals**: adds multiline raw strings `r"..."`/`r#"..."#` and `\uXXXX`/`\u{H...}`.
+- **Internal ABI v2 & ARM64 flags**: register-passing ABI v2 across all four 64-bit targets, plus `--fp-contract=off|fast`, `--page-size 4096|16384|65536`, `--target-cpu`, `--target-feature`, and `zynxc run -- <args...>` forwarding.
+- **Library-mode, DWARF, `zxfmt` & `ZXB1` fixes**: `--emit=obj`/`--lib=static|dynamic` prune unused implicit prelude and emit self-contained exit-`101` `panic_loc` stubs; x64/ARM64/Thumb-2 emit function-header DWARF lines; `zxfmt` fixes spacing for `} else`, `Option<*T>`, `*(expr)`, `-(expr)`, `*[]T`, `fn(...)`, and `>>`; `ZXB1` preserves `EX_ENUM` module qualifiers (`zx-crypto`, etc.).

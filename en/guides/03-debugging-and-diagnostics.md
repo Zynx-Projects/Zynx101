@@ -14,7 +14,7 @@
 
 ## 2. Unified Exit-3 Write Error Format
 
-In `v0.8.0-alpha.1`, every error and warning prints source snippets (`| line` + `^`), related `note:` spans (up to 10 code lines), and a default one-line `help:` fix. Pass `--diag=short` for single-line output, run `zynxc explain <code>` to inspect any `E0xxx`/`W0xxx`/`EUxxx` code, and expect unified `<tool>: error: <msg>` prefixes across all 7 tools.
+In `v0.7.0`, every error and warning prints source snippets (`| line` + `^`), related `note:` spans (up to 10 code lines), and a default one-line `help:` fix. Pass `--diag=short` for single-line output, run `zynxc explain <code>` to inspect any `E0xxx`/`W0xxx`/`EUxxx` code, and expect unified `<tool>: error: <msg>` prefixes across all 7 tools.
 
 File-write failures use the same format:
 

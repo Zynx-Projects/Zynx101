@@ -1,6 +1,6 @@
-# Less Common Syntax & C-Style Freedom (Zynx `v0.8.0-alpha.1`)
+# Less Common Syntax & C-Style Freedom (Zynx `v0.7.0`)
 
-> Valid features that rarely appear in beginner lessons, parser ambiguity guards, and the exact list of constructs **not yet supported** in `v0.8.0-alpha.1`.
+> Valid features that rarely appear in beginner lessons, parser ambiguity guards, and the exact list of constructs **not yet supported** in `v0.7.0`.
 
 ## 1. C-Style Freedom Boundary
 
@@ -58,9 +58,9 @@ done:
 | `fn f() => (int, bool) => (1, true);` | Without a trailing `{` or second `=>`, parser backtracks to a tuple return type; prefer block bodies for complex signatures |
 | `alias::Type` vs `std::Type` | Qualify cross-module types with `alias::Type`; `std` is a directory prefix (`std::Type` emits `E0200`) |
 
-## 4. Explicitly Unsupported in `v0.8.0-alpha.1`
+## 4. Explicitly Unsupported in `v0.7.0`
 
-> **Note**: `v0.8.0-alpha.1` **does** support contextual `async fn` / `.await` (see [20 Concurrency & `async`](../tour/20-concurrency-and-async.md)), generic `where T: Bound` constraints (see [10 Generics & `where`](../tour/10-generics-and-where.md)), raw strings (`r"..."`, `r#"..."#`), and `\uXXXX` / `\u{H...}` Unicode escapes. The items below remain unsupported:
+> **Note**: `v0.7.0` **does** support contextual `async fn` / `.await` (see [20 Concurrency & `async`](../tour/20-concurrency-and-async.md)), generic `where T: Bound` constraints (see [10 Generics & `where`](../tour/10-generics-and-where.md)), raw strings (`r"..."`, `r#"..."#`), and `\uXXXX` / `\u{H...}` Unicode escapes. The items below remain unsupported:
 
 - **Nullability sugar**: No `T?`, safe navigation `?.`, or Elvis `?:` (use `Option<T>`, `match`, or `unwrapOr`).
 - **Operator overloading**: No `@operator` customization.

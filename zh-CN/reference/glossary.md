@@ -1,4 +1,4 @@
-# 术语表（Zynx `v0.8.0-alpha.1`）
+# 术语表（Zynx `v0.7.0`）
 
 > 本页用平实语言解释贯穿教程、编译器诊断与标准库的核心概念，并给出对应学习章节（五轨路径）。
 
@@ -12,8 +12,8 @@
 | **`.zm` 清单** | 模块或项目清单文件（`zynx.zm` / `mod.zm` / `manifest.zm`）。同时支持传统指令式与 TOML 式写法（`[dependencies]` 等）。 | [18 模块与包](../tour/18-modules-and-packages.md) |
 | **`zynx.lock`（`lock_version = 2`）** | 记录本地依赖与 SHA-256 的锁文件，支持 TOML `[[package]]` 与旧行式 `ZYNXLOCK1`/`ZYNXLOCK2`；`--no-dep-lock` 仅限本地调试且会打印警告。 | [02 工具链工作流](../guides/02-toolchain-workflow.md) |
 | **`.zp` / `ZPX1` / `ZXA1` / `ZPE1`** | 平台无关的离线预编译库包格式。8 节 `ZPX1` 携带 `ZXB1`、`ZXI1`、`ZHF1`、`ZXC1` 与 `RS-GF256` 恢复记录 `ZPE1`；`--with-source` 可选嵌入 `ZXA1` 源码归档。 | [离线 `.zp` 指南](../packages/guide.md) |
-| **`zxpkg`** | 随 `v0.8.0-alpha.1` 默认发行的 7 大纯 Zynx 工具之一，离线本地 `.zp` 库包工具（`pack`/`install`/`import`/`uninstall`/`inspect`/`repair`/`verify`/`list`，无网络功能）。 | [01 安装](../get-started/01-install.md) |
-| **`wasm32-browser` / `wasm32-wasi`** | `v0.7.0+` 新增的两类 WebAssembly 目标（另有 4 个 32 位目标，合计 10 个目标），支持浏览器在线游乐场与 WASI 运行。 | [05 WASM 与 32 位目标](../guides/05-wasm-and-32bit.md) |
+| **`zxpkg`** | 随 `v0.7.0` 默认发行的 7 大纯 Zynx 工具之一，离线本地 `.zp` 库包工具（`pack`/`install`/`import`/`uninstall`/`inspect`/`repair`/`verify`/`list`，无网络功能）。 | [01 安装](../get-started/01-install.md) |
+| **`wasm32-browser` / `wasm32-wasi`** | `v0.7.0` 新增的两类 WebAssembly 目标（另有 4 个 32 位目标，合计 10 个目标），支持浏览器在线游乐场与 WASI 运行。 | [05 WASM 与 32 位目标](../guides/05-wasm-and-32bit.md) |
 | **确定性构建** | 输出不包含时间戳、随机数、PID 或构建机绝对路径（PE `TimeDateStamp = 0`，异常位置使用规范化相对路径）。 | [编译器内部机制](compiler-internals.md) |
 | **安全陷阱（退出码 `101`）** | 默认开启的运行时检查（切片/字符串越界、除零/`INT_MIN / -1`、`!!` 解包失败），向 stderr 打印位置并以 `101` 退出；`--unchecked` 可关闭。 | [03 错误处理](../effective/03-error-handling.md) |
 | **`ZPROF1`** | `zynxc --profile <trace>` 或 `std/diag/prof` 生成的轻量性能追踪格式，由 `zxprof` 导出 `summary` / `flamegraph` / `chrome`。 | [文法与 CLI](grammar-and-cli.md) |

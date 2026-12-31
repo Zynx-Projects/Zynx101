@@ -1,4 +1,4 @@
-# Error Codes (`E0001`–`E0416`) & 38-Module Stdlib Matrix (Zynx `v0.8.0-alpha.1`)
+# Error Codes (`E0001`–`E0416`) & 38-Module Stdlib Matrix (Zynx `v0.7.0`)
 
 > Complete reference for the 3-tier diagnostic model (with source snippets, `note:`, default `help:`, and `zynxc explain <code>`), warnings `W0108`/`W0201`–`W0204`, error codes `E0001`–`E0416`, and the **38 external `.zx` stdlib modules (13,827 lines; 49 files including `std.zm` and category `mod.zm` manifests)**. For APIs or diagnostics moved/removed since `v0.5.0`, see [Migrating from `v0.5.0` to `v0.6.0`](v05-to-v06-migration.md).
 
@@ -6,7 +6,7 @@
 
 Diagnostics emit deterministic, uncolored `error[CODE]: message` / `warning[CODE]: message` lines (with optional `--> rel-path:line:col`) and never leak absolute build-machine paths.
 
-| Prefix | Base | Scope | Default CLI Exit | `v0.8.0-alpha.1` Status |
+| Prefix | Base | Scope | Default CLI Exit | `v0.7.0` Status |
 | --- | --- | --- | --- | --- |
 | `E0xxx` | Decimal | `zynxc` compiler diagnostics (lex/parse/module/sema/native & WASM backends) | `1` (`2` for CLI/target) | **Shipped** (`E0001`–`E0416`) |
 | `E1xxx` | Decimal | Environment & system diagnostics (missing `std/`, `std_hash`, I/O, OOM) | `3` for I/O, else `1` | Planned (existing `E0xxx` stay put) |
@@ -119,7 +119,7 @@ Diagnostics emit deterministic, uncolored `error[CODE]: message` / `warning[CODE
 
 ## 4. External Stdlib 38-Module Matrix (13,827 `.zx` Lines / 49 Files with `.zm`)
 
-As of `v0.7.0` / `v0.8.0-alpha.1`, `std/` is organized into 10 category directories (`core`, `collections`, `text`, `io`, `sys`, `net`, `sync`, `time`, `math`, `diag`) totaling **38 `.zx` files / 13,827 physical lines** (**49 files** including `std.zm` and category `mod.zm` manifests). Notable additions include `collections/sort`, `sys/sys`, `sys/wasm_rt`, IPv4/IPv6/CIDR/MAC in `net/net`, `time/tzdata`, `text/regex`, `text/charset`, `text/i18n`, and overflow-safe helpers in `math/math` (`checkedAdd`/`Sub`/`Mul`/`Div`/`Rem`/`Neg`/`Abs`, `divCeil`/`divFloor`). The table below retains the core tutorial module summary (run `zxdoc` on `std/` for the full API reference):
+As of `v0.7.0` / `v0.7.0`, `std/` is organized into 10 category directories (`core`, `collections`, `text`, `io`, `sys`, `net`, `sync`, `time`, `math`, `diag`) totaling **38 `.zx` files / 13,827 physical lines** (**49 files** including `std.zm` and category `mod.zm` manifests). Notable additions include `collections/sort`, `sys/sys`, `sys/wasm_rt`, IPv4/IPv6/CIDR/MAC in `net/net`, `time/tzdata`, `text/regex`, `text/charset`, `text/i18n`, and overflow-safe helpers in `math/math` (`checkedAdd`/`Sub`/`Mul`/`Div`/`Rem`/`Neg`/`Abs`, `divCeil`/`divFloor`). The table below retains the core tutorial module summary (run `zxdoc` on `std/` for the full API reference):
 
 | # | Module | Lines | Key Types & Functions | Notes / Platform Boundaries |
 | ---: | --- | ---: | --- | --- |
@@ -148,7 +148,7 @@ As of `v0.7.0` / `v0.8.0-alpha.1`, `std/` is organized into 10 category director
 | 23 | `std/sys/os` | 101 | `OS_*`/`ARCH_*`, `os_id`/`arch_id`, `arg_*`/`env_*`, `run_cmd`/`panic`/`panicCode` | `OS_WASM=4`, `OS_WASI=5`, `ARCH_WASM32=5` |
 | 24 | `std/sys/process` | 83 | `run_capture*`/`run_cmd_capture_raw`, RAII `ProcessOutput`/`runProcessInto` | Native OS targets only |
 | 25 | `std/sys/sys` | 840 | Cross-platform system info & 32/64-bit OS structs (`SYSTEM_INFO`/`Elf32_auxv_t`) | Added in `v0.7.0` |
-| 26 | `std/sys/wasm_rt` | 45 | WASM host adapter (auto-loaded on WASM targets) | Added in `v0.8.0-alpha.1` |
+| 26 | `std/sys/wasm_rt` | 45 | WASM host adapter (auto-loaded on WASM targets) | Added in `v0.7.0` |
 | 27 | `std/net/net` | 1,937 | `TcpListener`/`TcpStream`/`UdpSocket`, IPv4/IPv6/CIDR/MAC, `PollFd`, `L2Socket` | Native sockets only; IPv6/CIDR added in `v0.7.0` |
 | 28 | `std/sync/async` | 365 | `Poll<T>`, `Waker`, `YieldOnce`, `Reactor`, `Channel<T>`, `Executor` | Backs `async fn`/`.await` |
 | 29 | `std/sync/poll` | 529 | RAII `Poller`, `PollEvent` (Linux `epoll` / Win `IOCP` / macOS `kqueue`) | Native OS targets only |
@@ -157,7 +157,7 @@ As of `v0.7.0` / `v0.8.0-alpha.1`, `std/` is organized into 10 category director
 | 32 | `std/time/time` | 1,189 | `monotonicNs`/`wallClock*`, `Duration`/`DateTime`/`TimeZone`/RFC3339/ISO | TZif & time zones added in `v0.7.0` |
 | 33 | `std/time/tzdata` | 238 | TZif timezone parser helper | Added in `v0.7.0` |
 | 34 | `std/math/entropy` | 292 | OS hardware entropy & `zeroSensitiveRaw` | `BCryptGenRandom` / `getrandom` / `arc4random_buf` |
-| 35 | `std/math/math` | 809 | FDLIBM scalar/transcendental + **`INT_MIN`/`INT_MAX`/`checked*`/`divCeil`/`divFloor`** | Overflow-safe helpers added in `v0.8.0-alpha.1` |
+| 35 | `std/math/math` | 809 | FDLIBM scalar/transcendental + **`INT_MIN`/`INT_MAX`/`checked*`/`divCeil`/`divFloor`** | Overflow-safe helpers added in `v0.7.0` |
 | 36 | `std/math/rand` | 492 | `SplitMix64`, `Rng` (`Xoshiro256**`), `shuffle*`/`choose`/`deviceRandom*` | `Rng` is **NOT** cryptographic |
 | 37 | `std/diag/dbg` | 112 | `dbg_validate_range`/`dbg_read_checked`/`dbg_write_checked`/`dbg_launch_child` | Isolated primitives for `zxdb` |
 | 38 | `std/diag/prof` | 96 | `prof_reset`/`prof_begin`/`prof_end`/`prof_flush` | Emits `ZPROF1` trace for `zxprof` |

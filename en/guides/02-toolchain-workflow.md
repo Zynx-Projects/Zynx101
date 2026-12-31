@@ -1,8 +1,8 @@
 # 02 Workflow for All 7 Pure-Zynx Tools
 
-> **In one sentence**: Put all 7 pure-Zynx tools shipped with `v0.8.0-alpha.1` into one repeatable workflow — from optimization tiers, `ZIR` dumps, and WASM builds to formatting, doc gates, DWARF/DAP debugging, `ZPROF1` profiling, binary verification, and `ZPX1` offline `.zp` packaging. · **Time**: 10 min · **Prereq**: [01 Install All 7 Shipped Tools](../get-started/01-install.md)
+> **In one sentence**: Put all 7 pure-Zynx tools shipped with `v0.7.0` into one repeatable workflow — from optimization tiers, `ZIR` dumps, and WASM builds to formatting, doc gates, DWARF/DAP debugging, `ZPROF1` profiling, binary verification, and `ZPX1` offline `.zp` packaging. · **Time**: 10 min · **Prereq**: [01 Install All 7 Shipped Tools](../get-started/01-install.md)
 
-`Zynx v0.8.0-alpha.1` installers and portable archives ship all **7 zero-dependency pure-Zynx tools** by default:
+`Zynx v0.7.0` installers and portable archives ship all **7 zero-dependency pure-Zynx tools** by default:
 
 | Tool | Responsibility | Key Subcommands / Flags |
 | --- | --- | --- |
@@ -134,7 +134,7 @@ For legacy artifacts you can pass `--allow-no-aslr`, `--allow-no-gnu-stack`, or 
 
 ## 7. `zxpkg`: Offline Deterministic `.zp` (`ZPX1`) Library Packager
 
-`v0.8.0-alpha.1` ships `zxpkg` as an offline, deterministic `lib`-only packager (zero network features), producing 8-section `ZPX1` packages (`ZXB1` + `ZXI1` + `ZHF1` + `ZXC1` + `ZPE1` with `RS-GF256` recovery) and supporting Project / User / Global scopes:
+`v0.7.0` ships `zxpkg` as an offline, deterministic `lib`-only packager (zero network features), producing 8-section `ZPX1` packages (`ZXB1` + `ZXI1` + `ZHF1` + `ZXC1` + `ZPE1` with `RS-GF256` recovery) and supporting Project / User / Global scopes:
 
 ```text
 # Pack a platform-independent deterministic .zp (default -O2, --with-source embeds compressed source, --recovery 1..10)

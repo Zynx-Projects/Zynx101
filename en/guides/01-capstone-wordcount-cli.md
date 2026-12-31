@@ -9,7 +9,7 @@ The CLI supports two modes:
 - **No arguments**: counts words in a built-in sample text so you can run and verify it immediately;
 - **File path argument**: `./wordcount path/to/file.txt` loads the file via `std/io/io::readTextInto` and `try`.
 
-It brings together five idiomatic `v0.8.0-alpha.1` habits:
+It brings together five idiomatic `v0.7.0` habits:
 
 1. **Zero-warning `--strict`**: every local variable has an explicit type, and `Option`/`Result` values are matched explicitly (no postfix `!!`), avoiding `E0243` and `W0204`.
 2. **LIFO destruction order**: `String buf` is declared before `Vec<str> unique` and `HashMap<str, int> counts`. On scope exit, `counts` and `unique` drop before `buf`, so every `str` key borrowed from `buf.view()` stays valid.

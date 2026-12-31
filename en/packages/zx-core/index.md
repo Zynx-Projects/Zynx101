@@ -1,6 +1,6 @@
 # `zx-core` (`0.1.0`): Overview & API Reference
 
-> **Package metadata**: Version `0.1.0` · Requires **`Zynx >= 0.6.0`** (verified on `v0.8.0-alpha.1`) · Layout: single-file `.zp` · Package deps: none · Implicit `std/` deps: `std/core/mem`, `std/core/result`
+> **Package metadata**: Version `0.1.0` · Requires **`Zynx >= 0.6.0`** (verified on `v0.7.0`) · Layout: single-file `.zp` · Package deps: none · Implicit `std/` deps: `std/core/mem`, `std/core/result`
 
 `zx-core` is the zero-dependency foundation package shared by `zx-dns`, `zx-crypto`, `zx-http`, and `zx-ui`, providing unsigned 32/64-bit operations, endianness codecs, constant-time byte helpers, overflow-safe overlap checks, ASCII/hex helpers, allocation-free integer formatting, and the growable `ByteBuf` class. Back to [Official Packages Overview](../index.md) · [Offline `.zp` Guide](../guide.md)
 

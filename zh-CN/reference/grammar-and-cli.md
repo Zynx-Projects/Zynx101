@@ -1,6 +1,6 @@
-# 文法、43 关键字、优先级与 CLI 全表（Zynx `v0.8.0-alpha.1`）
+# 文法、43 关键字、优先级与 CLI 全表（Zynx `v0.7.0`）
 
-> 本页汇总 Zynx `v0.8.0-alpha.1` 的词法、保留关键字、字面量、运算符优先级、核心 EBNF、`=>` 五种用法以及全部 **7 个随包工具** 的 CLI 参数与退出码。
+> 本页汇总 Zynx `v0.7.0` 的词法、保留关键字、字面量、运算符优先级、核心 EBNF、`=>` 五种用法以及全部 **7 个随包工具** 的 CLI 参数与退出码。
 
 ## 1. 词法与 43 个保留关键字
 
@@ -71,7 +71,7 @@ new         delete      is          link        try
 
 赋值（`=` `+=` `-=` `*=` `/=` `%=` `&=` `|=` `^=` `<<=` `>>=`）与 `delete expr;` 处于语句层，不产生值（不能写 `a = b = c;`）。嵌套泛型右尖括号 `>>`（如 `Option<Option<int>>`）在类型位置自动拆分。
 
-## 4. 核心 EBNF（含 `v0.8.0-alpha.1` 特性）
+## 4. 核心 EBNF（含 `v0.7.0` 特性）
 
 ```ebnf
 ImportDecl   := "import" ( STRING ("as" IDENT)? | "std" "::" "{" IDENT ("," IDENT)* "}" ) ";"
@@ -113,7 +113,7 @@ PostfixExpr  := PrimaryExpr (CallSuffix | IndexSuffix | FieldSuffix
 
 ## 6. 全部 7 个随包工具 CLI 参考
 
-`v0.8.0-alpha.1` 默认随包分发全部 **7 个纯 Zynx 工具**（`--version` 均输出 `0.8.0-alpha.1`）。
+`v0.7.0` 默认随包分发全部 **7 个纯 Zynx 工具**（`--version` 均输出 `0.7.0`）。
 
 ### 6.1 `zynxc`（原生与 WASM 编译器 / 运行器）
 
@@ -135,6 +135,9 @@ zynxc --help | -h | --version | -V
 | `--no-prelude` | 是 | 是 | 关闭自动导入 `std/core/{mem,option,result}` prelude |
 | `--no-system-pkgs` | 是 | 是 | 禁用 User/Global 系统级 `.zp` 查找（等价 `ZYNX_NO_SYSTEM_PKGS=1`） |
 | `--reproducible` | 是 | 否 | PE32+/COFF 时间戳归零，保证字节级复现 |
+| `--fp-contract=off\|fast` | 是 | 是 | 控制 ARM64 NEON 浮点乘加融合（默认 `off` 严格 IEEE-754，`fast` 允许 `fmadd`/`fmla.2d`） |
+| `--page-size 4096\|16384\|65536` | 是 | 是 | 设置 `linux-arm64` ELF64 页对齐（默认 `65536`） |
+| `--target-cpu <name>` / `--target-feature <list>` | 是 | 是 | 指定目标 CPU 与可选指令特性（如 ARM64 NEON/扩展特性） |
 | `--wasm-stack-size <bytes>` | 是 | 是 | 设置 WASM 影子栈大小 |
 | `--wasm-initial-memory <pages>` | 是 | 是 | 设置 WASM 初始线性内存页数（64 KiB/页） |
 | `--wasm-max-memory <pages>` | 是 | 是 | 设置 WASM 最大线性内存页数（上限 65536 页） |
@@ -155,7 +158,7 @@ zynxc --help | -h | --version | -V
 | `-L <dir>` / `-L<dir>` | 是 | 是 | 添加库与 `.zp` 包查找目录 |
 | `-l <lib>` / `-l<lib>` | 是 | 是 | 链接外部库名 |
 
-> **退出码**：`0` 成功 · `1` 词法/语法/模块/语义/代码生成错误 · `2` CLI 用法错误或不支持的主机/目标 · `3` 文件读写失败（运行期安全陷阱为 **`101`**）。`run` 写入临时文件运行后删除。
+> **退出码**：`0` 成功 · `1` 词法/语法/模块/语义/代码生成错误 · `2` CLI 用法错误或不支持的主机/目标 · `3` 文件读写失败（运行期安全陷阱为 **`101`**）。`run` 写入临时文件运行后删除，并支持 `zynxc run app.zx -- <args...>` 向程序透传命令行参数。
 
 ### 6.2 `zxtest`（原生测试运行器）
 

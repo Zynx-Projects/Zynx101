@@ -1,6 +1,6 @@
 # `zx-bigint` (`0.1.0`): Overview & API Reference
 
-> **Package metadata**: Version `0.1.0` · Requires **`Zynx >= 0.6.0`** (verified on `v0.8.0-alpha.1`) · Layout: single-file `.zp` · Package deps: none · Implicit `std/` deps: `std/math/entropy`, `std/core/mem`, `std/core/result`
+> **Package metadata**: Version `0.1.0` · Requires **`Zynx >= 0.6.0`** (verified on `v0.7.0`) · Layout: single-file `.zp` · Package deps: none · Implicit `std/` deps: `std/math/entropy`, `std/core/mem`, `std/core/result`
 
 > **Security notice**: `zx-bigint` is a zero-dependency pure-Zynx reference implementation (**not independently audited**). `~BigInt()` securely wipes all allocated limb capacity before freeing.
 

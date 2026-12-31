@@ -1,4 +1,4 @@
-# Glossary (Zynx `v0.8.0-alpha.1`)
+# Glossary (Zynx `v0.7.0`)
 
 > Plain-language definitions of core concepts used across the tutorial, compiler diagnostics, and standard library, mapped to the five-track curriculum.
 
@@ -12,8 +12,8 @@
 | **`.zm` Manifest** | Module or project manifest (`zynx.zm`, `mod.zm`, `manifest.zm`). Supports both legacy directive syntax and TOML mode (`[dependencies]`, etc.). | [18 Modules & Packages](../tour/18-modules-and-packages.md) |
 | **`zynx.lock` (`lock_version = 2`)** | Lockfile storing local dependency SHA-256 hashes (TOML `[[package]]` and legacy line-style `ZYNXLOCK1`/`ZYNXLOCK2`). `--no-dep-lock` is debug-only and warns on every build. | [02 Toolchain Workflow](../guides/02-toolchain-workflow.md) |
 | **`.zp` / `ZPX1` / `ZXA1` / `ZPE1`** | Platform-independent offline precompiled package format. 8-section `ZPX1` carries `ZXB1`, `ZXI1`, `ZHF1`, `ZXC1`, and `RS-GF256` recovery section `ZPE1`; `--with-source` optionally embeds `ZXA1` source. | [Offline `.zp` Guide](../packages/guide.md) |
-| **`zxpkg`** | One of the 7 pure-Zynx tools shipped by default in `v0.8.0-alpha.1`: an **offline** local `.zp` library packager (`pack`, `install`, `import`, `uninstall`, `inspect`, `repair`, `verify`, `list`; zero network features). | [01 Install](../get-started/01-install.md) |
-| **`wasm32-browser` / `wasm32-wasi`** | Two WebAssembly targets added in `v0.7.0+` (alongside four 32-bit native targets, 10 targets total) powering the browser playground and WASI execution. | [05 WASM & 32-Bit Targets](../guides/05-wasm-and-32bit.md) |
+| **`zxpkg`** | One of the 7 pure-Zynx tools shipped by default in `v0.7.0`: an **offline** local `.zp` library packager (`pack`, `install`, `import`, `uninstall`, `inspect`, `repair`, `verify`, `list`; zero network features). | [01 Install](../get-started/01-install.md) |
+| **`wasm32-browser` / `wasm32-wasi`** | Two WebAssembly targets added in `v0.7.0` (alongside four 32-bit native targets, 10 targets total) powering the browser playground and WASI execution. | [05 WASM & 32-Bit Targets](../guides/05-wasm-and-32bit.md) |
 | **Deterministic Build** | Outputs exclude timestamps, randomness, PIDs, and absolute host paths (PE `TimeDateStamp = 0`; runtime traps print normalized relative paths). | [Compiler Internals](compiler-internals.md) |
 | **Safety Trap (Exit `101`)** | Default runtime checks (slice/string bounds, div/mod by zero, `INT_MIN / -1`, `!!` unwrap failure) that print to stderr and exit `101`. Disabled via `--unchecked`. | [03 Error Handling](../effective/03-error-handling.md) |
 | **`ZPROF1`** | Lightweight trace format emitted by `zynxc --profile <trace>` or `std/diag/prof` and consumed by `zxprof` (`summary`, `flamegraph`, `chrome`). | [Grammar & CLI](grammar-and-cli.md) |

@@ -1,6 +1,6 @@
-# Grammar, 43 Keywords, Precedence & CLI (Zynx `v0.8.0-alpha.1`)
+# Grammar, 43 Keywords, Precedence & CLI (Zynx `v0.7.0`)
 
-> Complete quick-reference for Zynx `v0.8.0-alpha.1` lexing, reserved keywords, literals, operator precedence, core EBNF, the 5 uses of `=>`, and CLI flags/exit codes for all **7 shipped tools**.
+> Complete quick-reference for Zynx `v0.7.0` lexing, reserved keywords, literals, operator precedence, core EBNF, the 5 uses of `=>`, and CLI flags/exit codes for all **7 shipped tools**.
 
 ## 1. Lexing & 43 Reserved Keywords
 
@@ -71,7 +71,7 @@ new         delete      is          link        try
 
 Assignments (`=`, `+=`, `-=`, `*=`, `/=`, `%=`, `&=`, `|=`, `^=`, `<<=`, `>>=`) and `delete expr;` are statement-level and yield no value (chaining `a = b = c;` is invalid). Nested generic closing `>>` (e.g., `Option<Option<int>>`) splits automatically in type/type-arg context.
 
-## 4. Core EBNF (Including `v0.8.0-alpha.1` Additions)
+## 4. Core EBNF (Including `v0.7.0` Additions)
 
 ```ebnf
 ImportDecl   := "import" ( STRING ("as" IDENT)? | "std" "::" "{" IDENT ("," IDENT)* "}" ) ";"
@@ -113,7 +113,7 @@ PostfixExpr  := PrimaryExpr (CallSuffix | IndexSuffix | FieldSuffix
 
 ## 6. CLI Reference for All 7 Shipped Tools
 
-`v0.8.0-alpha.1` ships all **7 pure-Zynx tools** by default (all print `0.8.0-alpha.1` on `--version`).
+`v0.7.0` ships all **7 pure-Zynx tools** by default (all print `0.7.0` on `--version`).
 
 ### 6.1 `zynxc` (Native & WASM Compiler / Runner)
 
@@ -135,6 +135,9 @@ zynxc --help | -h | --version | -V
 | `--no-prelude` | Yes | Yes | Disable auto-imported `std/core/{mem,option,result}` prelude |
 | `--no-system-pkgs` | Yes | Yes | Disable User/Global system `.zp` lookup (same as `ZYNX_NO_SYSTEM_PKGS=1`) |
 | `--reproducible` | Yes | No | Zero PE32+/COFF timestamps for byte-identical builds |
+| `--fp-contract=off\|fast` | Yes | Yes | Control ARM64 NEON fused multiply-add (default `off` strict IEEE-754; `fast` permits `fmadd`/`fmla.2d`) |
+| `--page-size 4096\|16384\|65536` | Yes | Yes | Configure `linux-arm64` ELF64 page alignment (default `65536`) |
+| `--target-cpu <name>` / `--target-feature <list>` | Yes | Yes | Select target CPU and optional instruction features |
 | `--wasm-stack-size <bytes>` | Yes | Yes | Configure WASM shadow stack size |
 | `--wasm-initial-memory <pages>` | Yes | Yes | Initial WASM linear memory in 64 KiB pages |
 | `--wasm-max-memory <pages>` | Yes | Yes | Max WASM linear memory in 64 KiB pages (up to 65536) |
@@ -155,7 +158,7 @@ zynxc --help | -h | --version | -V
 | `-L <dir>` / `-L<dir>` | Yes | Yes | Add library and `.zp` search directory |
 | `-l <lib>` / `-l<lib>` | Yes | Yes | Link external library name |
 
-> **Exit codes**: `0` success · `1` lex/parse/module/sema/codegen error · `2` CLI usage or unsupported host/target · `3` file read/write failure (runtime safety traps exit **`101`**). `run` executes a temp binary and deletes it without forwarding program arguments.
+> **Exit codes**: `0` success · `1` lex/parse/module/sema/codegen error · `2` CLI usage or unsupported host/target · `3` file read/write failure (runtime safety traps exit **`101`**). `run` executes a temp binary, deletes it afterward, and forwards program arguments via `zynxc run app.zx -- <args...>`.
 
 ### 6.2 `zxtest` (Native Test Runner)
 

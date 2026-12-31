@@ -1,10 +1,10 @@
 # Official Packages Overview (Zynx-Packages)
 
-> **In one sentence**: **Eight official deterministic `.zp` library packages** targeting **`Zynx >= 0.6.0`** (verified on **`v0.8.0-alpha.1`**), covering core primitives, big integers, DNS, cryptography, complex/dense matrices, HTTP/1.1, cross-platform UI, and a starter template. · **Stdlib baseline**: `std/` = **38 `.zx` modules / 13,827 lines** (49 files with `.zm`) · **Global version**: `V0.1.1`
+> **In one sentence**: **Eight official deterministic `.zp` library packages** targeting **`Zynx >= 0.6.0`** (verified on **`v0.7.0`**), covering core primitives, big integers, DNS, cryptography, complex/dense matrices, HTTP/1.1, cross-platform UI, and a starter template. · **Stdlib baseline**: `std/` = **38 `.zx` modules / 13,827 lines** (49 files with `.zm`) · **Global version**: `V0.1.1`
 
 Zynx keeps its core standard library compact (38 `.zx` modules / 13,827 lines) and ships shared byte/bit helpers, arbitrary-precision integers, DNS resolution, cryptography, dense linear algebra, HTTP/1.1, and cross-platform UI as standalone official packages in [`Zynx-Projects/Zynx-Packages`](https://github.com/Zynx-Projects/Zynx-Packages), packed by `zxpkg` into 8-section `ZPX1` precompiled `.zp` archives (`ZXB1` + `ZXI1` + `ZHF1` + `ZXC1` + `ZPE1`, with optional `--with-source` `ZXA1` source embedding).
 
-> **Upgrade notice (`v0.8.0-alpha.1`)**: Legacy `v0.6.0` `.zp` archives lack the `ZPE1` footer and are rejected by `zynxc 0.8.0-alpha.1` with `E0108`. Repack them with the current `zxpkg pack --dir <pkg> -o <out.zp>`.
+> **Upgrade notice (`v0.7.0`)**: Legacy `v0.6.0` `.zp` archives lack the `ZPE1` footer and are rejected by `zynxc 0.7.0` with `E0108`. Repack them with the current `zxpkg pack --dir <pkg> -o <out.zp>`.
 
 ## 1. Selection & Dependency Graph
 
@@ -56,7 +56,7 @@ Using `zx-example` (`0.1.0`), walk through pack, install/verify, and run.
 
 ### Step 1: Obtain or Repack `.zp` and `SHA256SUMS`
 
-Download `<name>-<version>.zp` from [`Zynx-Projects/Zynx-Packages`](https://github.com/Zynx-Projects/Zynx-Packages) Releases, or repack locally with the matching `zxpkg` (required for `v0.8.0-alpha.1`):
+Download `<name>-<version>.zp` from [`Zynx-Projects/Zynx-Packages`](https://github.com/Zynx-Projects/Zynx-Packages) Releases, or repack locally with the matching `zxpkg` (required for `v0.7.0`):
 
 ```powershell
 # PowerShell (ensure the new zynxc.exe is on PATH)
@@ -145,6 +145,6 @@ Individual packages carry independent SemVer versions; the monorepo compatibilit
 
 ## 6. Migration & Next Steps
 
-- Upgrading from `v0.6.0` to `v0.8.0-alpha.1` (including `.zp` repacking) → [Migrating from `v0.6.0` to `v0.8.0-alpha.1`](../reference/v06-to-v08-migration.md)
+- Upgrading from `v0.6.0` to `v0.7.0` (including `.zp` repacking) → [Migrating from `v0.6.0` to `v0.7.0`](../reference/v06-to-v07-migration.md)
 - Historical `v0.5.0` extractions → [Migrating from `v0.5.0` to `v0.6.0`](../reference/v05-to-v06-migration.md)
 - Container & multi-module spec → [Offline `.zp` Packaging & Usage Guide](guide.md)

@@ -1,10 +1,10 @@
 # 离线 `.zp` 打包与使用指南
 
-> **一句话定位**：掌握 `Zynx v0.8.0-alpha.1`（全部 **7 个随包工具已含 `zxpkg`**）下的 8 节预编译 `ZPX1`（含 `ZPE1` 纠错恢复记录）与可选 `ZXA1` 规范、`zxpkg` 全命令（含三作用域 `install`/`inspect`/`repair`）及 `zynxc -L`。 · **适用版本**：`Zynx >= 0.6.0`（`v0.8.0-alpha.1` 请重打包旧 `.zp`）
+> **一句话定位**：掌握 `Zynx v0.7.0`（全部 **7 个随包工具已含 `zxpkg`**）下的 8 节预编译 `ZPX1`（含 `ZPE1` 纠错恢复记录）与可选 `ZXA1` 规范、`zxpkg` 全命令（含三作用域 `install`/`inspect`/`repair`）及 `zynxc -L`。 · **适用版本**：`Zynx >= 0.6.0`（`v0.7.0` 请重打包旧 `.zp`）
 
-在 `v0.8.0-alpha.1` 中，**`zxpkg` 作为全部 7 个随包工具之一默认分发**（`zynxc`、`zxtest`、`zxfmt`、`zxdoc`、`zxdb`、`zxprof`、`zxpkg`），定位为**完全离线、确定性、仅限 `lib` 的本地 `.zp` 库包工具**（零网络依赖、无需中央包服务器）。
+在 `v0.7.0` 中，**`zxpkg` 作为全部 7 个随包工具之一默认分发**（`zynxc`、`zxtest`、`zxfmt`、`zxdoc`、`zxdb`、`zxprof`、`zxpkg`），定位为**完全离线、确定性、仅限 `lib` 的本地 `.zp` 库包工具**（零网络依赖、无需中央包服务器）。
 
-> **兼容性提醒**：旧 `v0.6.0` 打包的 `.zp` 缺少 `ZPE1` 节，在 `zynxc 0.8.0-alpha.1` 下会触发 **`E0108`**。请使用新版 `zxpkg pack --dir <pkg> -o <out.zp>` 重新打包。
+> **兼容性提醒**：旧 `v0.6.0` 打包的 `.zp` 缺少 `ZPE1` 节，在 `zynxc 0.7.0` 下会触发 **`E0108`**。请使用新版 `zxpkg pack --dir <pkg> -o <out.zp>` 重新打包。
 
 ## 1. `.zp` 容器格式：8 节 `ZPX1`（预编译）与可选 `ZXA1`
 

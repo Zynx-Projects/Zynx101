@@ -1,6 +1,6 @@
 # `zx-dns`（`0.1.1`）：简介与 API 总览
 
-> **包元数据**：版本 `0.1.1` · 适用 **`Zynx >= 0.6.0`**（`v0.8.0-alpha.1` 已验证） · 形态：单文件 `.zp` · **官方包依赖：`zx-core` `0.1.0`** · 隐式 `std/` 依赖：`std/net/net`、`std/core/mem`、`std/core/result`
+> **包元数据**：版本 `0.1.1` · 适用 **`Zynx >= 0.6.0`**（`v0.7.0` 已验证） · 形态：单文件 `.zp` · **官方包依赖：`zx-core` `0.1.0`** · 隐式 `std/` 依赖：`std/net/net`、`std/core/mem`、`std/core/result`
 
 `zx-dns` 是纯 Zynx 实现的 RFC 1035 / RFC 5452 IPv4 DNS 解析器，支持域名校验、查询报文编码、防循环/防前向压缩指针的 `decodeDnsName`/`decodeDnsARecord`、`CNAME` 链跟踪、`hosts`/`resolv.conf` 解析，以及 UDP 查询在 `TC=1` 截断时自动回退到 TCP 查询。返回 [官方包总览](../index.md) · [离线 `.zp` 指南](../guide.md)
 

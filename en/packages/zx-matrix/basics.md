@@ -2,7 +2,7 @@
 
 > **Prerequisites**: `Zynx >= 0.6.0` toolchain installed and `zx-matrix` imported via either method in [Overview & API Reference](index.md) (`zxpkg import` or `zynxc -L <pkg-dir>`). For background on RAII `defer` and move-only semantics, see [12 `defer` & RAII](../../tour/12-defer-and-raii.md) and [13 Classes, Interfaces & Polymorphism](../../tour/13-classes-and-interfaces.md).
 
-> **Named-argument note**: In `zynxc 0.8.0-alpha.1`, calls with named arguments (`linspace(..., count: 5)`, `sumInto(..., axis: 0)`, `meanInto(..., axis: 1)`) must be called unqualified (e.g., `linspace(0.0, 1.0, count: 5)`); adding a module prefix triggers `E0100`.
+> **Named-argument note**: In `zynxc 0.7.0`, calls with named arguments (`linspace(..., count: 5)`, `sumInto(..., axis: 0)`, `meanInto(..., axis: 1)`) must be called unqualified (e.g., `linspace(0.0, 1.0, count: 5)`); adding a module prefix triggers `E0100`.
 
 ---
 

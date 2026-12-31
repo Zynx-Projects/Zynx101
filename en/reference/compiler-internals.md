@@ -1,4 +1,4 @@
-# Compiler Internals, ZIR & Historical Benchmarks (Zynx `v0.8.0-alpha.1`)
+# Compiler Internals, ZIR & Historical Benchmarks (Zynx `v0.7.0`)
 
 > Deep dive into how `zynxc` compiles code: pipeline architecture, `-O0`–`-O3` optimization tiers, the opt-in `ZIR` SSA prototype, `async_lower.zx`, zero-opt `@asm`, in-memory `ZXA1` loading, binary hardening, and dated historical benchmark tables (**not guarantees or CI gates**).
 
@@ -111,3 +111,20 @@ Replaced `O(F·N)` full clears of `xg_sym_off`/`xg_defer_base` per function with
 | `-O3` | `1,377.4 ms` | **`1,050.2 ms`** | **`-23.8%`** | `3,583.6 ms` | `3,429.7 ms` | `2,992,128 → 3,004,416 B` |
 
 > Post-change 3-stage bootstrap fixed point: `sha256(zynxc_2) == sha256(zynxc_3)` = `adb20fa5716fb123e3bff1c3c9768be72b5794ad8cc1f8b19bf7b1a43e6594e1`.
+
+### 5.4 `v0.7.0` Architecture Highlights & Windows x64 + WASM32 Snapshot (`2026-12-31`, 10 Targets)
+
+- **Library-mode pruning & self-contained `panic_loc`**: `--emit=obj` and `--lib=static|dynamic` prune unused implicit prelude and transitive dependencies across `-O0`–`-O3`, emitting self-contained exit-`101` `panic_loc` stubs on x64 and ARM64 (resolving `E0402`).
+- **DWARF & `ZXB1` integrity**: x64, ARM64 (incl. ZIR), and Thumb-2 record function-header line entries at entry offset; `ast_bin.zx` snapshots and restores `EX_ENUM` (`alias::fn` / `alias::CONST` / `alias::Class`) before `ZXB1` emission so precompiled packages retain module qualification.
+- **WASM `TypeInfo` / `EX_IS`**: populates 24-byte `TypeInfo` and walks parent chains for `is` class/interface checks; Zynx101's inline runner executes via a shared Web Worker and renders results directly (no `<iframe>`).
+- **Source size**: `compiler_zx/` `76,376` `.zx` lines; `std/` `12,846` `.zx` lines (38 `.zx` modules / 49 files).
+
+| Metric (Intel Core Ultra 9 275HX / `31.4 GiB` RAM / Node.js `v24.13.0`) | `-O0` | `-O1` | `-O2` | `-O3` |
+| --- | ---: | ---: | ---: | ---: |
+| Self-compile `compiler_zx/main.zx` (3× median) | `5,667.2 ms` | `6,109.0 ms` | `6,953.8 ms` | `7,920.5 ms` |
+| Self-compiled `zynxc.exe` size | `6,846,976 B` | `6,281,216 B` | `6,195,200 B` | `6,196,224 B` |
+| Peak working set | `178.7 MiB` | `178.1 MiB` | `178.1 MiB` | `178.0 MiB` |
+| `matmul_1024` (`--unchecked`, 5× median) | `1,311 ms` | `1,302 ms` | `1,304 ms` | `1,303 ms` |
+| `001_hello.zx` (Win64) | `53,248 B` | `49,664 B` | `15,360 B` | `15,360 B` |
+
+- `poll_echo.zx` (IOCP `10,000` events, `-O2`): **`22.0 ms`** median; `001_hello.zx` WASM32 `-O2`: `wasm32-browser` **`1,875 B`**, `wasm32-wasi` **`1,963 B`**; `zynxc.wasm` `-O2`: `6,086,591 B` (`4.5 ms` module compile, `14.0 ms` warm median `hello.zx` compile).

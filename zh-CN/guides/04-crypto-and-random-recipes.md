@@ -124,7 +124,7 @@ fn main() => int {
 
 ## 5. 配方三：使用官方包 `zx-crypto`（`0.1.1`）
 
-`v0.8.0-alpha.1` 的密码学原语由独立官方包 `zx-crypto`（`0.1.1`，依赖 `zx-core` `0.1.0`）提供。安装、校验与完整 API 见 [zx-crypto（0.1.1）](../packages/zx-crypto/index.md)。
+`v0.7.0` 的密码学原语由独立官方包 `zx-crypto`（`0.1.1`，依赖 `zx-core` `0.1.0`）提供。安装、校验与完整 API 见 [zx-crypto（0.1.1）](../packages/zx-crypto/index.md)。
 
 ```zynx
 // no-compile: 需要通过 `zxpkg install` 或 `zynxc -L` 引入官方包 zx-core (0.1.0) 与 zx-crypto (0.1.1)

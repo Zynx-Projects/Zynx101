@@ -49,7 +49,7 @@ Zynx101 ships a zero-backend [Online Playground](../../playground/index.html) (`
 
 ## 2. Four Pure 32-Bit Native Targets (`g_ptr_size = 4`)
 
-`v0.8.0-alpha.1` adds four 32-bit backends while keeping `int`/`i64`/`u64`/`float`/`f64` 64-bit and preserving `str` (16B), `[]T` (24B), and `any` (24B) field offsets:
+`v0.7.0` adds four 32-bit backends while keeping `int`/`i64`/`u64`/`float`/`f64` 64-bit and preserving `str` (16B), `[]T` (24B), and `any` (24B) field offsets:
 
 | Target | Format | Verification Status |
 | --- | --- | --- |

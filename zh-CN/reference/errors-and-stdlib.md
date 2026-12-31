@@ -1,12 +1,12 @@
-# 错误码（`E0001`–`E0416`）与 38 模块标准库矩阵（Zynx `v0.8.0-alpha.1`）
+# 错误码（`E0001`–`E0416`）与 38 模块标准库矩阵（Zynx `v0.7.0`）
 
-> 本页汇总 Zynx `v0.8.0-alpha.1` 的三段制诊断架构（含源码片段、`note:`、默认 `help:` 与 `zynxc explain <code>`）、警告码 `W0108`/`W0201`–`W0204`、完整错误码表 `E0001`–`E0416`、以及外置标准库 **38 个 `.zx` 模块（13,827 行，含 `std.zm` 与分类 `mod.zm` 共 49 个文件）**。若要查询已从 `v0.5.0` 迁出或移除的接口与旧诊断，请参阅 [从 `v0.5.0` 迁移至 `v0.6.0`](v05-to-v06-migration.md)。
+> 本页汇总 Zynx `v0.7.0` 的三段制诊断架构（含源码片段、`note:`、默认 `help:` 与 `zynxc explain <code>`）、警告码 `W0108`/`W0201`–`W0204`、完整错误码表 `E0001`–`E0416`、以及外置标准库 **38 个 `.zx` 模块（13,827 行，含 `std.zm` 与分类 `mod.zm` 共 49 个文件）**。若要查询已从 `v0.5.0` 迁出或移除的接口与旧诊断，请参阅 [从 `v0.5.0` 迁移至 `v0.6.0`](v05-to-v06-migration.md)。
 
 ## 1. 三段制诊断架构
 
 所有诊断输出采用固定无色格式 `error[CODE]: message` / `warning[CODE]: message`（可选 `--> rel-path:line:col`），绝不写入构建机绝对路径。
 
-| 前缀 | 进制 | 定位 | 默认 CLI 退出码 | `v0.8.0-alpha.1` 状态 |
+| 前缀 | 进制 | 定位 | 默认 CLI 退出码 | `v0.7.0` 状态 |
 | --- | --- | --- | --- | --- |
 | `E0xxx` | 十进制 | `zynxc` 编译器诊断（词法/语法/模块/语义/原生与 WASM 后端） | `1`（用法/目标为 `2`） | **已实施**（`E0001`–`E0416`） |
 | `E1xxx` | 十进制 | 环境与系统引发诊断（缺 `std/`、`std_hash` 不匹配、I/O、OOM） | I/O 为 `3`，其余 `1` | 规划中（不迁移既有 `E0xxx`） |
@@ -119,7 +119,7 @@
 
 ## 4. 外置标准库 38 模块目录（13,827 行 `.zx` / 含 `.zm` 共 49 文件）
 
-自 `v0.7.0` / `v0.8.0-alpha.1` 起，`std/` 按 10 个分类目录组织（`core`、`collections`、`text`、`io`、`sys`、`net`、`sync`、`time`、`math`、`diag`），共 **38 个 `.zx` 文件 / 13,827 行**（含 `std.zm` 与分类 `mod.zm` 共 **49 个文件**）。新增模块包括 `collections/sort`、`sys/sys`、`sys/wasm_rt`、`net/net`（IPv4/IPv6/CIDR/MAC）、`time/tzdata`、`text/regex`、`text/charset`、`text/i18n` 与 `math/math` 溢出安全函数（`checkedAdd`/`Sub`/`Mul`/`Div`/`Rem`/`Neg`/`Abs`、`divCeil`/`divFloor`）。下表保留核心教学模块速查（完整 API 请配合 `zynxc` + `zxdoc` 生成）：
+自 `v0.7.0` / `v0.7.0` 起，`std/` 按 10 个分类目录组织（`core`、`collections`、`text`、`io`、`sys`、`net`、`sync`、`time`、`math`、`diag`），共 **38 个 `.zx` 文件 / 13,827 行**（含 `std.zm` 与分类 `mod.zm` 共 **49 个文件**）。新增模块包括 `collections/sort`、`sys/sys`、`sys/wasm_rt`、`net/net`（IPv4/IPv6/CIDR/MAC）、`time/tzdata`、`text/regex`、`text/charset`、`text/i18n` 与 `math/math` 溢出安全函数（`checkedAdd`/`Sub`/`Mul`/`Div`/`Rem`/`Neg`/`Abs`、`divCeil`/`divFloor`）。下表保留核心教学模块速查（完整 API 请配合 `zynxc` + `zxdoc` 生成）：
 
 | # | 模块 | 行数 | 主要类型与函数 | 备注 / 平台边界 |
 | ---: | --- | ---: | --- | --- |
@@ -148,7 +148,7 @@
 | 23 | `std/sys/os` | 101 | `OS_*`/`ARCH_*`、`os_id`/`arch_id`、`arg_*`/`env_*`、`run_cmd`/`panic`/`panicCode` | `OS_WASM=4`、`OS_WASI=5`、`ARCH_WASM32=5` |
 | 24 | `std/sys/process` | 83 | `run_capture*`/`run_cmd_capture_raw`、RAII `ProcessOutput`/`runProcessInto` | 仅原生 OS 目标 |
 | 25 | `std/sys/sys` | 840 | 跨平台系统信息与 32/64 位 OS 结构体适配（`SYSTEM_INFO`/`Elf32_auxv_t` 等） | 新增于 `v0.7.0` |
-| 26 | `std/sys/wasm_rt` | 45 | WASM 宿主适配层（编译器编 WASM 时自动载入） | 新增于 `v0.8.0-alpha.1` |
+| 26 | `std/sys/wasm_rt` | 45 | WASM 宿主适配层（编译器编 WASM 时自动载入） | 新增于 `v0.7.0` |
 | 27 | `std/net/net` | 1,937 | `TcpListener`/`TcpStream`/`UdpSocket`、IPv4/IPv6/CIDR/MAC、`PollFd`、`L2Socket` | 仅原生套接字；`v0.7.0` 扩展 IPv6/CIDR |
 | 28 | `std/sync/async` | 365 | `Poll<T>`、`Waker`、`YieldOnce`、`Reactor`、`Channel<T>`、`Executor` | 支撑 `async fn`/`.await` |
 | 29 | `std/sync/poll` | 529 | RAII `Poller`、`PollEvent`（Linux `epoll` / Win `IOCP` / macOS `kqueue`） | 仅原生 OS 目标 |
@@ -157,7 +157,7 @@
 | 32 | `std/time/time` | 1,189 | `monotonicNs`/`wallClock*`、`Duration`/`DateTime`/`TimeZone`/RFC3339/ISO | `v0.7.0` 扩展 TZif 与时区 |
 | 33 | `std/time/tzdata` | 238 | TZif 时区数据解析辅助 | 新增于 `v0.7.0` |
 | 34 | `std/math/entropy` | 292 | OS 硬件熵源与 `zeroSensitiveRaw` | `BCryptGenRandom` / `getrandom` / `arc4random_buf` |
-| 35 | `std/math/math` | 809 | FDLIBM 标量/超越函数 + **`INT_MIN`/`INT_MAX`/`checked*`/`divCeil`/`divFloor`** | `v0.8.0-alpha.1` 补齐溢出安全算术 |
+| 35 | `std/math/math` | 809 | FDLIBM 标量/超越函数 + **`INT_MIN`/`INT_MAX`/`checked*`/`divCeil`/`divFloor`** | `v0.7.0` 补齐溢出安全算术 |
 | 36 | `std/math/rand` | 492 | `SplitMix64`、`Rng`（`Xoshiro256**`）、`shuffle*`/`choose`/`deviceRandom*` | `Rng` 非密码学安全 |
 | 37 | `std/diag/dbg` | 112 | `dbg_validate_range`/`dbg_read_checked`/`dbg_write_checked`/`dbg_launch_child` | 仅供 `zxdb` 调试原语 |
 | 38 | `std/diag/prof` | 96 | `prof_reset`/`prof_begin`/`prof_end`/`prof_flush` | 生成 `ZPROF1` 追踪供 `zxprof` 分析 |

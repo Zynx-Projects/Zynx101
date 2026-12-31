@@ -2,7 +2,7 @@
 
 > **前置条件**：已安装 `Zynx >= 0.6.0` 工具链并按 [简介与 API 总览](index.md) 中的任一方式引入 `zx-matrix`（`zxpkg import` 或 `zynxc -L <包目录>`）。若需了解 RAII `defer` 与 Move-Only 规则，可先浏览 [12 `defer` 与 RAII](../../tour/12-defer-and-raii.md) 与 [13 类、接口与多态](../../tour/13-classes-and-interfaces.md)。
 
-> **命名参数调用提示**：当前 `zynxc 0.8.0-alpha.1` 对带命名参数的调用（如 `linspace(..., count: 5)`、`sumInto(..., axis: 0)`、`meanInto(..., axis: 1)`）需省略模块前缀直接调用（例如 `linspace(0.0, 1.0, count: 5)`），加前缀会触发 `E0100`。
+> **命名参数调用提示**：当前 `zynxc 0.7.0` 对带命名参数的调用（如 `linspace(..., count: 5)`、`sumInto(..., axis: 0)`、`meanInto(..., axis: 1)`）需省略模块前缀直接调用（例如 `linspace(0.0, 1.0, count: 5)`），加前缀会触发 `E0100`。
 
 ---
 

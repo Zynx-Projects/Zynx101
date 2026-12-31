@@ -157,7 +157,7 @@ Measured worst-case ULP accuracy vs C `libm` (macOS ARM64):
 | `tan` | `<= 3` | `\|x\| <= 1e6` (away from odd multiples of `pi/2`) |
 | `pow` | `<= 13` | Binary squaring for integer `\|y\| <= 1048576`; general bases scale with `\|y * log(x)\|` |
 
-#### Overflow-Safe Integer Math & Four-Quadrant Rounding (`v0.8.0-alpha.1`)
+#### Overflow-Safe Integer Math & Four-Quadrant Rounding (`v0.7.0`)
 
 Regular `int` arithmetic wraps silently in two's complement. For boundary arithmetic, use `INT_MIN` / `INT_MAX`, `checkedAdd` / `checkedSub` / `checkedMul` / `checkedDiv` / `checkedRem` / `checkedNeg` / `checkedAbs` (returning `Option<int>` — `None` on overflow), and exact four-quadrant `divCeil` / `checkedDivCeil` and `divFloor` / `checkedDivFloor` in `std/math/math`:
 

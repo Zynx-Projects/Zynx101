@@ -124,7 +124,7 @@ fn main() => int {
 
 ## 5. Recipe 3: Official `zx-crypto` (`0.1.1`) Package
 
-In `v0.8.0-alpha.1`, cryptographic primitives live in the standalone official package `zx-crypto` (`0.1.1`, depending on `zx-core` `0.1.0`). See [zx-crypto (0.1.1)](../packages/zx-crypto/index.md) for installation and full API tables.
+In `v0.7.0`, cryptographic primitives live in the standalone official package `zx-crypto` (`0.1.1`, depending on `zx-core` `0.1.0`). See [zx-crypto (0.1.1)](../packages/zx-crypto/index.md) for installation and full API tables.
 
 ```zynx
 // no-compile: requires official packages zx-core (0.1.0) and zx-crypto (0.1.1) via `zxpkg install` or `zynxc -L`

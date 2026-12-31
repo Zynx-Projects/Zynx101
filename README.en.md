@@ -2,7 +2,7 @@
 
 [中文](README.md) | [English](README.en.md) | [Read Online](https://zynx101.arriles.com/index.en/) | [Playground](playground/index.html) | [Site Home (EN)](index.en.md) | [SUMMARY](SUMMARY.md)
 
-**Zynx101** is the bilingual systems-programming tutorial for **Zynx `v0.8.0-alpha.1`** (CC-BY-4.0). The core tutorial requires only the shipped `zynxc` compiler and its external `std/` directory (38 `.zx` modules / 13,827 lines, 49 files including `std.zm` and category `mod.zm` manifests); the official-package track documents offline deterministic `.zp` libraries from [`Zynx-Packages`](https://github.com/Zynx-Projects/Zynx-Packages).
+**Zynx101** is the bilingual systems-programming tutorial for **Zynx `v0.7.0`** (CC-BY-4.0). The core tutorial requires only the shipped `zynxc` compiler and its external `std/` directory (38 `.zx` modules / 13,827 lines, 49 files including `std.zm` and category `mod.zm` manifests); the official-package track documents offline deterministic `.zp` libraries from [`Zynx-Packages`](https://github.com/Zynx-Projects/Zynx-Packages).
 
 ## Five-Track Reading Map
 
@@ -12,9 +12,9 @@
 | **2. Tour of Zynx** | Systematic learners | 22 concise code-first lessons with zero forward dependencies, covering `where`, `E0248`, `async`/`await`, `ffi_call_abi`, and `@asm` | [English](en/tour/01-console-and-printf.md) · [中文](zh-CN/tour/01-console-and-printf.md) |
 | **3. Effective Zynx** | Production developers | 5 idiomatic guides: style & layering, value semantics & Move-Only, error selection, interop/unsafe boundaries, optimization & `ZIR` | [English](en/effective/01-style-and-layering.md) · [中文](zh-CN/effective/01-style-and-layering.md) |
 | **4. Guides & Packages** | Real projects & libraries | Word-count CLI capstone, 7-tool workflow, debugging checklist, crypto/rand recipes, WASM & 32-bit targets, and 8 official `.zp` packages (`zx-core`/`zx-bigint`/`zx-dns`/`zx-crypto`/`zx-matrix`/`zx-http`/`zx-ui`/`zx-example`) | [Guides](en/guides/01-capstone-wordcount-cli.md) · [Packages](en/packages/index.md) |
-| **5. Reference** | Lookup & upgrades | Glossary, 43 keywords & CLI table, `E0001`–`E0416` & 38-module overview, less common syntax, compiler internals, `v0.5.0 → v0.6.0` & `v0.6.0 → v0.8.0-alpha.1` migrations, FAQ | [Reference](en/reference/grammar-and-cli.md) · [Migration](en/reference/v06-to-v08-migration.md) |
+| **5. Reference** | Lookup & upgrades | Glossary, 43 keywords & CLI table, `E0001`–`E0416` & 38-module overview, less common syntax, compiler internals, `v0.5.0 → v0.6.0` & `v0.6.0 → v0.7.0` migrations, FAQ | [Reference](en/reference/grammar-and-cli.md) · [Migration](en/reference/v06-to-v07-migration.md) |
 
-## What's New in `v0.8.0-alpha.1`
+## What's New in `v0.7.0`
 
 - **Browser Playground (`wasm32-browser` / `wasm32-wasi`)**: zero-backend `playground/` running `zynxc.wasm` in a dedicated Web Worker with Stop/Timeout, cached `WebAssembly.Module`, `#code=` sharing, and `?embed=1` iframe mode, paired with `assets/zynx101-playground.{js,css}` for inline docs execution.
 - **Upgraded diagnostics**: source snippets (`^`), related `note:` spans, default `help:` fixes, `zynxc explain <code>`, and `--diag=short`.
@@ -45,7 +45,7 @@
 
 ## Local Verification
 
-Run the full suite with a local `zynxc` (`0.8.0-alpha.1+`) and matching `std/` directory:
+Run the full suite with a local `zynxc` (`0.7.0+`) and matching `std/` directory:
 
 ```powershell
 # Windows (compile + negative E0xxx + WASM check + no W0108 + execute + stale-term check)

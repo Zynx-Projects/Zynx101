@@ -1,6 +1,6 @@
 # `zx-ui` (`0.1.1`): Overview & API Guide
 
-> **Package metadata**: Version `0.1.1` · Requires **`Zynx >= 0.6.0`** (verified on `v0.8.0-alpha.1`) · Layout: **multi-module `ZXA1` package** (12 modules, `exports = ["src/lib.zx"]`) · **Package deps: `zx-core 0.1.0`** · Implicit `std/` deps: `std/sys/ffi`, `std/math/math`, `std/core/mem`, `std/sys/os`, `std/core/result`
+> **Package metadata**: Version `0.1.1` · Requires **`Zynx >= 0.6.0`** (verified on `v0.7.0`) · Layout: **multi-module `ZXA1` package** (12 modules, `exports = ["src/lib.zx"]`) · **Package deps: `zx-core 0.1.0`** · Implicit `std/` deps: `std/sys/ffi`, `std/math/math`, `std/core/mem`, `std/sys/os`, `std/core/result`
 
 `zx-ui` is a pure-Zynx, zero-framework cross-platform UI library styled with a plain native Windows utility aesthetic: **`0px` sharp corners, `1px` raised/sunken/etched bevel borders, and `+1px` pressed button travel**. It provides both retained mode (`UiContext`) and immediate mode (`ImContext`) over one shared `DisplayList` command buffer and pure-Zynx `ARGB8888` software rasterizer.
 

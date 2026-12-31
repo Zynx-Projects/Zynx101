@@ -64,7 +64,7 @@ Hello, Zynx 0.6!
 
 ## 2. Pack and Import an Offline `.zp` Package
 
-In `v0.8.0-alpha.1`, `zxpkg` is an **offline, deterministic** library packager supporting `pack`, `install`/`import`, `uninstall`, `inspect`, `repair`, `verify`, `list`, and Project/User/Global scopes (no registry required). Given a library directory `my_pkg/` with `manifest.zm` and `src/lib.zx`:
+In `v0.7.0`, `zxpkg` is an **offline, deterministic** library packager supporting `pack`, `install`/`import`, `uninstall`, `inspect`, `repair`, `verify`, `list`, and Project/User/Global scopes (no registry required). Given a library directory `my_pkg/` with `manifest.zm` and `src/lib.zx`:
 
 ```toml
 # my_pkg/manifest.zm

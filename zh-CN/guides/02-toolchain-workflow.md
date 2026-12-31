@@ -1,8 +1,8 @@
 # 02 7 大纯 Zynx 工具工作流
 
-> **一句话定位**：一次掌握 `v0.8.0-alpha.1` 默认随包分发的全部 7 个纯 Zynx 工具——从编译优化、`ZIR` 检查、WASM 构建、格式化、文档门禁、DWARF/DAP 调试、`ZPROF1` 采样、纯 Zynx 二进制格式校验到 `ZPX1` 离线 `.zp` 打包。 · **预计耗时**：10 分钟 · **前置**：[01 安装 7 个随包工具](../get-started/01-install.md)
+> **一句话定位**：一次掌握 `v0.7.0` 默认随包分发的全部 7 个纯 Zynx 工具——从编译优化、`ZIR` 检查、WASM 构建、格式化、文档门禁、DWARF/DAP 调试、`ZPROF1` 采样、纯 Zynx 二进制格式校验到 `ZPX1` 离线 `.zp` 打包。 · **预计耗时**：10 分钟 · **前置**：[01 安装 7 个随包工具](../get-started/01-install.md)
 
-`Zynx v0.8.0-alpha.1` 的安装包与便携归档默认附带全部 **7 个零外部依赖的纯 Zynx 工具**：
+`Zynx v0.7.0` 的安装包与便携归档默认附带全部 **7 个零外部依赖的纯 Zynx 工具**：
 
 | 工具 | 核心职责 | 常用子命令 / 标志 |
 | --- | --- | --- |
@@ -134,7 +134,7 @@ zxtest --verify-binfmt app.exe app_linux app_macos my-pkg.zp
 
 ## 7. `zxpkg`：离线确定性本地 `.zp`（`ZPX1`）库包工具
 
-`v0.8.0-alpha.1` 默认随包分发 `zxpkg`（仅支持 `kind = "lib"`、完全离线无网络功能），支持 8 节 `ZPX1` 预编译包（`ZXB1` + `ZXI1` + `ZHF1` + `ZXC1` + `ZPE1`、`RS-GF256` 纠错恢复）与 Project / User / Global 三作用域安装：
+`v0.7.0` 默认随包分发 `zxpkg`（仅支持 `kind = "lib"`、完全离线无网络功能），支持 8 节 `ZPX1` 预编译包（`ZXB1` + `ZXI1` + `ZHF1` + `ZXC1` + `ZPE1`、`RS-GF256` 纠错恢复）与 Project / User / Global 三作用域安装：
 
 ```text
 # 打包确定性平台无关 .zp（默认 -O2 预优化，--with-source 附压缩源码，--recovery 1..10 纠错）

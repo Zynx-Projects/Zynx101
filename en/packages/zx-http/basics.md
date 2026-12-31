@@ -6,7 +6,7 @@ This page covers the offline HTTP/1.1 codec features of `zx-http` (`0.2.1`) that
 
 - Read [`zx-http` Overview & API Reference](index.md) and choose either `zxpkg import` or `zynxc -L <pkg-dir>`.
 - Familiarity with `Result<T, E>` and `match` (see [Chapter 9: `Option`, `Result`, and `?`](../../tour/09-option-result-and-try.md)) and basic networking concepts (see [Chapter 21: Networking and Entropy](../../tour/21-networking-and-entropy.md)).
-- **Named-argument note**: In `zynxc 0.8.0-alpha.1`, top-level functions called with named arguments (such as `decodeChunked(..., maxBytes: 4)`) must be called unqualified without `zx_http::`.
+- **Named-argument note**: In `zynxc 0.7.0`, top-level functions called with named arguments (such as `decodeChunked(..., maxBytes: 4)`) must be called unqualified without `zx_http::`.
 
 ---
 
@@ -181,7 +181,7 @@ over_limit=true truncated=true
 | Missing `delete u` / `delete hdrs` | `*HttpUrl` and `*HttpHeaders` own heap-allocated internal buffers | Call `delete` explicitly on every return path (including early `return` and `Ok` arms) |
 | `str_free` rules | `encodeHttpRequest`, `encodeHttpResponse`, and `decodeChunked` return heap-owned `str` | Call `str_free` when non-empty |
 | `https://` and hostnames rejected | `parseHttpUrl` accepts only plaintext dotted-quad IPv4 URLs | Use `http://127.0.0.1:<port>/...` in test inputs |
-| Qualifying named-argument calls | `zynxc 0.8.0-alpha.1` rejects `zx_http::` on top-level free functions called with named arguments | Drop the `zx_http::` prefix when calling `decodeChunked(..., maxBytes: 4)` |
+| Qualifying named-argument calls | `zynxc 0.7.0` rejects `zx_http::` on top-level free functions called with named arguments | Drop the `zx_http::` prefix when calling `decodeChunked(..., maxBytes: 4)` |
 
 ---
 

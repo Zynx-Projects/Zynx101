@@ -1,6 +1,6 @@
 # `zx-example`（`0.1.0`）：简介与 API 总览
 
-> **包元数据**：版本 `0.1.0` · 适用 **`Zynx >= 0.6.0`**（`v0.8.0-alpha.1` 已验证） · 形态：单文件 `.zp` · 隐式 `std/` 依赖：`std/io/console` · **前置**：已安装 `zynxc`、`zxpkg`、`zxtest` 及 `std/`
+> **包元数据**：版本 `0.1.0` · 适用 **`Zynx >= 0.6.0`**（`v0.7.0` 已验证） · 形态：单文件 `.zp` · 隐式 `std/` 依赖：`std/io/console` · **前置**：已安装 `zynxc`、`zxpkg`、`zxtest` 及 `std/`
 
 `zx-example` 是 [`Zynx-Projects/Zynx-Packages`](https://github.com/Zynx-Projects/Zynx-Packages) 中最精简的官方库包模板，用于从零走通纯源码 `.zp` 库包的编写、确定性打包、SHA-256 验签与消费闭环。
 
