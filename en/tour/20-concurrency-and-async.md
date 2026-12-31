@@ -1,4 +1,4 @@
-# 20 Concurrency, `Channel<T>`, `std/poll`, and `async`/`await`
+# 20 Concurrency, `Channel<T>`, `std/sync/poll`, and `async`/`await`
 
 > **In one sentence**: Master atomics/mutexes, OS threads, RAII generic `Channel<T>`, `epoll`/`IOCP`/`kqueue` multiplexing, and contextual stackless `async fn`/`.await` state machines. · **Time**: 20 min · **Prereq**: [12 `defer`, RAII & Located `panic`](12-defer-and-raii.md), [17 `Rc`/`Arc` & `Weak`](17-rc-arc-and-weak.md)
 
@@ -7,10 +7,10 @@
 `async fn` and `.await` are **contextual syntax** in Zynx (the language still has **43 keywords**). The compiler lowers each `async fn` into a flat, heap-free stackless state-machine struct:
 
 ```zynx
-import "std/async";
-import "std/console";
-import "std/mem";
-import "std/poll";
+import "std/sync/async";
+import "std/io/console";
+import "std/core/mem";
+import "std/sync/poll";
 
 int gWakeCount = 0;
 
@@ -84,7 +84,7 @@ result=70 polls=4 wakes=3 backend=iocp ev=1 rounds=3
 
 ---
 
-## 2. Synchronization (`std/sync`) & OS Threads (`std/thread`)
+## 2. Synchronization (`std/sync/sync`) & OS Threads (`std/sync/thread`)
 
 ### 2.1 `AtomicInt`, `Mutex`, RAII `Lock`, and `WaitGroup`
 
@@ -98,9 +98,9 @@ result=70 polls=4 wakes=3 backend=iocp ev=1 rounds=3
 | `WaitGroup` + `wg_new` / `wg_add` / `wg_done` / `wg_wait` | Coordinate worker completion across threads |
 
 ```zynx
-import "std/console";
-import "std/sync";
-import "std/thread";
+import "std/io/console";
+import "std/sync/sync";
+import "std/sync/thread";
 
 struct WorkerCtx {
     *AtomicInt total;
@@ -140,7 +140,7 @@ fn main() => int {
 
 ### 2.2 Platform Thread Backends
 
-`std/thread` exposes `Thread`, `spawn_thread(entry, arg)`, and `join_thread(t)` backed directly by OS threads:
+`std/sync/thread` exposes `Thread`, `spawn_thread(entry, arg)`, and `join_thread(t)` backed directly by OS threads:
 
 - **Windows x64**: `CreateThread`
 - **Linux x64 (static ELF64)**: `clone` (`0x250F00`) + `futex`
@@ -152,15 +152,15 @@ fn main() => int {
 
 ## 3. Generic RAII Bounded `Channel<T>`
 
-`std/async` provides a thread-safe bounded ring-buffer channel `Channel<T>`:
+`std/sync/async` provides a thread-safe bounded ring-buffer channel `Channel<T>`:
 
 - Constructor: `Channel<T>(capacity)` (minimum `1`).
 - Operations: `trySend(item)`, `send(item)`, `tryRecv()`, `recv()`, `close()`, `isClosed()`, `len()`, `capacity()`.
 - **Deterministic drop**: `~Channel()` invokes `dropInPlace<T>` on every unread buffered item and frees the ring buffer.
 
 ```zynx
-import "std/async";
-import "std/console";
+import "std/sync/async";
+import "std/io/console";
 
 fn main() => int {
     Channel<int> ch = Channel<int>(4);
@@ -190,9 +190,9 @@ sum=30 closed=true
 
 ---
 
-## 4. Cross-Platform Multiplexer (`std/poll::Poller`)
+## 4. Cross-Platform Multiplexer (`std/sync/poll::Poller`)
 
-`std/poll::Poller` wraps each host's native readiness multiplexer with RAII cleanup in `~Poller()`:
+`std/sync/poll::Poller` wraps each host's native readiness multiplexer with RAII cleanup in `~Poller()`:
 
 | Platform | `backendName()` | Mechanism |
 | --- | --- | --- |
@@ -207,9 +207,9 @@ Constants and API:
 - Methods: `isValid()`, `backendName()`, `add(fd, token, interests)`, `modify(fd, token, interests)`, `remove(fd)`, `post(token, events)`, `wait(outSlice, timeoutMs)`, `close()`.
 
 ```zynx
-import "std/console";
-import "std/mem";
-import "std/poll";
+import "std/io/console";
+import "std/core/mem";
+import "std/sync/poll";
 
 fn main() => int {
     Poller p = Poller();
@@ -234,7 +234,7 @@ fn main() => int {
 2. Zero constructor: `<name>__zero() => <name>__Future`.
 3. Poll function: `<name>__poll(*<name>__Future self, *Waker waker) => Poll<R>` (`self.state == -1` once resolved).
 
-Supporting primitives in `std/async`:
+Supporting primitives in `std/sync/async`:
 
 - `Poll<T>`: `Ready(T)` | `Pending`.
 - `Waker { fn(*u8) => void wakeFn; *u8 data; }`, `wakerWake(*Waker)`, `noopWake`, `noopWaker()`.
@@ -247,8 +247,8 @@ Supporting primitives in `std/async`:
 `v0.6.0` supports `void` `async fn`, top-level LIFO `defer` across `.await` and early returns, and `.await` inside `if`/`else if`/`else`/`while`/`loop` (including `break`/`continue`):
 
 ```zynx
-import "std/async";
-import "std/console";
+import "std/sync/async";
+import "std/io/console";
 
 fn appendDigit(*int log, int d) => void {
     *log = *log * 10 + d;
@@ -403,7 +403,7 @@ async fn main() => int {
 
 ```zynx
 // expect-error: E0250
-import "std/async";
+import "std/sync/async";
 
 fn main() => int {
     int x = yieldOnce(1).await;
@@ -428,11 +428,11 @@ Both emit `error[E0250]: ...`.
 
 - **vs Go**: Zynx has no runtime scheduler, no GC, and no growable coroutine stacks; each `async fn` compiles to a fixed-size flat struct.
 - **vs Rust**: Both compile to stackless state machines, but Zynx omits `Pin` and lifetime borrow checking in favor of explicit C-style pointer ownership.
-- **`Reactor` vs `Executor`**: `Reactor` wraps `std/poll::Poller` for OS readiness waiting; `Executor` is a minimal spin-polling list.
+- **`Reactor` vs `Executor`**: `Reactor` wraps `std/sync/poll::Poller` for OS readiness waiting; `Executor` is a minimal spin-polling list.
 
 </details>
 
 ## Next Step
 
-- Build socket programs and pull real OS entropy → [21 TCP/UDP Networking, `std/entropy` & `std/rand`](21-networking-and-entropy.md)
+- Build socket programs and pull real OS entropy → [21 TCP/UDP Networking, `std/math/entropy` & `std/math/rand`](21-networking-and-entropy.md)
 - Cross into C libraries or raw machine instructions → [22 C ABI, `ffi_call_abi` & `@asm` Inline Assembly](22-ffi-and-inline-asm.md)

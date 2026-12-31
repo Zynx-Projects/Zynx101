@@ -7,7 +7,7 @@
 | 退出码 | 含义 | 常见触发场景 |
 | :---: | --- | --- |
 | `0` | 成功 | 编译/检查/程序正常运行完毕 |
-| `1` | 编译诊断失败，或用户主动 `panic` | 任何 `error[E0xxx]`；运行时调用 `std/os::panic(msg)` 或 `panicCode(code, msg)` |
+| `1` | 编译诊断失败，或用户主动 `panic` | 任何 `error[E0xxx]`；运行时调用 `std/sys/os::panic(msg)` 或 `panicCode(code, msg)` |
 | `2` | CLI 参数错误 | 缺少 `-o`/`--std-dir`/`--target`/`-L`/`-l` 的参数、未知子命令 |
 | `3` | 输出文件写入失败 | 目标目录只读/无权限、磁盘满、Windows 低完整性进程写中完整性目录 |
 | `101` | 编译器插入的运行时安全陷阱 | 数组/切片越界、除零、整数溢出、对 `null`/`None` 使用 `!!` |
@@ -64,22 +64,22 @@ $env:ZYNX_BACKTRACE = "1"
 zxdb addr2line ./app 0x1000012a0
 ```
 
-> **注意**：`std/os::panic(msg)` 与 `panicCode(code, msg)` 打印 `panic: <msg>`（或 `error[<code>]: <msg>`）并以退出码 **`1`** 立即终止；编译器安全陷阱退出码为 **`101`**。两者都**不会**执行 `defer` 或析构函数。
+> **注意**：`std/sys/os::panic(msg)` 与 `panicCode(code, msg)` 打印 `panic: <msg>`（或 `error[<code>]: <msg>`）并以退出码 **`1`** 立即终止；编译器安全陷阱退出码为 **`101`**。两者都**不会**执行 `defer` 或析构函数。
 
 ## 5. 五类高频报错排障配方
 
-### 配方 A：`E0248`（Move-Only 析构类型被拷贝或按值捕获）
+### 配方 A：`E0252` / `E0248`（Move-Only 移动后复用与析构类型拷贝/捕获）
 
-自 `v0.6.0` 起，复制或按值捕获带 `~Class()` 的类型**默认报错 `E0248`**（不再只是警告）：
+带 `~Class()` 的类型支持单次所有权转移（由运行时 `drop_flag` 防止双重释放），移动后再使用原变量报 **`E0252`**；被闭包按值捕获或拷贝非可移动值时默认报 **`E0248`**：
 
 ```zynx
-// expect-error: E0248
-import "std/string";
+// expect-error: E0252
+import "std/text/string";
 
 fn main() => int {
     String a = String("hi");
     String b = a;
-    return b.len();
+    return a.len() + b.len();
 }
 ```
 
@@ -111,7 +111,7 @@ async fn main() => int {
 ```
 
 **排障思路**：
-- `main` 不能是 `async fn`：在同步 `main` 中驱动轮询 future（或配合 `std/async::Reactor`）；
+- `main` 不能是 `async fn`：在同步 `main` 中驱动轮询 future（或配合 `std/sync/async::Reactor`）；
 - `async fn` 暂不支持泛型参数；
 - 局部变量须显式写类型；
 - `.await` 仅能直接作为语句、`let`/类型声明初始值、局部/参数赋值右值或 `return` 表达式，且操作数须是直接调用 `async fn` 或 `yieldOnce(...)`；

@@ -5,7 +5,7 @@
 ## 1. Run It First
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     val int limit = 1_000;
@@ -43,7 +43,7 @@ min=-9223372036854775808 ch=97 ratio=0.015 ready=true label=ok
 | `x = 1;` | Mutable | Inferred (implicit decl) | Declares if absent; rejected with `E0243` under `--strict` |
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     val base = 10;
@@ -75,7 +75,7 @@ count=11
 ### 2.3 All Literal Forms
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     val bin = 0b1111_0000;
@@ -111,7 +111,7 @@ min=-9223372036854775808 hi=9223372036854775808 nl=10 ch=A utf8=你好! bytes=7
 ```zynx
 // expect-error: E0243
 // flags: --strict
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     val count = 1;
@@ -132,7 +132,7 @@ error[E0243]: implicit variable declaration 'conut' is forbidden under --strict;
 
 ```zynx
 // expect-error: E0005
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     val x = 9223372036854775808;

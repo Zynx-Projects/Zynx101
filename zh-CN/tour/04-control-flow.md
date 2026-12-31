@@ -5,7 +5,7 @@
 ## 1. 先跑起来
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     val score = 88;
@@ -43,7 +43,7 @@ grade=B sum=12 bonus=25
 `if` 条件不需要圆括号；带 `else` 且分支类型一致时，`if` 直接产出值。块中最后一条**不带分号**的表达式成为该块的值（有分号则为 `void`）。
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     val n = -7;
@@ -68,7 +68,7 @@ abs=7 tag=big
 Zynx 的范围 `for`（`for x : expr`）直接遍历切片 `[]T` 或字符串 `str`（产出 `u8` 字节）；整数计数请使用 C 式 `for` 或 `while`。
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     int k = 0;
@@ -106,7 +106,7 @@ k=3 total=60 ascii_sum=131 w=2
 `goto` 适用于跳出多层嵌套循环或集中错误处理，但禁止跳入嵌套块或跨越 `defer` 注册点。
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     int found = -1;
@@ -148,7 +148,7 @@ fn main() => int {
 
 ```zynx
 // expect-error: E0218
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     goto skip;

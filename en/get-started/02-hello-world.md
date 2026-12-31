@@ -8,7 +8,7 @@ Create a UTF-8 file named `hello.zx`:
 
 ```zynx
 // Import console I/O from the external pure-Zynx stdlib (no built-in I/O keywords)
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     println("Hello, Zynx!");
@@ -28,7 +28,7 @@ Expected output:
 Hello, Zynx!
 ```
 
-**Try it**: replace `"Hello, Zynx!"` with your own name and re-run `zynxc run hello.zx`. Then delete line 2 (`import "std/console";`) and watch `zynxc` report `error[E0200]`.
+**Try it**: replace `"Hello, Zynx!"` with your own name and re-run `zynxc run hello.zx`. Then delete line 2 (`import "std/io/console";`) and watch `zynxc` report `error[E0200]`.
 
 ## 2. Building, Cross-Compiling, and `main` Signatures
 
@@ -54,7 +54,7 @@ zynxc build --target windows-x64 hello.zx -o hello_win.exe
 3. `fn main() => Result<int, E>` — `Ok(code)` exits with `code`; `Err(e)` prints an error summary to `stderr` and exits with `1` (see [09 `Option`/`Result` & `try`](../tour/09-option-result-and-try.md)).
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn main() => void {
     println("void main exits with 0 automatically");
@@ -83,11 +83,11 @@ Typical output:
 error[E0200]: undefined function 'println'
 ```
 
-**Fix**: add `import "std/console";` at the top.
+**Fix**: add `import "std/io/console";` at the top.
 
 ```zynx
 // expect-error: E0220
-import "std/console";
+import "std/io/console";
 
 fn hello() => void {
     println("no main!");

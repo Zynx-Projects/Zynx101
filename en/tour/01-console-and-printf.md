@@ -1,11 +1,11 @@
 # 01 Console I/O & Unified printf
 
-> **In one sentence**: Master `std/console` stdout/stderr output, unified `printf` formatting, and EOF-aware line input. · **Time**: 8 min · **Prereq**: [02 Hello World & Execution Model](../get-started/02-hello-world.md)
+> **In one sentence**: Master `std/io/console` stdout/stderr output, unified `printf` formatting, and EOF-aware line input. · **Time**: 8 min · **Prereq**: [02 Hello World & Execution Model](../get-started/02-hello-world.md)
 
 ## 1. Run It First
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     val name = "Zynx";
@@ -40,10 +40,10 @@ warn: sample message on stderr
 
 ### 2.1 `print` / `println` / `eprint` / `eprintln`
 
-Zynx has no built-in I/O keywords; import `std/console` when needed. Native backends write directly to OS streams without buffering (`flush_stdout()` / `flush_stderr()` are compatibility no-ops).
+Zynx has no built-in I/O keywords; import `std/io/console` when needed. Native backends write directly to OS streams without buffering (`flush_stdout()` / `flush_stderr()` are compatibility no-ops).
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     print("A");
@@ -63,7 +63,7 @@ ABC
 
 ### 2.2 Six `printf` Placeholders & Escapes
 
-`std/console` exposes `printf(any v)` (prints a single value or raw runtime `str`) and `printf(str fmt, ...any args)`. Whenever the format string contains `{`, `}`, or `%`, sema validates it uniformly:
+`std/io/console` exposes `printf(any v)` (prints a single value or raw runtime `str`) and `printf(str fmt, ...any args)`. Whenever the format string contains `{`, `}`, or `%`, sema validates it uniformly:
 
 | Syntax | Meaning | Example Output |
 | --- | --- | --- |
@@ -75,7 +75,7 @@ ABC
 | `%%` | Escaped literal `%` | `100%` |
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     val count = 12;
@@ -103,8 +103,8 @@ bool = true, char = A, oct = 020
 `read_line_checked() => (bool, str)` distinguishes **immediate EOF** `(false, "")` from a **blank line** `(true, "")`. On success (`ok == true`), the returned `str` is heap-owned and must be freed with `str_free(line)` (same for `read_line()` and `input()`). Do not call `str_free` when `ok == false`.
 
 ```zynx
-import "std/console";
-import "std/mem";
+import "std/io/console";
+import "std/core/mem";
 
 fn main() => int {
     val (ok, line) = read_line_checked();
@@ -126,7 +126,7 @@ fn main() => int {
 
 ```zynx
 // expect-error: E0202
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     str fmt = "v = {}\n";
@@ -141,7 +141,7 @@ fn main() => int {
 
 ```zynx
 // expect-error: E0206
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     printf("a = {}, b = {}\n", 1);
@@ -154,7 +154,7 @@ fn main() => int {
 ### 3.3 Mixing `{name}` and `{}` Emits `W0201` (Exit Code Remains `0`)
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     val user = "alice";
@@ -177,10 +177,10 @@ Source: printf("lang={name}, v={}\n", 6)
 Validates placeholders & arg count (E0202 / E0206 / W0201)
    │
    ▼  Codegen
-Expands {name}, boxes values into 24B `any`, calls std/console::printf(str, ...any)
+Expands {name}, boxes values into 24B `any`, calls std/io/console::printf(str, ...any)
 ```
 
-| Feature | Zynx (`std/console`) | C (`stdio.h`) | Rust (`std`) | Go (`fmt`) |
+| Feature | Zynx (`std/io/console`) | C (`stdio.h`) | Rust (`std`) | Go (`fmt`) |
 | --- | --- | --- | --- | --- |
 | Mechanism | Library fn + sema check | Library fn (optional checks) | Macro (`println!`) | Runtime reflection |
 | Named interpolation | `{name}` built in | No | `{name}` supported | No |

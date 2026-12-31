@@ -5,7 +5,7 @@
 ## 1. Run It First
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 struct Pair<A, B> {
     A first;
@@ -42,8 +42,8 @@ max=9 eq=true tag=hi
 Generic templates emit no code on their own; each concrete instantiation generates a deterministic monomorphized item with zero boxing overhead. Nested `>>` tokens (as in `Option<Option<int>>`) are split automatically.
 
 ```zynx
-import "std/console";
-import "std/option";
+import "std/io/console";
+import "std/core/option";
 
 class Box<T> where T: Copy {
     pub T value;
@@ -81,7 +81,7 @@ out=21
 | User `interface` | Any `class` implementing that interface |
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 interface Labelable {
     fn label() => str;
@@ -116,7 +116,7 @@ release
 
 ```zynx
 // expect-error: E0249
-import "std/string";
+import "std/text/string";
 
 fn cloneCopy<T>(T x) => T where T: Copy => x;
 
@@ -187,4 +187,4 @@ fn maxVal<T>(T a, T b) => T where T: Ord
 | `where T: Eq + Copy` / `where T: MyIface` | Combined bounds (failure → `E0249`) |
 | `virtual fn m<T>(...)` | Disallowed (`E0231`) |
 
-- Next step → [11 Closures Fn (RC/drop_fn) & std/scope](11-closures-and-scope.md)
+- Next step → [11 Closures Fn (RC/drop_fn) & std/core/scope](11-closures-and-scope.md)

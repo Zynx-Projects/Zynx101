@@ -1,6 +1,6 @@
 # `zx-example` (`0.1.0`): Overview & API Reference
 
-> **Package metadata**: Version `0.1.0` · Requires **`Zynx >= 0.6.0` (stable)** · Layout: single-file `.zp` · Implicit `std/` deps: `std/console` · **Prereqs**: `zynxc`, `zxpkg`, `zxtest`, and `std/`
+> **Package metadata**: Version `0.1.0` · Requires **`Zynx >= 0.6.0` (stable)** · Layout: single-file `.zp` · Implicit `std/` deps: `std/io/console` · **Prereqs**: `zynxc`, `zxpkg`, `zxtest`, and `std/`
 
 `zx-example` is the minimal official library package template in [`Zynx-Projects/Zynx-Packages`](https://github.com/Zynx-Projects/Zynx-Packages). It walks through the full lifecycle of a source-only `.zp` library package: authoring, deterministic packing, SHA-256 verification, and consumption.
 
@@ -24,7 +24,7 @@ exports = ["src/lib.zx"]
 ```
 
 - `name` must match the package directory name; `kind` must be `"lib"`; `exports` declares the entry file `src/lib.zx`.
-- `std/console` is an implicit toolchain dependency, so it does not appear in `[dependencies]` and is never bundled inside `.zp`.
+- `std/io/console` is an implicit toolchain dependency, so it does not appear in `[dependencies]` and is never bundled inside `.zp`.
 
 ## Public API Reference
 

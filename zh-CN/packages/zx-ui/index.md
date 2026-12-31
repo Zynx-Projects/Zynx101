@@ -1,6 +1,6 @@
 # `zx-ui`（`0.1.0`）：简介与 API 总览
 
-> **包元数据**：版本 `0.1.0` · 适用 **`Zynx >= 0.6.0`（正式版）** · 形态：**多模块 `ZXA1` 包**（12 个模块，`exports = ["src/lib.zx"]`） · 隐式 `std/` 依赖：`std/ffi`、`std/math`、`std/mem`、`std/os`、`std/result`
+> **包元数据**：版本 `0.1.0` · 适用 **`Zynx >= 0.6.0`（正式版）** · 形态：**多模块 `ZXA1` 包**（12 个模块，`exports = ["src/lib.zx"]`） · 隐式 `std/` 依赖：`std/sys/ffi`、`std/math/math`、`std/core/mem`、`std/sys/os`、`std/core/result`
 
 `zx-ui` 是纯 Zynx、零外部 UI 框架依赖的跨平台通用 UI 库，默认采用朴素清晰的 Windows 原生工具风：**`0px` 直角、`1px` 凹凸/蚀刻边线与按钮按下 `+1px` 键程**。它同时提供保留模式（`UiContext`）与即时模式（`ImContext`），共享同一套 `DisplayList` 指令缓冲与纯 Zynx `ARGB8888` 软件光栅器。
 

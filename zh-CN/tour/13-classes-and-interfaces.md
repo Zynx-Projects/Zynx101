@@ -7,7 +7,7 @@
 类默认是非虚、零 `__vptr` 开销的；只有声明了 `virtual` 方法、继承了多态基类或实现了 `interface` 时，才会包含 8 字节 `__vptr`：
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 interface Speak {
     fn speak() => str;
@@ -61,7 +61,7 @@ is Dog: true
 - `static` 字段位于 `.data`，`static` 方法没有 `this`，通过 `ClassName::member` 访问。
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 class Config {
     pub static int maxRetries = 3;
@@ -85,14 +85,14 @@ fn main() => int {
 max=3 cur=1
 ```
 
-### 2.2 默认 Move-Only（`E0248`）与 `@allow("copy")`
+### 2.2 默认 Move-Only（`E0252` / `E0248`）与 `@allow("copy")`
 
-只要类定义了析构函数 `~Class()`，按值拷贝它或被闭包按值捕获都会触发编译错误 **`E0248`**，防止隐式浅拷贝造成双重释放：
+只要类定义了析构函数 `~Class()`，单次按值转移由运行时 `drop_flag` 保护防止双重释放；移动后再使用原变量触发 **`E0252`**，被闭包按值捕获或无法转移的拷贝默认触发 **`E0248`**：
 
 ```zynx
-// expect-error: E0248
+// expect-error: E0252
 class Buffer {
-    int id;
+    pub int id;
     pub Buffer(int id) { this.id = id; }
     ~Buffer() {}
 }
@@ -103,14 +103,15 @@ fn consume(Buffer b) => int {
 
 fn main() => int {
     Buffer buf = Buffer(42);
-    return consume(buf);
+    int n = consume(buf);
+    return n + buf.id; // E0252：use of moved value 'buf'
 }
 ```
 
 推荐通过指针借用（`*Buffer`）或 `Rc<T>`/`Arc<T>` 共享；仅在实现容器/转移语义并确认所有权安全时，才在函数或方法上标注 `@allow("copy")`：
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 class Token {
     pub int id;

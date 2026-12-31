@@ -7,9 +7,9 @@
 下面的纯 Zynx 自测同时验证 10 个整数参数与 8 个混合整数/`f64` 参数经由 `ffi_call_abi` / `ffi_call_abi_f64` 回调 `@export("c") pub fn` 函数指针（完整修复跨平台 ABI 与浮点寄存器分配）：
 
 ```zynx
-import "std/console";
-import "std/ffi";
-import "std/mem";
+import "std/io/console";
+import "std/sys/ffi";
+import "std/core/mem";
 
 fn f64Bits(float x) => int {
     float v = x;
@@ -108,7 +108,7 @@ zynxc build --lib=dynamic --emit-header lib.h lib.zx -o libfoo.so
 
 ## 3. 线程安全动态库加载（`openLibResult` / `loadSymResult`）
 
-新代码应统一使用 `std/ffi` 中的 **`openLibResult`** 与 **`loadSymResult`**：它们在内部通过全局 `Mutex` 串行化 `dl_open`/`dl_sym` 与 `dl_error()` 读取，并返回**堆拥有的 `Err(str)` 副本**（非空错误消息使用完毕后由调用方 `str_free` 释放）。
+新代码应统一使用 `std/sys/ffi` 中的 **`openLibResult`** 与 **`loadSymResult`**：它们在内部通过全局 `Mutex` 串行化 `dl_open`/`dl_sym` 与 `dl_error()` 读取，并返回**堆拥有的 `Err(str)` 副本**（非空错误消息使用完毕后由调用方 `str_free` 释放）。
 
 | API | 语义与线程安全 |
 | --- | --- |
@@ -117,9 +117,9 @@ zynxc build --lib=dynamic --emit-header lib.h lib.zx -o libfoo.so
 | `dl_open` / `dl_sym` / `dl_close` / `dl_error()` | L0/L1 原语；`dl_error()` 读取**进程全局静态槽，非线程安全** |
 
 ```zynx
-import "std/console";
-import "std/ffi";
-import "std/mem";
+import "std/io/console";
+import "std/sys/ffi";
+import "std/core/mem";
 
 fn main() => int {
     match openLibResult("nonexistent_lib_example.dll") {
@@ -143,7 +143,7 @@ fn main() => int {
 
 ## 4. `ffi_call_abi` / `ffi_call_abi_f64` / `ffiCallInts`（最多 16 个混合参数）
 
-`std/ffi` 的通用 trampoline 支持最多 16 个混合整数/指针/`f64` 参数，并自动安全拦截 `fnPtr == null`、`count < 0`、`count > 16` 或 `count > 0 && args == null`（返回 `0`）：
+`std/sys/ffi` 的通用 trampoline 支持最多 16 个混合整数/指针/`f64` 参数，并自动安全拦截 `fnPtr == null`、`count < 0`、`count > 16` 或 `count > 0 && args == null`（返回 `0`）：
 
 - `ffi_call_abi(fnPtr, args, kinds, count) => int`（别名 `ffiCallAbi`）
 - `ffi_call_abi_f64(fnPtr, args, kinds, count) => float`（别名 `ffiCallAbiF64`）
@@ -179,7 +179,7 @@ Zynx 原生支持块级内联汇编 `@asm("x64"|"arm64") { ... }`，采用**裸�
 
 ```zynx
 // arch: x64
-import "std/console";
+import "std/io/console";
 
 int gVal = 7;
 
@@ -224,7 +224,7 @@ sum=55 dst=17 swapped=0x44332211
 
 ```zynx
 // arch: arm64
-import "std/console";
+import "std/io/console";
 
 fn sumTo(int n) => int {
     int out = 0;

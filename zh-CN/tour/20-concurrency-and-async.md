@@ -1,4 +1,4 @@
-# 20 并发、`Channel<T>`、`std/poll` 与 `async`/`await`
+# 20 并发、`Channel<T>`、`std/sync/poll` 与 `async`/`await`
 
 > **一句话定位**：掌握原语同步、OS 线程、带析构泛型 `Channel<T>`、`epoll`/`IOCP`/`kqueue` 事件多路复用，以及上下文无栈 `async fn`/`.await` 状态机。 · **预计耗时**：20 分钟 · **前置**：[12 `defer`、RAII 与定位 `panic`](12-defer-and-raii.md)、[17 `Rc`/`Arc` 与 `Weak`](17-rc-arc-and-weak.md)
 
@@ -7,10 +7,10 @@
 Zynx 的 `async fn` 与 `.await` 是**上下文语法**（编译器仍维持 **43 个关键字**，不占用保留字），由编译器降级为零堆分配的无栈状态机结构体。先看一段直接可运行的最小闭环：
 
 ```zynx
-import "std/async";
-import "std/console";
-import "std/mem";
-import "std/poll";
+import "std/sync/async";
+import "std/io/console";
+import "std/core/mem";
+import "std/sync/poll";
 
 int gWakeCount = 0;
 
@@ -84,11 +84,11 @@ result=70 polls=4 wakes=3 backend=iocp ev=1 rounds=3
 
 ---
 
-## 2. 同步原语（`std/sync`）与 OS 线程（`std/thread`）
+## 2. 同步原语（`std/sync/sync`）与 OS 线程（`std/sync/thread`）
 
 ### 2.1 `AtomicInt`、`Mutex`、RAII `Lock` 与 `WaitGroup`
 
-`std/sync` 提供跨平台无锁原子计数、互斥锁、词法作用域自动解锁守卫 `Lock` 与 `WaitGroup`：
+`std/sync/sync` 提供跨平台无锁原子计数、互斥锁、词法作用域自动解锁守卫 `Lock` 与 `WaitGroup`：
 
 | 类型 / 函数 | 作用 |
 | --- | --- |
@@ -100,9 +100,9 @@ result=70 polls=4 wakes=3 backend=iocp ev=1 rounds=3
 | `WaitGroup` + `wg_new` / `wg_add` / `wg_done` / `wg_wait` | 协调多个工作线程完成 |
 
 ```zynx
-import "std/console";
-import "std/sync";
-import "std/thread";
+import "std/io/console";
+import "std/sync/sync";
+import "std/sync/thread";
 
 struct WorkerCtx {
     *AtomicInt total;
@@ -142,7 +142,7 @@ fn main() => int {
 
 ### 2.2 平台线程后端
 
-`std/thread` 暴露 `Thread`、`spawn_thread(entry, arg)`、`join_thread(t)`，底层直连 OS 原生线程 API：
+`std/sync/thread` 暴露 `Thread`、`spawn_thread(entry, arg)`、`join_thread(t)`，底层直连 OS 原生线程 API：
 
 - **Windows x64**：`CreateThread`
 - **Linux x64（静态 ELF64）**：`clone`（标志位 `0x250F00`）+ `futex`
@@ -154,15 +154,15 @@ fn main() => int {
 
 ## 3. 泛型 RAII 有界通道 `Channel<T>`
 
-`std/async` 提供线程安全的有界环形缓冲通道 `Channel<T>`：
+`std/sync/async` 提供线程安全的有界环形缓冲通道 `Channel<T>`：
 
 - 构造：`Channel<T>(capacity)`（最小容量为 `1`）。
 - 发送/接收：`trySend(item)`、`send(item)`、`tryRecv()`、`recv()`、`close()`、`isClosed()`、`len()`、`capacity()`。
 - **确定性析构**：`~Channel()` 会对环形缓冲区中所有未读取的元素调用 `dropInPlace<T>` 并释放底层内存。
 
 ```zynx
-import "std/async";
-import "std/console";
+import "std/sync/async";
+import "std/io/console";
 
 fn main() => int {
     Channel<int> ch = Channel<int>(4);
@@ -192,9 +192,9 @@ sum=30 closed=true
 
 ---
 
-## 4. 跨平台多路复用（`std/poll::Poller`）
+## 4. 跨平台多路复用（`std/sync/poll::Poller`）
 
-`std/poll::Poller` 封装三大操作系统事件多路复用器，并在 `~Poller()` 中自动关闭句柄：
+`std/sync/poll::Poller` 封装三大操作系统事件多路复用器，并在 `~Poller()` 中自动关闭句柄：
 
 | 平台 | 后端（`backendName()`） | 底层机制 |
 | --- | --- | --- |
@@ -209,9 +209,9 @@ sum=30 closed=true
 - 方法：`isValid()`、`backendName()`、`add(fd, token, interests)`、`modify(fd, token, interests)`、`remove(fd)`、`post(token, events)`、`wait(outSlice, timeoutMs)`、`close()`。
 
 ```zynx
-import "std/console";
-import "std/mem";
-import "std/poll";
+import "std/io/console";
+import "std/core/mem";
+import "std/sync/poll";
 
 fn main() => int {
     Poller p = Poller();
@@ -236,7 +236,7 @@ fn main() => int {
 2. 零值构造器：`<name>__zero() => <name>__Future`。
 3. 轮询函数：`<name>__poll(*<name>__Future self, *Waker waker) => Poll<R>`（完成时 `self.state == -1`）。
 
-配套原语（位于 `std/async`）：
+配套原语（位于 `std/sync/async`）：
 
 - `Poll<T>`：`Ready(T)` | `Pending`。
 - `Waker { fn(*u8) => void wakeFn; *u8 data; }`、`wakerWake(*Waker)`、`noopWake`、`noopWaker()`。
@@ -249,8 +249,8 @@ fn main() => int {
 `v0.6.0` 支持 `void` 返回类型、跨越 `.await` 与早返回的**顶层 LIFO `defer`**，以及在 `if`/`else if`/`else`/`while`/`loop`（含 `break`/`continue`）内部挂起：
 
 ```zynx
-import "std/async";
-import "std/console";
+import "std/sync/async";
+import "std/io/console";
 
 fn appendDigit(*int log, int d) => void {
     *log = *log * 10 + d;
@@ -405,7 +405,7 @@ async fn main() => int {
 
 ```zynx
 // expect-error: E0250
-import "std/async";
+import "std/sync/async";
 
 fn main() => int {
     int x = yieldOnce(1).await;
@@ -430,11 +430,11 @@ fn main() => int {
 
 - **vs Go goroutine**：Zynx 没有运行时调度器、没有 GC、不分配协程栈；每个 `async fn` 只生成一个固定大小的平铺结构体，适合确定性低开销场景。
 - **vs Rust `async`**：二者都是无栈状态机，但 Zynx 没有 `Pin` 与生命周期借用检查器，所有权与取消清理更贴近 C 程序员的显式控制。
-- **`std/poll` 与 `Reactor` 的关系**：`Reactor` 直接拥有 `Poller`；`Executor` 是更轻量的无 OS 等待轮询列表。
+- **`std/sync/poll` 与 `Reactor` 的关系**：`Reactor` 直接拥有 `Poller`；`Executor` 是更轻量的无 OS 等待轮询列表。
 
 </details>
 
 ## 下一站
 
-- 在真实 Socket 与硬件熵源上构建网络程序 → [21 TCP/UDP 网络与 `std/entropy`、`std/rand`](21-networking-and-entropy.md)
+- 在真实 Socket 与硬件熵源上构建网络程序 → [21 TCP/UDP 网络与 `std/math/entropy`、`std/math/rand`](21-networking-and-entropy.md)
 - 需要系统级互操作或底层指令 → [22 C ABI、`ffi_call_abi` 与 `@asm` 内联汇编](22-ffi-and-inline-asm.md)

@@ -5,7 +5,7 @@
 ## 1. 先跑起来
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 enum Value {
     Nil,
@@ -45,7 +45,7 @@ pos/zero | text | nil
 变体最多带一个载荷。构造时**必须**写 `Enum::Variant`，`match` 模式中不写枚举名，直接匹配变体名或 `Variant(binding)`。
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 enum Event {
     Quit,
@@ -82,7 +82,7 @@ quit
 `any`（24B）支持把 `int`、`u8`、`float`、`bool`、`str` 自动装箱，并在 `match` 中用 `Type name => ...` 运行时解包。穷尽匹配必须覆盖全部 5 种类型或添加 `_` 通配符。
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn show_any(any v) => void {
     match v {

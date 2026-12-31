@@ -12,7 +12,7 @@
 
 ```zynx
 // requires-pkg: zx-matrix
-import "std/console";
+import "std/io/console";
 import "zx-matrix" as zx_matrix;
 
 fn main() => int {
@@ -49,8 +49,8 @@ Prefer `tryFromRows` when parsing external literals: it rejects jagged rows (`"[
 
 ```zynx
 // requires-pkg: zx-matrix
-import "std/console";
-import "std/result";
+import "std/io/console";
+import "std/core/result";
 import "zx-matrix" as zx_matrix;
 
 fn freeMat(*zx_matrix::Matrix m) => void {
@@ -110,7 +110,7 @@ These APIs emphasize **zero hidden allocation** (`*Into` / `*InPlace`) and **ato
 
 ```zynx
 // requires-pkg: zx-matrix
-import "std/console";
+import "std/io/console";
 import "zx-matrix" as zx_matrix;
 
 fn freeMat(*zx_matrix::Matrix m) => void {

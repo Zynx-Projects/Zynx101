@@ -19,9 +19,9 @@ Short strings can use `sha256Hex` / `sha512Hex`, but the returned `str` is heap-
 
 ```zynx
 // requires-pkg: zx-crypto
-import "std/console";
-import "std/mem";
-import "std/result";
+import "std/io/console";
+import "std/core/mem";
+import "std/core/result";
 import "zx-crypto" as zx_crypto;
 
 fn main() => int {
@@ -92,9 +92,9 @@ Many parser bugs at cryptographic boundaries stem from permissive decoders. All 
 
 ```zynx
 // requires-pkg: zx-crypto
-import "std/console";
-import "std/mem";
-import "std/result";
+import "std/io/console";
+import "std/core/mem";
+import "std/core/result";
 import "zx-crypto" as zx_crypto;
 
 fn isErr(Result<int, zx_crypto::CryptoError> r) => bool {
@@ -160,9 +160,9 @@ Never verify a MAC with early-exit `==`; use `ctEqual` to XOR-accumulate across 
 
 ```zynx
 // requires-pkg: zx-crypto
-import "std/console";
-import "std/mem";
-import "std/result";
+import "std/io/console";
+import "std/core/mem";
+import "std/core/result";
 import "zx-crypto" as zx_crypto;
 
 fn main() => int {

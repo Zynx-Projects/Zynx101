@@ -17,8 +17,8 @@ The example below builds a Task-Manager-style sine-wave canvas and intentionally
 
 ```zynx
 // requires-pkg: zx-ui
-import "std/console";
-import "std/math";
+import "std/io/console";
+import "std/math/math";
 import "zx-ui" as zx_ui;
 
 struct WaveData {
@@ -106,7 +106,7 @@ A button fires only when pressed and released over the same rect, so feeding `ev
 
 ```zynx
 // requires-pkg: zx-ui
-import "std/console";
+import "std/io/console";
 import "zx-ui" as zx_ui;
 
 fn drawFrame(*ImContext im, *bool opt, *float vol) => bool {
@@ -176,8 +176,8 @@ Because `UiApp` owns both `app.ui` and `app.im`, a single `DemoState` struct can
 
 ```zynx
 // requires-pkg: zx-ui
-import "std/console";
-import "std/mem";
+import "std/io/console";
+import "std/core/mem";
 import "zx-ui" as zx_ui;
 
 struct DemoState {
@@ -258,7 +258,7 @@ Flipping the third argument of `UiApp` to `false` opens a real native OS window.
 ```zynx
 // requires-pkg: zx-ui
 // compile-only
-import "std/console";
+import "std/io/console";
 import "zx-ui" as zx_ui;
 
 fn main() => int {
@@ -296,9 +296,9 @@ fn main() => int {
 
 | Backend File | Mechanism | Key Details & Verification Status |
 | --- | --- | --- |
-| `backend_win32.zx` | Loads `user32.dll`, `gdi32.dll`, `kernel32.dll` (and optional `imm32.dll`) via `std/ffi` | `@export("c")` trampoline for `zxUiWin32WndProc`; `ffi_call_abi` drives 12-arg `CreateWindowExW` and `SetDIBitsToDevice` (top-down 32bpp DIB via negative height); enables `PER_MONITOR_AWARE_V2` DPI; **desktop popup verified** |
+| `backend_win32.zx` | Loads `user32.dll`, `gdi32.dll`, `kernel32.dll` (and optional `imm32.dll`) via `std/sys/ffi` | `@export("c")` trampoline for `zxUiWin32WndProc`; `ffi_call_abi` drives 12-arg `CreateWindowExW` and `SetDIBitsToDevice` (top-down 32bpp DIB via negative height); enables `PER_MONITOR_AWARE_V2` DPI; **desktop popup verified** |
 | `backend_linux.zx` | Pure-Zynx static ELF64 (`linux_syscall6`, zero `dlopen`, zero C libs) | Direct `AF_UNIX` socket; tries **Wayland `wl_shm`** first (`memfd_create` 319 + `ftruncate` + `mmap` + `sendmsg`/`SCM_RIGHTS`), falls back to **X11** wire protocol (`CreateWindow` / `CreateGC` / `MapWindow` / `PutImage` `ZPixmap`); cross-compiled & binfmt verified, **awaiting live hardware test** |
-| `backend_macos.zx` | Loads `libobjc.A.dylib`, `AppKit`, and `CoreGraphics` via `std/ffi` | `objc_msgSend` creates `NSApplication`/`NSWindow`; `ffi_call_abi` with explicit `kinds` array passes `NSRect` (4×`f64` HFA) in `D0..D3`, and `ffi_call_abi_f64` reads `backingScaleFactor`; cross-compiled & binfmt verified, **awaiting live hardware test** |
+| `backend_macos.zx` | Loads `libobjc.A.dylib`, `AppKit`, and `CoreGraphics` via `std/sys/ffi` | `objc_msgSend` creates `NSApplication`/`NSWindow`; `ffi_call_abi` with explicit `kinds` array passes `NSRect` (4×`f64` HFA) in `D0..D3`, and `ffi_call_abi_f64` reads `backingScaleFactor`; cross-compiled & binfmt verified, **awaiting live hardware test** |
 
 For typography, `font.zx` embeds a monochrome **5×7 ASCII glyph atlas** (`GLYPH_W = 5`, `GLYPH_H = 7`, covering `0x20..0x7E`) with zero external font files or OS font libraries, replacing unknown codepoints with a hollow box. That guarantees identical metrics and pixel hashes on every OS, while `FontProvider` (`sampleCoverage` callback) leaves an extension hook for future TTF/OS font providers.
 

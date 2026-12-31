@@ -34,7 +34,7 @@ Verify every item before merging raw-pointer, FFI, or `@asm` code:
 - [ ] **Mismatched C ABI signatures**: argument count, integer widths, `kinds` float flags, and return type passed to `ffi_call6` / `ffi_call_abi*` must match the target exactly.
 - [ ] **Calling symbols after `closeLib` / `dl_close`**: invoking resolved pointers after unloading is UB.
 - [ ] **Racy `dl_error()` reads**: use `openLibResult` / `loadSymResult` for concurrent dynamic loading.
-- [ ] **Escaping closures capturing `this` (`W0202`)**: invoking them after the object drops is UB.
+- [ ] **Escaping closures capturing `this` (`E0254`)**: rejected by default with `E0254`; copy needed fields into local variables before capturing.
 - [ ] **Unchecked `linux_syscall6` on non-Linux**: guard with `os_id() == OS_LINUX`.
 - [ ] **Clobbering frame registers in `@asm`**: auto-preservation **excludes `rsp`/`rbp` (x64) and `sp`/`x29`/`x30` (ARM64)**—restore them yourself if you touch them.
 - [ ] **Pointers dangling across `.await`**: `async fn` has no borrow-across-await checker.
@@ -46,8 +46,8 @@ Verify every item before merging raw-pointer, FFI, or `@asm` code:
 Isolate unsafe primitives inside tiny functions carrying `/// # Safety` docs and inline `// SAFETY:` proofs:
 
 ```zynx
-import "std/console";
-import "std/mem";
+import "std/io/console";
+import "std/core/mem";
 
 /// Copies `src.len` bytes into `dst` if capacity suffices.
 ///

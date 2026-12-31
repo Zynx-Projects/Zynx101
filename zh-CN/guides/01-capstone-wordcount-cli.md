@@ -1,13 +1,13 @@
 # 01 综合实战：词频统计 CLI
 
-> **一句话定位**：用一个可编译、可运行且通过 `--strict` 零警告检查的词频统计 CLI，把 `std/console`、`std/collections`、`std/string`、`std/io`、`std/result`、`try` 与 RAII / `defer` 串起来。 · **预计耗时**：12 分钟 · **前置**：[09 `Option`/`Result` 与 `try`](../tour/09-option-result-and-try.md) · [12 `defer` 与 RAII](../tour/12-defer-and-raii.md) · [19 文件、路径与进程](../tour/19-files-process-and-time.md)
+> **一句话定位**：用一个可编译、可运行且通过 `--strict` 零警告检查的词频统计 CLI，把 `std/io/console`、`std/collections/collections`、`std/text/string`、`std/io/io`、`std/core/result`、`try` 与 RAII / `defer` 串起来。 · **预计耗时**：12 分钟 · **前置**：[09 `Option`/`Result` 与 `try`](../tour/09-option-result-and-try.md) · [12 `defer` 与 RAII](../tour/12-defer-and-raii.md) · [19 文件、路径与进程](../tour/19-files-process-and-time.md)
 
 ## 1. 程序目标与设计要点
 
 这个 CLI 支持两种运行方式：
 
 - **无参数运行**：使用内置示例文本，开箱即可直接运行并验证输出；
-- **传入文件路径**：`./wordcount path/to/file.txt`，通过 `std/io::readTextInto` 与 `try` 读取并统计。
+- **传入文件路径**：`./wordcount path/to/file.txt`，通过 `std/io/io::readTextInto` 与 `try` 读取并统计。
 
 它同时展示了 `v0.6.0` 地道工程实践的 5 个关键点：
 
@@ -21,13 +21,13 @@
 
 ```zynx
 // flags: --strict
-import "std/collections";
-import "std/console";
-import "std/io";
-import "std/os";
-import "std/result";
-import "std/string";
-import "std/vec";
+import "std/collections/collections";
+import "std/io/console";
+import "std/io/io";
+import "std/sys/os";
+import "std/core/result";
+import "std/text/string";
+import "std/collections/vec";
 
 fn loadInput(str path, *String dst) => Result<int, IoError> {
     if path.len == 0 {
@@ -147,9 +147,9 @@ done.
 
 ## 3. 逐段拆解
 
-- **`readTextInto(path, dst)`**：来自 `std/io`，内部组合 `try_read_file` 与 `String.adoptOwned`，把堆分配的 `str` 所有权直接移交给 RAII `String`，调用方无需手动 `str_free`。
+- **`readTextInto(path, dst)`**：来自 `std/io/io`，内部组合 `try_read_file` 与 `String.adoptOwned`，把堆分配的 `str` 所有权直接移交给 RAII `String`，调用方无需手动 `str_free`。
 - **`str_from_parts(&text.ptr[start], i - start)`**：零拷贝切出借用视图。因为 `buf` 的生命周期覆盖整个 `main`，且在读完后不再调用 `append`/`adoptOwned`，这些切片始终有效。
-- **`HashMap<str, int>(hashStr, eqStr)`**：`std/collections` 的开放寻址哈希表不依赖 trait 语法，而是显式传入哈希与相等函数（`hashStr` / `eqStr`），配合 `unique: Vec<str>` 保留首次出现顺序。
+- **`HashMap<str, int>(hashStr, eqStr)`**：`std/collections/collections` 的开放寻址哈希表不依赖 trait 语法，而是显式传入哈希与相等函数（`hashStr` / `eqStr`），配合 `unique: Vec<str>` 保留首次出现顺序。
 - **`defer println("done.")`**：注册在 `main` 顶部；`return 0` 与 `return 1` 两个分支退出前都会先执行它，再按 `counts` → `unique` → `buf` 的顺序自动释放堆内存。
 
 <details>
@@ -184,8 +184,8 @@ zxdoc --check-markers wordcount/src
 常见扩展思路：
 - **按频次排序**：在 `unique` 的 `[]str` 视图或索引数组上实现简单插入/归并排序，按 `counts.get(w)` 降序输出。
 - **忽略大小写**：把 `buf` 缓冲中的 ASCII `'A'..'Z'` 原地转小写（`+ 32`），避免为每个词额外分配内存。
-- **支持 `--top N`**：用 `std/string::parseInt` 解析命令行参数，失败时返回退出码 `2`。
-- **导出 JSON**：用 `std/json` 或 `StringBuilder` 拼接统计结果，便于下游脚本消费。
+- **支持 `--top N`**：用 `std/text/string::parseInt` 解析命令行参数，失败时返回退出码 `2`。
+- **导出 JSON**：用 `std/text/json` 或 `StringBuilder` 拼接统计结果，便于下游脚本消费。
 
 </details>
 

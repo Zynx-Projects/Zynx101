@@ -1,8 +1,8 @@
 # `zx-http` (`0.1.0`) Overview & API Reference
 
-> **Package metadata**: Version `0.1.0` · Requires **`Zynx >= 0.6.0` (stable)** · Layout: single-file `.zp` · Implicit `std/` deps: `std/mem`, `std/net`, `std/result`
+> **Package metadata**: Version `0.1.0` · Requires **`Zynx >= 0.6.0` (stable)** · Layout: single-file `.zp` · Implicit `std/` deps: `std/core/mem`, `std/net/net`, `std/core/result`
 
-Pure-Zynx **plaintext HTTP/1.1** client, strict codecs, and single-threaded blocking server built on `std/net`. It intentionally omits TLS/HTTPS and DNS resolution, focusing on strict IPv4 HTTP/1.1 framing and safety guards.
+Pure-Zynx **plaintext HTTP/1.1** client, strict codecs, and single-threaded blocking server built on `std/net/net`. It intentionally omits TLS/HTTPS and DNS resolution, focusing on strict IPv4 HTTP/1.1 framing and safety guards.
 
 ---
 
@@ -78,7 +78,7 @@ For packaging and container details, see [Offline `.zp` Packaging & Usage Guide]
 
 Related references:
 - Underlying sockets and entropy: [Chapter 21: Networking and Entropy](../../tour/21-networking-and-entropy.md)
-- Extraction notes from `v0.5.0` `std/net.zx`: [Migrating from `v0.5.0` to `v0.6.0`](../../reference/v05-to-v06-migration.md)
+- Extraction notes from `v0.5.0` `std/net/net.zx`: [Migrating from `v0.5.0` to `v0.6.0`](../../reference/v05-to-v06-migration.md)
 - Back to [Official Packages Overview](../index.md) · Next package: [`zx-ui` (`0.1.0`)](../zx-ui/index.md)
 
 Next step: [Basics Tutorial (`basics.md`)](basics.md)

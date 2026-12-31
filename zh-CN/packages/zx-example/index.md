@@ -1,6 +1,6 @@
 # `zx-example`（`0.1.0`）：简介与 API 总览
 
-> **包元数据**：版本 `0.1.0` · 适用 **`Zynx >= 0.6.0`（正式版）** · 形态：单文件 `.zp` · 隐式 `std/` 依赖：`std/console` · **前置**：已安装 `zynxc`、`zxpkg`、`zxtest` 及 `std/`
+> **包元数据**：版本 `0.1.0` · 适用 **`Zynx >= 0.6.0`（正式版）** · 形态：单文件 `.zp` · 隐式 `std/` 依赖：`std/io/console` · **前置**：已安装 `zynxc`、`zxpkg`、`zxtest` 及 `std/`
 
 `zx-example` 是 [`Zynx-Projects/Zynx-Packages`](https://github.com/Zynx-Projects/Zynx-Packages) 中最精简的官方库包模板，用于从零走通纯源码 `.zp` 库包的编写、确定性打包、SHA-256 验签与消费闭环。
 
@@ -24,7 +24,7 @@ exports = ["src/lib.zx"]
 ```
 
 - `name` 必须与包目录名一致；`kind` 必须为 `"lib"`；`exports` 显式声明入口文件 `src/lib.zx`。
-- `std/console` 为工具链隐式依赖，无需写入 `[dependencies]`，也不会被打包进 `.zp`。
+- `std/io/console` 为工具链隐式依赖，无需写入 `[dependencies]`，也不会被打包进 `.zp`。
 
 ## 公开 API 一览
 

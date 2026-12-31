@@ -10,7 +10,7 @@ This guide walks through headless window verification, color and geometry helper
 
 ```zynx
 // requires-pkg: zx-ui
-import "std/console";
+import "std/io/console";
 import "zx-ui" as zx_ui;
 
 fn main() => int {
@@ -69,8 +69,8 @@ surfaceHash=4880905189214337584
 
 ```zynx
 // requires-pkg: zx-ui
-import "std/console";
-import "std/mem";
+import "std/io/console";
+import "std/core/mem";
 import "zx-ui" as zx_ui;
 
 fn main() => int {
@@ -129,7 +129,7 @@ Below, root width `320` minus `edgesAll(10.0)` leaves `300`. Two `gap = 10.0` sp
 
 ```zynx
 // requires-pkg: zx-ui
-import "std/console";
+import "std/io/console";
 import "zx-ui" as zx_ui;
 
 fn main() => int {
@@ -187,8 +187,8 @@ Normalized `UiEvent` values flow through `uiDispatchEvent` and queue `UiAction` 
 
 ```zynx
 // requires-pkg: zx-ui
-import "std/console";
-import "std/mem";
+import "std/io/console";
+import "std/core/mem";
 import "zx-ui" as zx_ui;
 
 fn main() => int {

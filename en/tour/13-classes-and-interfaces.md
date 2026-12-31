@@ -7,7 +7,7 @@
 Classes are non-virtual with zero `__vptr` overhead by default; an 8-byte `__vptr` is added only when a class declares a `virtual` method, inherits a polymorphic base, or implements an `interface`:
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 interface Speak {
     fn speak() => str;
@@ -61,7 +61,7 @@ is Dog: true
 - `static` fields live in `.data`; `static` methods take no `this` and are called via `ClassName::member`.
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 class Config {
     pub static int maxRetries = 3;
@@ -85,14 +85,14 @@ Output:
 max=3 cur=1
 ```
 
-### 2.2 Default Move-Only (`E0248`) and `@allow("copy")`
+### 2.2 Default Move-Only (`E0252` / `E0248`) and `@allow("copy")`
 
-Any class defining `~Class()` is **Move-Only** by default: copying it by value or capturing it by value raises compile error **`E0248`** to prevent accidental double-free:
+Any class defining `~Class()` allows a single move guarded by a runtime `drop_flag`; reusing the moved binding raises **`E0252`**, and capturing or copying a non-movable destructor value by value raises **`E0248`**:
 
 ```zynx
-// expect-error: E0248
+// expect-error: E0252
 class Buffer {
-    int id;
+    pub int id;
     pub Buffer(int id) { this.id = id; }
     ~Buffer() {}
 }
@@ -103,14 +103,15 @@ fn consume(Buffer b) => int {
 
 fn main() => int {
     Buffer buf = Buffer(42);
-    return consume(buf);
+    int n = consume(buf);
+    return n + buf.id; // E0252: use of moved value 'buf'
 }
 ```
 
 Prefer borrowing via pointer (`*Buffer`) or sharing via `Rc<T>` / `Arc<T>`. Only annotate `@allow("copy")` on functions or methods that implement intentional transfer/container semantics:
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 class Token {
     pub int id;

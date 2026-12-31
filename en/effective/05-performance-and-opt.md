@@ -35,7 +35,7 @@ zynxc run --zir app.zx
 - This avoids corrupting IEEE-754 semantics: `NaN` comparisons (`!=` is the sole true predicate), `-0.0` sign bits, rounding, and `0.0 / 0.0` behave identically across `-O0`–`-O3`.
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn fmath(float a, float b) => float {
     float s = a + b;
@@ -72,7 +72,7 @@ r=8 c_lt=14 c_nan=2
 
 ## 3. Measure First: `--timings` & `zxprof`
 
-Profile before rewriting code. Use `--timings` for compiler stages and `std/prof` + `zxprof` for runtime hotspots:
+Profile before rewriting code. Use `--timings` for compiler stages and `std/diag/prof` + `zxprof` for runtime hotspots:
 
 ```text
 # 1. Print load+parse / sema / codegen / emit timings
@@ -84,7 +84,7 @@ zxprof summary app.zprof
 zxprof flamegraph app.zprof > app.folded
 ```
 
-In your own binaries, instrument sections with `std/prof` (`prof_reset`, `prof_begin`, `prof_end`, `prof_flush`) to produce `ZPROF1` traces consumed by `zxprof`.
+In your own binaries, instrument sections with `std/diag/prof` (`prof_reset`, `prof_begin`, `prof_end`, `prof_flush`) to produce `ZPROF1` traces consumed by `zxprof`.
 
 ---
 
@@ -106,9 +106,9 @@ Eliminate per-iteration `alloc`/`free` churn and shifting queues:
 2. **Bounded sliding queues → `RingBuf<T>`**: fixed contiguous ring buffer with zero element shifting.
 
 ```zynx
-import "std/arena";
-import "std/collections";
-import "std/console";
+import "std/core/arena";
+import "std/collections/collections";
+import "std/io/console";
 
 fn main() => int {
     Arena scratch = Arena(4096);

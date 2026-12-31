@@ -1,14 +1,14 @@
-# 21 TCP/UDP Networking, `std/entropy`, and `std/rand`
+# 21 TCP/UDP Networking, `std/math/entropy`, and `std/math/rand`
 
-> **In one sentence**: Build cross-platform TCP/UDP and Layer-2 socket programs with zero external dependencies using `std/net`, and clearly separate non-crypto PRNGs (`std/rand`) from OS hardware entropy (`std/entropy`). · **Time**: 15 min · **Prereq**: [09 `Option`/`Result` & `try`](09-option-result-and-try.md), [12 `defer`, RAII & Located `panic`](12-defer-and-raii.md)
+> **In one sentence**: Build cross-platform TCP/UDP and Layer-2 socket programs with zero external dependencies using `std/net/net`, and clearly separate non-crypto PRNGs (`std/math/rand`) from OS hardware entropy (`std/math/entropy`). · **Time**: 15 min · **Prereq**: [09 `Option`/`Result` & `try`](09-option-result-and-try.md), [12 `defer`, RAII & Located `panic`](12-defer-and-raii.md)
 
 ## 1. Run It First (PRNG Streams vs Hardware Entropy)
 
 ```zynx
-import "std/console";
-import "std/entropy";
-import "std/mem";
-import "std/rand";
+import "std/io/console";
+import "std/math/entropy";
+import "std/core/mem";
+import "std/math/rand";
 
 fn main() => int {
     Rng r1 = rngFromSeed(42);
@@ -43,15 +43,15 @@ a=... b=... pick=... entropy=windows:bcrypt-BCryptGenRandom
 
 ---
 
-## 2. `std/net`: Cross-Platform Sockets & L2 Primitives
+## 2. `std/net/net`: Cross-Platform Sockets & L2 Primitives
 
 ### 2.1 Platform Backends
 
-`std/net` intentionally stays at **socket-level transport (TCP/UDP, timeouts, non-blocking, `poll`) and Layer-2 Ethernet/data-link primitives**. For HTTP, use the official package [`zx-http`](../packages/zx-http/index.md).
+`std/net/net` intentionally stays at **socket-level transport (TCP/UDP, timeouts, non-blocking, `poll`) and Layer-2 Ethernet/data-link primitives**. For HTTP, use the official package [`zx-http`](../packages/zx-http/index.md).
 
 | Platform | Implementation | Raw L2 Frames |
 | --- | --- | --- |
-| Windows x64 | Dynamically loads `ws2_32.dll` via `std/ffi` (`WSAStartup`, `WSAPoll`, `ioctlsocket`) | Not built in (requires Npcap/NDIS driver) |
+| Windows x64 | Dynamically loads `ws2_32.dll` via `std/sys/ffi` (`WSAStartup`, `WSAPoll`, `ioctlsocket`) | Not built in (requires Npcap/NDIS driver) |
 | Linux x64 (static ELF64) | Direct `linux_syscall6` kernel calls (no `glibc`, no dynamic linker) | `AF_PACKET` + `SOCK_RAW` (`CAP_NET_RAW` / root) |
 | macOS ARM64 | `libSystem.B.dylib` (non-variadic `__fcntl` / `__ioctl` wrappers) | `/dev/bpfN` (root / `access_bpf`, BPF header prefix) |
 
@@ -68,9 +68,9 @@ a=... b=... pick=... entropy=windows:bcrypt-BCryptGenRandom
 ### 2.3 TCP Echo Snippet (with `sendAll` Loop)
 
 ```zynx
-import "std/console";
-import "std/mem";
-import "std/net";
+import "std/io/console";
+import "std/core/mem";
+import "std/net/net";
 
 fn sendAll(*TcpStream s, str data) => bool {
     int off = 0;
@@ -114,9 +114,9 @@ fn main() => int {
 - Raw L2 socket: `L2Socket` (`open(ifName, etherType)`, `sendFrame(frame, len)`, `recvFrame(buf, maxLen)`, `close()`).
 
 ```zynx
-import "std/console";
-import "std/mem";
-import "std/net";
+import "std/io/console";
+import "std/core/mem";
+import "std/net/net";
 
 fn main() => int {
     MacAddr dst = MacAddr { b0: 0xFF, b1: 0xFF, b2: 0xFF, b3: 0xFF, b4: 0xFF, b5: 0xFF };
@@ -138,9 +138,9 @@ fn main() => int {
 
 ---
 
-## 3. `std/entropy`: OS Hardware CSPRNG
+## 3. `std/math/entropy`: OS Hardware CSPRNG
 
-Always use `std/entropy` for secrets, tokens, nonces, salts, and cryptographic seeds. It **never falls back to weak PRNGs**:
+Always use `std/math/entropy` for secrets, tokens, nonces, salts, and cryptographic seeds. It **never falls back to weak PRNGs**:
 
 | Platform | Backend | `entropyBackendName()` |
 | --- | --- | --- |
@@ -156,9 +156,9 @@ Core API:
 - `zeroSensitiveRaw(*u8 dst, int len)`: zeroes secret buffers before `free` (note: future optimizing backends will require a volatile barrier intrinsic).
 
 ```zynx
-import "std/console";
-import "std/entropy";
-import "std/mem";
+import "std/io/console";
+import "std/math/entropy";
+import "std/core/mem";
 
 fn main() => int {
     *u8 key = allocZeroed<u8>(16);
@@ -181,7 +181,7 @@ fn main() => int {
 
 ---
 
-## 4. `std/rand`: Fast Non-Crypto PRNG & Device Entropy Bridges
+## 4. `std/math/rand`: Fast Non-Crypto PRNG & Device Entropy Bridges
 
 > **Security Warning**: `SplitMix64` and `Rng` (`Xoshiro256**`) are **NOT cryptographically secure**. Never use them for keys, tokens, nonces, salts, or passwords. For cryptographic primitives, see [`zx-crypto`](../packages/zx-crypto/index.md) and [04 Randomness & Cryptography Recipes](../guides/04-crypto-and-random-recipes.md).
 
@@ -190,13 +190,13 @@ fn main() => int {
 | Deterministic PRNG | `SplitMix64` (`splitMix64New`/`splitMix64Next`), `Rng` (`rngFromSeed`/`rngFromState`) | Simulations, tests, games, randomized algorithms (identical across OSes) |
 | `Rng` methods | `nextU64`, `nextBool`, `nextFloat`, `nextFloatRange`, `nextIntBound`, `nextIntRange`, `fillBytes`, `fillBytesRaw`, `jump()` | Unbiased rejection-sampled ranges & `2^128`-step independent streams |
 | Collection helpers | `shuffleSlice<T>`, `shuffleRaw<T>`, `choose<T>` | In-place Fisher-Yates shuffle and uniform pick |
-| Device entropy bridges | `deviceEntropySource`, `deviceRandomBytes`, `deviceRandomBytesOrPanic`, `deviceRandomU64`, `deviceRandomIntRange`, `rngFromDevice` (`rngFromOs`) | Direct delegation to `std/entropy`, zero weak fallback |
+| Device entropy bridges | `deviceEntropySource`, `deviceRandomBytes`, `deviceRandomBytesOrPanic`, `deviceRandomU64`, `deviceRandomIntRange`, `rngFromDevice` (`rngFromOs`) | Direct delegation to `std/math/entropy`, zero weak fallback |
 | Global default PRNG | `randU64`, `randBool`, `randFloat`, `randIntBound`, `randIntRange` | `Lock`-guarded, lazily OS-seeded (still non-cryptographic) |
 
 <details>
-<summary>Deeper: Why doesn't <code>std/rand</code> emit <code>RDRAND</code> / <code>RDSEED</code> / <code>RNDR</code> directly?</summary>
+<summary>Deeper: Why doesn't <code>std/math/rand</code> emit <code>RDRAND</code> / <code>RDSEED</code> / <code>RNDR</code> directly?</summary>
 
-Delegating to the OS CSPRNG via `std/entropy` stays portable (Apple M1 does not guarantee `RNDR`), mixes multiple kernel/hardware entropy sources, and propagates failures cleanly via `Result`. If you explicitly need a target-specific instruction, see `@asm` in [22 C ABI, `ffi_call_abi` & `@asm` Inline Assembly](22-ffi-and-inline-asm.md).
+Delegating to the OS CSPRNG via `std/math/entropy` stays portable (Apple M1 does not guarantee `RNDR`), mixes multiple kernel/hardware entropy sources, and propagates failures cleanly via `Result`. If you explicitly need a target-specific instruction, see `@asm` in [22 C ABI, `ffi_call_abi` & `@asm` Inline Assembly](22-ffi-and-inline-asm.md).
 
 </details>
 

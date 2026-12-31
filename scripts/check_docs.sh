@@ -7,6 +7,8 @@ STD_DIR="${STD_DIR:-}"
 LIB_DIR="${LIB_DIR:-}"
 RUN_BLOCKS="0"
 STRICT_TERMS="0"
+STRICT_WARNINGS="0"
+CHECK_WASM="0"
 
 while [ "$#" -gt 0 ]; do
     case "$1" in
@@ -15,7 +17,9 @@ while [ "$#" -gt 0 ]; do
         --lib-dir) LIB_DIR="$2"; shift 2 ;;
         --run) RUN_BLOCKS="1"; shift ;;
         --strict-terms) STRICT_TERMS="1"; shift ;;
-        *) echo "usage: check_docs.sh [--zynxc <path>] [--std-dir <dir>] [--lib-dir <dir>] [--run] [--strict-terms]" >&2; exit 2 ;;
+        --strict-warnings) STRICT_WARNINGS="1"; shift ;;
+        --wasm) CHECK_WASM="1"; shift ;;
+        *) echo "usage: check_docs.sh [--zynxc <path>] [--std-dir <dir>] [--lib-dir <dir>] [--run] [--strict-terms] [--strict-warnings] [--wasm]" >&2; exit 2 ;;
     esac
 done
 
@@ -27,10 +31,13 @@ if [ -z "$ZYNXC" ] || [ ! -x "$ZYNXC" ]; then
     exit 2
 fi
 
-python3 - "$ROOT" "$ZYNXC" "$STD_DIR" "$LIB_DIR" "$RUN_BLOCKS" "$STRICT_TERMS" <<'PY'
+python3 - "$ROOT" "$ZYNXC" "$STD_DIR" "$LIB_DIR" "$RUN_BLOCKS" "$STRICT_TERMS" "$STRICT_WARNINGS" "$CHECK_WASM" <<'PY'
 import os, platform, re, shutil, subprocess, sys, tempfile
 
-root, zynxc, std_dir, lib_dir, run_blocks, strict_terms = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5] == "1", sys.argv[6] == "1"
+root, zynxc, std_dir, lib_dir, run_blocks, strict_terms, strict_warnings, check_wasm = (
+    sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4],
+    sys.argv[5] == "1", sys.argv[6] == "1", sys.argv[7] == "1", sys.argv[8] == "1",
+)
 mach = platform.machine().lower()
 host_arch = "arm64" if mach in ("arm64", "aarch64") else "x64"
 
@@ -127,6 +134,16 @@ interactive_re = re.compile(
 
 tmp = tempfile.mkdtemp(prefix="zynx101_check_")
 compiled = neg_passed = ran = skipped = failed = 0
+wasm_compiled = wasm_ran = wasm_skipped = w0108_hits = 0
+wasm_runner = os.path.join(root, "playground", "zynx-run.mjs")
+has_node = shutil.which("node") is not None
+wasm_native_imp_re = re.compile(r'import\s+"std/(net/net|sync/thread|sys/ffi|sys/process|sync/poll|io/fs|io/dir|math/entropy)"')
+wasm_native_call_re = re.compile(
+    r'\b(TcpListener|UdpSocket|tcpConnectFd|tcpConnectTimeout|L2Socket|dl_open|openLib|openLibResult|'
+    r'ffi_call6|ffi_call_abi|ffi_call_abi_f64|run_cmd|run_capture|run_capture_clean|runProcessInto|'
+    r'write_file|append_file|remove_file|rename_file|mkdir|mkdir_all|rmdir|remove_dir_all|read_dir|chdir|'
+    r'linux_syscall6|spawnThread|thread_spawn)\s*\('
+)
 try:
     for path in files:
         with open(path, encoding="utf-8") as fh:
@@ -195,6 +212,10 @@ try:
                             print(f"[FAIL] {path} block#{bidx}\n{res.stderr}")
                             failed += 1
                         else:
+                            if strict_warnings and "W0108" in ((res.stderr or "") + (res.stdout or "")):
+                                print(f"[FAIL] W0108 deprecated import at {path} block#{bidx}\n{res.stderr}")
+                                w0108_hits += 1
+                                failed += 1
                             compiled += 1
                             if run_blocks:
                                 skip_run = ("// compile-only" in code) or ("// skip-run" in code)
@@ -212,6 +233,38 @@ try:
                                     except subprocess.TimeoutExpired:
                                         print(f"[FAIL] RUN {path} block#{bidx} timed out")
                                         failed += 1
+                            if check_wasm:
+                                is_wasm_blocked = use_lib or ("@asm" in code) or ("// native-only" in code) or bool(re.search(r'\bgoto\b', code)) or bool(wasm_native_imp_re.search(code)) or bool(wasm_native_call_re.search(code))
+                                if is_wasm_blocked:
+                                    wasm_skipped += 1
+                                else:
+                                    wout = os.path.join(tmp, "block.wasm")
+                                    wextra = [f for f in extra if f not in ("--zir", "-g")]
+                                    wcmd = [zynxc, "build"] + (["--std-dir", std_dir] if std_dir else []) + ["--target", "wasm32-browser"] + wextra + [src, "-o", wout]
+                                    wres = subprocess.run(wcmd, capture_output=True, text=True)
+                                    if wres.returncode != 0:
+                                        print(f"[FAIL] WASM {path} block#{bidx}\n{wres.stderr}")
+                                        failed += 1
+                                    else:
+                                        wasm_compiled += 1
+                                        if run_blocks and has_node and os.path.exists(wasm_runner):
+                                            skip_run = ("// compile-only" in code) or ("// skip-run" in code)
+                                            xm = re.search(r'^//\s*expect-exit:\s*(-?\d+)\s*$', code, re.M)
+                                            is_inter = (xm is None) and bool(interactive_re.search(code))
+                                            if not skip_run and not is_inter:
+                                                want_exit = int(xm.group(1)) if xm else 0
+                                                try:
+                                                    wr = subprocess.run(["node", wasm_runner, wout], capture_output=True, text=True, timeout=5)
+                                                    if wr.returncode != want_exit:
+                                                        print(f"[FAIL] WASM RUN {path} block#{bidx} expected exit={want_exit}, got {wr.returncode}\n{wr.stdout}\n{wr.stderr}")
+                                                        failed += 1
+                                                    else:
+                                                        wasm_ran += 1
+                                                except subprocess.TimeoutExpired:
+                                                    print(f"[FAIL] WASM RUN {path} block#{bidx} timed out")
+                                                    failed += 1
+                                    if os.path.exists(wout):
+                                        os.remove(wout)
                         if os.path.exists(out):
                             os.remove(out)
                 else:
@@ -219,8 +272,9 @@ try:
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 
+wasm_tail = f", wasm={wasm_compiled} compiled/{wasm_ran} ran/{wasm_skipped} skipped" if check_wasm else ""
 if failed:
-    print(f"[FAIL] {failed} block(s) failed ({compiled} compiled, {neg_passed} neg-ok, {ran} ran, {skipped} skipped)")
+    print(f"[FAIL] {failed} block(s) failed ({compiled} compiled, {neg_passed} neg-ok, {ran} ran, {skipped} skipped{wasm_tail}, w0108={w0108_hits})")
     sys.exit(1)
-print(f"[PASS] {compiled} compiled, {neg_passed} negative assertions passed, {ran} executed, {skipped} skipped")
+print(f"[PASS] {compiled} compiled, {neg_passed} negative assertions passed, {ran} executed, {skipped} skipped{wasm_tail}")
 PY

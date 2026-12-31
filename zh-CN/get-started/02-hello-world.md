@@ -8,7 +8,7 @@
 
 ```zynx
 // 导入外置纯 Zynx 标准库的控制台模块（编译器不内置 I/O 关键字）
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     println("Hello, Zynx!");
@@ -28,7 +28,7 @@ zynxc run hello.zx
 Hello, Zynx!
 ```
 
-**动手试一试**：把第 4 行改成你的名字，保存后再跑 `zynxc run hello.zx`；再尝试删掉第 2 行 `import "std/console";`，观察编译器报出的 `error[E0200]`。
+**动手试一试**：把第 4 行改成你的名字，保存后再跑 `zynxc run hello.zx`；再尝试删掉第 2 行 `import "std/io/console";`，观察编译器报出的 `error[E0200]`。
 
 ## 2. 编译、交叉编译与 `main` 的三种签名
 
@@ -54,7 +54,7 @@ zynxc build --target windows-x64 hello.zx -o hello_win.exe
 3. `fn main() => Result<int, E>`：返回 `Ok(code)` 以 `code` 退出；返回 `Err(e)` 向 `stderr` 打印错误摘要并以 `1` 退出（详见 [09 `Option`/`Result` 与 `try`](../tour/09-option-result-and-try.md)）。
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn main() => void {
     println("void main exits with 0 automatically");
@@ -83,11 +83,11 @@ fn main() => int {
 error[E0200]: undefined function 'println'
 ```
 
-**修复**：在顶部加上 `import "std/console";`。
+**修复**：在顶部加上 `import "std/io/console";`。
 
 ```zynx
 // expect-error: E0220
-import "std/console";
+import "std/io/console";
 
 fn hello() => void {
     println("no main!");

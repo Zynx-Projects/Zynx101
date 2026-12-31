@@ -1,14 +1,14 @@
-# 11 闭包 `Fn`（原子 RC / `drop_fn`）与 `std/scope`
+# 11 闭包 `Fn`（原子 RC / `drop_fn`）与 `std/core/scope`
 
-> **一句话定位**：区分 8 字节裸函数指针 `fn` 与 16 字节带环境闭包 `Fn`（原子引用计数与逐闭包 `drop_fn`），并用 `std/scope` 编写链式作用域辅助逻辑。 · **预计耗时**：10 分钟 · **前置**：[10 泛型、单态化与 where 约束](10-generics-and-where.md)
+> **一句话定位**：区分 8 字节裸函数指针 `fn` 与 16 字节带环境闭包 `Fn`（原子引用计数与逐闭包 `drop_fn`），并用 `std/core/scope` 编写链式作用域辅助逻辑。 · **预计耗时**：10 分钟 · **前置**：[10 泛型、单态化与 where 约束](10-generics-and-where.md)
 
 ## 1. 第一个闭包示例
 
 在 Zynx 中，无捕获的 lambda 可隐式转成裸函数指针 `fn(...) => R`，也可转成闭包 `Fn(...) => R`；一旦捕获了外层局部变量，它的类型就是 `Fn(...) => R`：
 
 ```zynx
-import "std/console";
-import "std/scope";
+import "std/io/console";
+import "std/core/scope";
 
 fn applyTwice(int x, Fn(int) => int f) => int {
     return f(f(x));
@@ -54,7 +54,7 @@ fn main() => int {
 如果闭包捕获了一个会被修改的局部变量，逃逸时编译器会把该变量装入独立的共享堆单元 `{ int rc, T value }`，使原函数与闭包副本看到同一份状态：
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn makeCounter(int start) => Fn() => int {
     int count = start;
@@ -78,13 +78,13 @@ fn main() => int {
 11 12 13
 ```
 
-### 2.3 `std/scope`：`let`、`also` 与 `run`
+### 2.3 `std/core/scope`：`let`、`also` 与 `run`
 
-`std/scope` 是纯 Zynx 泛型函数模块，无需任何额外关键字即可表达 Kotlin 风格的作用域组合：
+`std/core/scope` 是纯 Zynx 泛型函数模块，无需任何额外关键字即可表达 Kotlin 风格的作用域组合：
 
 ```zynx
-import "std/console";
-import "std/scope";
+import "std/io/console";
+import "std/core/scope";
 
 fn main() => int {
     int doubled = run<int>(() => int { return 6 * 7; });
@@ -106,19 +106,19 @@ side-effect: 42
 result: 50
 ```
 
-### 2.4 逃逸 `this` 捕获告警（`W0202`）
+### 2.4 逃逸 `this` 捕获错误（`E0254`）
 
-在类方法中，`this` 是原始借用指针。如果一个捕获了 `this` 的闭包逃逸出当前方法（例如被 `return`、写入字段/全局/外层变量或经局部变量转出），编译器会发出警告 **`W0202`**（不阻断编译）：若栈上的对象先被销毁，再调用该闭包就会触发悬垂指针。
+在类方法中，`this` 是原始借用指针。如果一个捕获了 `this` 的闭包逃逸出当前方法（例如被 `return`、写入字段/全局/外层变量或经局部变量转出），编译器默认报错 **`E0254`**（早期版本为 `W0202` 警告）：若栈上的对象先被销毁，再调用该闭包就会触发悬垂指针。
 
 ```zynx
-// compile-only
-import "std/console";
+// expect-error: E0254
+import "std/io/console";
 
 class Counter {
     int base;
     pub Counter(int b) { this.base = b; }
     pub fn leakGetter() => Fn() => int {
-        return () => int { return this.base; }; // 触发 warning W0202
+        return () => int { return this.base; }; // 触发 E0254
     }
 }
 
@@ -192,11 +192,11 @@ offset 16 : <captured fields> // 按捕获顺序对齐存放
 
 ## 5. 动手练习
 
-1. **基础**：使用 `std/scope::let` 和 `std/scope::also` 把一个整数先打印原始值，再乘以 3 并输出最终结果。
+1. **基础**：使用 `std/core/scope::let` 和 `std/core/scope::also` 把一个整数先打印原始值，再乘以 3 并输出最终结果。
    <details><summary>提示</summary>先 `also<int>(n, ...)` 打印，再把返回值传给 `let<int, int>(..., ...)`。</details>
 2. **进阶**：编写 `makeAccumulator(int init) => Fn(int) => int`，每次传入 `delta` 都累加并返回最新总和。
    <details><summary>提示</summary>在 `makeAccumulator` 内声明局部 `int total = init;`，在返回闭包中写 `total += delta; return total;`。</details>
-3. **挑战**：重构 §2.4 中的 `Counter::leakGetter`，让它在不触发 `W0202` 的前提下安全返回一个闭包读取创建时的 `base` 值。
+3. **挑战**：重构 §2.4 中的 `Counter::leakGetter`，让它在不触发 `E0254` 的前提下安全返回一个闭包读取创建时的 `base` 值。
    <details><summary>提示</summary>先复制标量 `int snapshot = this.base;`，在闭包中捕获 `snapshot` 而非 `this`。</details>
 
 ## 6. 速查表与下一站
@@ -205,7 +205,7 @@ offset 16 : <captured fields> // 按捕获顺序对齐存放
 | --- | --- |
 | `fn(A) => B` | 8 B 裸函数指针（零分配，可过 C ABI） |
 | `Fn(A) => B` | 16 B 引用计数闭包（原子 `rc` + 逐闭包 `drop_fn`） |
-| `let<T, R>(v, f)` / `also<T>(v, f)` / `run<R>(f)` | `std/scope` 泛型作用域辅助函数 |
-| `E0217` / `W0202` / `E0248` | 捕获闭包转裸 `fn` / 逃逸 `this` 警告 / 捕获带析构类型错误 |
+| `let<T, R>(v, f)` / `also<T>(v, f)` / `run<R>(f)` | `std/core/scope` 泛型作用域辅助函数 |
+| `E0217` / `E0254` / `E0248` | 捕获闭包转裸 `fn` / 逃逸 `this` 错误 / 捕获带析构类型错误 |
 
 - **下一站**：[12 `defer`、RAII 与定位 `panic`](12-defer-and-raii.md)

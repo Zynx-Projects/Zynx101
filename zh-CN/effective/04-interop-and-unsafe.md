@@ -34,7 +34,7 @@ flowchart TD
 - [ ] **C ABI 签名错配**：`ffi_call6` / `ffi_call_abi*` 参数个数、整数宽度、`kinds` 浮点标记与返回值类型必须与目标函数完全一致。
 - [ ] **关闭动态库后继续调用**：`closeLib(h)` / `dl_close(h)` 之后调用由该句柄解析出的函数指针属于 UB。
 - [ ] **跨线程误用 `dl_error()`**：并发动态加载必须用 `openLibResult`/`loadSymResult`，而非直接读取全局 `dl_error()`。
-- [ ] **闭包捕获 `this` 逃逸（`W0202`）**：对象销毁后调用捕获 `this` 的逃逸闭包属于 UB。
+- [ ] **闭包捕获 `this` 逃逸（`E0254`）**：捕获裸 `this` 的逃逸闭包默认报 `E0254`；先将所需字段拷入局部变量再捕获。
 - [ ] **在非 Linux 目标调用 `linux_syscall6`**：调用前必须显式守卫 `os_id() == OS_LINUX`。
 - [ ] **在 `@asm` 中破坏栈帧寄存器**：编译器自动保存/恢复被写入的被调用者保存寄存器，但**明确排除 `rsp`/`rbp`（x64）与 `sp`/`x29`/`x30`（ARM64）**——若手动修改它们，必须在块结束前自行恢复。
 - [ ] **在 `async fn` 中跨 `.await` 悬垂指针**：`async fn` 当前无跨 `.await` 借用检查，轮询期间被引用的数据必须一直存活。
@@ -46,8 +46,8 @@ flowchart TD
 把所有不安全原语集中到**带 `/// # Safety` 文档注释与 `// SAFETY:` 行内前提**的小函数里，上层业务逻辑只接触安全类型与 `Result`：
 
 ```zynx
-import "std/console";
-import "std/mem";
+import "std/io/console";
+import "std/core/mem";
 
 /// Copies `src.len` bytes into `dst` if capacity suffices.
 ///

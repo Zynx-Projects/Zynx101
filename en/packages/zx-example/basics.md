@@ -16,7 +16,7 @@ Steps 1–4 below cover consuming `zx-example`, authoring it from scratch, deter
 
 ```zynx
 // requires-pkg: zx-example
-import "std/console";
+import "std/io/console";
 import "zx-example" as zx_example;
 
 fn main() => int {
@@ -61,7 +61,7 @@ The following `packages/zx-example/src/lib.zx` matches `Zynx-Packages/packages/z
 //! Example official Zynx library package (`zx-example`).
 //! Provides minimal greeting helpers for verifying `.zp` packaging and import.
 
-import "std/console";
+import "std/io/console";
 
 /// Returns the default greeting message.
 ///
@@ -91,7 +91,7 @@ pub fn helloTo(str name) => void {
 }
 ```
 
-`helloTo` streams three `print`/`println` calls with zero heap allocation (no `str_free` needed); `std/console` is an implicit toolchain dependency and is never bundled inside `.zp`.
+`helloTo` streams three `print`/`println` calls with zero heap allocation (no `str_free` needed); `std/io/console` is an implicit toolchain dependency and is never bundled inside `.zp`.
 
 ## Step 3: Compile-Check, Pack, Verify, and Prove Determinism
 
@@ -149,7 +149,7 @@ Unqualified `greeting()` compiles without an alias when unambiguous, but qualify
 ```zynx
 // requires-pkg: zx-example
 // expect-error: E0200
-import "std/console";
+import "std/io/console";
 import "zx-example";
 
 fn main() => int {

@@ -5,7 +5,7 @@
 ## 1. Run It First
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     i8 temp = -12;
@@ -46,7 +46,7 @@ gain=1.5 precise=1.5 shift_add=5 even=true
 | `f32` / `f64` | 4 / 8 | IEEE-754 single / double | `f64` = `float` |
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     printf("i8={} i16={} i32={} i64={}\n", sizeof(i8), sizeof(i16), sizeof(i32), sizeof(i64));
@@ -67,7 +67,7 @@ u16=2 u32=4 u64=8 f32=4 f64=8
 Zynx forbids implicit numeric mixing; convert explicitly with `expr as Type`. Unary operators (level 12) bind tighter than `as` (level 11), so `-x as int` parses as `(-x) as int`.
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     int a = 7;
@@ -94,7 +94,7 @@ exact=3.5 trunc=3 combined=12 masked=255
 Addition/subtraction (level 9) binds tighter than shifts (level 8), and equality (level 6) binds tighter than bitwise `&`/`^`/`|` (levels 5/4/3):
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     val a = 6;

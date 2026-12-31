@@ -5,7 +5,7 @@
 ## 1. 先跑起来
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     i8 temp = -12;
@@ -46,7 +46,7 @@ gain=1.5 precise=1.5 shift_add=5 even=true
 | `f32` / `f64` | 4 / 8 | IEEE-754 单 / 双精度 | `f64` 等价 `float` |
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     printf("i8={} i16={} i32={} i64={}\n", sizeof(i8), sizeof(i16), sizeof(i32), sizeof(i64));
@@ -67,7 +67,7 @@ u16=2 u32=4 u64=8 f32=4 f64=8
 Zynx 禁止隐式数值混算，必须用 `expr as Type` 显式转换；`-x as int` 解析为 `(-x) as int`（一元运算符优先级 12 高于 `as` 的 11）。
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     int a = 7;
@@ -94,7 +94,7 @@ exact=3.5 trunc=3 combined=12 masked=255
 Zynx 的加减（9）高于移位（8），相等比较（6）高于按位与/异或/或（5/4/3）：
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     val a = 6;

@@ -7,9 +7,9 @@
 This pure-Zynx self-test invokes both a 10-integer callback and an 8-argument mixed integer/`f64` callback through `ffi_call_abi` and `ffi_call_abi_f64`:
 
 ```zynx
-import "std/console";
-import "std/ffi";
-import "std/mem";
+import "std/io/console";
+import "std/sys/ffi";
+import "std/core/mem";
 
 fn f64Bits(float x) => int {
     float v = x;
@@ -107,7 +107,7 @@ zynxc build --lib=dynamic --emit-header lib.h lib.zx -o libfoo.so
 
 ## 3. Thread-Safe Dynamic Loading (`openLibResult` / `loadSymResult`)
 
-Prefer **`openLibResult`** and **`loadSymResult`** from `std/ffi`: they serialize `dl_open`/`dl_sym` + `dl_error()` under an internal `Mutex` and return an **owned heap `Err(str)`** (free non-empty error strings with `str_free`).
+Prefer **`openLibResult`** and **`loadSymResult`** from `std/sys/ffi`: they serialize `dl_open`/`dl_sym` + `dl_error()` under an internal `Mutex` and return an **owned heap `Err(str)`** (free non-empty error strings with `str_free`).
 
 | API | Semantics & Thread Safety |
 | --- | --- |
@@ -116,9 +116,9 @@ Prefer **`openLibResult`** and **`loadSymResult`** from `std/ffi`: they serializ
 | `dl_open` / `dl_sym` / `dl_close` / `dl_error()` | L0/L1 primitives; `dl_error()` reads a **process-global slot (NOT thread-safe)** |
 
 ```zynx
-import "std/console";
-import "std/ffi";
-import "std/mem";
+import "std/io/console";
+import "std/sys/ffi";
+import "std/core/mem";
 
 fn main() => int {
     match openLibResult("nonexistent_lib_example.dll") {
@@ -142,7 +142,7 @@ fn main() => int {
 
 ## 4. `ffi_call_abi`, `ffi_call_abi_f64`, and `ffiCallInts` (Up to 16 Mixed Args)
 
-`std/ffi` safely returns `0` when `fnPtr == null`, `count < 0`, `count > 16`, or `count > 0 && args == null`:
+`std/sys/ffi` safely returns `0` when `fnPtr == null`, `count < 0`, `count > 16`, or `count > 0 && args == null`:
 
 - `ffi_call_abi(fnPtr, args, kinds, count) => int` (alias `ffiCallAbi`)
 - `ffi_call_abi_f64(fnPtr, args, kinds, count) => float` (alias `ffiCallAbiF64`)
@@ -178,7 +178,7 @@ Zynx supports raw brace-delimited inline assembly (`TK_ASM_BODY`) with **zero ar
 
 ```zynx
 // arch: x64
-import "std/console";
+import "std/io/console";
 
 int gVal = 7;
 
@@ -223,7 +223,7 @@ sum=55 dst=17 swapped=0x44332211
 
 ```zynx
 // arch: arm64
-import "std/console";
+import "std/io/console";
 
 fn sumTo(int n) => int {
     int out = 0;

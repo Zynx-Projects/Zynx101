@@ -15,7 +15,7 @@
 | **`zxpkg`** | 随 `v0.6.0` 默认发行的 7 大纯 Zynx 工具之一，定位为**离线**本地 `.zp` 库包工具（`pack`/`import`/`verify`/`list`，无网络功能）。 | [01 安装](../get-started/01-install.md) |
 | **确定性构建** | 输出不包含时间戳、随机数、PID 或构建机绝对路径（PE `TimeDateStamp = 0`，异常位置使用规范化相对路径）。 | [编译器内部机制](compiler-internals.md) |
 | **安全陷阱（退出码 `101`）** | 默认开启的运行时检查（切片/字符串越界、除零/`INT_MIN / -1`、`!!` 解包失败），向 stderr 打印位置并以 `101` 退出；`--unchecked` 可关闭。 | [03 错误处理](../effective/03-error-handling.md) |
-| **`ZPROF1`** | `zynxc --profile <trace>` 或 `std/prof` 生成的轻量性能追踪格式，由 `zxprof` 导出 `summary` / `flamegraph` / `chrome`。 | [文法与 CLI](grammar-and-cli.md) |
+| **`ZPROF1`** | `zynxc --profile <trace>` 或 `std/diag/prof` 生成的轻量性能追踪格式，由 `zxprof` 导出 `summary` / `flamegraph` / `chrome`。 | [文法与 CLI](grammar-and-cli.md) |
 | **DWARF v4 / DAP** | `-g`/`--debug` 输出的标准调试信息与 `zxdb dap` 实现的 Debug Adapter Protocol（基于 stdio）。 | [03 诊断排障](../guides/03-debugging-and-diagnostics.md) |
 
 ## 类型与抽象
@@ -30,7 +30,7 @@
 | **`try` / `try { ... }`** | 针对 `Result<T, E>` 的错误传播表达式与短路块表达式；失败时按 LIFO 执行当前作用域 `defer` 与析构后返回 `Err`。 | [09 `Option`/`Result` 与 `try`](../tour/09-option-result-and-try.md) |
 | **穷尽性检查** | 要求 `match` 覆盖枚举全部变体、`any` 全部 5 种基础类型，或提供 `_` 通配分支，否则报 `E0213`。 | [08 枚举、`match` 与 `any`](../tour/08-enums-match-and-any.md) |
 | **扩展函数（`this` 接收者）** | 顶层函数首个参数加 `this`（如 `fn normSq(this Vec2 v)`），支持 `v.normSq()` 静态调用改写，无虚表开销。 | [06 结构体与方法](../tour/06-structs-and-methods.md) |
-| **`Fn(...) => R` 闭包** | 16 字节胖指针 `{code_ptr, env_ptr}`，可捕获外层变量；`v0.6.0` 为环境分配提供原子引用计数与每 Lambda `drop_fn`。 | [11 闭包与 `std/scope`](../tour/11-closures-and-scope.md) |
+| **`Fn(...) => R` 闭包** | 16 字节胖指针 `{code_ptr, env_ptr}`，可捕获外层变量；`v0.6.0` 为环境分配提供原子引用计数与每 Lambda `drop_fn`。 | [11 闭包与 `std/core/scope`](../tour/11-closures-and-scope.md) |
 | **`alias::Type` 模块限定类型** | 允许在类型注解与泛型位置写 `alias::Type` / `alias::Type<T...>`；`std` 仅作目录前缀，写 `std::Type` 报 `E0200`。 | [18 模块与包](../tour/18-modules-and-packages.md) |
 
 ## 内存、指针与所有权
@@ -51,9 +51,9 @@
 
 | 术语 | 一句话解释 | 延伸阅读 |
 | --- | --- | --- |
-| **`Poll<T>` / `Waker` / `Reactor`** | `std/async` 的无栈异步原语：`Poll<T>` 为 `Ready(T) | Pending`，`Reactor` 封装 `std/poll::Poller`（Linux `epoll` / Windows `IOCP` / macOS `kqueue`）。 | [20 并发与 `async`](../tour/20-concurrency-and-async.md) |
+| **`Poll<T>` / `Waker` / `Reactor`** | `std/sync/async` 的无栈异步原语：`Poll<T>` 为 `Ready(T) | Pending`，`Reactor` 封装 `std/sync/poll::Poller`（Linux `epoll` / Windows `IOCP` / macOS `kqueue`）。 | [20 并发与 `async`](../tour/20-concurrency-and-async.md) |
 | **上下文 `async fn` / `.await`** | 不新增保留字的无栈协程语法糖，由 `async_lower.zx` 降级为 `<name>__Future` 状态结构体与 `<name>__poll` 函数；不支持位置报 **`E0250`**。 | [20 并发与 `async`](../tour/20-concurrency-and-async.md) |
-| **`Channel<T>`** | `std/async` 提供的泛型线程安全消息通道，析构时通过 `dropInPlace<T>` 清理未读元素。 | [20 并发与 `async`](../tour/20-concurrency-and-async.md) |
+| **`Channel<T>`** | `std/sync/async` 提供的泛型线程安全消息通道，析构时通过 `dropInPlace<T>` 清理未读元素。 | [20 并发与 `async`](../tour/20-concurrency-and-async.md) |
 | **`ZIR`** | Zynx Intermediate Representation：扁平数组存储的块参数 SSA 中间表示（`--zir` / `--emit=zir`，目前为 opt-in 标量原型）。 | [编译器内部机制](compiler-internals.md) |
 | **LSRA** | 线性扫描寄存器分配（Linear Scan Register Allocation）。ZIR 针对 Win64 6 个 / SysV 4 个 / ARM64 9 个（`X19`–`X27`）寄存器分配；`mini-LSRA` 则覆盖默认路径的热循环。 | [05 性能与 `-O0..-O3`](../effective/05-performance-and-opt.md) |
 | **`@asm("x64"\|"arm64") { ... }`** | MSVC 风格无限制裸内联汇编块，直接引用局部变量/参数/全局/函数，零优化 1:1 发射；跨架构拒绝报 **`E0251`**，指令编码错误报 **`E0411`**。 | [22 FFI 与 `@asm`](../tour/22-ffi-and-inline-asm.md) |

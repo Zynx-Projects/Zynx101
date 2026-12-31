@@ -1,6 +1,6 @@
 # `zx-crypto` (`0.1.0`): Overview & API Reference
 
-> **Package metadata**: Version `0.1.0` · Requires **`Zynx >= 0.6.0` (stable)** · Layout: single-file `.zp` · Implicit `std/` deps: `std/entropy`, `std/mem`, `std/result`, `std/sync` · Tier 1 (Windows x64 / Linux x64 static ELF64 / macOS ARM64)
+> **Package metadata**: Version `0.1.0` · Requires **`Zynx >= 0.6.0` (stable)** · Layout: single-file `.zp` · Implicit `std/` deps: `std/math/entropy`, `std/core/mem`, `std/core/result`, `std/sync/sync` · Tier 1 (Windows x64 / Linux x64 static ELF64 / macOS ARM64)
 
 > **Security notice**: `zx-crypto` `0.1.0` is a pure-Zynx, zero-dependency reference implementation and has **NOT undergone an independent third-party cryptographic security audit**. `ctEqual` and `secureZero` express constant-time comparison and zeroization intent; Zynx currently has no aggressive dead-store-elimination optimizer, and future optimizing backends will require explicit compiler barriers or volatile store intrinsics.
 

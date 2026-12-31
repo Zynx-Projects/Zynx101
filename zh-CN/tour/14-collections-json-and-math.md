@@ -1,16 +1,16 @@
 # 14 泛型容器、JSON 与标量数学
 
-> **一句话定位**：使用 `std/vec`、`std/collections`、`std/json` 冻结 API 与纯 Zynx `std/math` FDLIBM 标量数学库，并了解复数/矩阵的独立官方包 [`zx-matrix`](../packages/zx-matrix/index.md)。 · **预计耗时**：12 分钟 · **前置**：[13 类、接口、多态与 E0248 Move-Only](13-classes-and-interfaces.md)
+> **一句话定位**：使用 `std/collections/vec`、`std/collections/collections`、`std/text/json` 冻结 API 与纯 Zynx `std/math/math` FDLIBM 标量数学库，并了解复数/矩阵的独立官方包 [`zx-matrix`](../packages/zx-matrix/index.md)。 · **预计耗时**：12 分钟 · **前置**：[13 类、接口、多态与 E0248 Move-Only](13-classes-and-interfaces.md)
 
 ## 1. 第一个 `Vec<T>` 与 `HashMap<K, V>` 示例
 
 `std/` 的容器全部是单态化的泛型 RAII 类，退出作用域时会自动对元素执行 `dropInPlace<T>` 并释放底层缓冲：
 
 ```zynx
-import "std/console";
-import "std/vec";
-import "std/collections";
-import "std/option";
+import "std/io/console";
+import "std/collections/vec";
+import "std/collections/collections";
+import "std/core/option";
 
 fn main() => int {
     Vec<int> xs = Vec<int>();
@@ -39,16 +39,16 @@ alice=95 hasBob=true
 
 ## 2. 四大核心模块速览
 
-### 2.1 `std/collections`：`Deque<T>`、`RingBuf<T>`、`BitSet`
+### 2.1 `std/collections/collections`：`Deque<T>`、`RingBuf<T>`、`BitSet`
 
 - `Deque<T>`：双端动态环形队列（`pushBack` / `pushFront` / `popBack` / `popFront` / `get` / `clear`）。
 - `RingBuf<T>`：固定容量 FIFO 环形缓冲（构造后零重分配；满时 `push` 返回 `false`）。
 - `BitSet`：紧凑位集合（`set` / `clearBit` / `test` / `count` / `reset`）。
 
 ```zynx
-import "std/console";
-import "std/collections";
-import "std/option";
+import "std/io/console";
+import "std/collections/collections";
+import "std/core/option";
 
 fn main() => int {
     Deque<int> dq = Deque<int>();
@@ -78,14 +78,14 @@ fn main() => int {
 dqFront=1 rb=(true,true,false) bits=3
 ```
 
-### 2.2 `std/json` 冻结 API（零依赖构建与扫描）
+### 2.2 `std/text/json` 冻结 API（零依赖构建与扫描）
 
-`std/json` 提供 `JsonBuf` 构建器与轻量级顶层键扫描器（服务于 DAP、清单与工具链）：
+`std/text/json` 提供 `JsonBuf` 构建器与轻量级顶层键扫描器（服务于 DAP、清单与工具链）：
 
 ```zynx
-import "std/console";
-import "std/json";
-import "std/mem";
+import "std/io/console";
+import "std/text/json";
+import "std/core/mem";
 
 fn main() => int {
     JsonBuf b = jb_new();
@@ -121,15 +121,15 @@ fn main() => int {
 name=(true, zynxc) ver=(true, 6)
 ```
 
-### 2.3 `std/math` 标量与 FDLIBM 超越函数
+### 2.3 `std/math/math` 标量与 FDLIBM 超越函数
 
-`std/math` 为纯 Zynx IEEE-754 双精度实现，包含 `PI` / `E`、`absInt`/`minInt`/`maxInt`/`clampInt`/`absFloat`/`sqrtFloat`/`powInt`，以及 `isnan`/`isinf`/`floor`/`ceil`/`round`/`fmod`/`exp`/`log`/`log2`/`pow`/`sin`/`cos`/`tan`/`atan`/`atan2`。
+`std/math/math` 为纯 Zynx IEEE-754 双精度实现，包含 `PI` / `E`、`absInt`/`minInt`/`maxInt`/`clampInt`/`absFloat`/`sqrtFloat`/`powInt`，以及 `isnan`/`isinf`/`floor`/`ceil`/`round`/`fmod`/`exp`/`log`/`log2`/`pow`/`sin`/`cos`/`tan`/`atan`/`atan2`。
 
-> 需要复数（`Complex`）或矩阵（`Matrix`）？它们已拆分为独立官方包，请使用 [`zx-matrix`](../packages/zx-matrix/index.md)（`std/math` 仅保留标量与超越函数）。
+> 需要复数（`Complex`）或矩阵（`Matrix`）？它们已拆分为独立官方包，请使用 [`zx-matrix`](../packages/zx-matrix/index.md)（`std/math/math` 仅保留标量与超越函数）。
 
 ```zynx
-import "std/console";
-import "std/math";
+import "std/io/console";
+import "std/math/math";
 
 fn main() => int {
     printf("sin(pi/2)={%.6f} log2(1024)={%.1f} floor(-1.2)={%.1f}\n",
@@ -165,7 +165,7 @@ pow(2,10)=1024.0 atan2(1,1)=0.785398
 
 ```zynx
 // expect-error: E0206
-import "std/collections";
+import "std/collections/collections";
 
 fn main() => int {
     HashMap<int, int> m = HashMap<int, int>();
@@ -175,17 +175,18 @@ fn main() => int {
 
 **修复**：传入内置辅助函数 `HashMap<int, int>(hashInt, eqInt)`（字符串键使用 `hashStr, eqStr`）。
 
-### 3.2 `Vec<T>` 是 Move-Only 类型（`E0248`）
+### 3.2 `Vec<T>` 移动后再次使用（`E0252`）
 
 ```zynx
-// expect-error: E0248
-import "std/vec";
+// expect-error: E0252
+import "std/collections/vec";
 
 fn takeVec(Vec<int> v) => int => v.len();
 
 fn main() => int {
     Vec<int> xs = Vec<int>();
-    return takeVec(xs);
+    int n = takeVec(xs);
+    return n + xs.len(); // E0252：use of moved value 'xs'
 }
 ```
 
@@ -210,16 +211,16 @@ fn main() => int {
    <details><summary>提示</summary>先 `int cur = unwrapOr<int>(m.get(x), 0);`，再 `m.put(x, cur + 1);`。</details>
 2. **进阶**：用 `RingBuf<int>(3)` 依次推入 `1, 2, 3, 4`，打印第 4 次是否失败，然后 `pop()` 出一个后再推入 `4`。
    <details><summary>提示</summary>`push` 返回 `bool`，满时返回 `false`。</details>
-3. **挑战**：用 `JsonBuf` 拼出 `{"x":3,"y":4}`，再用 `json_get_int` 读回并调用 `std/math::sqrtFloat((x*x + y*y) as float)` 计算斜边长度。
+3. **挑战**：用 `JsonBuf` 拼出 `{"x":3,"y":4}`，再用 `json_get_int` 读回并调用 `std/math/math::sqrtFloat((x*x + y*y) as float)` 计算斜边长度。
    <details><summary>提示</summary>别忘了在结束前调用 `jb_free(&b);`。</details>
 
 ## 6. 速查表与下一站
 
 | 模块 | 核心类型 / API |
 | --- | --- |
-| `std/vec` | `Vec<T>`（`push`/`pop`/`get`/`set`/`len`/`clear`/`asSlice`） |
-| `std/collections` | `Deque<T>`、`RingBuf<T>`、`BitSet`、`HashMap<K, V>`（`hashInt`/`eqInt`/`hashStr`/`eqStr`） |
-| `std/json` | `JsonBuf`、`jb_*`、`json_find_raw`、`json_get_str`、`json_get_int` |
-| `std/math` | `PI`/`E`、标量辅助、FDLIBM 超越函数（复数/矩阵见 [`zx-matrix`](../packages/zx-matrix/index.md)） |
+| `std/collections/vec` | `Vec<T>`（`push`/`pop`/`get`/`set`/`len`/`clear`/`asSlice`） |
+| `std/collections/collections` | `Deque<T>`、`RingBuf<T>`、`BitSet`、`HashMap<K, V>`（`hashInt`/`eqInt`/`hashStr`/`eqStr`） |
+| `std/text/json` | `JsonBuf`、`jb_*`、`json_find_raw`、`json_get_str`、`json_get_int` |
+| `std/math/math` | `PI`/`E`、标量辅助、FDLIBM 超越函数（复数/矩阵见 [`zx-matrix`](../packages/zx-matrix/index.md)） |
 
 - **下一站**：[15 裸指针、`@repr(C)` 布局与 `new`/`delete`](15-pointers-and-layout.md)

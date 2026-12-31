@@ -10,7 +10,7 @@
 
 ```zynx
 // requires-pkg: zx-example
-import "std/console";
+import "std/io/console";
 import "zx-example" as zx_example;
 
 fn main() => int {

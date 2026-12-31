@@ -97,7 +97,7 @@ Replaced `O(F·N)` full clears of `xg_sym_off`/`xg_defer_base` per function with
 | `matmul_1024` | `2026-12-21` | Windows x64 (mini-LSRA, 3× median) | `105,163 ms` | **`1,510 ms`** (`1,354–1,561`) | `69.6×` |
 | `matmul_1024` | `2026-12-21` | Linux x64 VM (mini-LSRA, 3× median) | — | **`1,380 ms`** (`1,371–1,386`) | — |
 | `matmul_1024` | `2026-12-23` | Windows x64 re-check (post resource-safety) | — | `1,585 ms` | Parity |
-| `poll_echo` (10,000 IOCP events) | `2026-12-23` | Windows x64 (`std/poll` prototype) | — | **`56.3 ms`** (`56.2862 ms`) | — |
+| `poll_echo` (10,000 IOCP events) | `2026-12-23` | Windows x64 (`std/sync/poll` prototype) | — | **`56.3 ms`** (`56.2862 ms`) | — |
 | `matmul_1024` | `2026-12-24` | macOS ARM64 (`X19`–`X28` / `-O`) | `3,674 ms` (5 GPR `-O0`) | **`199 ms`** (`-O0`: `216 ms`) | **`18.5×`** |
 | `matmul_1024` binary size | `2026-12-24` | macOS ARM64 (`-O`) | `165,953 B` | **`83,393 B`** | **`-49.7%`** |
 

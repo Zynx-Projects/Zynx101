@@ -16,8 +16,8 @@ Parsers enforce protocol boundaries up front: rejecting `https://`, DNS hostname
 
 ```zynx
 // requires-pkg: zx-http
-import "std/console";
-import "std/result";
+import "std/io/console";
+import "std/core/result";
 import "zx-http" as zx_http;
 
 fn urlRejected(str raw) => bool {
@@ -86,9 +86,9 @@ status=HTTP/1.1 404 Not Found bare_cr_rej=true
 
 ```zynx
 // requires-pkg: zx-http
-import "std/console";
-import "std/mem";
-import "std/result";
+import "std/io/console";
+import "std/core/mem";
+import "std/core/result";
 import "zx-http" as zx_http;
 
 fn main() => int {
@@ -139,9 +139,9 @@ HTTP/1.1 chunk size lines may include `;ext=1` extensions. `decodeChunked(raw, m
 
 ```zynx
 // requires-pkg: zx-http
-import "std/console";
-import "std/mem";
-import "std/result";
+import "std/io/console";
+import "std/core/mem";
+import "std/core/result";
 import "zx-http" as zx_http;
 
 fn main() => int {

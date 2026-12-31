@@ -68,8 +68,8 @@ pub fn greetingLen(str target) => int {
 ```zynx
 //! Public entry module for the multi-module `ZXA1` package `zx-hello-multi`.
 
-import "std/console";
-import "std/mem";
+import "std/io/console";
+import "std/core/mem";
 import "./core" as core;
 
 /// Returns a borrowed static package identifier. Do not call `str_free`.
@@ -117,7 +117,7 @@ PASS zp 2619 B  dist/zx-hello-multi-0.1.0.zp
 
 ```zynx
 // no-compile: 需先打包生成 zx-hello-multi.zp
-import "std/console";
+import "std/io/console";
 import "zx-hello-multi" as hm;
 
 fn main() => int {

@@ -1,8 +1,8 @@
 # Zynx101
 
-[中文](README.md) | [English](README.en.md) | [在线阅读](https://zynx101.arriles.com/) | [站点首页（中文）](index.md) | [总目录](SUMMARY.md)
+[中文](README.md) | [English](README.en.md) | [在线阅读](https://zynx101.arriles.com/) | [在线游乐场](playground/index.html) | [站点首页（中文）](index.md) | [总目录](SUMMARY.md)
 
-**Zynx101** 是面向 **Zynx `v0.6.0` 正式版**的双语系统编程教程（CC-BY-4.0）。核心教程仅依赖随包分发的 `zynxc` 编译器与外置 `std/`（29 个 `.zx` 模块 / 8,022 行，含 `std.zm` 共 30 个文件）；官方包专题对应 [`Zynx-Packages`](https://github.com/Zynx-Projects/Zynx-Packages) 的离线确定性 `.zp` 库包。
+**Zynx101** 是面向 **Zynx `v0.8.0-alpha.1`** 的双语系统编程教程（CC-BY-4.0）。核心教程仅依赖随包分发的 `zynxc` 编译器与外置 `std/`（38 个 `.zx` 模块 / 13,827 行，含 `std.zm` 与分类 `mod.zm` 共 49 个文件）；官方包专题对应 [`Zynx-Packages`](https://github.com/Zynx-Projects/Zynx-Packages) 的离线确定性 `.zp` 库包。
 
 ## 五轨阅读入口
 
@@ -12,16 +12,16 @@
 | **2. Tour of Zynx（语言导览）** | 系统学习全部核心语法 | 22 篇短平快示例课：严格无前向依赖，覆盖 `where`、`E0248`、`async`/`await`、`ffi_call_abi` 与 `@asm` | [中文](zh-CN/tour/01-console-and-printf.md) · [English](en/tour/01-console-and-printf.md) |
 | **3. Effective Zynx（地道编程）** | 写工程代码的开发者 | 5 篇最佳实践：风格与分层、值语义与 Move-Only、错误选型、互操作与不安全边界、优化与 `ZIR` | [中文](zh-CN/effective/01-style-and-layering.md) · [English](en/effective/01-style-and-layering.md) |
 | **4. Guides & Packages（实战与官方包）** | 落地项目与选型 | 词频统计 CLI、7 工具工作流、排障清单、随机与密码学配方，以及 5 个官方 `.zp` 包（`zx-crypto`/`zx-matrix`/`zx-http`/`zx-ui`/`zx-example`） | [实战](zh-CN/guides/01-capstone-wordcount-cli.md) · [官方包](zh-CN/packages/index.md) |
-| **5. Reference（参考与附录）** | 随时查阅 / 版本升级 | 术语表、43 关键字与 CLI 全表、`E0001`–`E0411` 与 29 模块矩阵、冷门语法、编译器内部机制、`v0.5.0 → v0.6.0` 迁移、FAQ | [参考总览](zh-CN/reference/grammar-and-cli.md) · [迁移指南](zh-CN/reference/v05-to-v06-migration.md) |
+| **5. Reference（参考与附录）** | 随时查阅 / 版本升级 | 术语表、43 关键字与 CLI 全表、`E0001`–`E0416` 与 38 模块目录、冷门语法、编译器内部机制、`v0.5.0 → v0.6.0` 迁移、FAQ | [参考总览](zh-CN/reference/grammar-and-cli.md) · [迁移指南](zh-CN/reference/v05-to-v06-migration.md) |
 
-## `v0.6.0` 重点变化
+## `v0.8.0-alpha.1` 重点变化
 
-- **全部 7 个纯 Zynx 工具随包分发**：`zynxc`、`zxtest`、`zxfmt`、`zxdoc`、`zxdb`、`zxprof` 与离线本地 `.zp` 工具 `zxpkg`。
-- **资源安全转正**：`~Class()` 析构类拷贝或闭包捕获未标 `@allow("copy")` 默认报错 **`E0248`**；闭包 `Fn` 支持原子 RC 与 `drop_fn`；容器与 `Rc`/`Arc` 递归析构，并新增 `Weak`/`ArcWeak` 与 `Arena::registerDrop`。
-- **现代语言特性**：上下文 `where T: Bound`（`E0249`）、上下文无栈 `async fn` / `.await` 与 `std/async::Reactor`（`E0250`）、`alias::Type` 限定类型、无限制 MSVC 风格 **`@asm("x64"|"arm64") { ... }`**（`E0251`/`E0411`）。
-- **C ABI 与离线包**：`ffi_call_abi` / `ffi_call_abi_f64`（最多 16 个混合 int/ptr/`f64` 参数）、`@export("c")` 回调指针修复、内存 `ZXA1` 多文件 `.zp` 加载器、TOML `.zm` 与 `zynx.lock`（`lock_version = 2`）。
-- **优化与校验**：四档优化 `-O0`–`-O3`、opt-in `ZIR` 标量 SSA（`--zir`、`--emit=zir`，x86-64 与 ARM64）、纯 Zynx `lib/zynx_binfmt/verify.zx`、PE32+ ASLR 与 ELF64 非可执行 `PT_GNU_STACK`。
-- **标准库精简**：`std/` 收敛至 **29 个 `.zx` 模块（8,022 行）**；`zx-crypto`、`zx-matrix`、`zx-http` 已迁至 `Zynx-Packages`，旧非泛型/弃用 API 已移除（详见[迁移指南](zh-CN/reference/v05-to-v06-migration.md)）。
+- **浏览器在线游乐场（`wasm32-browser` / `wasm32-wasi`）**：新增零后端 `playground/`（独立 Web Worker、超时/强制停止、`WebAssembly.Module` 缓存、`#code=` 分享与 `?embed=1` 嵌入模式）及文档页注入脚本 `assets/zynx101-playground.{js,css}`，可直接在浏览器编译运行 `zynxc.wasm`。
+- **诊断体验升级**：所有错误/警告附源码片段（`^`）、关联 `note:` 与默认 `help:`；新增 `zynxc explain <code>` 与 `--diag=short`。
+- **纯 32 位后端与溢出安全数学**：新增 `windows-x86`/`linux-x86`/`linux-arm`/`windows-arm`；`std/math/math` 新增 `checkedAdd`/`Sub`/`Mul`/`Div`/`Rem`/`Neg`/`Abs` 与 `divCeil`/`divFloor`。
+- **资源安全与语义**：单次移动受运行时 `drop_flag` 保护，移动后复用报 **`E0252`**；返回局部地址报 **`E0253`**；逃逸闭包捕获 `this` 升级为 **`E0254`**；闭包按值捕获析构类型未标 `@allow("copy")` 报 **`E0248`**。
+- **分类标准库（Scheme A2）**：`std/` 按 10 个分类目录组织，共 **38 个 `.zx` 模块（13,827 行，含 `.zm` 共 49 个文件）**；旧扁平导入保留只读兼容但触发 `W0108` 弃用警告。
+- **离线包与优化**：`ZPX1` 预编译包（`ZXB1` + `ZXI1` + `ZHF1` + `ZXC1` + `ZPE1`）、`-O0`–`-O3` 四档优化与 opt-in `ZIR`、7 个纯 Zynx 工具（`zynxc`、`zxtest`、`zxfmt`、`zxdoc`、`zxdb`、`zxprof`、`zxpkg`）。
 
 ## 仓库结构
 
@@ -38,20 +38,24 @@
 │   ├── packages/            # 官方包专题（17 篇：每包简介/基础/进阶）
 │   └── reference/           # 参考与附录（7 篇）
 ├── en/                      # 英文教程（与 zh-CN/ 1:1 对齐，58 篇）
-└── scripts/                 # 双语对齐、链接、编译、负例断言与运行校验脚本
+├── playground/              # 浏览器在线游乐场（Worker + 超时 + 缓存 + #code= 分享/嵌入）
+├── assets/                  # 文档页内“在游乐场运行”注入脚本与样式
+└── scripts/                 # 双语对齐、链接、编译、负例、WASM 与运行校验脚本
 ```
 
 ## 本地校验
 
-使用本地 `zynxc`（`0.6.0` 及以上）与对应 `std/` 目录运行全套校验：
+使用本地 `zynxc`（`0.8.0-alpha.1` 及以上）与对应 `std/` 目录运行全套校验：
 
 ```powershell
-# Windows（编译 + 负例 E0xxx 断言 + 运行输出 + 漂移词检查）
-pwsh -NoProfile -File scripts/check_docs.ps1 -Zynxc "<path-to-zynxc.exe>" -StdDir "<path-to-std>" -Run -StrictTerms
+# Windows（编译 + 负例 E0xxx + WASM 校验 + 禁 W0108 + 运行输出 + 漂移词检查）
+pwsh -NoProfile -File scripts/check_docs.ps1 -Zynxc "<path-to-zynxc.exe>" -StdDir "<path-to-std>" -Run -StrictTerms -StrictWarnings -Wasm
 
 # Linux / macOS
-bash scripts/check_docs.sh --zynxc "<path-to-zynxc>" --std-dir "<path-to-std>" --run --strict-terms
+bash scripts/check_docs.sh --zynxc "<path-to-zynxc>" --std-dir "<path-to-std>" --run --strict-terms --strict-warnings --wasm
 ```
+
+部署在线游乐场时，请确保静态服务器为 `.wasm` 返回 `Content-Type: application/wasm` 并启用 gzip/brotli 压缩；从编译器构建产物同步 `playground/zynxc.wasm` 与 `playground/std-bundle.json` 可运行 `scripts/sync_playground.{ps1,sh}`。
 
 ## 许可与链接
 

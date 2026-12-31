@@ -19,9 +19,9 @@
 
 ```zynx
 // requires-pkg: zx-crypto
-import "std/console";
-import "std/mem";
-import "std/result";
+import "std/io/console";
+import "std/core/mem";
+import "std/core/result";
 import "zx-crypto" as zx_crypto;
 
 fn main() => int {
@@ -86,9 +86,9 @@ AEAD 同时提供机密性与完整性保护（含附加认证数据 AAD，如�
 
 ```zynx
 // requires-pkg: zx-crypto
-import "std/console";
-import "std/mem";
-import "std/result";
+import "std/io/console";
+import "std/core/mem";
+import "std/core/result";
 import "zx-crypto" as zx_crypto;
 
 fn main() => int {
@@ -162,9 +162,9 @@ inplace_zeroed=true
 
 ```zynx
 // requires-pkg: zx-crypto
-import "std/console";
-import "std/mem";
-import "std/result";
+import "std/io/console";
+import "std/core/mem";
+import "std/core/result";
 import "zx-crypto" as zx_crypto;
 
 fn main() => int {
@@ -259,7 +259,7 @@ b64_ok=true mac_ok=true roundtrip_ok=true
 | 常见错误 | 风险 / 后果 | 正确做法 |
 | --- | --- | --- |
 | 复用 `(key, nonce)` | 破坏 ChaCha20 机密性并暴露 Poly1305 一次性密钥 | 优先使用 `chacha20Poly1305SealRandomNonce`，或在单写者下使用严格递增计数器 |
-| 用 `std/rand::Rng` 生成密钥或盐 | 伪随机序列可预测 | 使用 `randomBytes` / `std/entropy`（OS CSPRNG），详见 [04 随机数与密码学任务配方](../../guides/04-crypto-and-random-recipes.md) |
+| 用 `std/math/rand::Rng` 生成密钥或盐 | 伪随机序列可预测 | 使用 `randomBytes` / `std/math/entropy`（OS CSPRNG），详见 [04 随机数与密码学任务配方](../../guides/04-crypto-and-random-recipes.md) |
 | 用 `==` 比较 MAC / Tag | 提前退出带来时序侧信道风险 | 使用 `ctEqual`；并知悉其与 `secureZero` 当前表达意图，未来优化后端需显式屏障 |
 | 忽略 `MAX_CHACHA20_BYTES` | `274877906816` 字节上限防 32 位计数器回绕 | 大文件请分帧加密，每帧独立 Nonce 与带帧号的 AAD |
 | 忘记 `str_free` | `sha256Hex` / `sha512Hex` / `hmac*Hex` / `randomHex` 泄漏堆内存 | 在 `Ok(s)` 分支使用完立即 `str_free(s)` |

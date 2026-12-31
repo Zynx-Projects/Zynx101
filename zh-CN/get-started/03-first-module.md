@@ -35,8 +35,8 @@ pub fn greetLine(str who) => str {
 
 ```zynx
 // no-compile: 多文件示例，需与同目录 greet.zx 一起编译
-import "std/console";
-import "std/mem";
+import "std/io/console";
+import "std/core/mem";
 import "./greet" as greet; // 显式别名，用 alias::name 调用最清晰
 
 fn main() => int {

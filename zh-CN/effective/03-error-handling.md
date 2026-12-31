@@ -38,8 +38,8 @@ flowchart TD
 ## 2. 可运行示例（`Result` + `try` + `match`）
 
 ```zynx
-import "std/console";
-import "std/string";
+import "std/io/console";
+import "std/text/string";
 
 fn parsePositive(str s) => Result<int, str> {
     int v = try parseInt(s);
@@ -73,7 +73,7 @@ err=must be positive
 
 ```zynx
 // compile-only
-import "std/os";
+import "std/sys/os";
 
 fn main() => int {
     panicCode("EU0A3", "missing required config header");
@@ -106,8 +106,8 @@ fn main() => int {
 - **测试、脚本与已完成边界校验的入口函数**：若确实需要 `!!`，只在**最小函数粒度**标注 `@allow("unwrap")` 并附加注释说明前置条件；切勿大面积压制警告。
 
 ```zynx
-import "std/console";
-import "std/option";
+import "std/io/console";
+import "std/core/option";
 
 @allow("unwrap")
 fn mustFirst([]int xs) => int {

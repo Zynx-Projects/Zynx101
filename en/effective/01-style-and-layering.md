@@ -13,7 +13,7 @@ New code follows these conventions (`std/` and `compiler_zx/` identifiers and do
 | Constants (global `val` / numeric constants) | `UPPER_SNAKE` | `OS_WINDOWS`, `MAX_RETRY` |
 | `class` / `interface` / `struct` / `enum` / variants | `PascalCase` | `StringBuilder`, `IoError::NotFound` |
 | Generic type parameters | Single uppercase or short `PascalCase` | `T`, `K`, `V`, `Elem` |
-| Files / modules | `snake_case` | `std/arena`, `lib/zynx_syntax` |
+| Files / modules | `snake_case` | `std/core/arena`, `lib/zynx_syntax` |
 | Diagnostic codes & messages | `E0xxx` / `E1XXX` / `EUXXX` | `E0202`, `EU0A3` |
 
 **Gradual migration**: existing `std/` modules keep `snake_case` aliases alongside newer `camelCase` APIs (for example `atomic_add` and `atomicFetchAdd`) rather than forcing breaking renames, also respecting `std_hash` pinning in `bootstrap.lock`.
@@ -66,8 +66,8 @@ Three rules:
 ### 3.2 Compilable Example
 
 ```zynx
-import "std/console";
-import "std/mem";
+import "std/io/console";
+import "std/core/mem";
 
 /// Allocates a zero-initialized array of `count` integers.
 ///

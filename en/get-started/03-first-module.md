@@ -35,8 +35,8 @@ pub fn greetLine(str who) => str {
 
 ```zynx
 // no-compile: multi-file sample; build together with greet.zx
-import "std/console";
-import "std/mem";
+import "std/io/console";
+import "std/core/mem";
 import "./greet" as greet; // Explicit alias keeps call sites unambiguous
 
 fn main() => int {

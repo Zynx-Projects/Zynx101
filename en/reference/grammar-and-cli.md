@@ -36,7 +36,7 @@ new         delete      is          link        try
 | `i8` `i16` `i32` `i64` `u16` `u32` `u64` `f32` `f64` | Builtin fixed-width types | Resolved in sema (`i64` → `int`, `f64` → `float`) |
 | `extern` `export` `repr` `error` `allow` `dep` `bind` `asm` | `@` attribute names | Composed from `@` + identifier + parens (e.g., `@asm("x64") { ... }`, `@allow("copy")`) |
 | `Fn` | Closure type token | Lexed as `TK_IDENT`; parsed in type position as 16B capturing closure `Fn(...) => R` |
-| `let` | Normal identifier | **Not** a keyword; `std/scope` exports `let(value, transform)` |
+| `let` | Normal identifier | **Not** a keyword; `std/core/scope` exports `let(value, transform)` |
 
 ## 2. Literals
 

@@ -1,14 +1,14 @@
 # 07 切片、UTF-8 字符串与拥有语义
 
-> **一句话定位**：分清 `[]T`（24B）、`str`（16B）与堆拥有 `String`/`StringBuilder`，掌握 `std/string` 常用 API 与 `str_free` 边界。 · **预计耗时**：10 分钟 · **前置**：[06 结构体与 this 扩展函数](06-structs-and-methods.md)
+> **一句话定位**：分清 `[]T`（24B）、`str`（16B）与堆拥有 `String`/`StringBuilder`，掌握 `std/text/string` 常用 API 与 `str_free` 边界。 · **预计耗时**：10 分钟 · **前置**：[06 结构体与 this 扩展函数](06-structs-and-methods.md)
 
 ## 1. 先跑起来
 
 ```zynx
-import "std/console";
-import "std/mem";
-import "std/string";
-import "std/vec";
+import "std/io/console";
+import "std/core/mem";
+import "std/text/string";
+import "std/collections/vec";
 
 fn main() => int {
     []int nums = [10, 20, 30];
@@ -38,14 +38,14 @@ nums.len=3 msg.bytes=5
 
 **动手试一试**：把 `msg` 改成 `"你好"`，观察 `msg.len` 为 `6`（UTF-8 字节数，而非字符数 `2`），`msg[0]` 返回 `u8` 字节值。
 
-## 2. 切片、`std/string` 与所有权
+## 2. 切片、`std/text/string` 与所有权
 
 ### 2.1 `[]T` 切片与 `str` 字节下标
 
 `[]T` 和 `str` 的下标默认启用边界检查，越界会向 `stderr` 打印位置并以退出码 **`101`** 终止。空切片 `[]` 必须带显式类型。
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     []int xs = [3, 6, 9];
@@ -67,10 +67,10 @@ xs[1]=6 empty.len=0 utf8_bytes=6 b0=228
 `String` 和 `StringBuilder` 离开作用域时由析构函数自动释放堆内存，`view()` 返回借用切片（仅在对象存活且未修改前有效）。`parseInt`/`parseFloat` 返回 `Result`，`formatFloat` 返回堆拥有 `str`（需 `str_free`）。
 
 ```zynx
-import "std/console";
-import "std/mem";
-import "std/result";
-import "std/string";
+import "std/io/console";
+import "std/core/mem";
+import "std/core/result";
+import "std/text/string";
 
 fn main() => int {
     StringBuilder sb = StringBuilder();
@@ -115,16 +115,16 @@ fn main() => int {
 
 **修复**：显式指定元素类型，例如 `[]int xs = [];`。
 
-### 3.2 对 `str` 下标使用非 `int` 或对 `String` 误以为可自由拷贝（`E0248`）
+### 3.2 移动 `String` 后再次使用原变量（`E0252`）
 
 ```zynx
-// expect-error: E0248
-import "std/string";
+// expect-error: E0252
+import "std/text/string";
 
 fn main() => int {
     String a = String("hi");
-    String b = a; // 含析构函数的 RAII 类禁止按值拷贝，防止 double-free
-    return b.len();
+    String b = a; // 合法转移所有权给 b（drop_flag 防止 double-free）
+    return a.len() + b.len(); // E0252：use of moved value 'a'
 }
 ```
 

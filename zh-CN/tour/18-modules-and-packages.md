@@ -7,9 +7,9 @@
 使用 `import ... as alias;` 后，可以通过 `alias::fn`、`alias::GLOBAL`、`alias::Type` 与 `alias::Type<T...>` 精确限定函数、全局变量与类型名，彻底避免跨模块重名冲突：
 
 ```zynx
-import "std/console" as con;
-import "std/vec" as vec;
-import "std/option" as opt;
+import "std/io/console" as con;
+import "std/collections/vec" as vec;
+import "std/core/option" as opt;
 
 fn main() => int {
     vec::Vec<int> xs = vec::Vec<int>();
@@ -26,7 +26,7 @@ fn main() => int {
 first=42
 ```
 
-**动手试一试**：去掉 `as vec` 改成 `import "std/vec";`，直接写 `Vec<int>` 对比两种风格；若多个模块导出了同名符号，无限定调用会触发 `E0206` 并提示改用 `alias::name`。
+**动手试一试**：去掉 `as vec` 改成 `import "std/collections/vec";`，直接写 `Vec<int>` 对比两种风格；若多个模块导出了同名符号，无限定调用会触发 `E0206` 并提示改用 `alias::name`。
 
 ## 2. 模块解析与安全边界
 
@@ -88,11 +88,11 @@ foo = { version = "0.1.0", source = "local" }
 
 ### 3.1 不能用目录前缀 `std::Type`（`E0200`）
 
-`std` 不是模块别名，必须通过 `import "std/vec" as vec;` 显式声明别名后再写 `vec::Vec<int>`：
+`std` 不是模块别名，必须通过 `import "std/collections/vec" as vec;` 显式声明别名后再写 `vec::Vec<int>`：
 
 ```zynx
 // expect-error: E0200
-import "std/vec";
+import "std/collections/vec";
 
 fn main() => int {
     std::Vec<int> xs = std::Vec<int>();
@@ -100,7 +100,7 @@ fn main() => int {
 }
 ```
 
-**修复**：改为 `import "std/vec" as vec;`，并使用 `vec::Vec<int>`。
+**修复**：改为 `import "std/collections/vec" as vec;`，并使用 `vec::Vec<int>`。
 
 ### 3.2 导入不存在的模块（`E0107`）
 
@@ -137,8 +137,8 @@ flowchart TD
 
 ## 5. 动手练习
 
-1. **基础**：重写一个小程序，同时给 `std/console`、`std/math`、`std/vec` 起别名，全部使用 `alias::name` 与 `alias::Type<T>` 调用。
-   <details><summary>提示</summary>例如 `import "std/math" as m; m::sin(m::PI * 0.5)`。</details>
+1. **基础**：重写一个小程序，同时给 `std/io/console`、`std/math/math`、`std/collections/vec` 起别名，全部使用 `alias::name` 与 `alias::Type<T>` 调用。
+   <details><summary>提示</summary>例如 `import "std/math/math" as m; m::sin(m::PI * 0.5)`。</details>
 2. **进阶**：新建含 `zynx.zm`、`src/helper.zx` 和 `src/main.zx` 的小项目，尝试分别用指令式和 TOML 式 `zynx.zm` 跑通 `zynxc build zynx.zm`。
    <details><summary>提示</summary>TOML 格式使用 `entry = "src/main.zx"`。</details>
 3. **挑战**：用 `zxpkg pack --dir <pkg> -o demo.zp` 打包一个纯库包，再用 `zxpkg import`、`zxpkg verify`、`zxpkg list` 验证 `zynx.lock`（`lock_version = 2`），最后试试用 `-L <dir>` 直接内存加载编译。
@@ -148,7 +148,7 @@ flowchart TD
 
 | 语法 / 命令 / 诊断 | 说明 |
 | --- | --- |
-| `import "std/vec" as vec;` | `vec::fn`、`vec::GLOBAL`、`vec::Type<T>`（禁 `std::Type` `E0200`） |
+| `import "std/collections/vec" as vec;` | `vec::fn`、`vec::GLOBAL`、`vec::Type<T>`（禁 `std::Type` `E0200`） |
 | `@dep("pkg")` / `@bind("pkg")` | `E0246` 依赖不可用 / `E0247` 重载不匹配 / `W0203` 遮蔽警告 |
 | `zxpkg pack/import/verify/list` | 离线确定性 `ZXA1` `.zp` 与 TOML `zynx.lock`（`lock_version = 2`） |
 | `E0107` | 缺失模块或循环 import |

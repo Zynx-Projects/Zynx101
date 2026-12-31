@@ -15,7 +15,7 @@ All solvers and factorizations enforce **`MATRIX_SINGULAR_EPS = 1e-12`** (scaled
 
 ```zynx
 // requires-pkg: zx-matrix
-import "std/console";
+import "std/io/console";
 import "zx-matrix" as zx_matrix;
 
 fn freeMat(*zx_matrix::Matrix m) => void {
@@ -106,7 +106,7 @@ Fit `y = m*x + b` to the five sample points `(1, 3.1), (2, 4.9), (3, 7.2), (4, 8
 
 ```zynx
 // requires-pkg: zx-matrix
-import "std/console";
+import "std/io/console";
 import "zx-matrix" as zx_matrix;
 
 fn freeMat(*zx_matrix::Matrix m) => void {

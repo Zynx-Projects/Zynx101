@@ -17,8 +17,8 @@
 
 ```zynx
 // requires-pkg: zx-ui
-import "std/console";
-import "std/math";
+import "std/io/console";
+import "std/math/math";
 import "zx-ui" as zx_ui;
 
 struct WaveData {
@@ -106,7 +106,7 @@ surfaceHash=-8685899441855464423
 
 ```zynx
 // requires-pkg: zx-ui
-import "std/console";
+import "std/io/console";
 import "zx-ui" as zx_ui;
 
 fn drawFrame(*ImContext im, *bool opt, *float vol) => bool {
@@ -176,8 +176,8 @@ cmds=29 surfaceHash=7244742583940347442
 
 ```zynx
 // requires-pkg: zx-ui
-import "std/console";
-import "std/mem";
+import "std/io/console";
+import "std/core/mem";
 import "zx-ui" as zx_ui;
 
 struct DemoState {
@@ -258,7 +258,7 @@ hImLight=8443361641520751018
 ```zynx
 // requires-pkg: zx-ui
 // compile-only
-import "std/console";
+import "std/io/console";
 import "zx-ui" as zx_ui;
 
 fn main() => int {
@@ -296,9 +296,9 @@ fn main() => int {
 
 | 后端文件 | 核心机制 | 关键细节与实测状态 |
 | --- | --- | --- |
-| `backend_win32.zx` | `std/ffi` 加载 `user32.dll` / `gdi32.dll` / `kernel32.dll`（及可选 `imm32.dll`） | `@export("c")` 导出 `zxUiWin32WndProc` 回调；`ffi_call_abi` 调用 12 参数 `CreateWindowExW` 与 `SetDIBitsToDevice`（负高度顶向下 32bpp DIB）；支持 `PER_MONITOR_AWARE_V2` DPI；**已完成桌面弹窗实测** |
+| `backend_win32.zx` | `std/sys/ffi` 加载 `user32.dll` / `gdi32.dll` / `kernel32.dll`（及可选 `imm32.dll`） | `@export("c")` 导出 `zxUiWin32WndProc` 回调；`ffi_call_abi` 调用 12 参数 `CreateWindowExW` 与 `SetDIBitsToDevice`（负高度顶向下 32bpp DIB）；支持 `PER_MONITOR_AWARE_V2` DPI；**已完成桌面弹窗实测** |
 | `backend_linux.zx` | 纯 Zynx 静态 ELF64（`linux_syscall6`，零 `dlopen`、零 C 库） | 直连 `AF_UNIX` 套接字；优先走 **Wayland `wl_shm`**（`memfd_create` 319 + `ftruncate` + `mmap` + `sendmsg`/`SCM_RIGHTS` 传 fd）；失败自动回退 **X11** 协议（`CreateWindow` / `CreateGC` / `MapWindow` / `PutImage` `ZPixmap`）；交叉编译与 binfmt 通过，**待实机验证** |
-| `backend_macos.zx` | `std/ffi` 加载 `libobjc.A.dylib`、`AppKit`、`CoreGraphics` | 通过 `objc_msgSend` 构建 `NSApplication`/`NSWindow`；使用 `ffi_call_abi` + `kinds` 数组把 `NSRect`（4×`f64` HFA）放入 `D0..D3` 寄存器，`ffi_call_abi_f64` 读取 `backingScaleFactor`；交叉编译与 binfmt 通过，**待实机验证** |
+| `backend_macos.zx` | `std/sys/ffi` 加载 `libobjc.A.dylib`、`AppKit`、`CoreGraphics` | 通过 `objc_msgSend` 构建 `NSApplication`/`NSWindow`；使用 `ffi_call_abi` + `kinds` 数组把 `NSRect`（4×`f64` HFA）放入 `D0..D3` 寄存器，`ffi_call_abi_f64` 读取 `backingScaleFactor`；交叉编译与 binfmt 通过，**待实机验证** |
 
 字体方面，`font.zx` 内置单色 **5×7 ASCII 位图图集**（`GLYPH_W = 5`, `GLYPH_H = 7`，覆盖 `0x20..0x7E`），不依赖系统字体或外部 TTF 文件，未知码点回退为空心替换框，保证三端排版度量与光栅像素完全确定。此外 `FontProvider` 结构体预留了 `sampleCoverage` 回调钩子，方便未来接入 OS / TTF 字体后端。
 

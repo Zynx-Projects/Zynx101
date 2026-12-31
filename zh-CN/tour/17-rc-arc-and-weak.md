@@ -4,12 +4,12 @@
 
 ## 1. 第一个 `Rc<T>` 与 `Weak<T>` 示例
 
-`std/rc` 提供单线程 `Rc<T>`/`Weak<T>` 和线程安全原子 `Arc<T>`/`ArcWeak<T>`；克隆强引用必须显式调用 `Rc<T>(r.share())` 或 `Arc<T>(a.share())`：
+`std/core/rc` 提供单线程 `Rc<T>`/`Weak<T>` 和线程安全原子 `Arc<T>`/`ArcWeak<T>`；克隆强引用必须显式调用 `Rc<T>(r.share())` 或 `Arc<T>(a.share())`：
 
 ```zynx
-import "std/console";
-import "std/rc";
-import "std/option";
+import "std/io/console";
+import "std/core/rc";
+import "std/core/option";
 
 class Resource {
     pub int id;
@@ -51,9 +51,9 @@ drop Resource(42)
 跨 OS 线程共享控制块时改用 `Arc<T>` 与 `ArcWeak<T>`：计数使用 `atomic_add`，而 `ArcWeak::upgradeBox()` 使用无锁 CAS（`atomic_cas`）循环确保不会把已经归零的对象“复活”：
 
 ```zynx
-import "std/console";
-import "std/rc";
-import "std/option";
+import "std/io/console";
+import "std/core/rc";
+import "std/core/option";
 
 fn main() => int {
     Arc<int> a = Arc<int>(arcNewBox<int>(100));
@@ -89,33 +89,34 @@ after upgrade scope: strong=1 weak=2
 
 ### 2.3 循环引用限制
 
-`std/rc` **不包含循环垃圾回收器**。如果两个对象通过 `Rc<T>` 或 `Arc<T>` 相互持有强引用，它们的 `strongCount` 永远不会归零，导致内存与析构泄漏；请把“反向/父级/缓存”指针改成 `Weak<T>` 或 `ArcWeak<T>`。
+`std/core/rc` **不包含循环垃圾回收器**。如果两个对象通过 `Rc<T>` 或 `Arc<T>` 相互持有强引用，它们的 `strongCount` 永远不会归零，导致内存与析构泄漏；请把“反向/父级/缓存”指针改成 `Weak<T>` 或 `ArcWeak<T>`。
 
 ## 3. 常见编译错误（负例配对）
 
-### 3.1 直接按值复制 `Rc<T>` / `Arc<T>`（`E0248`）
+### 3.1 按值移动 `Rc<T>` / `Arc<T>` 后继续使用（`E0252`）
 
-因为 `Rc<T>` 定义了 `~Rc()`，隐式按值复制会触发 `E0248`：
+因为 `Rc<T>` 定义了 `~Rc()`，按值传参会转移所有权，再次使用原变量会触发 `E0252`：
 
 ```zynx
-// expect-error: E0248
-import "std/rc";
+// expect-error: E0252
+import "std/core/rc";
 
 fn takeRc(Rc<int> r) => int => r.strongCount();
 
 fn main() => int {
     Rc<int> r = Rc<int>(rcNewBox<int>(1));
-    return takeRc(r);
+    int n = takeRc(r);
+    return n + r.strongCount(); // E0252：use of moved value 'r'
 }
 ```
 
 **修复**：要么传指针 `*Rc<int>`（借用），要么显式传递新句柄 `takeRc(Rc<int>(r.share()))`（如果函数确实需要接管一份所有权，可接收 `*RcBox<int>` 或通过 `Rc` 成员构造）。
 
-### 3.2 `Rc<T>` 内部值含 `~Class()` 时也遵守 Move-Only（`E0248`）
+### 3.2 隐式赋值转移后继续访问原 `Rc<T>`（`E0252`）
 
 ```zynx
-// expect-error: E0248
-import "std/rc";
+// expect-error: E0252
+import "std/core/rc";
 
 class Res {
     pub int v;
@@ -126,7 +127,7 @@ class Res {
 fn main() => int {
     Rc<Res> r = Rc<Res>(rcNewBox<Res>(Res(1)));
     Rc<Res> r2 = r;
-    return r2.strongCount();
+    return r.strongCount() + r2.strongCount();
 }
 ```
 

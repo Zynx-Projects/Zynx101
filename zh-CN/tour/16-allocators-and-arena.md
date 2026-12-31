@@ -4,11 +4,11 @@
 
 ## 1. 第一个 `Arena` + `registerDrop` 示例
 
-批量构建 AST、协议帧或临时图节点时，使用 `std/arena::Arena` 可以做到 O(1) 指针碰撞分配，并在退出作用域时一次性释放所有内存块；需要顺带清理外部句柄/元素时，注册 `registerDrop` 回调即可：
+批量构建 AST、协议帧或临时图节点时，使用 `std/core/arena::Arena` 可以做到 O(1) 指针碰撞分配，并在退出作用域时一次性释放所有内存块；需要顺带清理外部句柄/元素时，注册 `registerDrop` 回调即可：
 
 ```zynx
-import "std/console";
-import "std/arena";
+import "std/io/console";
+import "std/core/arena";
 
 struct Item {
     int id;
@@ -46,7 +46,7 @@ drop Item(1)
 
 ## 2. L0–L2 内存分层总览
 
-| 层级 | API（来自 `std/mem` / `std/arena`） | 关键语义 |
+| 层级 | API（来自 `std/core/mem` / `std/core/arena`） | 关键语义 |
 | --- | --- | --- |
 | **L0 原始** | `alloc`、`realloc_bytes`、`copy_bytes`、`free`、`str_free`、`str_from_parts` | `free(null)` 安全；`str_free` 仅释放堆所有权 `str` |
 | **L2 类型化** | `zeroBytes`、`allocArray<T>`、`allocZeroed<T>`、`reallocArray<T>` | 按 `sizeof(T)` 计算字节数，`count <= 0` 返回 `null` |
@@ -58,8 +58,8 @@ drop Item(1)
 ### 2.1 类型化分配、对齐分配与 `sliceFromParts<T>`
 
 ```zynx
-import "std/console";
-import "std/mem";
+import "std/io/console";
+import "std/core/mem";
 
 fn main() => int {
     *int nums = allocZeroed<int>(4);
@@ -99,17 +99,18 @@ aligned64=true
 
 ## 3. 常见错误与检查
 
-### 3.1 `Arena` 是 Move-Only，不能按值传递（`E0248`）
+### 3.1 `Arena` 移动后再次使用（`E0252`）
 
 ```zynx
-// expect-error: E0248
-import "std/arena";
+// expect-error: E0252
+import "std/core/arena";
 
 fn badPass(Arena a) => int => a.bytesUsed();
 
 fn main() => int {
     Arena arena = Arena(512);
-    return badPass(arena);
+    int n = badPass(arena);
+    return n + arena.bytesUsed(); // E0252：use of moved value 'arena'
 }
 ```
 
@@ -121,7 +122,7 @@ fn main() => int {
 
 ```zynx
 // expect-error: E0217
-import "std/arena";
+import "std/core/arena";
 
 fn main() => int {
     int tag = 1;
@@ -149,7 +150,7 @@ allocBytesAligned(size, align):
 
 - `effAlign` 最小钳制为 `8`；把 `allocBytesAligned` 返回的指针误传给 `free` 会破坏堆元数据，属于未定义行为。
 - `Arena` 构造函数把 `defaultBlockSize` 最小钳制为 `256` 字节；若单次请求超出当前块剩余空间，会追加一个至少 `size + effAlign` 字节的新块。
-- 对比 `std/mem::alloc`：逐对象 `malloc`/`free` 开销大且易漏释放；`Arena` 适合生命周期一致的批处理任务，单个热对象则用栈值或 `Rc<T>`/`Arc<T>`。
+- 对比 `std/core/mem::alloc`：逐对象 `malloc`/`free` 开销大且易漏释放；`Arena` 适合生命周期一致的批处理任务，单个热对象则用栈值或 `Rc<T>`/`Arc<T>`。
 
 </details>
 

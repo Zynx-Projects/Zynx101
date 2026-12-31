@@ -4,7 +4,9 @@
     [string]$LibDir = "",
     [string]$TmpRoot = "",
     [switch]$Run,
-    [switch]$StrictTerms
+    [switch]$StrictTerms,
+    [switch]$StrictWarnings,
+    [switch]$Wasm
 )
 
 $ErrorActionPreference = "Stop"
@@ -30,7 +32,7 @@ $hostArch = if ([System.Runtime.InteropServices.RuntimeInformation]::OSArchitect
 
 Write-Host "check_docs: root=$root"
 Write-Host "check_docs: zynxc=$Zynxc"
-Write-Host "check_docs: host_arch=$hostArch run=$Run strict_terms=$StrictTerms"
+Write-Host "check_docs: host_arch=$hostArch run=$Run strict_terms=$StrictTerms strict_warnings=$StrictWarnings wasm=$Wasm"
 if ($StdDir) { Write-Host "check_docs: std_dir=$StdDir" }
 if ($LibDir) { Write-Host "check_docs: lib_dir=$LibDir" }
 
@@ -162,14 +164,24 @@ $ran = 0
 $negPassed = 0
 $skipped = 0
 $failed = 0
+$wasmCompiled = 0
+$wasmRan = 0
+$wasmSkipped = 0
+$w0108Hits = 0
+$wasmRunner = Join-Path $root "playground/zynx-run.mjs"
+$hasNode = $null -ne (Get-Command node -ErrorAction SilentlyContinue)
+$wasmNativeImportRe = 'import\s+"std/(net/net|sync/thread|sys/ffi|sys/process|sync/poll|io/fs|io/dir|math/entropy)"'
+$wasmNativeCallRe = '\b(TcpListener|UdpSocket|tcpConnectFd|tcpConnectTimeout|L2Socket|dl_open|openLib|openLibResult|ffi_call6|ffi_call_abi|ffi_call_abi_f64|run_cmd|run_capture|run_capture_clean|runProcessInto|write_file|append_file|remove_file|rename_file|mkdir|mkdir_all|rmdir|remove_dir_all|read_dir|chdir|linux_syscall6|spawnThread|thread_spawn)\s*\('
 
-function Invoke-WithTimeout {
+function Invoke-ProcessWithTimeout {
     param(
-        [string]$ExePath,
+        [string]$FileName,
+        [string[]]$Arguments = @(),
         [int]$TimeoutMs = 5000
     )
     $psi = New-Object System.Diagnostics.ProcessStartInfo
-    $psi.FileName = $ExePath
+    $psi.FileName = $FileName
+    foreach ($a in $Arguments) { [void]$psi.ArgumentList.Add($a) }
     $psi.UseShellExecute = $false
     $psi.RedirectStandardOutput = $true
     $psi.RedirectStandardError = $true
@@ -183,6 +195,14 @@ function Invoke-WithTimeout {
     $so = $proc.StandardOutput.ReadToEnd()
     $se = $proc.StandardError.ReadToEnd()
     return @{ TimedOut = $false; ExitCode = $proc.ExitCode; Stdout = $so; Stderr = $se }
+}
+
+function Invoke-WithTimeout {
+    param(
+        [string]$ExePath,
+        [int]$TimeoutMs = 5000
+    )
+    return Invoke-ProcessWithTimeout -FileName $ExePath -TimeoutMs $TimeoutMs
 }
 
 $interactivePattern = '\b(input|read_line|read_line_checked|read_byte|TcpListener|UdpSocket|tcpConnectFd|tcpConnectTimeout|write_file|append_file|remove_file|rename_file|mkdir|mkdir_all|rmdir|remove_dir_all|run_cmd|run_capture|run_capture_clean|runProcessInto|openLib|dl_open|chdir|exit_proc|sleep_ms|L2Socket)\s*\('
@@ -278,12 +298,18 @@ try {
                         if ($useLibDir) { $argsList += @("-L", $LibDir) }
                         if ($extraFlags.Count -gt 0) { $argsList += $extraFlags }
                         $argsList += @($src, "-o", $out)
-                        $errOut = & $Zynxc @argsList 2>&1
+                        $errOut = (& $Zynxc @argsList 2>&1) -join "`n"
                         if ($LASTEXITCODE -ne 0) {
                             Write-Host "[FAIL] $file block#$blockIdx"
-                            Write-Host ($errOut -join "`n")
+                            Write-Host $errOut
                             $failed += 1
                         } else {
+                            if ($StrictWarnings -and $errOut.Contains("W0108")) {
+                                Write-Host "[FAIL] W0108 deprecated import at $file block#$blockIdx"
+                                Write-Host $errOut
+                                $w0108Hits += 1
+                                $failed += 1
+                            }
                             $compiled += 1
                             if ($Run) {
                                 $skipRun = $code.Contains("// compile-only") -or $code.Contains("// skip-run")
@@ -302,6 +328,47 @@ try {
                                     }
                                 }
                             }
+                            if ($Wasm) {
+                                $isWasmBlocked = $useLibDir -or $code.Contains("@asm") -or $code.Contains("// native-only") -or ($code -match '\bgoto\b') -or ($code -match $wasmNativeImportRe) -or ($code -match $wasmNativeCallRe)
+                                if ($isWasmBlocked) {
+                                    $wasmSkipped += 1
+                                } else {
+                                    $wasmOut = Join-Path $tmpDir "block.wasm"
+                                    $wArgs = @("build")
+                                    if ($StdDir) { $wArgs += @("--std-dir", $StdDir) }
+                                    $wArgs += @("--target", "wasm32-browser")
+                                    if ($extraFlags.Count -gt 0) {
+                                        $wArgs += @($extraFlags | Where-Object { $_ -ne "--zir" -and $_ -ne "-g" })
+                                    }
+                                    $wArgs += @($src, "-o", $wasmOut)
+                                    $wDiag = (& $Zynxc @wArgs 2>&1) -join "`n"
+                                    if ($LASTEXITCODE -ne 0) {
+                                        Write-Host "[FAIL] WASM $file block#$blockIdx"
+                                        Write-Host $wDiag
+                                        $failed += 1
+                                    } else {
+                                        $wasmCompiled += 1
+                                        if ($Run -and $hasNode -and (Test-Path $wasmRunner)) {
+                                            $skipRun = $code.Contains("// compile-only") -or $code.Contains("// skip-run")
+                                            $exitMatch = [regex]::Match($code, '(?m)^//\s*expect-exit:\s*(-?\d+)\s*$')
+                                            $isInteractive = (-not $exitMatch.Success) -and ($code -match $interactivePattern)
+                                            if (-not $skipRun -and -not $isInteractive) {
+                                                $wantExit = if ($exitMatch.Success) { [int]$exitMatch.Groups[1].Value } else { 0 }
+                                                $wRun = Invoke-ProcessWithTimeout -FileName "node" -Arguments @($wasmRunner, $wasmOut) -TimeoutMs 5000
+                                                if ($wRun.TimedOut -or $wRun.ExitCode -ne $wantExit) {
+                                                    Write-Host "[FAIL] WASM RUN $file block#$blockIdx expected exit=$wantExit got=$($wRun.ExitCode) timedOut=$($wRun.TimedOut)"
+                                                    if ($wRun.Stdout) { Write-Host "  stdout: $($wRun.Stdout)" }
+                                                    if ($wRun.Stderr) { Write-Host "  stderr: $($wRun.Stderr)" }
+                                                    $failed += 1
+                                                } else {
+                                                    $wasmRan += 1
+                                                }
+                                            }
+                                        }
+                                    }
+                                    if (Test-Path $wasmOut) { Remove-Item $wasmOut -Force }
+                                }
+                            }
                         }
                         if (Test-Path $out) { Remove-Item $out -Force }
                     }
@@ -316,7 +383,8 @@ try {
 }
 
 if ($failed -gt 0) {
-    Write-Host "[FAIL] $failed block(s) failed ($compiled compiled, $negPassed neg-ok, $ran ran, $skipped skipped)"
+    Write-Host "[FAIL] $failed block(s) failed ($compiled compiled, $negPassed neg-ok, $ran ran, $skipped skipped, wasm=$wasmCompiled compiled/$wasmRan ran/$wasmSkipped skipped, w0108=$w0108Hits)"
     exit 1
 }
-Write-Host ("[PASS] {0} compiled, {1} negative assertions passed, {2} executed, {3} skipped" -f $compiled, $negPassed, $ran, $skipped)
+$wasmSummary = if ($Wasm) { ", wasm=$wasmCompiled compiled/$wasmRan ran/$wasmSkipped skipped" } else { "" }
+Write-Host ("[PASS] {0} compiled, {1} negative assertions passed, {2} executed, {3} skipped{4}" -f $compiled, $negPassed, $ran, $skipped, $wasmSummary)

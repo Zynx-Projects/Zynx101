@@ -5,7 +5,7 @@
 ## 1. Run It First
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 enum Value {
     Nil,
@@ -45,7 +45,7 @@ pos/zero | text | nil
 Each variant carries at most one payload. Constructors **must** be qualified as `Enum::Variant`, whereas `match` patterns omit the enum name and match `Variant` or `Variant(binding)`.
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 enum Event {
     Quit,
@@ -82,7 +82,7 @@ quit
 `any` (24B) automatically boxes `int`, `u8`, `float`, `bool`, and `str`. Unbox it in `match` with `Type name => ...`. Exhaustive matching must cover all five types or include a `_` wildcard.
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn show_any(any v) => void {
     match v {

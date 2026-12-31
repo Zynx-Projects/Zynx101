@@ -1,18 +1,18 @@
 # 19 文件、目录、路径、进程与时间
 
-> **一句话定位**：一页掌握 `std/fs`、`std/io`、`std/dir`、`std/path`、`std/os`、`std/process` 与 `std/time` 的 L0–L2 实用 API 及跨平台字符串所有权契约。 · **预计耗时**：12 分钟 · **前置**：[18 模块、TOML .zm、alias::Type 与 ZXA1 .zp](18-modules-and-packages.md)
+> **一句话定位**：一页掌握 `std/io/fs`、`std/io/io`、`std/io/dir`、`std/io/path`、`std/sys/os`、`std/sys/process` 与 `std/time/time` 的 L0–L2 实用 API 及跨平台字符串所有权契约。 · **预计耗时**：12 分钟 · **前置**：[18 模块、TOML .zm、alias::Type 与 ZXA1 .zp](18-modules-and-packages.md)
 
 ## 1. 第一个 RAII 文件读写 + 时间戳示例
 
-L2 封装 `std/io`（`writeText` / `appendText` / `readTextInto`）与 `std/string::String` 配合，无需手动调用 `str_free`：
+L2 封装 `std/io/io`（`writeText` / `appendText` / `readTextInto`）与 `std/text/string::String` 配合，无需手动调用 `str_free`：
 
 ```zynx
-import "std/console";
-import "std/fs";
-import "std/io";
-import "std/result";
-import "std/string";
-import "std/time";
+import "std/io/console";
+import "std/io/fs";
+import "std/io/io";
+import "std/core/result";
+import "std/text/string";
+import "std/time/time";
 
 fn main() => int {
     int t0 = monotonicNs();
@@ -44,20 +44,20 @@ read 11 bytes: hello zynx
 elapsed_ok=true
 ```
 
-**动手试一试**：把 `readTextInto` 换成 `std/fs::try_read_file(path)`（返回 `(bool, str)` 并在使用完后 `str_free(content)`），比较 L0 与 L2 的所有权心智负担。
+**动手试一试**：把 `readTextInto` 换成 `std/io/fs::try_read_file(path)`（返回 `(bool, str)` 并在使用完后 `str_free(content)`），比较 L0 与 L2 的所有权心智负担。
 
 ## 2. 七大系统模块速览
 
-### 2.1 `std/fs`、`std/dir` 与 `std/path`
+### 2.1 `std/io/fs`、`std/io/dir` 与 `std/io/path`
 
-- **`std/fs`**：`read_file`、`write_file`、`append_file`、`file_exists`、`file_size`、`remove_file`、`rename_file`、`try_read_file`、`try_file_size`。`read_file` 对空文件与错误都返回空串，推荐优先使用 `try_read_file` 或 `std/io::readTextInto`。
-- **`std/dir`**：`is_dir`、`is_file`、`is_symlink`（**`is_dir`/`is_file` 不跟随符号链接**）、`mkdir`、`mkdir_all`、`rmdir`、`remove_dir_all`、`getcwd`、`chdir`、`read_dir`（返回 `(bool, DirEntries)`，用完调用 `dir_entries_free(&entries)`）、`dir_list`。
-- **`std/path`**：`path_is_abs`、`path_basename`、`path_dirname`、`path_ext`、`path_join`。**`path_join` 拼接两个非空路径时返回堆所有权 `str`**，使用完调用 `str_free`。
+- **`std/io/fs`**：`read_file`、`write_file`、`append_file`、`file_exists`、`file_size`、`remove_file`、`rename_file`、`try_read_file`、`try_file_size`。`read_file` 对空文件与错误都返回空串，推荐优先使用 `try_read_file` 或 `std/io/io::readTextInto`。
+- **`std/io/dir`**：`is_dir`、`is_file`、`is_symlink`（**`is_dir`/`is_file` 不跟随符号链接**）、`mkdir`、`mkdir_all`、`rmdir`、`remove_dir_all`、`getcwd`、`chdir`、`read_dir`（返回 `(bool, DirEntries)`，用完调用 `dir_entries_free(&entries)`）、`dir_list`。
+- **`std/io/path`**：`path_is_abs`、`path_basename`、`path_dirname`、`path_ext`、`path_join`。**`path_join` 拼接两个非空路径时返回堆所有权 `str`**，使用完调用 `str_free`。
 
 ```zynx
-import "std/console";
-import "std/path";
-import "std/mem";
+import "std/io/console";
+import "std/io/path";
+import "std/core/mem";
 
 fn main() => int {
     str joined = path_join("docs/tour", "19-files.md");
@@ -74,7 +74,7 @@ fn main() => int {
 joined=docs/tour/19-files.md base=19-files.md ext=md dir=docs/tour
 ```
 
-### 2.2 `std/os`：环境变量跨平台所有权契约
+### 2.2 `std/sys/os`：环境变量跨平台所有权契约
 
 - 平台常量与查询：`OS_LINUX`、`OS_WINDOWS`、`OS_MACOS`、`ARCH_X64`、`ARCH_ARM64`、`os_id()`、`arch_id()`。
 - 参数与命令：`arg_count()`、`arg_get(i)`、`arg_or(i, fallback)`、`run_cmd(cmd)`、`exit_proc(code)`、`panic(msg)`、`panicCode(code, msg)`。
@@ -84,9 +84,9 @@ joined=docs/tour/19-files.md base=19-files.md ext=md dir=docs/tour
 - **`env_get_owned(name)` / `envGetOwned(name)`（堆所有权，非空结果用完须 `str_free`）**：变量缺失时返回静态字面量 `""`，**务必先判断 `owned.len > 0` 再调用 `str_free(owned)`**。
 
 ```zynx
-import "std/console";
-import "std/os";
-import "std/mem";
+import "std/io/console";
+import "std/sys/os";
+import "std/core/mem";
 
 fn main() => int {
     str missing = env_get("ZYNX101_NO_SUCH_VAR");
@@ -103,16 +103,16 @@ fn main() => int {
 os=2 missing_len=0 owned_len=0
 ```
 
-### 2.3 `std/process`：捕获输出与 RAII `ProcessOutput`
+### 2.3 `std/sys/process`：捕获输出与 RAII `ProcessOutput`
 
 - 低层：`run_capture(cmd) => (int, str, str)` 与 `run_capture_clean(cmd)`（清空子进程 `PATH`），返回的两个堆字符串须手动 `str_free`。
 - L2 RAII：`ProcessOutput` + `runProcessInto(cmd, &out)` 自动把 `stdout`/`stderr` 转交给 `String` 字段，离开作用域自动释放：
 
 ```zynx
-import "std/console";
-import "std/os";
-import "std/process";
-import "std/result";
+import "std/io/console";
+import "std/sys/os";
+import "std/sys/process";
+import "std/core/result";
 
 fn main() => int {
     str cmd = if os_id() == OS_WINDOWS { "cmd /c echo hi-zynx" } else { "/bin/sh -c 'printf hi-zynx'" };
@@ -131,12 +131,12 @@ fn main() => int {
 rc=0 len_pos=true
 ```
 
-### 2.4 `std/time`：单调时钟、墙钟与 UTC RFC 3339
+### 2.4 `std/time/time`：单调时钟、墙钟与 UTC RFC 3339
 
 ```zynx
-import "std/console";
-import "std/time";
-import "std/mem";
+import "std/io/console";
+import "std/time/time";
+import "std/core/mem";
 
 fn main() => int {
     DateTime epoch = unixToUtcDateTime(0, 123456789);
@@ -162,17 +162,18 @@ wall_ok=true
 
 ## 3. 常见编译错误与所有权陷阱
 
-### 3.1 `String` 与 `ProcessOutput` 均是 Move-Only（`E0248`）
+### 3.1 `String` 与 `ProcessOutput` 移动后复用（`E0252`）
 
 ```zynx
-// expect-error: E0248
-import "std/process";
+// expect-error: E0252
+import "std/sys/process";
 
 fn takeOut(ProcessOutput p) => int => p.exitCode;
 
 fn main() => int {
     ProcessOutput out = ProcessOutput();
-    return takeOut(out);
+    int rc = takeOut(out);
+    return rc + out.exitCode; // E0252：use of moved value 'out'
 }
 ```
 
@@ -186,7 +187,7 @@ fn main() => int {
 ## 4. 深入原理
 
 <details>
-<summary>深入：<code>std/time</code> 与 <code>std/dir</code> 的跨平台实现摘要</summary>
+<summary>深入：<code>std/time/time</code> 与 <code>std/io/dir</code> 的跨平台实现摘要</summary>
 
 | 模块 | Linux x64 | Windows x64 | macOS ARM64 |
 | --- | --- | --- | --- |
@@ -199,7 +200,7 @@ fn main() => int {
 
 ## 5. 动手练习
 
-1. **基础**：用 `std/dir::read_dir(".")` 遍历当前目录，打印条目数并正确调用 `dir_entries_free(&entries)`。
+1. **基础**：用 `std/io/dir::read_dir(".")` 遍历当前目录，打印条目数并正确调用 `dir_entries_free(&entries)`。
    <details><summary>提示</summary>先检查解构的 `ok, entries = read_dir(".");` 为 `true`。</details>
 2. **进阶**：结合 `path_join`、`writeText` 和 `readTextInto` 在临时目录写入并读回一个配置文件。
    <details><summary>提示</summary>记得对 `path_join` 返回的非空拼接字符串调用 `str_free`。</details>
@@ -210,12 +211,12 @@ fn main() => int {
 
 | 模块 | 推荐 API | 返回 `str` 所有权 |
 | --- | --- | --- |
-| `std/fs` | `try_read_file`、`write_file`、`remove_file` | `try_read_file` 堆拥有（需 `str_free`） |
-| `std/io` | `readTextInto`、`writeText`、`appendText` | `String` RAII 自动管理 |
-| `std/dir` | `read_dir` + `dir_entries_free`、`is_dir`/`is_symlink` | `DirEntries` 需显式释放 |
-| `std/path` | `path_join`、`path_basename`、`path_dirname`、`path_ext` | `path_join`（双方非空）堆拥有 |
-| `std/os` | `env_get` / `env_get_owned`、`os_id`、`arg_get` | `env_get` 借用；`env_get_owned` 堆拥有 |
-| `std/process` | `run_capture`、`ProcessOutput` + `runProcessInto` | `runProcessInto` 自动管理 |
-| `std/time` | `monotonicNs`、`wallClock*`、`unixToUtcDateTime`、`formatRfc3339*` | `formatRfc3339*` 堆拥有 |
+| `std/io/fs` | `try_read_file`、`write_file`、`remove_file` | `try_read_file` 堆拥有（需 `str_free`） |
+| `std/io/io` | `readTextInto`、`writeText`、`appendText` | `String` RAII 自动管理 |
+| `std/io/dir` | `read_dir` + `dir_entries_free`、`is_dir`/`is_symlink` | `DirEntries` 需显式释放 |
+| `std/io/path` | `path_join`、`path_basename`、`path_dirname`、`path_ext` | `path_join`（双方非空）堆拥有 |
+| `std/sys/os` | `env_get` / `env_get_owned`、`os_id`、`arg_get` | `env_get` 借用；`env_get_owned` 堆拥有 |
+| `std/sys/process` | `run_capture`、`ProcessOutput` + `runProcessInto` | `runProcessInto` 自动管理 |
+| `std/time/time` | `monotonicNs`、`wallClock*`、`unixToUtcDateTime`、`formatRfc3339*` | `formatRfc3339*` 堆拥有 |
 
-- **下一站**：[20 并发、`Channel<T>`、`std/poll` 与 `async`/`await`](20-concurrency-and-async.md)
+- **下一站**：[20 并发、`Channel<T>`、`std/sync/poll` 与 `async`/`await`](20-concurrency-and-async.md)

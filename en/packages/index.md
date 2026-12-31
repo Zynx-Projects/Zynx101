@@ -12,35 +12,35 @@ When starting a new project, decide whether a capability belongs in the core sta
 flowchart TD
     Start["What capability do you need?"] --> Q1{"Crypto hashes / HMAC / KDF / AEAD?"}
     Q1 -- "Yes" --> Crypto["zx-crypto (0.1.0)"]
-    Q1 -- "OS entropy or PRNG only" --> StdRand["std/entropy and std/rand"]
+    Q1 -- "OS entropy or PRNG only" --> StdRand["std/math/entropy and std/math/rand"]
     Q1 -- "No" --> Q2{"Complex numbers or dense matrices / LA?"}
     Q2 -- "Yes" --> Matrix["zx-matrix (0.2.0)"]
-    Q2 -- "Scalar math functions only" --> StdMath["std/math"]
+    Q2 -- "Scalar math functions only" --> StdMath["std/math/math"]
     Q2 -- "No" --> Q3{"HTTP/1.1 codecs / client / server?"}
     Q3 -- "Yes" --> Http["zx-http (0.1.0)"]
-    Q3 -- "Raw TCP/UDP sockets only" --> StdNet["std/net"]
+    Q3 -- "Raw TCP/UDP sockets only" --> StdNet["std/net/net"]
     Q3 -- "No" --> Q4{"Desktop GUI window / widgets / canvas?"}
     Q4 -- "Yes" --> Ui["zx-ui + zx-ui-advanced (0.1.0)"]
-    Q4 -- "Terminal CLI output only" --> StdCon["std/console"]
+    Q4 -- "Terminal CLI output only" --> StdCon["std/io/console"]
     Q4 -- "Learn .zp packaging & import" --> Example["zx-example (0.1.0)"]
 ```
 
 | Domain | Core `std/` Provides | Official `.zp` Package Adds |
 | --- | --- | --- |
-| Math & numerics | `std/math`: scalar functions, constants, float helpers | `zx-matrix`: `Complex` and IEEE-754 `f64` dense RAII `Matrix`, factorizations, solvers |
-| Networking | `std/net`: blocking TCP/UDP sockets and primitives | `zx-http`: HTTP/1.1 codecs, `chunked`, anti-smuggling guards, client, single-thread server |
-| Randomness & security | `std/entropy` / `std/rand`: OS entropy and non-crypto PRNG | `zx-crypto`: SHA-256/512, HMAC, HKDF, PBKDF2, ChaCha20-Poly1305, strict codecs |
-| User interface | `std/console`: stdin/stdout and unified `printf` | `zx-ui` / `zx-ui-advanced`: retained/immediate UI, Flex layout, `ARGB8888` rasterizer, backends |
+| Math & numerics | `std/math/math`: scalar functions, constants, float helpers | `zx-matrix`: `Complex` and IEEE-754 `f64` dense RAII `Matrix`, factorizations, solvers |
+| Networking | `std/net/net`: blocking TCP/UDP sockets and primitives | `zx-http`: HTTP/1.1 codecs, `chunked`, anti-smuggling guards, client, single-thread server |
+| Randomness & security | `std/math/entropy` / `std/math/rand`: OS entropy and non-crypto PRNG | `zx-crypto`: SHA-256/512, HMAC, HKDF, PBKDF2, ChaCha20-Poly1305, strict codecs |
+| User interface | `std/io/console`: stdin/stdout and unified `printf` | `zx-ui` / `zx-ui-advanced`: retained/immediate UI, Flex layout, `ARGB8888` rasterizer, backends |
 
 ## 2. All 5 Official Packages
 
 | Package | Version | Scope & Capabilities | Implicit `std/` Deps | Layout | Docs |
 | --- | :---: | --- | --- | --- | --- |
-| `zx-example` | `0.1.0` | Minimal `.zp` packaging and import verification template (`greeting` / `hello` / `helloTo`) | `std/console` | Single-file | [Overview](zx-example/index.md) · [Basics](zx-example/basics.md) · [Advanced](zx-example/advanced.md) |
-| `zx-crypto` | `0.1.0` | SHA-256/512, HMAC, HKDF, PBKDF2, ChaCha20-Poly1305 AEAD, strict Hex/Base64/Base64URL, CSPRNG, constant-time compare & zeroization | `std/entropy`, `std/mem`, `std/result`, `std/sync` | Single-file | [Overview](zx-crypto/index.md) · [Basics](zx-crypto/basics.md) · [Advanced](zx-crypto/advanced.md) |
-| `zx-matrix` | `0.2.0` | `Complex` and IEEE-754 `f64` dense RAII `Matrix` (factories, broadcasting, reductions, norms, `det`/`solveInto`/`invInto`/`luInto`/`qrInto`/`cholInto`) | `std/math`, `std/mem`, `std/result` | Single-file | [Overview](zx-matrix/index.md) · [Basics](zx-matrix/basics.md) · [Advanced](zx-matrix/advanced.md) |
-| `zx-http` | `0.1.0` | Plaintext HTTP/1.1 codecs (incl. `chunked`), anti-CRLF/smuggling guards, `HttpHeaders`, blocking IPv4 client & single-threaded `HttpServer` | `std/mem`, `std/net`, `std/result` | Single-file | [Overview](zx-http/index.md) · [Basics](zx-http/basics.md) · [Advanced](zx-http/advanced.md) |
-| `zx-ui` | `0.1.0` | Cross-platform UI: retained `UiContext` + immediate `ImContext`, `UiApp`, Flex layout, `DisplayList`, `ARGB8888` software rasterizer, 5×7 ASCII font, Win32 / Wayland+X11 / AppKit backends | `std/ffi`, `std/math`, `std/mem`, `std/os`, `std/result` | Multi-module `ZXA1` | [Overview](zx-ui/index.md) · [Basics](zx-ui/basics.md) · [Advanced](zx-ui/advanced.md) |
+| `zx-example` | `0.1.0` | Minimal `.zp` packaging and import verification template (`greeting` / `hello` / `helloTo`) | `std/io/console` | Single-file | [Overview](zx-example/index.md) · [Basics](zx-example/basics.md) · [Advanced](zx-example/advanced.md) |
+| `zx-crypto` | `0.1.0` | SHA-256/512, HMAC, HKDF, PBKDF2, ChaCha20-Poly1305 AEAD, strict Hex/Base64/Base64URL, CSPRNG, constant-time compare & zeroization | `std/math/entropy`, `std/core/mem`, `std/core/result`, `std/sync/sync` | Single-file | [Overview](zx-crypto/index.md) · [Basics](zx-crypto/basics.md) · [Advanced](zx-crypto/advanced.md) |
+| `zx-matrix` | `0.2.0` | `Complex` and IEEE-754 `f64` dense RAII `Matrix` (factories, broadcasting, reductions, norms, `det`/`solveInto`/`invInto`/`luInto`/`qrInto`/`cholInto`) | `std/math/math`, `std/core/mem`, `std/core/result` | Single-file | [Overview](zx-matrix/index.md) · [Basics](zx-matrix/basics.md) · [Advanced](zx-matrix/advanced.md) |
+| `zx-http` | `0.1.0` | Plaintext HTTP/1.1 codecs (incl. `chunked`), anti-CRLF/smuggling guards, `HttpHeaders`, blocking IPv4 client & single-threaded `HttpServer` | `std/core/mem`, `std/net/net`, `std/core/result` | Single-file | [Overview](zx-http/index.md) · [Basics](zx-http/basics.md) · [Advanced](zx-http/advanced.md) |
+| `zx-ui` | `0.1.0` | Cross-platform UI: retained `UiContext` + immediate `ImContext`, `UiApp`, Flex layout, `DisplayList`, `ARGB8888` software rasterizer, 5×7 ASCII font, Win32 / Wayland+X11 / AppKit backends | `std/sys/ffi`, `std/math/math`, `std/core/mem`, `std/sys/os`, `std/core/result` | Multi-module `ZXA1` | [Overview](zx-ui/index.md) · [Basics](zx-ui/basics.md) · [Advanced](zx-ui/advanced.md) |
 
 > **Notes**: Every official package shares the same **Overview & API / Basics / Advanced** three-page layout. `zx-crypto` is a pure-Zynx reference implementation (not independently audited); `zx-http` is plaintext IPv4 only (no TLS/DNS); `zx-ui` native windowing is verified on Windows, while Linux/macOS await hardware runs.
 
@@ -98,7 +98,7 @@ Packages with `-` in their name should be imported with an `as` alias (such as `
 
 ```zynx
 // requires-pkg: zx-example
-import "std/console";
+import "std/io/console";
 import "zx-example" as zx_example;
 
 fn main() => int {
@@ -163,7 +163,7 @@ Individual packages carry independent SemVer versions; the monorepo compatibilit
 
 ## 6. Items Extracted from `v0.5.0` & Next Steps
 
-Cryptography (formerly `std/crypto.zx`), complex/matrix types (formerly `std/math.zx`), and HTTP request-line helpers (formerly `std/net.zx`) moved into the official packages above; see [Migrating from `v0.5.0` to `v0.6.0`](../reference/v05-to-v06-migration.md) for the exact replacement table.
+Cryptography (formerly `std/crypto.zx`), complex/matrix types (formerly `std/math/math.zx`), and HTTP request-line helpers (formerly `std/net/net.zx`) moved into the official packages above; see [Migrating from `v0.5.0` to `v0.6.0`](../reference/v05-to-v06-migration.md) for the exact replacement table.
 
 - **First hands-on tutorial**: Author, pack, verify, and test your first `.zp` → [`zx-example` Tutorial](zx-example/index.md)
 - **Container & multi-module guide**: `ZPX1` + `ZXA1` spec and `zx-hello-multi` walkthrough → [Offline `.zp` Packaging & Usage Guide](guide.md)

@@ -15,7 +15,7 @@
 
 ```zynx
 // requires-pkg: zx-matrix
-import "std/console";
+import "std/io/console";
 import "zx-matrix" as zx_matrix;
 
 fn freeMat(*zx_matrix::Matrix m) => void {
@@ -106,7 +106,7 @@ sing_det=0 sing_solve=false zero_inv=false
 
 ```zynx
 // requires-pkg: zx-matrix
-import "std/console";
+import "std/io/console";
 import "zx-matrix" as zx_matrix;
 
 fn freeMat(*zx_matrix::Matrix m) => void {

@@ -40,26 +40,26 @@ flowchart TD
 
 ### When Is `@allow("copy")` Valid?
 
-Only inside **low-level library primitives performing a logical move** where the previous slot is either never dropped or immediately overwritten/nulled (for instance `rcNewBox<T>` / `arcNewBox<T>` in `std/rc.zx`, or `Channel<T>::send`/`recv` in `std/async.zx`).
+Only inside **low-level library primitives performing a logical move** where the previous slot is either never dropped or immediately overwritten/nulled (for instance `rcNewBox<T>` / `arcNewBox<T>` in `std/core/rc.zx`, or `Channel<T>::send`/`recv` in `std/sync/async.zx`).
 
 Never slap `@allow("copy")` onto application code just to silence `E0248` on `String`, `Vec<T>`, or `TcpStream`—that turns a compile-time safety error back into a runtime double-free.
 
 ```zynx
-// expect-error: E0248
-import "std/string";
+// expect-error: E0252
+import "std/text/string";
 
 fn main() => int {
     String a = String("hello");
-    String b = a; // E0248: ~String() types are Move-Only by default
-    return b.len();
+    String b = a; // valid move (drop_flag prevents double-free)
+    return a.len() + b.len(); // E0252: use of moved value 'a'
 }
 ```
 
 Idiomatic fix (borrow `*String` or share via `Rc<String>`):
 
 ```zynx
-import "std/console";
-import "std/string";
+import "std/io/console";
+import "std/text/string";
 
 fn printLen(*String s) => void {
     printf("len={}\n", s.len());
@@ -100,8 +100,8 @@ flowchart LR
 ### `Arena` Batch Allocation + `registerDrop`
 
 ```zynx
-import "std/arena";
-import "std/console";
+import "std/core/arena";
+import "std/io/console";
 
 int gDrops = 0;
 

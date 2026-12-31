@@ -15,7 +15,7 @@
 | **`zxpkg`** | One of the 7 pure-Zynx tools shipped by default in `v0.6.0`: an **offline** local `.zp` library packager (`pack`, `import`, `verify`, `list`; zero network features). | [01 Install](../get-started/01-install.md) |
 | **Deterministic Build** | Outputs exclude timestamps, randomness, PIDs, and absolute host paths (PE `TimeDateStamp = 0`; runtime traps print normalized relative paths). | [Compiler Internals](compiler-internals.md) |
 | **Safety Trap (Exit `101`)** | Default runtime checks (slice/string bounds, div/mod by zero, `INT_MIN / -1`, `!!` unwrap failure) that print to stderr and exit `101`. Disabled via `--unchecked`. | [03 Error Handling](../effective/03-error-handling.md) |
-| **`ZPROF1`** | Lightweight trace format emitted by `zynxc --profile <trace>` or `std/prof` and consumed by `zxprof` (`summary`, `flamegraph`, `chrome`). | [Grammar & CLI](grammar-and-cli.md) |
+| **`ZPROF1`** | Lightweight trace format emitted by `zynxc --profile <trace>` or `std/diag/prof` and consumed by `zxprof` (`summary`, `flamegraph`, `chrome`). | [Grammar & CLI](grammar-and-cli.md) |
 | **DWARF v4 / DAP** | Standard debug info emitted by `-g`/`--debug` and the stdio Debug Adapter Protocol server provided by `zxdb dap`. | [03 Debugging & Diagnostics](../guides/03-debugging-and-diagnostics.md) |
 
 ## Types & Abstraction
@@ -30,7 +30,7 @@
 | **`try` / `try { ... }`** | Error propagation operator and short-circuiting block expression for `Result<T, E>`; runs scoped `defer`/destructors in LIFO order before yielding `Err`. | [09 `Option`/`Result` & `try`](../tour/09-option-result-and-try.md) |
 | **Exhaustiveness Check** | `match` must cover every enum variant, all 5 boxed types for `any`, or include a `_` wildcard (`E0213` otherwise). | [08 Enums, `match` & `any`](../tour/08-enums-match-and-any.md) |
 | **Extension Function (`this` Receiver)** | Top-level function whose first parameter is marked `this` (e.g., `fn normSq(this Vec2 v)`), enabling static `v.normSq()` syntax with zero vtable overhead. | [06 Structs & Methods](../tour/06-structs-and-methods.md) |
-| **`Fn(...) => R` Closure** | 16-byte fat pointer `{code_ptr, env_ptr}` capable of capturing outer locals; in `v0.6.0` environments use atomic RC and per-lambda `drop_fn`. | [11 Closures & `std/scope`](../tour/11-closures-and-scope.md) |
+| **`Fn(...) => R` Closure** | 16-byte fat pointer `{code_ptr, env_ptr}` capable of capturing outer locals; in `v0.6.0` environments use atomic RC and per-lambda `drop_fn`. | [11 Closures & `std/core/scope`](../tour/11-closures-and-scope.md) |
 | **`alias::Type` Qualified Type** | Module-qualified type annotation (`alias::Type` / `alias::Type<T...>`). `std` is a directory prefix only; writing `std::Type` emits `E0200`. | [18 Modules & Packages](../tour/18-modules-and-packages.md) |
 
 ## Memory, Pointers & Ownership
@@ -51,9 +51,9 @@
 
 | Term | Meaning | Read More |
 | --- | --- | --- |
-| **`Poll<T>` / `Waker` / `Reactor`** | Stackless async primitives in `std/async`: `Poll<T>` is `Ready(T) | Pending`; `Reactor` wraps `std/poll::Poller` (`epoll` / `IOCP` / `kqueue`). | [20 Concurrency & `async`](../tour/20-concurrency-and-async.md) |
+| **`Poll<T>` / `Waker` / `Reactor`** | Stackless async primitives in `std/sync/async`: `Poll<T>` is `Ready(T) | Pending`; `Reactor` wraps `std/sync/poll::Poller` (`epoll` / `IOCP` / `kqueue`). | [20 Concurrency & `async`](../tour/20-concurrency-and-async.md) |
 | **Contextual `async fn` / `.await`** | Zero-new-keyword stackless coroutine sugar lowered by `async_lower.zx` into `<name>__Future` and `<name>__poll`; unsupported positions emit **`E0250`**. | [20 Concurrency & `async`](../tour/20-concurrency-and-async.md) |
-| **`Channel<T>`** | Generic thread-safe channel in `std/async`; drops unread elements via `dropInPlace<T>` on destruction. | [20 Concurrency & `async`](../tour/20-concurrency-and-async.md) |
+| **`Channel<T>`** | Generic thread-safe channel in `std/sync/async`; drops unread elements via `dropInPlace<T>` on destruction. | [20 Concurrency & `async`](../tour/20-concurrency-and-async.md) |
 | **`ZIR`** | Zynx Intermediate Representation: flat-pool block-parameter SSA IR (`--zir`, `--emit=zir`), currently an opt-in scalar prototype. | [Compiler Internals](compiler-internals.md) |
 | **LSRA** | Linear Scan Register Allocation. ZIR allocates across 6 Win64 / 4 SysV / 9 ARM64 (`X19`–`X27`) registers; `mini-LSRA` promotes hot loops in the default backend. | [05 Performance & `-O0..-O3`](../effective/05-performance-and-opt.md) |
 | **`@asm("x64"\|"arm64") { ... }`** | Unrestricted MSVC-style raw inline assembly block with direct local/param/global/fn references and zero optimization. Cross-arch rejected with **`E0251`**; encoding errors emit **`E0411`**. | [22 FFI & `@asm`](../tour/22-ffi-and-inline-asm.md) |

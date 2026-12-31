@@ -4,12 +4,12 @@
 
 ## 1. Your First `Rc<T>` and `Weak<T>`
 
-`std/rc` provides single-threaded `Rc<T>`/`Weak<T>` and thread-safe atomic `Arc<T>`/`ArcWeak<T>`. Cloning a strong handle is always explicit via `Rc<T>(r.share())` or `Arc<T>(a.share())`:
+`std/core/rc` provides single-threaded `Rc<T>`/`Weak<T>` and thread-safe atomic `Arc<T>`/`ArcWeak<T>`. Cloning a strong handle is always explicit via `Rc<T>(r.share())` or `Arc<T>(a.share())`:
 
 ```zynx
-import "std/console";
-import "std/rc";
-import "std/option";
+import "std/io/console";
+import "std/core/rc";
+import "std/core/option";
 
 class Resource {
     pub int id;
@@ -51,9 +51,9 @@ drop Resource(42)
 Use `Arc<T>` and `ArcWeak<T>` across OS threads: refcounts use `atomic_add`, and `ArcWeak::upgradeBox()` runs a lock-free `atomic_cas` loop so a value whose strong count hit `0` can never be resurrected:
 
 ```zynx
-import "std/console";
-import "std/rc";
-import "std/option";
+import "std/io/console";
+import "std/core/rc";
+import "std/core/option";
 
 fn main() => int {
     Arc<int> a = Arc<int>(arcNewBox<int>(100));
@@ -89,33 +89,34 @@ Note: `weakCount` includes **1 implicit weak slot** representing all strong refe
 
 ### 2.3 Cycle Limitation
 
-`std/rc` has **no cycle collector**. Two objects holding strong `Rc<T>` / `Arc<T>` references to each other never reach `strongCount == 0` and will leak. Break cycles by making back-edges/caches `Weak<T>` or `ArcWeak<T>`.
+`std/core/rc` has **no cycle collector**. Two objects holding strong `Rc<T>` / `Arc<T>` references to each other never reach `strongCount == 0` and will leak. Break cycles by making back-edges/caches `Weak<T>` or `ArcWeak<T>`.
 
 ## 3. Common Compiler Errors
 
-### 3.1 Copying `Rc<T>` / `Arc<T>` by Value (`E0248`)
+### 3.1 Using `Rc<T>` / `Arc<T>` After Move (`E0252`)
 
-Because `Rc<T>` defines `~Rc()`, implicit value copies fail with `E0248`:
+Because `Rc<T>` defines `~Rc()`, passing it by value moves ownership and reusing the original binding fails with `E0252`:
 
 ```zynx
-// expect-error: E0248
-import "std/rc";
+// expect-error: E0252
+import "std/core/rc";
 
 fn takeRc(Rc<int> r) => int => r.strongCount();
 
 fn main() => int {
     Rc<int> r = Rc<int>(rcNewBox<int>(1));
-    return takeRc(r);
+    int n = takeRc(r);
+    return n + r.strongCount(); // E0252: use of moved value 'r'
 }
 ```
 
 **Fix**: borrow via `*Rc<int>`, or explicitly share via `Rc<int>(r.share())`.
 
-### 3.2 Implicit Alias Assignment (`E0248`)
+### 3.2 Reusing Original `Rc<T>` After Assignment Move (`E0252`)
 
 ```zynx
-// expect-error: E0248
-import "std/rc";
+// expect-error: E0252
+import "std/core/rc";
 
 class Res {
     pub int v;
@@ -126,7 +127,7 @@ class Res {
 fn main() => int {
     Rc<Res> r = Rc<Res>(rcNewBox<Res>(Res(1)));
     Rc<Res> r2 = r;
-    return r2.strongCount();
+    return r.strongCount() + r2.strongCount();
 }
 ```
 

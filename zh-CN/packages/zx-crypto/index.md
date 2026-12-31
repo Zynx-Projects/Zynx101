@@ -1,6 +1,6 @@
 # `zx-crypto`（`0.1.0`）：简介与 API 总览
 
-> **包元数据**：版本 `0.1.0` · 适用 **`Zynx >= 0.6.0`（正式版）** · 形态：单文件 `.zp` · 隐式 `std/` 依赖：`std/entropy`、`std/mem`、`std/result`、`std/sync` · Tier 1（Windows x64 / Linux x64 静态 ELF64 / macOS ARM64）
+> **包元数据**：版本 `0.1.0` · 适用 **`Zynx >= 0.6.0`（正式版）** · 形态：单文件 `.zp` · 隐式 `std/` 依赖：`std/math/entropy`、`std/core/mem`、`std/core/result`、`std/sync/sync` · Tier 1（Windows x64 / Linux x64 静态 ELF64 / macOS ARM64）
 
 > **安全声明**：`zx-crypto` `0.1.0` 为纯 Zynx、零外部依赖的参考实现，**尚未经过独立第三方密码学安全审计**。`ctEqual` 与 `secureZero` 表达常量时间比较与敏感内存清零意图；当前 Zynx 无激进死存储消除优化器，未来更强优化后端将需要显式编译器屏障或 volatile 写入原语。
 

@@ -1,13 +1,13 @@
 # 12 `defer`, RAII & Located `panic`
 
-> **In one sentence**: Clean up resources deterministically by interleaving lexical `defer` with `~Class()` in LIFO order, and understand why located `panic` (exit `101`) never unwinds the stack. · **Time**: 9 min · **Prereq**: [11 Closures `Fn` & `std/scope`](11-closures-and-scope.md)
+> **In one sentence**: Clean up resources deterministically by interleaving lexical `defer` with `~Class()` in LIFO order, and understand why located `panic` (exit `101`) never unwinds the stack. · **Time**: 9 min · **Prereq**: [11 Closures `Fn` & `std/core/scope`](11-closures-and-scope.md)
 
 ## 1. Interleaving `defer` and RAII
 
 In Zynx, `defer` is **lexical-block scoped** (not function-scoped like Go) and shares a single LIFO cleanup stack with `~Class()` destructors:
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 class Guard {
     str name;
@@ -53,8 +53,8 @@ drop A
 A failing `try` takes the ordinary `return` path, so every active `defer` and `~Class()` runs in LIFO order:
 
 ```zynx
-import "std/console";
-import "std/result";
+import "std/io/console";
+import "std/core/result";
 
 fn failStep() => Result<int, str> {
     return Result::Err("boom");
@@ -87,7 +87,7 @@ err: boom
 `return`, `break`, `continue`, and `goto` jumping **out** of a block execute all exited `defer` statements and destructors in LIFO order (note: `defer` is disallowed directly inside `if`/`while`/`match` bodies and reports `E0218`):
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     {
@@ -115,7 +115,7 @@ Compiler-inserted runtime safety traps (bounds check, division by zero, `INT_MIN
 
 ```zynx
 // expect-exit: 101
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     defer println("WILL NOT RUN");
@@ -133,8 +133,8 @@ panic: index out of bounds at block.zx:8
 ```
 
 - Set `ZYNX_BACKTRACE=1` (or `full`) to print up to 32 hex return addresses walked via x64 `RBP` / ARM64 `X29` (`  #0: 0x...`); symbolize them with `zxdb`.
-- `std/os::panic(msg)` prints `panic: <msg>` and exits **`1`**; `std/os::panicCode("EU001", msg)` prints `error[EU001]: <msg>` and exits **`1`**.
-- **Critical boundary**: neither traps nor `std/os::panic` unwind the stack — **no `defer` or `~Class()` runs**. Use `Result<T, E>` + `try` for recoverable errors.
+- `std/sys/os::panic(msg)` prints `panic: <msg>` and exits **`1`**; `std/sys/os::panicCode("EU001", msg)` prints `error[EU001]: <msg>` and exits **`1`**.
+- **Critical boundary**: neither traps nor `std/sys/os::panic` unwind the stack — **no `defer` or `~Class()` runs**. Use `Result<T, E>` + `try` for recoverable errors.
 
 ## 3. Common Compiler Errors
 
@@ -142,7 +142,7 @@ panic: index out of bounds at block.zx:8
 
 ```zynx
 // expect-error: E0218
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     goto target;
@@ -192,8 +192,8 @@ flowchart LR
 | --- | --- | :---: | :---: |
 | `return` / failing `try` | None | Return value | **Yes** |
 | Bounds / div0 / `INT_MIN/-1` / `!!` | `panic: <reason> at <rel-file>:<line>` | `101` | **No** |
-| `std/os::panic(msg)` | `panic: <msg>` | `1` | **No** |
-| `std/os::panicCode(code, msg)` | `error[<code>]: <msg>` | `1` | **No** |
+| `std/sys/os::panic(msg)` | `panic: <msg>` | `1` | **No** |
+| `std/sys/os::panicCode(code, msg)` | `error[<code>]: <msg>` | `1` | **No** |
 
 </details>
 
@@ -204,7 +204,7 @@ flowchart LR
 2. **Intermediate**: add `Guard g = Guard("W");` inside `work()` in §2.1 and confirm both `Guard` and `defer` run in LIFO order when `try failStep()` returns early.
    <details><summary>Hint</summary>Every active scope inside the function unwinds cleanly on `try` return.</details>
 3. **Challenge**: trigger `Option::None!!`, run with `ZYNX_BACKTRACE=1`, and inspect stderr plus exit code `101`.
-   <details><summary>Hint</summary>Import `std/option`, write `Option<int> x = Option::None; int y = x!!;`, and run with `ZYNX_BACKTRACE=1` set in the environment.</details>
+   <details><summary>Hint</summary>Import `std/core/option`, write `Option<int> x = Option::None; int y = x!!;`, and run with `ZYNX_BACKTRACE=1` set in the environment.</details>
 
 ## 6. Cheat Sheet & Next Step
 

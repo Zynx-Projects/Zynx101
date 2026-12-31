@@ -1,16 +1,16 @@
-# 21 TCP/UDP 网络与 `std/entropy`、`std/rand`
+# 21 TCP/UDP 网络与 `std/math/entropy`、`std/math/rand`
 
-> **一句话定位**：用零外部依赖的 `std/net` 编写跨平台 TCP/UDP 与 L2 套接字程序，并严格区分非密码学 PRNG（`std/rand`）与 OS 硬件熵源（`std/entropy`）。 · **预计耗时**：15 分钟 · **前置**：[09 `Option`/`Result` 与 `try`](09-option-result-and-try.md)、[12 `defer`、RAII 与定位 `panic`](12-defer-and-raii.md)
+> **一句话定位**：用零外部依赖的 `std/net/net` 编写跨平台 TCP/UDP 与 L2 套接字程序，并严格区分非密码学 PRNG（`std/math/rand`）与 OS 硬件熵源（`std/math/entropy`）。 · **预计耗时**：15 分钟 · **前置**：[09 `Option`/`Result` 与 `try`](09-option-result-and-try.md)、[12 `defer`、RAII 与定位 `panic`](12-defer-and-raii.md)
 
 ## 1. 先跑一个完整示例（非密码学 PRNG vs 硬件熵源）
 
-下面这段代码直接可运行，演示 `std/rand` 的确定性流、`jump()` 分流、`shuffleSlice`/`choose`，以及 `std/entropy` 的 OS CSPRNG 标识：
+下面这段代码直接可运行，演示 `std/math/rand` 的确定性流、`jump()` 分流、`shuffleSlice`/`choose`，以及 `std/math/entropy` 的 OS CSPRNG 标识：
 
 ```zynx
-import "std/console";
-import "std/entropy";
-import "std/mem";
-import "std/rand";
+import "std/io/console";
+import "std/math/entropy";
+import "std/core/mem";
+import "std/math/rand";
 
 fn main() => int {
     Rng r1 = rngFromSeed(42);
@@ -45,15 +45,15 @@ a=... b=... pick=... entropy=windows:bcrypt-BCryptGenRandom
 
 ---
 
-## 2. `std/net`：跨平台 Socket 与 L2 原语
+## 2. `std/net/net`：跨平台 Socket 与 L2 原语
 
 ### 2.1 三端后端差异
 
-`std/net` 只负责**套接字层传输（TCP/UDP、超时、非阻塞、`poll`）与 L2 以太网/数据链路原语**，不内置 HTTP 或 DNS 客户端；HTTP 协议请使用官方包 [`zx-http`](../packages/zx-http/index.md)。
+`std/net/net` 只负责**套接字层传输（TCP/UDP、超时、非阻塞、`poll`）与 L2 以太网/数据链路原语**，不内置 HTTP 或 DNS 客户端；HTTP 协议请使用官方包 [`zx-http`](../packages/zx-http/index.md)。
 
 | 平台 | 实现路径 | L2 原始帧支持 |
 | --- | --- | --- |
-| Windows x64 | 通过 `std/ffi` 动态加载 `ws2_32.dll`（`WSAStartup`、`WSAPoll`、`ioctlsocket`） | 无内置（需 Npcap/NDIS 驱动） |
+| Windows x64 | 通过 `std/sys/ffi` 动态加载 `ws2_32.dll`（`WSAStartup`、`WSAPoll`、`ioctlsocket`） | 无内置（需 Npcap/NDIS 驱动） |
 | Linux x64（静态 ELF64） | 直连内核 `linux_syscall6`（零 `glibc`、零动态链接器） | `AF_PACKET` + `SOCK_RAW`（需 `CAP_NET_RAW`/root） |
 | macOS ARM64 | `libSystem.B.dylib`（采用非变参 `__fcntl` / `__ioctl` 包装） | `/dev/bpfN`（需 root 或 `access_bpf`，读带 BPF 头） |
 
@@ -70,9 +70,9 @@ a=... b=... pick=... entropy=windows:bcrypt-BCryptGenRandom
 ### 2.3 TCP 回显片段（含 `sendAll` 循环）
 
 ```zynx
-import "std/console";
-import "std/mem";
-import "std/net";
+import "std/io/console";
+import "std/core/mem";
+import "std/net/net";
 
 fn sendAll(*TcpStream s, str data) => bool {
     int off = 0;
@@ -111,16 +111,16 @@ fn main() => int {
 
 ### 2.4 L2 以太网与 BPF 原语
 
-`std/net` 还导出了用于数据包编解码与链路层收发的原语：
+`std/net/net` 还导出了用于数据包编解码与链路层收发的原语：
 
 - 类型与常量：`MacAddr`、`EthHeader`、`ETH_HDR_LEN`（`14`）、`ETH_TYPE_IPV4`（`0x0800`）、`ETH_TYPE_ARP`（`0x0806`）、`ETH_TYPE_IPV6`（`0x86DD`）、`ETH_P_ALL`（`0x0003`）。
 - 解析与查询：`parseMac`、`encodeEthHeader`、`decodeEthHeader`、`ifaceIndex`、`ifaceMacAddr`。
 - 原始套接字类：`L2Socket`（`open(ifName, etherType)`、`sendFrame(frame, len)`、`recvFrame(buf, maxLen)`、`close()`）。
 
 ```zynx
-import "std/console";
-import "std/mem";
-import "std/net";
+import "std/io/console";
+import "std/core/mem";
+import "std/net/net";
 
 fn main() => int {
     MacAddr dst = MacAddr { b0: 0xFF, b1: 0xFF, b2: 0xFF, b3: 0xFF, b4: 0xFF, b5: 0xFF };
@@ -142,9 +142,9 @@ fn main() => int {
 
 ---
 
-## 3. `std/entropy`：操作系统硬件熵源（CSPRNG）
+## 3. `std/math/entropy`：操作系统硬件熵源（CSPRNG）
 
-需要密钥、令牌、nonce、盐值或密码学种子时，必须使用 `std/entropy`（绝不回退到弱 PRNG）：
+需要密钥、令牌、nonce、盐值或密码学种子时，必须使用 `std/math/entropy`（绝不回退到弱 PRNG）：
 
 | 平台 | 后端 | 返回自 `entropyBackendName()` |
 | --- | --- | --- |
@@ -160,9 +160,9 @@ fn main() => int {
 - `zeroSensitiveRaw(*u8 dst, int len)`：用完敏感缓冲后立即清零（注：当前为逐字节清零，未来更激进优化后端需配套易失写入屏障）。
 
 ```zynx
-import "std/console";
-import "std/entropy";
-import "std/mem";
+import "std/io/console";
+import "std/math/entropy";
+import "std/core/mem";
 
 fn main() => int {
     *u8 key = allocZeroed<u8>(16);
@@ -185,7 +185,7 @@ fn main() => int {
 
 ---
 
-## 4. `std/rand`：高速非密码学 PRNG 与设备熵桥接
+## 4. `std/math/rand`：高速非密码学 PRNG 与设备熵桥接
 
 > **安全警示**：`SplitMix64` 与 `Rng`（`Xoshiro256**`）**不是密码学安全的 PRNG**！严禁用于密钥、令牌、nonce、盐值或密码。密码学原语请前往 [`zx-crypto`](../packages/zx-crypto/index.md) 与 [04 随机数与密码学任务配方](../guides/04-crypto-and-random-recipes.md)。
 
@@ -194,13 +194,13 @@ fn main() => int {
 | 确定性 PRNG | `SplitMix64`（`splitMix64New` / `splitMix64Next`）、`Rng`（`rngFromSeed` / `rngFromState`） | 模拟、测试、游戏、随机化算法（三端结果完全一致） |
 | `Rng` 方法 | `nextU64` / `nextBool` / `nextFloat` / `nextFloatRange` / `nextIntBound` / `nextIntRange` / `fillBytes` / `fillBytesRaw` / `jump()` | 无偏拒绝采样区间整数、`2^128` 步独立子流 |
 | 泛型辅助 | `shuffleSlice<T>`、`shuffleRaw<T>`、`choose<T>` | Fisher-Yates 原地洗牌与均匀抽样 |
-| 设备熵转发 | `deviceEntropySource`、`deviceRandomBytes`、`deviceRandomBytesOrPanic`、`deviceRandomU64`、`deviceRandomIntRange`、`rngFromDevice`（别名 `rngFromOs`） | 直连 `std/entropy`，无弱种子回退 |
+| 设备熵转发 | `deviceEntropySource`、`deviceRandomBytes`、`deviceRandomBytesOrPanic`、`deviceRandomU64`、`deviceRandomIntRange`、`rngFromDevice`（别名 `rngFromOs`） | 直连 `std/math/entropy`，无弱种子回退 |
 | 全局默认 PRNG | `randU64`、`randBool`、`randFloat`、`randIntBound`、`randIntRange` | `Lock` 保护、首次使用自动由 OS 熵源播种子（仍属非密码学 PRNG） |
 
 <details>
 <summary>深入：为何不直接发射 <code>RDRAND</code> / <code>RDSEED</code> / <code>RNDR</code>？</summary>
 
-`std/rand` 统一走 `std/entropy` 调用 OS 硬件熵池，而非直接发射 CPU 指令：一方面 Apple M1 等平台不保证支持 `RNDR`；另一方面 OS CSPRNG 已融合多种硬件与内核熵源并负责错误传播。若确有特殊需求，可通过 [22 C ABI、`ffi_call_abi` 与 `@asm` 内联汇编](22-ffi-and-inline-asm.md) 中的 `@asm` 块自行承担可移植性与检测责任。
+`std/math/rand` 统一走 `std/math/entropy` 调用 OS 硬件熵池，而非直接发射 CPU 指令：一方面 Apple M1 等平台不保证支持 `RNDR`；另一方面 OS CSPRNG 已融合多种硬件与内核熵源并负责错误传播。若确有特殊需求，可通过 [22 C ABI、`ffi_call_abi` 与 `@asm` 内联汇编](22-ffi-and-inline-asm.md) 中的 `@asm` 块自行承担可移植性与检测责任。
 
 </details>
 

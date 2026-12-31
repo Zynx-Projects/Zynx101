@@ -10,7 +10,7 @@
 
 ```zynx
 // requires-pkg: zx-ui
-import "std/console";
+import "std/io/console";
 import "zx-ui" as zx_ui;
 
 fn main() => int {
@@ -69,8 +69,8 @@ surfaceHash=4880905189214337584
 
 ```zynx
 // requires-pkg: zx-ui
-import "std/console";
-import "std/mem";
+import "std/io/console";
+import "std/core/mem";
 import "zx-ui" as zx_ui;
 
 fn main() => int {
@@ -129,7 +129,7 @@ utf8 bytes=3 cp=20013 match=true next=3
 
 ```zynx
 // requires-pkg: zx-ui
-import "std/console";
+import "std/io/console";
 import "zx-ui" as zx_ui;
 
 fn main() => int {
@@ -187,8 +187,8 @@ right x=176 y=10 w=133 h=40
 
 ```zynx
 // requires-pkg: zx-ui
-import "std/console";
-import "std/mem";
+import "std/io/console";
+import "std/core/mem";
 import "zx-ui" as zx_ui;
 
 fn main() => int {

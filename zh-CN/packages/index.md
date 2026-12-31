@@ -12,35 +12,35 @@ Zynx 保持核心标准库精简（29 个 `.zx` 模块 / 8,022 行），将密�
 flowchart TD
     Start["需要哪类能力？"] --> Q1{"密码学哈希 / HMAC / KDF / AEAD？"}
     Q1 -- "是" --> Crypto["zx-crypto (0.1.0)"]
-    Q1 -- "只要 OS 熵或伪随机数" --> StdRand["std/entropy 与 std/rand"]
+    Q1 -- "只要 OS 熵或伪随机数" --> StdRand["std/math/entropy 与 std/math/rand"]
     Q1 -- "否" --> Q2{"复数或稠密矩阵 / 线性代数？"}
     Q2 -- "是" --> Matrix["zx-matrix (0.2.0)"]
-    Q2 -- "只要标量数学函数" --> StdMath["std/math"]
+    Q2 -- "只要标量数学函数" --> StdMath["std/math/math"]
     Q2 -- "否" --> Q3{"HTTP/1.1 编解码 / 客户端 / 服务端？"}
     Q3 -- "是" --> Http["zx-http (0.1.0)"]
-    Q3 -- "只要原始 TCP/UDP 套接字" --> StdNet["std/net"]
+    Q3 -- "只要原始 TCP/UDP 套接字" --> StdNet["std/net/net"]
     Q3 -- "否" --> Q4{"桌面 GUI 窗口 / 控件 / 画布？"}
     Q4 -- "是" --> Ui["zx-ui + zx-ui-advanced (0.1.0)"]
-    Q4 -- "只要终端命令行输出" --> StdCon["std/console"]
+    Q4 -- "只要终端命令行输出" --> StdCon["std/io/console"]
     Q4 -- "学习 .zp 打包与导入验证" --> Example["zx-example (0.1.0)"]
 ```
 
 | 需求领域 | 核心 `std/` 提供的能力 | 官方 `.zp` 包扩展的能力 |
 | --- | --- | --- |
-| 数学与数值 | `std/math`：标量函数、常量与基础浮点辅助 | `zx-matrix`：`Complex` 与 IEEE-754 `f64` 稠密 RAII `Matrix`、分解与求解 |
-| 网络与协议 | `std/net`：阻塞式 TCP/UDP 套接字与原语 | `zx-http`：HTTP/1.1 编解码、`chunked`、防走私校验、客户端与单线程服务端 |
-| 随机与安全 | `std/entropy` / `std/rand`：OS 熵源与非密码学 PRNG | `zx-crypto`：SHA-256/512、HMAC、HKDF、PBKDF2、ChaCha20-Poly1305、严格编解码 |
-| 交互界面 | `std/console`：标准输入输出与统一 `printf` | `zx-ui` / `zx-ui-advanced`：保留/即时双模 UI、Flex 布局、`ARGB8888` 光栅器与原生后端 |
+| 数学与数值 | `std/math/math`：标量函数、常量与基础浮点辅助 | `zx-matrix`：`Complex` 与 IEEE-754 `f64` 稠密 RAII `Matrix`、分解与求解 |
+| 网络与协议 | `std/net/net`：阻塞式 TCP/UDP 套接字与原语 | `zx-http`：HTTP/1.1 编解码、`chunked`、防走私校验、客户端与单线程服务端 |
+| 随机与安全 | `std/math/entropy` / `std/math/rand`：OS 熵源与非密码学 PRNG | `zx-crypto`：SHA-256/512、HMAC、HKDF、PBKDF2、ChaCha20-Poly1305、严格编解码 |
+| 交互界面 | `std/io/console`：标准输入输出与统一 `printf` | `zx-ui` / `zx-ui-advanced`：保留/即时双模 UI、Flex 布局、`ARGB8888` 光栅器与原生后端 |
 
 ## 2. 全部 5 个官方包一览
 
 | 包名 | 版本 | 定位与核心能力 | 隐式 `std/` 依赖 | 形态 | 文档入口 |
 | --- | :---: | --- | --- | --- | --- |
-| `zx-example` | `0.1.0` | 最小 `.zp` 打包与导入验证模板（`greeting` / `hello` / `helloTo`） | `std/console` | 单文件 | [简介](zx-example/index.md) · [基础](zx-example/basics.md) · [进阶](zx-example/advanced.md) |
-| `zx-crypto` | `0.1.0` | SHA-256/512、HMAC、HKDF、PBKDF2、ChaCha20-Poly1305 AEAD、严格 Hex/Base64/Base64URL、CSPRNG、常量时间比较/清零 | `std/entropy`, `std/mem`, `std/result`, `std/sync` | 单文件 | [简介](zx-crypto/index.md) · [基础](zx-crypto/basics.md) · [进阶](zx-crypto/advanced.md) |
-| `zx-matrix` | `0.2.0` | `Complex` 与 IEEE-754 `f64` 稠密 RAII `Matrix`（工厂、广播、归约、范数、`det`/`solveInto`/`invInto`/`luInto`/`qrInto`/`cholInto`） | `std/math`, `std/mem`, `std/result` | 单文件 | [简介](zx-matrix/index.md) · [基础](zx-matrix/basics.md) · [进阶](zx-matrix/advanced.md) |
-| `zx-http` | `0.1.0` | 明文 HTTP/1.1 编解码（含 `chunked`）、防 CRLF/走私守卫、`HttpHeaders`、IPv4 阻塞客户端与单线程 `HttpServer` | `std/mem`, `std/net`, `std/result` | 单文件 | [简介](zx-http/index.md) · [基础](zx-http/basics.md) · [进阶](zx-http/advanced.md) |
-| `zx-ui` | `0.1.0` | 跨平台通用 UI：保留模式 `UiContext` + 即时模式 `ImContext`、`UiApp`、Flex 布局、`DisplayList`、`ARGB8888` 软件光栅器、5×7 ASCII 字体、Win32 / Wayland+X11 / AppKit 后端 | `std/ffi`, `std/math`, `std/mem`, `std/os`, `std/result` | 多模块 `ZXA1` | [简介](zx-ui/index.md) · [基础](zx-ui/basics.md) · [进阶](zx-ui/advanced.md) |
+| `zx-example` | `0.1.0` | 最小 `.zp` 打包与导入验证模板（`greeting` / `hello` / `helloTo`） | `std/io/console` | 单文件 | [简介](zx-example/index.md) · [基础](zx-example/basics.md) · [进阶](zx-example/advanced.md) |
+| `zx-crypto` | `0.1.0` | SHA-256/512、HMAC、HKDF、PBKDF2、ChaCha20-Poly1305 AEAD、严格 Hex/Base64/Base64URL、CSPRNG、常量时间比较/清零 | `std/math/entropy`, `std/core/mem`, `std/core/result`, `std/sync/sync` | 单文件 | [简介](zx-crypto/index.md) · [基础](zx-crypto/basics.md) · [进阶](zx-crypto/advanced.md) |
+| `zx-matrix` | `0.2.0` | `Complex` 与 IEEE-754 `f64` 稠密 RAII `Matrix`（工厂、广播、归约、范数、`det`/`solveInto`/`invInto`/`luInto`/`qrInto`/`cholInto`） | `std/math/math`, `std/core/mem`, `std/core/result` | 单文件 | [简介](zx-matrix/index.md) · [基础](zx-matrix/basics.md) · [进阶](zx-matrix/advanced.md) |
+| `zx-http` | `0.1.0` | 明文 HTTP/1.1 编解码（含 `chunked`）、防 CRLF/走私守卫、`HttpHeaders`、IPv4 阻塞客户端与单线程 `HttpServer` | `std/core/mem`, `std/net/net`, `std/core/result` | 单文件 | [简介](zx-http/index.md) · [基础](zx-http/basics.md) · [进阶](zx-http/advanced.md) |
+| `zx-ui` | `0.1.0` | 跨平台通用 UI：保留模式 `UiContext` + 即时模式 `ImContext`、`UiApp`、Flex 布局、`DisplayList`、`ARGB8888` 软件光栅器、5×7 ASCII 字体、Win32 / Wayland+X11 / AppKit 后端 | `std/sys/ffi`, `std/math/math`, `std/core/mem`, `std/sys/os`, `std/core/result` | 多模块 `ZXA1` | [简介](zx-ui/index.md) · [基础](zx-ui/basics.md) · [进阶](zx-ui/advanced.md) |
 
 > **说明**：所有官方包均统一采用 **「简介与 API / 基础教程 / 进阶实战」** 三页结构。`zx-crypto` 为纯 Zynx 参考实现（尚未经独立第三方安全审计）；`zx-http` 仅支持明文 IPv4（不含 TLS/DNS）；`zx-ui` 已在 Windows 完成弹窗实测，Linux/macOS 后端待实机验证。
 
@@ -98,7 +98,7 @@ zynxc build -L libs my_app/src/main.zx -o my_app/app
 
 ```zynx
 // requires-pkg: zx-example
-import "std/console";
+import "std/io/console";
 import "zx-example" as zx_example;
 
 fn main() => int {
@@ -163,7 +163,7 @@ Hello, Zynx!
 
 ## 6. 从 `v0.5.0` 迁出项与下一站
 
-原 `v0.5.0` 标准库拆出的密码学（原 `std/crypto.zx`）、复数与矩阵（原 `std/math.zx`）以及 HTTP 解析辅助（原 `std/net.zx`）已全部迁入上述官方包；完整对照表与替换代码见 [从 `v0.5.0` 迁移至 `v0.6.0`](../reference/v05-to-v06-migration.md)。
+原 `v0.5.0` 标准库拆出的密码学（原 `std/crypto.zx`）、复数与矩阵（原 `std/math/math.zx`）以及 HTTP 解析辅助（原 `std/net/net.zx`）已全部迁入上述官方包；完整对照表与替换代码见 [从 `v0.5.0` 迁移至 `v0.6.0`](../reference/v05-to-v06-migration.md)。
 
 - **第一动手站**：从零编写、打包并回归测试你的第一个包 → [`zx-example` 完整教程](zx-example/index.md)
 - **容器与多模块规范**：`ZPX1` + `ZXA1` 格式与 `zx-hello-multi` 实战 → [离线 `.zp` 打包与使用指南](guide.md)

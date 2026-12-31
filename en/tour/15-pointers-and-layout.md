@@ -7,7 +7,7 @@
 Pointer syntax mirrors C (`&x` address-of, `*p` dereference, `p.field` auto-deref), while heap classes use `new` and `delete` (`delete null` is guaranteed to be a safe no-op):
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 class Node {
     pub int value;
@@ -47,7 +47,7 @@ drop Node(7)
 Annotating a `struct` with `@repr(C)` enforces natural C ABI field ordering and padding for protocol headers and `@extern("c")` interop:
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 @repr(C)
 struct Header {
@@ -94,7 +94,7 @@ Reordering fields largest-to-smallest in `PackedHeader` shrinks it from 12 B to 
 Unlike slices `[]T` and `str`, raw pointer indexing `p[i]` performs **no runtime bounds check** (even without `--unchecked`), matching C semantics:
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     []int buf = [10, 20, 30];

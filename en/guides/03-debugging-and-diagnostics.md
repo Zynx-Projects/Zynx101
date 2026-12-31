@@ -7,7 +7,7 @@
 | Exit Code | Meaning | Typical Cause |
 | :---: | --- | --- |
 | `0` | Success | Build, check, or program completed normally |
-| `1` | Compile error or user `panic` | Any `error[E0xxx]`; runtime call to `std/os::panic(msg)` or `panicCode(code, msg)` |
+| `1` | Compile error or user `panic` | Any `error[E0xxx]`; runtime call to `std/sys/os::panic(msg)` or `panicCode(code, msg)` |
 | `2` | CLI usage error | Missing argument for `-o`/`--std-dir`/`--target`/`-L`/`-l`, or unknown subcommand |
 | `3` | Output write failure | Read-only or missing directory, disk full, or Windows low-integrity executable writing into a medium-integrity folder |
 | `101` | Compiler-inserted runtime trap | Out-of-bounds index, divide by zero, integer overflow, or postfix `!!` on `null`/`None` |
@@ -64,22 +64,22 @@ Resolve any printed hex frame address against a `-g` build using `zxdb`:
 zxdb addr2line ./app 0x1000012a0
 ```
 
-> **Note**: `std/os::panic(msg)` and `panicCode(code, msg)` exit with code **`1`**, whereas compiler safety traps exit with code **`101`**. Neither path executes `defer` blocks or destructors.
+> **Note**: `std/sys/os::panic(msg)` and `panicCode(code, msg)` exit with code **`1`**, whereas compiler safety traps exit with code **`101`**. Neither path executes `defer` blocks or destructors.
 
 ## 5. Five High-Frequency Triage Recipes
 
-### Recipe A: `E0248` (Move-Only Destructor Type Copied or Captured)
+### Recipe A: `E0252` / `E0248` (Use After Move & Destructor Copy/Capture)
 
-As of `v0.6.0`, copying or capturing a type with `~Class()` by value fails **by default** with `E0248`:
+Types with `~Class()` allow a single ownership move (guarded by a runtime `drop_flag` against double-free); reusing the moved binding fails with **`E0252`**, while copying or capturing a destructor type by value in a closure fails with **`E0248`**:
 
 ```zynx
-// expect-error: E0248
-import "std/string";
+// expect-error: E0252
+import "std/text/string";
 
 fn main() => int {
     String a = String("hi");
     String b = a;
-    return b.len();
+    return a.len() + b.len();
 }
 ```
 
@@ -111,7 +111,7 @@ async fn main() => int {
 ```
 
 **Fix**:
-- `main` cannot be `async`: poll the future from synchronous `main` (or use `std/async::Reactor`);
+- `main` cannot be `async`: poll the future from synchronous `main` (or use `std/sync/async::Reactor`);
 - generic `async fn` is not yet supported;
 - locals inside `async fn` require explicit type annotations;
 - `.await` is only valid as a direct statement, typed local initializer, local/param assignment RHS, or `return` expression targeting a direct `async fn` call or `yieldOnce(...)`;

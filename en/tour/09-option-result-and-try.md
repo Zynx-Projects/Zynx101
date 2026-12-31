@@ -5,9 +5,9 @@
 ## 1. Run It First
 
 ```zynx
-import "std/console";
-import "std/option";
-import "std/result";
+import "std/io/console";
+import "std/core/option";
+import "std/core/result";
 
 fn safe_div(int a, int b) => Result<int, str> {
     if b == 0 {
@@ -42,12 +42,12 @@ opt=9 ans=6
 
 ### 2.1 `Option<T>` and `Result<T, E>` (with `IoError`)
 
-`std/option` provides `isSome`, `isNone`, and `unwrapOr` (plus `option_is_some` / `option_is_none` / `option_unwrap_or`). `std/result` defines `Result<T, E>`, `IoError` (`NotFound` / `PermissionDenied` / `Other(str)`), `fs_read_file`, and `fs_write_file`.
+`std/core/option` provides `isSome`, `isNone`, and `unwrapOr` (plus `option_is_some` / `option_is_none` / `option_unwrap_or`). `std/core/result` defines `Result<T, E>`, `IoError` (`NotFound` / `PermissionDenied` / `Other(str)`), `fs_read_file`, and `fs_write_file`.
 
 ```zynx
-import "std/console";
-import "std/option";
-import "std/result";
+import "std/io/console";
+import "std/core/option";
+import "std/core/result";
 
 fn describe_io(Result<str, IoError> r) => str {
     return match r {
@@ -78,8 +78,8 @@ has=false fallback=-1 io=missing
 `try { ... }` captures multiple `try` operations into one local expression: on `Err(e)` it runs only the `defer`s/destructors registered inside the block and evaluates to `Err(e)`; on success it evaluates to `Ok(tail)`.
 
 ```zynx
-import "std/console";
-import "std/result";
+import "std/io/console";
+import "std/core/result";
 
 fn parse_pos(int x) => Result<int, str> {
     if x <= 0 { return Result::Err("must be positive"); }
@@ -109,8 +109,8 @@ ok=true val=10
 
 ```zynx
 // flags: --strict
-import "std/console";
-import "std/option";
+import "std/io/console";
+import "std/core/option";
 
 @allow("unwrap")
 fn must_get(Option<int> o) => int => o!!;
@@ -133,7 +133,7 @@ val=42
 
 ```zynx
 // expect-error: E0240
-import "std/result";
+import "std/core/result";
 
 fn fail() => Result<int, str> => Result::Err("boom");
 
@@ -149,7 +149,7 @@ fn main() => int {
 
 ```zynx
 // expect-error: E0241
-import "std/result";
+import "std/core/result";
 
 fn main() => Result<int, str> {
     val x = try 42;
@@ -161,7 +161,7 @@ fn main() => Result<int, str> {
 
 ```zynx
 // expect-error: E0242
-import "std/result";
+import "std/core/result";
 
 fn int_err() => Result<int, int> => Result::Err(404);
 

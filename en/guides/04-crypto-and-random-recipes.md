@@ -1,25 +1,25 @@
 # 04 Randomness & Cryptography Recipes
 
-> **In one sentence**: Separate deterministic simulation PRNGs (`std/rand::Rng`) from OS hardware-seeded entropy (`std/entropy`), grab verified recipes for shuffling, sampling, stream jumping, and zeroization, and step cleanly into `zx-crypto` for hashes and AEAD. · **Time**: 8 min · **Prereq**: [21 Networking, `std/entropy` & `std/rand`](../tour/21-networking-and-entropy.md)
+> **In one sentence**: Separate deterministic simulation PRNGs (`std/math/rand::Rng`) from OS hardware-seeded entropy (`std/math/entropy`), grab verified recipes for shuffling, sampling, stream jumping, and zeroization, and step cleanly into `zx-crypto` for hashes and AEAD. · **Time**: 8 min · **Prereq**: [21 Networking, `std/math/entropy` & `std/math/rand`](../tour/21-networking-and-entropy.md)
 
 ## 1. Pick the Right Layer
 
 | Need | Recommended Module | Cryptographically Secure? |
 | --- | --- | :---: |
-| Games, simulations, benchmarks, reproducible tests | `std/rand` (`Rng` / `SplitMix64`) | **No** (deterministic PRNG) |
-| Keys, salts, nonces, session tokens, seeds | `std/entropy` or `std/rand::deviceRandom*` | **Yes** (OS hardware-seeded CSPRNG) |
+| Games, simulations, benchmarks, reproducible tests | `std/math/rand` (`Rng` / `SplitMix64`) | **No** (deterministic PRNG) |
+| Keys, salts, nonces, session tokens, seeds | `std/math/entropy` or `std/math/rand::deviceRandom*` | **Yes** (OS hardware-seeded CSPRNG) |
 | SHA-256/512, HMAC, HKDF, PBKDF2, ChaCha20-Poly1305, Hex/Base64 | Official package `zx-crypto` (`0.1.0`) | **Reference impl (not third-party audited)** |
 
-`std/entropy` talks directly to the OS entropy pool (Windows `BCryptGenRandom`, Linux `SYS_getrandom(318)` with `/dev/urandom` fallback on `ENOSYS`/`EPERM`, macOS `arc4random_buf`) and **never falls back to a weak userspace PRNG**.
+`std/math/entropy` talks directly to the OS entropy pool (Windows `BCryptGenRandom`, Linux `SYS_getrandom(318)` with `/dev/urandom` fallback on `ENOSYS`/`EPERM`, macOS `arc4random_buf`) and **never falls back to a weak userspace PRNG**.
 
 ## 2. Recipe 1: Deterministic `Rng`, Parallel `jump()`, Shuffle & Sample
 
 ```zynx
-import "std/console";
-import "std/mem";
-import "std/option";
-import "std/rand";
-import "std/result";
+import "std/io/console";
+import "std/core/mem";
+import "std/core/option";
+import "std/math/rand";
+import "std/core/result";
 
 fn main() => int {
     // 1. Fixed seed yields identical sequences on Windows, Linux, and macOS
@@ -58,11 +58,11 @@ fn main() => int {
 ## 3. Recipe 2: Device Entropy, `rngFromDevice`, and Buffer Zeroization
 
 ```zynx
-import "std/console";
-import "std/entropy";
-import "std/mem";
-import "std/rand";
-import "std/result";
+import "std/io/console";
+import "std/math/entropy";
+import "std/core/mem";
+import "std/math/rand";
+import "std/core/result";
 
 fn main() => int {
     // Active OS entropy backend identifier on this host
@@ -115,7 +115,7 @@ fn main() => int {
 
 | Pitfall | Risk | Safe Fix |
 | --- | --- | --- |
-| Using `Rng`, `SplitMix64`, or `randU64()` for keys, tokens, nonces, or salts | Predictable state breaks confidentiality | Use `std/entropy::entropyBytes`, `std/rand::deviceRandomBytes`, or `zx-crypto::randomBytes` |
+| Using `Rng`, `SplitMix64`, or `randU64()` for keys, tokens, nonces, or salts | Predictable state breaks confidentiality | Use `std/math/entropy::entropyBytes`, `std/math/rand::deviceRandomBytes`, or `zx-crypto::randomBytes` |
 | Reusing a 12-byte ChaCha20-Poly1305 `nonce` under the same key | Breaks stream confidentiality and authenticity | Prefer `chacha20Poly1305SealRandomNonce`, or enforce a non-repeating counter |
 | Forgetting `str_free` on `*Hex` outputs | `sha256Hex`, `sha512Hex`, `hmacSha256Hex`, `hmacSha512Hex`, and `randomHex` return heap-owned `str` | Call `str_free(s)` inside the `Ok(s)` arm |
 | Ignoring `Result` from `entropyBytes` / `deviceRandom*` | Proceeds with zeroed or unfilled buffer | Always handle `Result::Ok` / `Err` and abort on error |
@@ -128,9 +128,9 @@ In `v0.6.0`, cryptographic primitives live in the standalone official package `z
 
 ```zynx
 // no-compile: requires official package zx-crypto (0.1.0) via `zxpkg import` or `zynxc -L`
-import "std/console";
-import "std/mem";
-import "std/result";
+import "std/io/console";
+import "std/core/mem";
+import "std/core/result";
 import "zx-crypto" as zx_crypto;
 
 fn main() => int {

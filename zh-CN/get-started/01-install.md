@@ -59,7 +59,7 @@ zxpkg 0.6.0
 - **`PATH` 优先级**：若机器同时保留了便携解压目录与 `.deb`/`.rpm`/`.pkg` 安装版，排在 `PATH` 前面的目录优先命中。
 - **常见安装报错**：
   - `command not found` / 不是内部或外部命令：解压目录未加入 `PATH`，或改完未重开终端。
-  - `error[E0107]: module 'std/console' not found`：`std/` 与 `zynxc` 分家了；移回同级或设 `ZYNX_STD_DIR`。
+  - `error[E0107]: module 'std/io/console' not found`：`std/` 与 `zynxc` 分家了；移回同级或设 `ZYNX_STD_DIR`。
 - **从源码自举（仅编译器贡献者需要）**：冷检出源码树不含 `bootstrap/stage0/` 种子二进制。需从 Release 下载 `stage0-zynxc-<target>` 放到 `bootstrap/stage0/`（或传 `--stage0 <path>` / `ZYNX_STAGE0`），再执行 `scripts/bootstrap_selfhosted.{ps1,sh}` 完成三阶段不动点验证。
 
 </details>

@@ -5,7 +5,7 @@
 ## 1. Run It First
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     val score = 88;
@@ -43,7 +43,7 @@ grade=B sum=12 bonus=25
 Conditions need no parentheses. When `else` is present and branches share a type, `if` evaluates to a value. A block's trailing expression **without** a semicolon becomes the block's value (with a semicolon, it yields `void`).
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     val n = -7;
@@ -68,7 +68,7 @@ abs=7 tag=big
 Zynx's range `for` (`for x : expr`) iterates over slices `[]T` or `str` (yielding `u8` bytes). For integer ranges, use C-style `for` or `while`.
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     int k = 0;
@@ -106,7 +106,7 @@ k=3 total=60 ascii_sum=131 w=2
 `goto` works well for breaking out of nested loops or centralized cleanup, while forbidding jumps into nested scopes or across `defer` registrations.
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     int found = -1;
@@ -148,7 +148,7 @@ Undeclared labels or jumping into a nested block also trigger `E0214`. **Fix**: 
 
 ```zynx
 // expect-error: E0218
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     goto skip;

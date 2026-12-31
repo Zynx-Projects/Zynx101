@@ -15,7 +15,7 @@ Zynx 保留了 C 的控制流直觉，但只在明确边界内放行：
 ### 可运行示例（`goto` / `loop` / `for` / `++`）
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     int sum = 0;

@@ -36,7 +36,7 @@ new         delete      is          link        try
 | `i8` `i16` `i32` `i64` `u16` `u32` `u64` `f32` `f64` | 内建定宽数值类型 | 在语义层解析（`i64` → `int`，`f64` → `float`） |
 | `extern` `export` `repr` `error` `allow` `dep` `bind` `asm` | `@` 属性名 | 由 `@` + 标识符 + 括号组成（如 `@asm("x64") { ... }`、`@allow("copy")`） |
 | `Fn` | 闭包类型记号 | 词法上为 `TK_IDENT`，类型位置解析为 16B 捕获闭包 `Fn(...) => R` |
-| `let` | 普通标识符 | **不是**关键字；`std/scope` 直接导出 `let(value, transform)` |
+| `let` | 普通标识符 | **不是**关键字；`std/core/scope` 直接导出 `let(value, transform)` |
 
 ## 2. 字面量
 

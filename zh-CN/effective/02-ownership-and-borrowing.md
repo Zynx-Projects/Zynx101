@@ -40,26 +40,26 @@ flowchart TD
 
 ### 何时 `@allow("copy")` 才合理？
 
-合法用途仅限**库内部逻辑转移值句柄**且**保证旧槽位不再析构或已被置空**（例如 `std/rc.zx` 中的 `rcNewBox<T>` / `arcNewBox<T>` 将参数移入堆控制块，或 `std/async.zx` 中 `Channel<T>::send`/`recv` 将元素移入/移出环形槽位）。
+合法用途仅限**库内部逻辑转移值句柄**且**保证旧槽位不再析构或已被置空**（例如 `std/core/rc.zx` 中的 `rcNewBox<T>` / `arcNewBox<T>` 将参数移入堆控制块，或 `std/sync/async.zx` 中 `Channel<T>::send`/`recv` 将元素移入/移出环形槽位）。
 
 **不要**在业务代码里为了消掉 `E0248` 给 `String`、`Vec<T>` 或 `TcpStream` 随手加 `@allow("copy")`——那只会把编译期保护变成运行期双重释放！
 
 ```zynx
-// expect-error: E0248
-import "std/string";
+// expect-error: E0252
+import "std/text/string";
 
 fn main() => int {
     String a = String("hello");
-    String b = a; // 触发 E0248：带 ~String() 的类默认 Move-Only
-    return b.len();
+    String b = a; // 合法转移（带 drop_flag 防双重释放）
+    return a.len() + b.len(); // E0252：use of moved value 'a'
 }
 ```
 
 正确做法（借用 `*String` 或显式 `Rc<String>`）：
 
 ```zynx
-import "std/console";
-import "std/string";
+import "std/io/console";
+import "std/text/string";
 
 fn printLen(*String s) => void {
     printf("len={}\n", s.len());
@@ -100,8 +100,8 @@ flowchart LR
 ### `Arena` 零碎片批分配 + `registerDrop` 示例
 
 ```zynx
-import "std/arena";
-import "std/console";
+import "std/core/arena";
+import "std/io/console";
 
 int gDrops = 0;
 

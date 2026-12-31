@@ -5,7 +5,7 @@
 ## 1. Run It First
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 struct Vec2 {
     float x;
@@ -41,7 +41,7 @@ normSq=25.0 q=(4.0, 2.0)
 Every struct requires at least one field. Literals use `Name { field: value }` (list all fields by convention; unknown fields fail with `E0210`). Structs are value-copied on assignment and argument passing (raw pointers and `@repr(C)` layout are covered in [15 Raw Pointers & `@repr(C)`](15-pointers-and-layout.md)).
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 struct Point {
     int x;
@@ -80,7 +80,7 @@ r.x=2 copy.x=9 area=24
 Prefixing a top-level function's first parameter with `this` enables method syntax `v.method(a, b)`. Sema statically rewrites it to `method(v, a, b)` with zero vtable overhead and without coupling methods inside the `struct` block.
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 struct Counter {
     int value;

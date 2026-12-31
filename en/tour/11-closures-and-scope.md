@@ -1,14 +1,14 @@
-# 11 Closures `Fn` (Atomic RC / `drop_fn`) & `std/scope`
+# 11 Closures `Fn` (Atomic RC / `drop_fn`) & `std/core/scope`
 
-> **In one sentence**: Distinguish 8-byte bare function pointers (`fn`) from 16-byte capturing closures (`Fn`, backed by atomic RC and per-lambda `drop_fn`), and compose scope helpers with `std/scope`. · **Time**: 10 min · **Prereq**: [10 Generics, Monomorphization & where Bounds](10-generics-and-where.md)
+> **In one sentence**: Distinguish 8-byte bare function pointers (`fn`) from 16-byte capturing closures (`Fn`, backed by atomic RC and per-lambda `drop_fn`), and compose scope helpers with `std/core/scope`. · **Time**: 10 min · **Prereq**: [10 Generics, Monomorphization & where Bounds](10-generics-and-where.md)
 
 ## 1. Your First Closure
 
 In Zynx, a non-capturing lambda coerces to either a bare function pointer `fn(...) => R` or a closure `Fn(...) => R`. Once it captures a local variable, its type is `Fn(...) => R`:
 
 ```zynx
-import "std/console";
-import "std/scope";
+import "std/io/console";
+import "std/core/scope";
 
 fn applyTwice(int x, Fn(int) => int f) => int {
     return f(f(x));
@@ -54,7 +54,7 @@ Output:
 When an escaping closure mutates a captured local variable, the compiler boxes that variable into a shared heap cell `{ int rc, T value }` so the enclosing function and every copy of the closure observe the same state:
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn makeCounter(int start) => Fn() => int {
     int count = start;
@@ -78,13 +78,13 @@ Output:
 11 12 13
 ```
 
-### 2.3 `std/scope`: `let`, `also`, and `run`
+### 2.3 `std/core/scope`: `let`, `also`, and `run`
 
-`std/scope` ships Kotlin-inspired scope helpers as pure-Zynx generic functions with zero extra keywords:
+`std/core/scope` ships Kotlin-inspired scope helpers as pure-Zynx generic functions with zero extra keywords:
 
 ```zynx
-import "std/console";
-import "std/scope";
+import "std/io/console";
+import "std/core/scope";
 
 fn main() => int {
     int doubled = run<int>(() => int { return 6 * 7; });
@@ -106,19 +106,19 @@ side-effect: 42
 result: 50
 ```
 
-### 2.4 Escaping `this` Capture Warning (`W0202`)
+### 2.4 Escaping `this` Capture Error (`E0254`)
 
-Inside a class method, `this` is a raw borrowed pointer. Capturing `this` in a closure that escapes the method (returned, stored in a field/global/outer variable, or forwarded via a local closure variable) triggers warning **`W0202`** without stopping compilation — invoking it after the stack receiver is destroyed causes a dangling dereference:
+Inside a class method, `this` is a raw borrowed pointer. Capturing `this` in a closure that escapes the method (returned, stored in a field/global/outer variable, or forwarded via a local closure variable) fails by default with **`E0254`** (previously warning `W0202`) — invoking it after the stack receiver is destroyed causes a dangling dereference:
 
 ```zynx
-// compile-only
-import "std/console";
+// expect-error: E0254
+import "std/io/console";
 
 class Counter {
     int base;
     pub Counter(int b) { this.base = b; }
     pub fn leakGetter() => Fn() => int {
-        return () => int { return this.base; }; // emits warning W0202
+        return () => int { return this.base; }; // emits error E0254
     }
 }
 
@@ -192,11 +192,11 @@ offset 16 : <captured fields> // aligned captured payload
 
 ## 5. Exercises
 
-1. **Basic**: chain `std/scope::also` and `std/scope::let` to print an integer before multiplying it by 3 and printing the final result.
+1. **Basic**: chain `std/core/scope::also` and `std/core/scope::let` to print an integer before multiplying it by 3 and printing the final result.
    <details><summary>Hint</summary>Call `also<int>(n, ...)` for the side effect, then feed its return value into `let<int, int>(..., ...)`.</details>
 2. **Intermediate**: write `makeAccumulator(int init) => Fn(int) => int` that adds each `delta` to a private running total and returns the updated sum.
    <details><summary>Hint</summary>Declare `int total = init;` in `makeAccumulator` and mutate `total += delta;` inside the returned lambda.</details>
-3. **Challenge**: rewrite `Counter::leakGetter` from §2.4 so it compiles without `W0202` and safely returns the initial `base`.
+3. **Challenge**: rewrite `Counter::leakGetter` from §2.4 so it compiles without `E0254` and safely returns the initial `base`.
    <details><summary>Hint</summary>Copy `int snapshot = this.base;` into a local variable and capture `snapshot` instead of `this`.</details>
 
 ## 6. Cheat Sheet & Next Step
@@ -205,7 +205,7 @@ offset 16 : <captured fields> // aligned captured payload
 | --- | --- |
 | `fn(A) => B` | 8 B bare function pointer (zero alloc, C ABI safe) |
 | `Fn(A) => B` | 16 B RC closure (atomic `rc` + per-lambda `drop_fn`) |
-| `let<T, R>(v, f)` / `also<T>(v, f)` / `run<R>(f)` | `std/scope` generic scope helpers |
-| `E0217` / `W0202` / `E0248` | Capturing closure → `fn` / escaping `this` warning / capturing dtor type |
+| `let<T, R>(v, f)` / `also<T>(v, f)` / `run<R>(f)` | `std/core/scope` generic scope helpers |
+| `E0217` / `E0254` / `E0248` | Capturing closure → `fn` / escaping `this` error / capturing dtor type |
 
 - **Next**: [12 `defer`, RAII & Located `panic`](12-defer-and-raii.md)

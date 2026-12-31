@@ -1,7 +1,8 @@
 # Summary
 
-- [中文首页（Zynx v0.6.0）](index.md)
-- [English Home (Zynx v0.6.0)](index.en.md)
+- [中文首页（Zynx v0.8.0-alpha.1）](index.md)
+- [English Home (Zynx v0.8.0-alpha.1)](index.en.md)
+- [在线游乐场 / Online Playground](playground/index.html)
 
 # 中文教程（五轨 48 篇）
 
@@ -21,7 +22,7 @@
 - [08 枚举、穷尽 match 与 any](zh-CN/tour/08-enums-match-and-any.md)
 - [09 Option<T>、Result<T, E>、try 与 !!](zh-CN/tour/09-option-result-and-try.md)
 - [10 泛型、单态化与 where 约束](zh-CN/tour/10-generics-and-where.md)
-- [11 闭包 Fn（RC/drop_fn）与 std/scope](zh-CN/tour/11-closures-and-scope.md)
+- [11 闭包 Fn（RC/drop_fn）与 std/core/scope](zh-CN/tour/11-closures-and-scope.md)
 - [12 defer、RAII 与定位 panic](zh-CN/tour/12-defer-and-raii.md)
 - [13 类、接口、多态与 E0248 Move-Only](zh-CN/tour/13-classes-and-interfaces.md)
 - [14 泛型容器、JSON 与标量数学](zh-CN/tour/14-collections-json-and-math.md)
@@ -30,8 +31,8 @@
 - [17 引用计数 Rc / Arc 与弱引用 Weak](zh-CN/tour/17-rc-arc-and-weak.md)
 - [18 模块、TOML .zm、alias::Type 与 ZXA1 .zp](zh-CN/tour/18-modules-and-packages.md)
 - [19 文件、目录、路径、进程与时间](zh-CN/tour/19-files-process-and-time.md)
-- [20 并发、Channel<T>、std/poll 与 async/await](zh-CN/tour/20-concurrency-and-async.md)
-- [21 TCP/UDP 网络与 std/entropy、std/rand](zh-CN/tour/21-networking-and-entropy.md)
+- [20 并发、Channel<T>、std/sync/poll 与 async/await](zh-CN/tour/20-concurrency-and-async.md)
+- [21 TCP/UDP 网络与 std/math/entropy、std/math/rand](zh-CN/tour/21-networking-and-entropy.md)
 - [22 C ABI、ffi_call_abi 与 @asm 内联汇编](zh-CN/tour/22-ffi-and-inline-asm.md)
 
 ## 3. 地道 Zynx（Effective Zynx）
@@ -74,7 +75,7 @@
 ## 6. 参考与附录（Reference）
 - [术语表](zh-CN/reference/glossary.md)
 - [文法、43 关键字、优先级与 CLI 全表](zh-CN/reference/grammar-and-cli.md)
-- [错误码（E0001–E0411）与 29 模块标准库矩阵](zh-CN/reference/errors-and-stdlib.md)
+- [错误码（E0001–E0416）与 38 模块标准库矩阵](zh-CN/reference/errors-and-stdlib.md)
 - [不常用语法与 C 式自由边界](zh-CN/reference/less-common-syntax.md)
 - [编译器内部机制、ZIR 与历史性能基线](zh-CN/reference/compiler-internals.md)
 - [从 v0.5.0 迁移至 v0.6.0](zh-CN/reference/v05-to-v06-migration.md)
@@ -100,7 +101,7 @@
 - [08 Enums, Exhaustive match & any](en/tour/08-enums-match-and-any.md)
 - [09 Option<T>, Result<T, E>, try & !!](en/tour/09-option-result-and-try.md)
 - [10 Generics, Monomorphization & where Bounds](en/tour/10-generics-and-where.md)
-- [11 Closures Fn (RC/drop_fn) & std/scope](en/tour/11-closures-and-scope.md)
+- [11 Closures Fn (RC/drop_fn) & std/core/scope](en/tour/11-closures-and-scope.md)
 - [12 defer, RAII & Located panic](en/tour/12-defer-and-raii.md)
 - [13 Classes, Interfaces, Polymorphism & E0248 Move-Only](en/tour/13-classes-and-interfaces.md)
 - [14 Generic Collections, JSON & Scalar Math](en/tour/14-collections-json-and-math.md)
@@ -109,8 +110,8 @@
 - [17 Reference Counting Rc / Arc & Weak](en/tour/17-rc-arc-and-weak.md)
 - [18 Modules, TOML .zm, alias::Type & ZXA1 .zp](en/tour/18-modules-and-packages.md)
 - [19 Files, Directories, Paths, Processes & Time](en/tour/19-files-process-and-time.md)
-- [20 Concurrency, Channel<T>, std/poll & async/await](en/tour/20-concurrency-and-async.md)
-- [21 TCP/UDP Networking, std/entropy & std/rand](en/tour/21-networking-and-entropy.md)
+- [20 Concurrency, Channel<T>, std/sync/poll & async/await](en/tour/20-concurrency-and-async.md)
+- [21 TCP/UDP Networking, std/math/entropy & std/math/rand](en/tour/21-networking-and-entropy.md)
 - [22 C ABI, ffi_call_abi & @asm Inline Assembly](en/tour/22-ffi-and-inline-asm.md)
 
 ## 3. Effective Zynx
@@ -153,7 +154,7 @@
 ## 6. Reference
 - [Glossary](en/reference/glossary.md)
 - [Grammar, 43 Keywords, Precedence & CLI](en/reference/grammar-and-cli.md)
-- [Error Codes (E0001–E0411) & 29-Module Stdlib Matrix](en/reference/errors-and-stdlib.md)
+- [Error Codes (E0001–E0416) & 38-Module Stdlib Matrix](en/reference/errors-and-stdlib.md)
 - [Less Common Syntax & C-Style Freedom](en/reference/less-common-syntax.md)
 - [Compiler Internals, ZIR & Historical Benchmarks](en/reference/compiler-internals.md)
 - [Migrating from v0.5.0 to v0.6.0](en/reference/v05-to-v06-migration.md)

@@ -1,14 +1,14 @@
 # 07 Slices, UTF-8 Strings & Ownership
 
-> **In one sentence**: Distinguish `[]T` (24B), `str` (16B), and heap-owning `String`/`StringBuilder`, and master `std/string` APIs plus `str_free` rules. · **Time**: 10 min · **Prereq**: [06 Structs & `this` Extension Functions](06-structs-and-methods.md)
+> **In one sentence**: Distinguish `[]T` (24B), `str` (16B), and heap-owning `String`/`StringBuilder`, and master `std/text/string` APIs plus `str_free` rules. · **Time**: 10 min · **Prereq**: [06 Structs & `this` Extension Functions](06-structs-and-methods.md)
 
 ## 1. Run It First
 
 ```zynx
-import "std/console";
-import "std/mem";
-import "std/string";
-import "std/vec";
+import "std/io/console";
+import "std/core/mem";
+import "std/text/string";
+import "std/collections/vec";
 
 fn main() => int {
     []int nums = [10, 20, 30];
@@ -38,14 +38,14 @@ nums.len=3 msg.bytes=5
 
 **Try it**: change `msg` to `"你好"` and notice `msg.len` is `6` (UTF-8 byte length, not code points `2`), while `msg[0]` yields a `u8` byte.
 
-## 2. Slices, `std/string` & Ownership
+## 2. Slices, `std/text/string` & Ownership
 
 ### 2.1 `[]T` Slices & `str` Byte Indexing
 
 Indexing `[]T` and `str` is bounds-checked by default; out-of-bounds access prints the location to `stderr` and exits with code **`101`**. Empty slice literals `[]` require an explicit element type.
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     []int xs = [3, 6, 9];
@@ -67,10 +67,10 @@ xs[1]=6 empty.len=0 utf8_bytes=6 b0=228
 `String` and `StringBuilder` free their heap buffers automatically via their destructors; `view()` returns a borrowed `str` valid only while the owner lives unmodified. `parseInt` / `parseFloat` return `Result`, while `formatFloat` returns a heap-owned `str` (release with `str_free`).
 
 ```zynx
-import "std/console";
-import "std/mem";
-import "std/result";
-import "std/string";
+import "std/io/console";
+import "std/core/mem";
+import "std/core/result";
+import "std/text/string";
 
 fn main() => int {
     StringBuilder sb = StringBuilder();
@@ -115,16 +115,16 @@ fn main() => int {
 
 **Fix**: annotate the slice type explicitly, e.g. `[]int xs = [];`.
 
-### 3.2 Copying a Destructor-Bearing `String` by Value (`E0248`)
+### 3.2 Using a Moved `String` (`E0252`)
 
 ```zynx
-// expect-error: E0248
-import "std/string";
+// expect-error: E0252
+import "std/text/string";
 
 fn main() => int {
     String a = String("hi");
-    String b = a; // RAII types cannot be value-copied (prevents double-free)
-    return b.len();
+    String b = a; // transfers ownership to b (drop_flag prevents double-free)
+    return a.len() + b.len(); // E0252: use of moved value 'a'
 }
 ```
 

@@ -1,0 +1,80 @@
+/* Inline Playground toolbar and lazy-loaded iframe for Zynx101 docs pages. */
+.zynx-pg-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.45rem;
+  margin: -0.75rem 0 1.05rem;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--md-default-fg-color--lightest, #2a2f3a);
+  border-top: none;
+  border-radius: 0 0 0.45rem 0.45rem;
+  background: var(--md-code-bg-color, rgba(128, 128, 128, 0.08));
+  font-size: 0.75rem;
+}
+
+.zynx-pg-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.62rem;
+  border-radius: 0.32rem;
+  border: 1px solid var(--md-default-fg-color--lighter, #4a5568);
+  background: transparent;
+  color: var(--md-default-fg-color, inherit) !important;
+  text-decoration: none !important;
+  font-size: 0.74rem;
+  font-weight: 500;
+  cursor: pointer;
+  line-height: 1.4;
+}
+
+.zynx-pg-btn:hover {
+  border-color: var(--md-primary-fg-color, #4f9cf9);
+  color: var(--md-primary-fg-color, #4f9cf9) !important;
+}
+
+.zynx-pg-btn.is-primary {
+  background: var(--md-primary-fg-color, #4f9cf9);
+  border-color: var(--md-primary-fg-color, #4f9cf9);
+  color: var(--md-primary-bg-color, #ffffff) !important;
+  font-weight: 600;
+}
+
+.zynx-pg-btn.is-primary:hover {
+  opacity: 0.9;
+  color: var(--md-primary-bg-color, #ffffff) !important;
+}
+
+.zynx-pg-badge {
+  margin-right: auto;
+  color: var(--md-default-fg-color--light, #718096);
+  font-size: 0.72rem;
+}
+
+.zynx-pg-badge.is-diag {
+  color: var(--md-accent-fg-color, #c97a1f);
+  font-weight: 600;
+}
+
+.zynx-pg-frame-wrap {
+  margin: -0.75rem 0 1.2rem;
+  border: 1px solid var(--md-default-fg-color--lightest, #2a2f3a);
+  border-radius: 0.45rem;
+  overflow: hidden;
+  background: #0f1115;
+}
+
+.zynx-pg-frame {
+  display: block;
+  width: 100%;
+  height: 360px;
+  border: 0;
+  resize: vertical;
+}
+
+@media (max-width: 720px) {
+  .zynx-pg-frame {
+    height: 460px;
+  }
+}

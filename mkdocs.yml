@@ -1,5 +1,5 @@
 site_name: Zynx101
-site_description: Standalone bilingual systems-programming tutorial for Zynx v0.6.0 (stable).
+site_description: Standalone bilingual systems-programming tutorial for Zynx v0.8.0-alpha.1.
 site_url: https://zynx101.arriles.com/
 repo_url: https://github.com/Zynx-Projects/Zynx101
 repo_name: Zynx-Projects/Zynx101
@@ -46,10 +46,12 @@ hooks:
 
 extra_css:
   - assets/extra.css
+  - assets/zynx101-playground.css
 
 extra_javascript:
   - assets/vendor/mermaid.min.js
   - assets/extra.js
+  - assets/zynx101-playground.js
 
 plugins:
   - search:

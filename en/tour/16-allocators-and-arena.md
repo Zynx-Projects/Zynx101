@@ -4,11 +4,11 @@
 
 ## 1. Your First `Arena` + `registerDrop`
 
-For batch workloads (AST nodes, protocol frames, scratch graphs), `std/arena::Arena` gives O(1) bump allocation and single-pass teardown on scope exit — plus optional `registerDrop` callbacks when entries hold external resources:
+For batch workloads (AST nodes, protocol frames, scratch graphs), `std/core/arena::Arena` gives O(1) bump allocation and single-pass teardown on scope exit — plus optional `registerDrop` callbacks when entries hold external resources:
 
 ```zynx
-import "std/console";
-import "std/arena";
+import "std/io/console";
+import "std/core/arena";
 
 struct Item {
     int id;
@@ -46,7 +46,7 @@ drop Item(1)
 
 ## 2. The L0–L2 Memory Ladder
 
-| Layer | APIs (`std/mem` / `std/arena`) | Contract |
+| Layer | APIs (`std/core/mem` / `std/core/arena`) | Contract |
 | --- | --- | --- |
 | **L0 Raw** | `alloc`, `realloc_bytes`, `copy_bytes`, `free`, `str_free`, `str_from_parts` | `free(null)` is safe; `str_free` is only for heap-owned `str` |
 | **L2 Typed** | `zeroBytes`, `allocArray<T>`, `allocZeroed<T>`, `reallocArray<T>` | Scales by `sizeof(T)`; returns `null` when `count <= 0` |
@@ -58,8 +58,8 @@ drop Item(1)
 ### 2.1 Typed, Aligned, and `sliceFromParts<T>`
 
 ```zynx
-import "std/console";
-import "std/mem";
+import "std/io/console";
+import "std/core/mem";
 
 fn main() => int {
     *int nums = allocZeroed<int>(4);
@@ -99,17 +99,18 @@ aligned64=true
 
 ## 3. Common Compiler Errors
 
-### 3.1 `Arena` Is Move-Only (`E0248`)
+### 3.1 Using `Arena` After Move (`E0252`)
 
 ```zynx
-// expect-error: E0248
-import "std/arena";
+// expect-error: E0252
+import "std/core/arena";
 
 fn badPass(Arena a) => int => a.bytesUsed();
 
 fn main() => int {
     Arena arena = Arena(512);
-    return badPass(arena);
+    int n = badPass(arena);
+    return n + arena.bytesUsed(); // E0252: use of moved value 'arena'
 }
 ```
 
@@ -121,7 +122,7 @@ fn main() => int {
 
 ```zynx
 // expect-error: E0217
-import "std/arena";
+import "std/core/arena";
 
 fn main() => int {
     int tag = 1;

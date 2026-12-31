@@ -16,8 +16,8 @@ This page builds on the codecs to demonstrate blocking HTTP/1.1 client calls, a 
 
 ```zynx
 // requires-pkg: zx-http
-import "std/console";
-import "std/result";
+import "std/io/console";
+import "std/core/result";
 import "zx-http" as zx_http;
 
 fn errTag(zx_http::HttpError e) => str {
@@ -77,11 +77,11 @@ Notice explicit `delete req` and `delete conn` inside `match` branches (avoiding
 
 ```zynx
 // requires-pkg: zx-http
-import "std/console";
-import "std/mem";
-import "std/result";
-import "std/sync";
-import "std/thread";
+import "std/io/console";
+import "std/core/mem";
+import "std/core/result";
+import "std/sync/sync";
+import "std/sync/thread";
 import "zx-http" as zx_http;
 
 struct ServerState {

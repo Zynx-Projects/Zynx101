@@ -1,13 +1,13 @@
 # 01 Capstone: Word-Count CLI
 
-> **In one sentence**: Build a self-contained, runnable word-count CLI that passes `--strict` with zero warnings and ties together `std/console`, `std/collections`, `std/string`, `std/io`, `std/result`, `try`, and RAII / `defer`. · **Time**: 12 min · **Prereq**: [09 `Option`/`Result` & `try`](../tour/09-option-result-and-try.md) · [12 `defer` & RAII](../tour/12-defer-and-raii.md) · [19 Files, Paths & Processes](../tour/19-files-process-and-time.md)
+> **In one sentence**: Build a self-contained, runnable word-count CLI that passes `--strict` with zero warnings and ties together `std/io/console`, `std/collections/collections`, `std/text/string`, `std/io/io`, `std/core/result`, `try`, and RAII / `defer`. · **Time**: 12 min · **Prereq**: [09 `Option`/`Result` & `try`](../tour/09-option-result-and-try.md) · [12 `defer` & RAII](../tour/12-defer-and-raii.md) · [19 Files, Paths & Processes](../tour/19-files-process-and-time.md)
 
 ## 1. Goals and Design Choices
 
 The CLI supports two modes:
 
 - **No arguments**: counts words in a built-in sample text so you can run and verify it immediately;
-- **File path argument**: `./wordcount path/to/file.txt` loads the file via `std/io::readTextInto` and `try`.
+- **File path argument**: `./wordcount path/to/file.txt` loads the file via `std/io/io::readTextInto` and `try`.
 
 It brings together five idiomatic `v0.6.0` habits:
 
@@ -21,13 +21,13 @@ It brings together five idiomatic `v0.6.0` habits:
 
 ```zynx
 // flags: --strict
-import "std/collections";
-import "std/console";
-import "std/io";
-import "std/os";
-import "std/result";
-import "std/string";
-import "std/vec";
+import "std/collections/collections";
+import "std/io/console";
+import "std/io/io";
+import "std/sys/os";
+import "std/core/result";
+import "std/text/string";
+import "std/collections/vec";
 
 fn loadInput(str path, *String dst) => Result<int, IoError> {
     if path.len == 0 {
@@ -147,9 +147,9 @@ With an input file:
 
 ## 3. Walkthrough
 
-- **`readTextInto(path, dst)`** (`std/io`): composes `try_read_file` with `String.adoptOwned`, transferring heap ownership directly into the RAII `String` so you never call `str_free` manually.
+- **`readTextInto(path, dst)`** (`std/io/io`): composes `try_read_file` with `String.adoptOwned`, transferring heap ownership directly into the RAII `String` so you never call `str_free` manually.
 - **`str_from_parts(&text.ptr[start], i - start)`**: zero-copy borrowed slices. Because `buf` lives across all of `main` and is never mutated after `loadInput`, those slices stay valid.
-- **`HashMap<str, int>(hashStr, eqStr)`** (`std/collections`): open-addressing map parameterized by explicit hash/equality functions (`hashStr` / `eqStr`). Pairing it with `Vec<str> unique` preserves first-seen order.
+- **`HashMap<str, int>(hashStr, eqStr)`** (`std/collections/collections`): open-addressing map parameterized by explicit hash/equality functions (`hashStr` / `eqStr`). Pairing it with `Vec<str> unique` preserves first-seen order.
 - **`defer println("done.")`**: registered at the top of `main`; it runs on both `return 0` and `return 1`, immediately before `counts`, `unique`, and `buf` are dropped in reverse order.
 
 <details>
@@ -184,8 +184,8 @@ zxdoc --check-markers wordcount/src
 Natural next extensions:
 - **Sort by frequency**: sort an index slice over `unique` by descending `counts.get(w)`.
 - **Case folding**: lowercase ASCII `'A'..'Z'` bytes (`+ 32`) in-place inside `buf` with zero extra allocations.
-- **`--top N` flag**: parse with `std/string::parseInt`, returning exit code `2` on invalid CLI input.
-- **JSON output**: serialize totals with `StringBuilder` or `std/json` for script pipelines.
+- **`--top N` flag**: parse with `std/text/string::parseInt`, returning exit code `2` on invalid CLI input.
+- **JSON output**: serialize totals with `StringBuilder` or `std/text/json` for script pipelines.
 
 </details>
 

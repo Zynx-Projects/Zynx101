@@ -19,9 +19,9 @@ Low-entropy passwords should never be used directly as AEAD keys. Chain two stan
 
 ```zynx
 // requires-pkg: zx-crypto
-import "std/console";
-import "std/mem";
-import "std/result";
+import "std/io/console";
+import "std/core/mem";
+import "std/core/result";
 import "zx-crypto" as zx_crypto;
 
 fn main() => int {
@@ -86,9 +86,9 @@ On `CryptoError::AuthFailed`, output behavior depends on aliasing:
 
 ```zynx
 // requires-pkg: zx-crypto
-import "std/console";
-import "std/mem";
-import "std/result";
+import "std/io/console";
+import "std/core/mem";
+import "std/core/result";
 import "zx-crypto" as zx_crypto;
 
 fn main() => int {
@@ -162,9 +162,9 @@ This runnable end-to-end envelope packs `salt(16) || nonce(12) || tag(16) || mac
 
 ```zynx
 // requires-pkg: zx-crypto
-import "std/console";
-import "std/mem";
-import "std/result";
+import "std/io/console";
+import "std/core/mem";
+import "std/core/result";
 import "zx-crypto" as zx_crypto;
 
 fn main() => int {
@@ -259,7 +259,7 @@ b64_ok=true mac_ok=true roundtrip_ok=true
 | Common Mistake | Risk / Consequence | Fix |
 | --- | --- | --- |
 | Reusing `(key, nonce)` | Breaks ChaCha20 confidentiality and exposes the Poly1305 one-time key | Use `chacha20Poly1305SealRandomNonce`, or a strictly monotonic counter under a single writer |
-| Generating keys or salts with `std/rand::Rng` | Predictable PRNG output | Use `randomBytes` / `std/entropy` (OS CSPRNG); see [04 Randomness & Cryptography Recipes](../../guides/04-crypto-and-random-recipes.md) |
+| Generating keys or salts with `std/math/rand::Rng` | Predictable PRNG output | Use `randomBytes` / `std/math/entropy` (OS CSPRNG); see [04 Randomness & Cryptography Recipes](../../guides/04-crypto-and-random-recipes.md) |
 | Comparing MACs / tags with `==` | Early exit leaks timing information | Use `ctEqual`; note both `ctEqual` and `secureZero` express intent until future optimizing backends add explicit barriers |
 | Ignoring `MAX_CHACHA20_BYTES` | `274877906816`-byte limit guards against 32-bit block counter wrap | Chunk large payloads into frames with distinct nonces and frame-indexed AAD |
 | Forgetting `str_free` | `sha256Hex` / `sha512Hex` / `hmac*Hex` / `randomHex` leak heap strings | Call `str_free(s)` inside every `Ok(s)` branch |

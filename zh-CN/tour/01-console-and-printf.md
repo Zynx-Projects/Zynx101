@@ -1,11 +1,11 @@
 # 01 控制台 I/O 与统一 printf
 
-> **一句话定位**：掌握 `std/console` 的标准输出、标准错误、统一 `printf` 格式化与带 EOF 区分的行输入。 · **预计耗时**：8 分钟 · **前置**：[02 Hello World 与运行机制](../get-started/02-hello-world.md)
+> **一句话定位**：掌握 `std/io/console` 的标准输出、标准错误、统一 `printf` 格式化与带 EOF 区分的行输入。 · **预计耗时**：8 分钟 · **前置**：[02 Hello World 与运行机制](../get-started/02-hello-world.md)
 
 ## 1. 先跑起来
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     val name = "Zynx";
@@ -40,10 +40,10 @@ warn: sample message on stderr
 
 ### 2.1 `print` / `println` / `eprint` / `eprintln`
 
-`std/console` 不依赖编译器内置关键字，全部 I/O 通过 `import "std/console";` 按需引入。原生后端直接写入 OS 流（无缓冲，`flush_stdout()` / `flush_stderr()` 为兼容空操作）。
+`std/io/console` 不依赖编译器内置关键字，全部 I/O 通过 `import "std/io/console";` 按需引入。原生后端直接写入 OS 流（无缓冲，`flush_stdout()` / `flush_stderr()` 为兼容空操作）。
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     print("A");
@@ -63,7 +63,7 @@ ABC
 
 ### 2.2 `printf` 的 6 种占位符与转义
 
-`std/console` 提供 `printf(any v)`（单参打印动态值或运行时 `str`）和 `printf(str fmt, ...any args)`。当格式串含 `{` / `}` / `%` 时，语义阶段统一校验：
+`std/io/console` 提供 `printf(any v)`（单参打印动态值或运行时 `str`）和 `printf(str fmt, ...any args)`。当格式串含 `{` / `}` / `%` 时，语义阶段统一校验：
 
 | 写法 | 含义 | 示例输出 |
 | --- | --- | --- |
@@ -75,7 +75,7 @@ ABC
 | `%%` | 输出字面 `%` | `100%` |
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     val count = 12;
@@ -103,8 +103,8 @@ bool = true, char = A, oct = 020
 `read_line_checked() => (bool, str)` 能区分**立即 EOF** `(false, "")` 与**空行** `(true, "")`。成功时（`ok == true`）返回的 `str` 是堆分配所有权，使用后需调用 `str_free(line)` 释放（`read_line()` / `input()` 同理；失败返回 `false` 时是静态空串，不应释放）。
 
 ```zynx
-import "std/console";
-import "std/mem";
+import "std/io/console";
+import "std/core/mem";
 
 fn main() => int {
     val (ok, line) = read_line_checked();
@@ -126,7 +126,7 @@ fn main() => int {
 
 ```zynx
 // expect-error: E0202
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     str fmt = "v = {}\n";
@@ -141,7 +141,7 @@ fn main() => int {
 
 ```zynx
 // expect-error: E0206
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     printf("a = {}, b = {}\n", 1);
@@ -154,7 +154,7 @@ fn main() => int {
 ### 3.3 混用 `{name}` 与 `{}` 触发 `W0201`（不影响退出码）
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     val user = "alice";
@@ -177,10 +177,10 @@ fn main() => int {
 校验占位符与实参个数（E0202 / E0206 / W0201）
    │
    ▼  代码生成
-将 {name} 展开并装箱为 any（24B 标签值），调用 std/console::printf(str, ...any)
+将 {name} 展开并装箱为 any（24B 标签值），调用 std/io/console::printf(str, ...any)
 ```
 
-| 特性 | Zynx (`std/console`) | C (`stdio.h`) | Rust (`std`) | Go (`fmt`) |
+| 特性 | Zynx (`std/io/console`) | C (`stdio.h`) | Rust (`std`) | Go (`fmt`) |
 | --- | --- | --- | --- | --- |
 | 是否内置语法 | 库函数 + 编译期校验 | 库函数（编译器可选检查） | 宏（`println!`） | 运行时反射函数 |
 | 具名插值 | `{name}` 原生支持 | 不支持 | `{name}` 支持 | 不支持 |

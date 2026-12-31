@@ -16,7 +16,7 @@
 
 ```zynx
 // requires-pkg: zx-example
-import "std/console";
+import "std/io/console";
 import "zx-example" as zx_example;
 
 fn main() => int {
@@ -61,7 +61,7 @@ exports = ["src/lib.zx"]
 //! Example official Zynx library package (`zx-example`).
 //! Provides minimal greeting helpers for verifying `.zp` packaging and import.
 
-import "std/console";
+import "std/io/console";
 
 /// Returns the default greeting message.
 ///
@@ -91,7 +91,7 @@ pub fn helloTo(str name) => void {
 }
 ```
 
-`helloTo` 通过三次 `print`/`println` 输出实现零堆分配（无需 `str_free`）；`std/console` 为工具链隐式依赖，不会被打包进 `.zp`。
+`helloTo` 通过三次 `print`/`println` 输出实现零堆分配（无需 `str_free`）；`std/io/console` 为工具链隐式依赖，不会被打包进 `.zp`。
 
 ## 步骤 3：编译预检、打包、验签并验证确定性
 
@@ -149,7 +149,7 @@ zynxc build --std-dir <std> -L libs my_app/src/main.zx -o my_app/app
 ```zynx
 // requires-pkg: zx-example
 // expect-error: E0200
-import "std/console";
+import "std/io/console";
 import "zx-example";
 
 fn main() => int {

@@ -5,7 +5,7 @@
 ## 1. 先跑起来
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 struct Pair<A, B> {
     A first;
@@ -42,8 +42,8 @@ max=9 eq=true tag=hi
 泛型定义本身不产出机器码；每次以具体类型实例化时，编译器生成确定性的单态化类型，零运行时装箱。嵌套写法 `Option<Option<int>>` 中的 `>>` 会自动拆分。
 
 ```zynx
-import "std/console";
-import "std/option";
+import "std/io/console";
+import "std/core/option";
 
 class Box<T> where T: Copy {
     pub T value;
@@ -81,7 +81,7 @@ out=21
 | 用户 `interface` | 实现了该接口的 `class` |
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 interface Labelable {
     fn label() => str;
@@ -116,7 +116,7 @@ release
 
 ```zynx
 // expect-error: E0249
-import "std/string";
+import "std/text/string";
 
 fn cloneCopy<T>(T x) => T where T: Copy => x;
 
@@ -187,4 +187,4 @@ fn maxVal<T>(T a, T b) => T where T: Ord
 | `where T: Eq + Copy` / `where T: MyIface` | 多约束组合（违约报 `E0249`） |
 | `virtual fn m<T>(...)` | 禁止（`E0231`） |
 
-- 下一站 → [11 闭包 Fn（RC/drop_fn）与 std/scope](11-closures-and-scope.md)
+- 下一站 → [11 闭包 Fn（RC/drop_fn）与 std/core/scope](11-closures-and-scope.md)

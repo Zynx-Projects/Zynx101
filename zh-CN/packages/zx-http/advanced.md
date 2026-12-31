@@ -16,8 +16,8 @@
 
 ```zynx
 // requires-pkg: zx-http
-import "std/console";
-import "std/result";
+import "std/io/console";
+import "std/core/result";
 import "zx-http" as zx_http;
 
 fn errTag(zx_http::HttpError e) => str {
@@ -77,11 +77,11 @@ e1=InvalidUrl e2=InvalidUrl e3=InvalidUrl
 
 ```zynx
 // requires-pkg: zx-http
-import "std/console";
-import "std/mem";
-import "std/result";
-import "std/sync";
-import "std/thread";
+import "std/io/console";
+import "std/core/mem";
+import "std/core/result";
+import "std/sync/sync";
+import "std/sync/thread";
 import "zx-http" as zx_http;
 
 struct ServerState {

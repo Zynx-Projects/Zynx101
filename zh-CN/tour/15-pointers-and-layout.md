@@ -7,7 +7,7 @@
 Zynx 的指针语法接近 C：`&x` 取地址、`*p` 解引用、`p.field` 自动解引用结构体/类字段；堆上的 `class` 用 `new` 分配、用 `delete` 销毁释放（`delete null` 保证安全空操作）：
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 class Node {
     pub int value;
@@ -47,7 +47,7 @@ drop Node(7)
 用 `@repr(C)` 标注 `struct` 可保证字段按 C ABI 自然对齐与填充规则排列，适用于网络协议头与 `@extern("c")` 互操作：
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 @repr(C)
 struct Header {
@@ -94,7 +94,7 @@ bytes : [tag][  pad  ][  length  ][flags][ pad ]
 与切片 `[]T` 和字符串 `str` 不同，裸指针下标 `p[i]` **不做运行时越界检查**（即便未开启 `--unchecked`），语义与 C 完全一致：
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     []int buf = [10, 20, 30];

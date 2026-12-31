@@ -5,7 +5,7 @@
 ## 1. 先跑起来
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 struct Vec2 {
     float x;
@@ -41,7 +41,7 @@ normSq=25.0 q=(4.0, 2.0)
 结构体至少需要一个字段；字面量使用 `Name { field: value }`（建议列出全部字段，未知字段报 `E0210`）。结构体默认按值存储和传递（裸指针与 `@repr(C)` 布局将在 [15 裸指针与 `@repr(C)`](15-pointers-and-layout.md) 展开）。
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 struct Point {
     int x;
@@ -80,7 +80,7 @@ r.x=2 copy.x=9 area=24
 顶层函数只要在首个形参前加上 `this`，编译器就会在语义阶段把 `v.method(a, b)` 静态重写为 `method(v, a, b)`，不生成任何虚表，也无需把方法塞进 `struct` 定义里。
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 struct Counter {
     int value;

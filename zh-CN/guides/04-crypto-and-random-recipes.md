@@ -1,25 +1,25 @@
 # 04 随机数与密码学任务配方
 
-> **一句话定位**：分清模拟随机（`std/rand::Rng`）与设备真随机（`std/entropy`），直接复制已验证的洗牌、采样、并发分流与清零配方；需要哈希/AEAD 时平滑切换到官方包 `zx-crypto`。 · **预计耗时**：8 分钟 · **前置**：[21 网络与熵源](../tour/21-networking-and-entropy.md)
+> **一句话定位**：分清模拟随机（`std/math/rand::Rng`）与设备真随机（`std/math/entropy`），直接复制已验证的洗牌、采样、并发分流与清零配方；需要哈希/AEAD 时平滑切换到官方包 `zx-crypto`。 · **预计耗时**：8 分钟 · **前置**：[21 网络与熵源](../tour/21-networking-and-entropy.md)
 
 ## 1. 先选对工具：三层随机与密码学能力
 
 | 需求 | 推荐模块 | 是否密码学安全 |
 | --- | --- | :---: |
-| 游戏、模拟、压测、可复现单测 | `std/rand`（`Rng` / `SplitMix64`） | **否**（确定性 PRNG） |
-| 密钥、盐、Nonce、会话令牌、随机种子 | `std/entropy` 或 `std/rand::deviceRandom*` | **是**（OS 硬件种子熵池） |
+| 游戏、模拟、压测、可复现单测 | `std/math/rand`（`Rng` / `SplitMix64`） | **否**（确定性 PRNG） |
+| 密钥、盐、Nonce、会话令牌、随机种子 | `std/math/entropy` 或 `std/math/rand::deviceRandom*` | **是**（OS 硬件种子熵池） |
 | SHA-256/512、HMAC、HKDF、PBKDF2、ChaCha20-Poly1305、Hex/Base64 | 官方包 `zx-crypto`（`0.1.0`） | **参考实现（未经独立第三方审计）** |
 
-`std/entropy` 在三端直连操作系统熵池（Windows `BCryptGenRandom`、Linux `SYS_getrandom(318)` 并在 `ENOSYS`/`EPERM` 时回退 `/dev/urandom`、macOS `arc4random_buf`），**绝不回退到弱用户态 PRNG**。
+`std/math/entropy` 在三端直连操作系统熵池（Windows `BCryptGenRandom`、Linux `SYS_getrandom(318)` 并在 `ENOSYS`/`EPERM` 时回退 `/dev/urandom`、macOS `arc4random_buf`），**绝不回退到弱用户态 PRNG**。
 
 ## 2. 配方一：确定性 `Rng`、并行 `jump()`、洗牌与采样
 
 ```zynx
-import "std/console";
-import "std/mem";
-import "std/option";
-import "std/rand";
-import "std/result";
+import "std/io/console";
+import "std/core/mem";
+import "std/core/option";
+import "std/math/rand";
+import "std/core/result";
 
 fn main() => int {
     // 1. 固定种子，三端输出完全一致
@@ -58,11 +58,11 @@ fn main() => int {
 ## 3. 配方二：设备真随机、`rngFromDevice` 与敏感缓冲清零
 
 ```zynx
-import "std/console";
-import "std/entropy";
-import "std/mem";
-import "std/rand";
-import "std/result";
+import "std/io/console";
+import "std/math/entropy";
+import "std/core/mem";
+import "std/math/rand";
+import "std/core/result";
 
 fn main() => int {
     // 打印当前宿主活跃熵源后端
@@ -115,7 +115,7 @@ fn main() => int {
 
 | 陷阱 | 后果 | 正确做法 |
 | --- | --- | --- |
-| 用 `Rng` / `SplitMix64` / `randU64()` 生成密钥、Token、Nonce 或盐 | 状态可预测，直接破坏保密性 | 改用 `std/entropy::entropyBytes`、`std/rand::deviceRandomBytes` 或 `zx-crypto::randomBytes` |
+| 用 `Rng` / `SplitMix64` / `randU64()` 生成密钥、Token、Nonce 或盐 | 状态可预测，直接破坏保密性 | 改用 `std/math/entropy::entropyBytes`、`std/math/rand::deviceRandomBytes` 或 `zx-crypto::randomBytes` |
 | 在同一密钥下重复使用 ChaCha20-Poly1305 的 12 字节 `nonce` | 导致流密码异或泄露明文与伪造风险 | 优先使用 `chacha20Poly1305SealRandomNonce`，或保证单调递增计数器永不回绕 |
 | 忘记对 `*Hex` 返回值调用 `str_free` | `sha256Hex` / `sha512Hex` / `hmacSha256Hex` / `hmacSha512Hex` / `randomHex` 返回堆所有权 `str`，遗漏会泄漏 | `match` 的 `Ok(h)` 分支消费完立刻 `str_free(h)` |
 | 忽略 `entropyBytes` / `deviceRandom*` 的 `Result` | 继续使用全零或未初始化缓冲 | 必须检查 `Result::Ok` / `Err`，失败立即中止 |
@@ -128,9 +128,9 @@ fn main() => int {
 
 ```zynx
 // no-compile: 需要通过 `zxpkg import` 或 `zynxc -L` 引入官方包 zx-crypto (0.1.0)
-import "std/console";
-import "std/mem";
-import "std/result";
+import "std/io/console";
+import "std/core/mem";
+import "std/core/result";
 import "zx-crypto" as zx_crypto;
 
 fn main() => int {

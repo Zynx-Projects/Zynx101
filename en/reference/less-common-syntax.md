@@ -15,7 +15,7 @@ Zynx keeps C's low-level control-flow feel inside well-defined guardrails:
 ### Runnable Example (`goto`, `loop`, `for`, `++`)
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     int sum = 0;

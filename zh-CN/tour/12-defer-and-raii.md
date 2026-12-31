@@ -1,13 +1,13 @@
 # 12 `defer`、RAII 与定位 `panic`
 
-> **一句话定位**：用词法作用域 `defer` 与 `~Class()` 严格按 LIFO 交错清理资源，并理解运行时定位 `panic`（退出码 `101`）不做栈展开的边界。 · **预计耗时**：9 分钟 · **前置**：[11 闭包 Fn 与 std/scope](11-closures-and-scope.md)
+> **一句话定位**：用词法作用域 `defer` 与 `~Class()` 严格按 LIFO 交错清理资源，并理解运行时定位 `panic`（退出码 `101`）不做栈展开的边界。 · **预计耗时**：9 分钟 · **前置**：[11 闭包 Fn 与 std/core/scope](11-closures-and-scope.md)
 
 ## 1. 第一个 `defer` + RAII 交错示例
 
 Zynx 的 `defer` 是**词法块级**（与 C++/Rust 析构一致，而非 Go 的函数级），并与局部变量 `~Class()` 共享同一条 LIFO 清理栈：
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 class Guard {
     str name;
@@ -53,8 +53,8 @@ drop A
 `try` 失败时走的是普通 `return` 路径，因此当前及外层活跃作用域里的 `defer` 与 `~Class()` 会按 LIFO 顺序全部执行：
 
 ```zynx
-import "std/console";
-import "std/result";
+import "std/io/console";
+import "std/core/result";
 
 fn failStep() => Result<int, str> {
     return Result::Err("boom");
@@ -87,7 +87,7 @@ err: boom
 `return`、`break`、`continue` 以及**跳出**嵌套块的 `goto` 都会按 LIFO 顺序触发已退出块的 `defer` 与析构函数（注意：`defer` 不能直接写在 `if`/`while`/`match` 分支内，否则报 `E0218`）：
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     {
@@ -115,7 +115,7 @@ after
 
 ```zynx
 // expect-exit: 101
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     defer println("WILL NOT RUN");
@@ -133,7 +133,7 @@ panic: index out of bounds at block.zx:8
 ```
 
 - 设置 `ZYNX_BACKTRACE=1`（或 `full`）时，还会沿 x64 `RBP` / ARM64 `X29` 帧指针链输出最多 32 帧十六进制返回地址（`  #0: 0x...`），符号化交给 `zxdb`。
-- `std/os::panic(msg)` 打印 `panic: <msg>` 并以退出码 **`1`** 退出；`std/os::panicCode("EU001", msg)` 打印 `error[EU001]: <msg>` 并以 **`1`** 退出。
+- `std/sys/os::panic(msg)` 打印 `panic: <msg>` 并以退出码 **`1`** 退出；`std/sys/os::panicCode("EU001", msg)` 打印 `error[EU001]: <msg>` 并以 **`1`** 退出。
 - **关键边界**：所有 `panic` 和安全陷阱都**不做栈展开**，**不会执行**任何 `defer` 或 `~Class()`。可恢复错误请一律使用 `Result<T, E>` + `try`。
 
 ## 3. 常见编译错误（负例配对）
@@ -142,7 +142,7 @@ panic: index out of bounds at block.zx:8
 
 ```zynx
 // expect-error: E0218
-import "std/console";
+import "std/io/console";
 
 fn main() => int {
     goto target;
@@ -192,8 +192,8 @@ flowchart LR
 | --- | --- | :---: | :---: |
 | `return` / `try` 提前返回 | 无 | 按返回值 | **是** |
 | 越界 / 除零 / `INT_MIN/-1` / `!!` | `panic: <reason> at <rel-file>:<line>` | `101` | **否** |
-| `std/os::panic(msg)` | `panic: <msg>` | `1` | **否** |
-| `std/os::panicCode(code, msg)` | `error[<code>]: <msg>` | `1` | **否** |
+| `std/sys/os::panic(msg)` | `panic: <msg>` | `1` | **否** |
+| `std/sys/os::panicCode(code, msg)` | `error[<code>]: <msg>` | `1` | **否** |
 
 </details>
 
@@ -204,7 +204,7 @@ flowchart LR
 2. **进阶**：把 §2.1 的 `work()` 增加一个 `Guard g = Guard("W");` 并触发 `try failStep()`，确认 `Guard` 和 `defer` 都运行且按 LIFO 顺序。
    <details><summary>提示</summary>`try` 返回前会自动展开当前函数内所有已进入的作用域。</details>
 3. **挑战**：写一个故意触发 `Option::None!!` 的小程序，运行并开启 `ZYNX_BACKTRACE=1` 观察 stderr 与退出码 `101`。
-   <details><summary>提示</summary>导入 `std/option`，声明 `Option<int> x = Option::None; int y = x!!;`；在 PowerShell 用 `$env:ZYNX_BACKTRACE=1; .\app.exe; $LASTEXITCODE`。</details>
+   <details><summary>提示</summary>导入 `std/core/option`，声明 `Option<int> x = Option::None; int y = x!!;`；在 PowerShell 用 `$env:ZYNX_BACKTRACE=1; .\app.exe; $LASTEXITCODE`。</details>
 
 ## 6. 速查表与下一站
 

@@ -38,8 +38,8 @@ flowchart TD
 ## 2. Runnable Example (`Result` + `try` + `match`)
 
 ```zynx
-import "std/console";
-import "std/string";
+import "std/io/console";
+import "std/text/string";
 
 fn parsePositive(str s) => Result<int, str> {
     int v = try parseInt(s);
@@ -73,7 +73,7 @@ User-defined hard failure code (only at unrecoverable boundaries):
 
 ```zynx
 // compile-only
-import "std/os";
+import "std/sys/os";
 
 fn main() => int {
     panicCode("EU0A3", "missing required config header");
@@ -106,8 +106,8 @@ Postfix `!!` emits **`W0204`** by default:
 - **Tests, scripts, and validated boundaries**: place `@allow("unwrap")` only on the smallest enclosing function, accompanied by a brief precondition comment.
 
 ```zynx
-import "std/console";
-import "std/option";
+import "std/io/console";
+import "std/core/option";
 
 @allow("unwrap")
 fn mustFirst([]int xs) => int {

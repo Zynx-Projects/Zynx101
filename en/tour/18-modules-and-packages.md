@@ -7,9 +7,9 @@
 With `import ... as alias;`, you can qualify functions (`alias::fn`), globals (`alias::GLOBAL`), and types (`alias::Type` / `alias::Type<T...>`) unambiguously across modules:
 
 ```zynx
-import "std/console" as con;
-import "std/vec" as vec;
-import "std/option" as opt;
+import "std/io/console" as con;
+import "std/collections/vec" as vec;
+import "std/core/option" as opt;
 
 fn main() => int {
     vec::Vec<int> xs = vec::Vec<int>();
@@ -92,7 +92,7 @@ When `import "spec";` hits `<spec>.zp` under `-L <dir>`, `<entry>/libs/`, or `<e
 
 ```zynx
 // expect-error: E0200
-import "std/vec";
+import "std/collections/vec";
 
 fn main() => int {
     std::Vec<int> xs = std::Vec<int>();
@@ -100,7 +100,7 @@ fn main() => int {
 }
 ```
 
-**Fix**: write `import "std/vec" as vec;` and reference `vec::Vec<int>`.
+**Fix**: write `import "std/collections/vec" as vec;` and reference `vec::Vec<int>`.
 
 ### 3.2 Missing Module (`E0107`)
 
@@ -137,8 +137,8 @@ flowchart TD
 
 ## 5. Exercises
 
-1. **Basic**: import `std/console`, `std/math`, and `std/vec` with explicit aliases and qualify every function and type call via `alias::...`.
-   <details><summary>Hint</summary>e.g. `import "std/math" as m; m::sin(m::PI * 0.5)`.</details>
+1. **Basic**: import `std/io/console`, `std/math/math`, and `std/collections/vec` with explicit aliases and qualify every function and type call via `alias::...`.
+   <details><summary>Hint</summary>e.g. `import "std/math/math" as m; m::sin(m::PI * 0.5)`.</details>
 2. **Intermediate**: build a small project with `zynx.zm`, `src/helper.zx`, and `src/main.zx` using both directive-style and TOML-style `zynx.zm`.
    <details><summary>Hint</summary>TOML mode writes `entry = "src/main.zx"`.</details>
 3. **Challenge**: pack a library with `zxpkg pack --dir <pkg> -o demo.zp`, verify it with `zxpkg import` / `verify` / `list` (`lock_version = 2`), and also compile directly via `-L <dir>`.
@@ -148,7 +148,7 @@ flowchart TD
 
 | Syntax / Command / Code | Meaning |
 | --- | --- |
-| `import "std/vec" as vec;` | `vec::fn`, `vec::GLOBAL`, `vec::Type<T>` (no `std::Type`, `E0200`) |
+| `import "std/collections/vec" as vec;` | `vec::fn`, `vec::GLOBAL`, `vec::Type<T>` (no `std::Type`, `E0200`) |
 | `@dep("pkg")` / `@bind("pkg")` | `E0246` missing dep / `E0247` overload mismatch / `W0203` shadow warning |
 | `zxpkg pack/import/verify/list` | Offline deterministic `ZXA1` `.zp` & TOML `zynx.lock` (`lock_version = 2`) |
 | `E0107` | Missing module or import cycle |

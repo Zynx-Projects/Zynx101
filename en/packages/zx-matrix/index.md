@@ -1,8 +1,8 @@
 # `zx-matrix` (`0.2.0`): Overview & API Reference
 
-> **Package metadata**: Version `0.2.0` · Requires **`Zynx >= 0.6.0` (stable)** · Layout: single-file `.zp` · Implicit `std/` deps: `std/math`, `std/mem`, `std/result`
+> **Package metadata**: Version `0.2.0` · Requires **`Zynx >= 0.6.0` (stable)** · Layout: single-file `.zp` · Implicit `std/` deps: `std/math/math`, `std/core/mem`, `std/core/result`
 
-`zx-matrix` provides double-precision `Complex` numbers and row-major IEEE-754 `f64` dense RAII `Matrix` storage (scalar math helpers and transcendentals stay in `std/math`; see [14 Collections, JSON & Scalar Math](../../tour/14-collections-json-and-math.md)). Plotting and dynamic script evaluation are out of scope.
+`zx-matrix` provides double-precision `Complex` numbers and row-major IEEE-754 `f64` dense RAII `Matrix` storage (scalar math helpers and transcendentals stay in `std/math/math`; see [14 Collections, JSON & Scalar Math](../../tour/14-collections-json-and-math.md)). Plotting and dynamic script evaluation are out of scope.
 
 ## Key Conventions & Diagnostic Boundaries
 

@@ -1,8 +1,8 @@
 # `zx-matrix`（`0.2.0`）：简介与 API 总览
 
-> **包元数据**：版本 `0.2.0` · 适用 **`Zynx >= 0.6.0`（正式版）** · 形态：单文件 `.zp` · 隐式 `std/` 依赖：`std/math`、`std/mem`、`std/result`
+> **包元数据**：版本 `0.2.0` · 适用 **`Zynx >= 0.6.0`（正式版）** · 形态：单文件 `.zp` · 隐式 `std/` 依赖：`std/math/math`、`std/core/mem`、`std/core/result`
 
-`zx-matrix` 提供双精度复数 `Complex` 与行主序 IEEE-754 `f64` 稠密 RAII 矩阵 `Matrix`（标量数学辅助函数与超越函数仍留在 `std/math`，详见 [14 集合、JSON 与标量数学](../../tour/14-collections-json-and-math.md)）。绘图与动态脚本执行不在本包范围内。
+`zx-matrix` 提供双精度复数 `Complex` 与行主序 IEEE-754 `f64` 稠密 RAII 矩阵 `Matrix`（标量数学辅助函数与超越函数仍留在 `std/math/math`，详见 [14 集合、JSON 与标量数学](../../tour/14-collections-json-and-math.md)）。绘图与动态脚本执行不在本包范围内。
 
 ## 关键约定与诊断边界
 

@@ -13,7 +13,7 @@
 | 常量（全局 `val` / 枚举常量值） | `UPPER_SNAKE` | `OS_WINDOWS`, `MAX_RETRY` |
 | `class` / `interface` / `struct` / `enum` / 变体 | `PascalCase` | `StringBuilder`, `IoError::NotFound` |
 | 泛型类型形参 | 单大写字母或短 `PascalCase` | `T`, `K`, `V`, `Elem` |
-| 文件与模块名 | `snake_case` | `std/arena`, `lib/zynx_syntax` |
+| 文件与模块名 | `snake_case` | `std/core/arena`, `lib/zynx_syntax` |
 | 错误码与诊断消息 | `E0xxx` / `E1XXX` / `EUXXX` | `E0202`, `EU0A3` |
 
 **渐进迁移原则**：既有 `std/` 中保留 `snake_case` 兼容包装（例如 `atomic_add` 与 `atomicFetchAdd` 并存），不做破坏性一次性重命名；原因之一是 `std_hash` 锁定整个 `std/` 目录。
@@ -66,8 +66,8 @@ flowchart TD
 ### 3.2 可编译正例
 
 ```zynx
-import "std/console";
-import "std/mem";
+import "std/io/console";
+import "std/core/mem";
 
 /// Allocates a zero-initialized array of `count` integers.
 ///

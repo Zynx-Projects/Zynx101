@@ -5,7 +5,7 @@
 ## 1. 先跑起来
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn double(int x) => x * 2;
 fn add(int a, int b) => int => a + b;
@@ -41,7 +41,7 @@ double=8 add_i=5 add_f=3.5 q=3 r=2
 函数可用块体 `{ ... }` 或单表达式体 `=> expr;`（隐式返回）；省略返回类型时由函数体推断（无返回值则为 `void`）。
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn square(int x) => x * x;
 fn clamp_zero(int x) {
@@ -74,7 +74,7 @@ score = (has_variadic * 2 + any_box) * 10 + (if tp_len > 0 { 1 } else { 0 })
 因此优先级为：非泛型精确（`0`） > 泛型精确（`1`） > `any` 装箱（`10`/`11`） > 变参（`20`/`21`/`30`/`31`）。
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn sum_all(int base, ...int rest) => int {
     int acc = base;
@@ -102,7 +102,7 @@ sum=16 | exact int | boxed any
 尾部形参可设默认值 `= expr`，调用点允许「位置参数 + 命名参数」重排（按形参名补齐缺省值；泛型和变参函数暂不参与该重排）。`val (a, b) = expr;` 绑定不可变局部元组，`a, b = expr;` 支持多返回值赋值或隐式声明（不支持 `_` 占位）。
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn box_vol(int w, int h = 2, int d = 3) => int => w * h * d;
 fn pair(int x) => (int, int) => (x, x + 1);

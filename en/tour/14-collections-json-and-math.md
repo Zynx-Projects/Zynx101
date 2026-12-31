@@ -1,16 +1,16 @@
 # 14 Generic Collections, JSON & Scalar Math
 
-> **In one sentence**: Use `std/vec`, `std/collections`, the frozen `std/json` API, and pure-Zynx `std/math` FDLIBM scalar math — and find complex numbers / matrices in the standalone [`zx-matrix`](../packages/zx-matrix/index.md) package. · **Time**: 12 min · **Prereq**: [13 Classes, Interfaces, Polymorphism & `E0248` Move-Only](13-classes-and-interfaces.md)
+> **In one sentence**: Use `std/collections/vec`, `std/collections/collections`, the frozen `std/text/json` API, and pure-Zynx `std/math/math` FDLIBM scalar math — and find complex numbers / matrices in the standalone [`zx-matrix`](../packages/zx-matrix/index.md) package. · **Time**: 12 min · **Prereq**: [13 Classes, Interfaces, Polymorphism & `E0248` Move-Only](13-classes-and-interfaces.md)
 
 ## 1. Your First `Vec<T>` and `HashMap<K, V>`
 
 Standard containers are monomorphized generic RAII classes that run `dropInPlace<T>` on live elements and release their backing storage automatically on scope exit:
 
 ```zynx
-import "std/console";
-import "std/vec";
-import "std/collections";
-import "std/option";
+import "std/io/console";
+import "std/collections/vec";
+import "std/collections/collections";
+import "std/core/option";
 
 fn main() => int {
     Vec<int> xs = Vec<int>();
@@ -39,16 +39,16 @@ alice=95 hasBob=true
 
 ## 2. Core Modules
 
-### 2.1 `std/collections`: `Deque<T>`, `RingBuf<T>`, `BitSet`
+### 2.1 `std/collections/collections`: `Deque<T>`, `RingBuf<T>`, `BitSet`
 
 - `Deque<T>`: growable double-ended circular queue (`pushBack` / `pushFront` / `popBack` / `popFront` / `get` / `clear`).
 - `RingBuf<T>`: fixed-capacity FIFO ring buffer with zero reallocation after construction (`push` returns `false` when full).
 - `BitSet`: compact packed bit flags (`set` / `clearBit` / `test` / `count` / `reset`).
 
 ```zynx
-import "std/console";
-import "std/collections";
-import "std/option";
+import "std/io/console";
+import "std/collections/collections";
+import "std/core/option";
 
 fn main() => int {
     Deque<int> dq = Deque<int>();
@@ -78,14 +78,14 @@ Output:
 dqFront=1 rb=(true,true,false) bits=3
 ```
 
-### 2.2 Frozen `std/json` API
+### 2.2 Frozen `std/text/json` API
 
-`std/json` provides the zero-dependency `JsonBuf` builder and lightweight top-level object scanners used by DAP, manifests, and tooling:
+`std/text/json` provides the zero-dependency `JsonBuf` builder and lightweight top-level object scanners used by DAP, manifests, and tooling:
 
 ```zynx
-import "std/console";
-import "std/json";
-import "std/mem";
+import "std/io/console";
+import "std/text/json";
+import "std/core/mem";
 
 fn main() => int {
     JsonBuf b = jb_new();
@@ -121,15 +121,15 @@ Output:
 name=(true, zynxc) ver=(true, 6)
 ```
 
-### 2.3 `std/math` Scalar & FDLIBM Transcendental Functions
+### 2.3 `std/math/math` Scalar & FDLIBM Transcendental Functions
 
-`std/math` implements pure-Zynx IEEE-754 double-precision primitives: `PI` / `E`, `absInt`/`minInt`/`maxInt`/`clampInt`/`absFloat`/`sqrtFloat`/`powInt`, plus `isnan`/`isinf`/`floor`/`ceil`/`round`/`fmod`/`exp`/`log`/`log2`/`pow`/`sin`/`cos`/`tan`/`atan`/`atan2`.
+`std/math/math` implements pure-Zynx IEEE-754 double-precision primitives: `PI` / `E`, `absInt`/`minInt`/`maxInt`/`clampInt`/`absFloat`/`sqrtFloat`/`powInt`, plus `isnan`/`isinf`/`floor`/`ceil`/`round`/`fmod`/`exp`/`log`/`log2`/`pow`/`sin`/`cos`/`tan`/`atan`/`atan2`.
 
-> Need `Complex` or `Matrix`? Both live in the standalone official package [`zx-matrix`](../packages/zx-matrix/index.md) (`std/math` keeps scalar and transcendental math only).
+> Need `Complex` or `Matrix`? Both live in the standalone official package [`zx-matrix`](../packages/zx-matrix/index.md) (`std/math/math` keeps scalar and transcendental math only).
 
 ```zynx
-import "std/console";
-import "std/math";
+import "std/io/console";
+import "std/math/math";
 
 fn main() => int {
     printf("sin(pi/2)={%.6f} log2(1024)={%.1f} floor(-1.2)={%.1f}\n",
@@ -165,7 +165,7 @@ Measured worst-case ULP accuracy vs C `libm` (macOS ARM64):
 
 ```zynx
 // expect-error: E0206
-import "std/collections";
+import "std/collections/collections";
 
 fn main() => int {
     HashMap<int, int> m = HashMap<int, int>();
@@ -175,17 +175,18 @@ fn main() => int {
 
 **Fix**: pass `HashMap<int, int>(hashInt, eqInt)` (or `hashStr, eqStr` for `str` keys).
 
-### 3.2 `Vec<T>` Is Move-Only (`E0248`)
+### 3.2 Using `Vec<T>` After Move (`E0252`)
 
 ```zynx
-// expect-error: E0248
-import "std/vec";
+// expect-error: E0252
+import "std/collections/vec";
 
 fn takeVec(Vec<int> v) => int => v.len();
 
 fn main() => int {
     Vec<int> xs = Vec<int>();
-    return takeVec(xs);
+    int n = takeVec(xs);
+    return n + xs.len(); // E0252: use of moved value 'xs'
 }
 ```
 
@@ -210,16 +211,16 @@ fn main() => int {
    <details><summary>Hint</summary>Read `int cur = unwrapOr<int>(m.get(x), 0);` then call `m.put(x, cur + 1);`.</details>
 2. **Intermediate**: push `1, 2, 3, 4` into `RingBuf<int>(3)`, confirm the 4th push returns `false`, pop once, and push `4` again.
    <details><summary>Hint</summary>`push` returns `bool` and never overwrites unconsumed items.</details>
-3. **Challenge**: build `{"x":3,"y":4}` with `JsonBuf`, read both values with `json_get_int`, and compute the hypotenuse with `std/math::sqrtFloat`.
+3. **Challenge**: build `{"x":3,"y":4}` with `JsonBuf`, read both values with `json_get_int`, and compute the hypotenuse with `std/math/math::sqrtFloat`.
    <details><summary>Hint</summary>Release the builder via `jb_free(&b);` before returning.</details>
 
 ## 6. Cheat Sheet & Next Step
 
 | Module | Key types / APIs |
 | --- | --- |
-| `std/vec` | `Vec<T>` (`push`/`pop`/`get`/`set`/`len`/`clear`/`asSlice`) |
-| `std/collections` | `Deque<T>`, `RingBuf<T>`, `BitSet`, `HashMap<K, V>` (`hashInt`/`eqInt`/`hashStr`/`eqStr`) |
-| `std/json` | `JsonBuf`, `jb_*`, `json_find_raw`, `json_get_str`, `json_get_int` |
-| `std/math` | `PI`/`E`, scalar helpers, FDLIBM math (complex/matrix in [`zx-matrix`](../packages/zx-matrix/index.md)) |
+| `std/collections/vec` | `Vec<T>` (`push`/`pop`/`get`/`set`/`len`/`clear`/`asSlice`) |
+| `std/collections/collections` | `Deque<T>`, `RingBuf<T>`, `BitSet`, `HashMap<K, V>` (`hashInt`/`eqInt`/`hashStr`/`eqStr`) |
+| `std/text/json` | `JsonBuf`, `jb_*`, `json_find_raw`, `json_get_str`, `json_get_int` |
+| `std/math/math` | `PI`/`E`, scalar helpers, FDLIBM math (complex/matrix in [`zx-matrix`](../packages/zx-matrix/index.md)) |
 
 - **Next**: [15 Raw Pointers, `@repr(C)` Layout & `new`/`delete`](15-pointers-and-layout.md)

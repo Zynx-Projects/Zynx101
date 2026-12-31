@@ -5,7 +5,7 @@
 ## 1. Run It First
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn double(int x) => x * 2;
 fn add(int a, int b) => int => a + b;
@@ -41,7 +41,7 @@ double=8 add_i=5 add_f=3.5 q=3 r=2
 Functions support block bodies `{ ... }` or single-expression bodies `=> expr;` (implicit return). Omitting the return type infers it from the body (`void` when nothing is returned).
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn square(int x) => x * x;
 fn clamp_zero(int x) {
@@ -74,7 +74,7 @@ score = (has_variadic * 2 + any_box) * 10 + (if tp_len > 0 { 1 } else { 0 })
 Order: exact non-generic (`0`) > exact generic (`1`) > `any`-boxed (`10`/`11`) > variadic (`20`/`21`/`30`/`31`).
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn sum_all(int base, ...int rest) => int {
     int acc = base;
@@ -102,7 +102,7 @@ sum=16 | exact int | boxed any
 Trailing parameters may declare defaults `= expr`. Call sites allow positional arguments followed by named arguments (`name: expr`). Generic and variadic functions do not participate in default/named reordering. Use `val (a, b) = expr;` for immutable destructuring or `a, b = expr;` for multi-assignment (no `_` wildcard).
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn box_vol(int w, int h = 2, int d = 3) => int => w * h * d;
 fn pair(int x) => (int, int) => (x, x + 1);

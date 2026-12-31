@@ -4,7 +4,7 @@
 
 ## Why does Zynx have no borrow checker?
 
-Zynx prioritizes a small, self-hosted, fast compiler with a C-like mental model over lifetime annotations and whole-program borrow checking. In return, it ships practical low-friction guardrails: Move-Only checking by default for `~Class()` types (`E0248`), conservative branch-merged `may-be-freed` `delete` diagnostics (`E0244`/`E0245`), escaping-`this` warnings (`W0202`), atomic RC + `drop_fn` on `Fn` closures, and default-on runtime safety traps (exit `101`). See [02 Ownership & Value Semantics](../effective/02-ownership-and-borrowing.md).
+Zynx prioritizes a small, self-hosted, fast compiler with a C-like mental model over lifetime annotations and whole-program borrow checking. In return, it ships practical low-friction guardrails: Move-Only checking by default for `~Class()` types (`E0248`), conservative branch-merged `may-be-freed` `delete` diagnostics (`E0244`/`E0245`), escaping-`this` errors (`E0254`), use-after-move checks (`E0252`), return-local-address checks (`E0253`), atomic RC + `drop_fn` on `Fn` closures, and default-on runtime safety traps (exit `101`). See [02 Ownership & Value Semantics](../effective/02-ownership-and-borrowing.md).
 
 ## Why keep 43 reserved keywords and make `where`, `async`, and `.await` contextual?
 
@@ -12,11 +12,11 @@ To protect backwards compatibility: existing identifiers (`let`, `where`, `async
 
 ## Why are `crypto`, `http`, and `matrix` not in `std/`?
 
-To keep core `std/` compact and auditable (29 `.zx` modules / 8,022 lines; 30 files with `std.zm`) without slowing bootstrap or tying domain libraries to compiler releases. Cryptography, complex/matrix math, and HTTP request-line parsing live in official packages (`zx-crypto`, `zx-matrix`, `zx-http`), while `std/` focuses on cross-platform fundamentals (`std/entropy`, TCP/UDP/L2 `std/net`, FDLIBM scalar `std/math`). See [Official Packages](../packages/index.md).
+To keep core `std/` compact and auditable (29 `.zx` modules / 8,022 lines; 30 files with `std.zm`) without slowing bootstrap or tying domain libraries to compiler releases. Cryptography, complex/matrix math, and HTTP request-line parsing live in official packages (`zx-crypto`, `zx-matrix`, `zx-http`), while `std/` focuses on cross-platform fundamentals (`std/math/entropy`, TCP/UDP/L2 `std/net/net`, FDLIBM scalar `std/math/math`). See [Official Packages](../packages/index.md).
 
 ## Why does `dl_open` return `null` on Linux static ELF64?
 
-By default `zynxc` emits **static ELF64 binaries** on Linux x64 with zero dynamic linker dependency (no `libc.so` or `ld-linux`), so there is no in-process `dlopen`. `std/ffi::dl_open` therefore returns `null` and `openLibResult` returns a clear explanation. Use `std/os::linux_syscall6` for kernel syscalls or `ffi_call6`/`ffi_call_abi` for in-process function pointers. See [Errors & Stdlib](errors-and-stdlib.md).
+By default `zynxc` emits **static ELF64 binaries** on Linux x64 with zero dynamic linker dependency (no `libc.so` or `ld-linux`), so there is no in-process `dlopen`. `std/sys/ffi::dl_open` therefore returns `null` and `openLibResult` returns a clear explanation. Use `std/sys/os::linux_syscall6` for kernel syscalls or `ffi_call6`/`ffi_call_abi` for in-process function pointers. See [Errors & Stdlib](errors-and-stdlib.md).
 
 ## Why does `ZIR` never fold floating-point operations?
 
@@ -26,8 +26,8 @@ IEEE-754 arithmetic is sensitive to `NaN` payloads, `-0.0` sign bits, subnormals
 
 | Task | Best Choice | Why |
 | --- | --- | --- |
-| Invoke a Linux kernel syscall from a static ELF64 binary | `std/os::linux_syscall6` | Works with no dynamic linker using the single canonical stdlib declaration |
-| Call an external C function pointer across Win64 / SysV / AAPCS64 (up to 16 mixed int/ptr/`f64` args) | `std/ffi::ffi_call_abi` / `ffi_call_abi_f64` | Handles per-platform GPR/FP register pools and stack spillover |
+| Invoke a Linux kernel syscall from a static ELF64 binary | `std/sys/os::linux_syscall6` | Works with no dynamic linker using the single canonical stdlib declaration |
+| Call an external C function pointer across Win64 / SysV / AAPCS64 (up to 16 mixed int/ptr/`f64` args) | `std/sys/ffi::ffi_call_abi` / `ffi_call_abi_f64` | Handles per-platform GPR/FP register pools and stack spillover |
 | Read hardware counters (`cntvct_el0`, `rdtsc`), emit privileged ops, or hand-tune hot code | `@asm("x64"|"arm64") { ... }` | Emits 1:1 with zero optimization, trading away portability (`E0251` cross-arch) |
 
 See [04 C ABI & `@asm` Safety Boundaries](../effective/04-interop-and-unsafe.md).
@@ -36,7 +36,7 @@ See [04 C ABI & `@asm` Safety Boundaries](../effective/04-interop-and-unsafe.md)
 
 Zynx has **no exceptions or stack unwinding**:
 
-- Library `std/os::panic(msg)` and `panicCode(code, msg)` print to stderr and exit **`1`**.
+- Library `std/sys/os::panic(msg)` and `panicCode(code, msg)` print to stderr and exit **`1`**.
 - Compiler-generated safety traps (bounds, div/mod-by-zero, `INT_MIN / -1`, `!!` unwrap failure) print `panic: <reason> at <rel-file>:<line>` (plus optional frame-pointer hex backtrace when `ZYNX_BACKTRACE=1`) and exit **`101`**.
 
 Neither runs `defer` or `~Class()`. For recoverable errors that need deterministic LIFO cleanup, use `Result<T, E>` + `try` (or `try { ... }`). See [03 Error Handling](../effective/03-error-handling.md).
@@ -47,4 +47,4 @@ Until a hosted registry exists, keeping package tooling strictly offline, determ
 
 ## Is `zx-crypto` audited?
 
-**No.** `zx-crypto` is a pure-Zynx Tier 1 implementation (backed by `std/entropy` OS hardware entropy and zeroing) and has **not undergone an independent third-party cryptographic security audit**. Use it for learning, prototypes, and low-risk tooling; for regulated or high-stakes production workloads, call an audited system or mature library via `std/ffi`. See [`zx-crypto`](../packages/zx-crypto/index.md).
+**No.** `zx-crypto` is a pure-Zynx Tier 1 implementation (backed by `std/math/entropy` OS hardware entropy and zeroing) and has **not undergone an independent third-party cryptographic security audit**. Use it for learning, prototypes, and low-risk tooling; for regulated or high-stakes production workloads, call an audited system or mature library via `std/sys/ffi`. See [`zx-crypto`](../packages/zx-crypto/index.md).

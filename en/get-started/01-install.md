@@ -59,7 +59,7 @@ zxpkg 0.6.0
 - **`PATH` precedence**: if both a portable directory and a `.deb`/`.rpm`/`.pkg` install are on `PATH`, the earlier entry wins.
 - **Common install errors**:
   - `command not found`: the folder containing `zynxc` is not on `PATH` (or restart your shell).
-  - `error[E0107]: module 'std/console' not found`: `std/` was separated from `zynxc`; place it beside `zynxc` or set `ZYNX_STD_DIR`.
+  - `error[E0107]: module 'std/io/console' not found`: `std/` was separated from `zynxc`; place it beside `zynxc` or set `ZYNX_STD_DIR`.
 - **Bootstrapping from source (compiler contributors only)**: cold checkouts omit `bootstrap/stage0/` binaries. Download `stage0-zynxc-<target>` from Releases into `bootstrap/stage0/` (or pass `--stage0 <path>` / `ZYNX_STAGE0`) and run `scripts/bootstrap_selfhosted.{ps1,sh}` for the 3-stage fixed-point build.
 
 </details>

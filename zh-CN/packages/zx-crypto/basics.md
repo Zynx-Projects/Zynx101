@@ -19,9 +19,9 @@
 
 ```zynx
 // requires-pkg: zx-crypto
-import "std/console";
-import "std/mem";
-import "std/result";
+import "std/io/console";
+import "std/core/mem";
+import "std/core/result";
 import "zx-crypto" as zx_crypto;
 
 fn main() => int {
@@ -92,9 +92,9 @@ reset_match=true
 
 ```zynx
 // requires-pkg: zx-crypto
-import "std/console";
-import "std/mem";
-import "std/result";
+import "std/io/console";
+import "std/core/mem";
+import "std/core/result";
 import "zx-crypto" as zx_crypto;
 
 fn isErr(Result<int, zx_crypto::CryptoError> r) => bool {
@@ -160,9 +160,9 @@ b64url_pad_rejected=true
 
 ```zynx
 // requires-pkg: zx-crypto
-import "std/console";
-import "std/mem";
-import "std/result";
+import "std/io/console";
+import "std/core/mem";
+import "std/core/result";
 import "zx-crypto" as zx_crypto;
 
 fn main() => int {

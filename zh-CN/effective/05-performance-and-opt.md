@@ -35,7 +35,7 @@ zynxc run --zir app.zx
 - 这样可以避免破坏 IEEE-754 边界语义：`NaN` 比较全为假（仅 `!=` 为真）、`-0.0` 符号位、舍入误差与 `0.0 / 0.0` 行为在 `-O0`–`-O3` 之间保持一致。
 
 ```zynx
-import "std/console";
+import "std/io/console";
 
 fn fmath(float a, float b) => float {
     float s = a + b;
@@ -72,7 +72,7 @@ r=8 c_lt=14 c_nan=2
 
 ## 3. 先测量再优化：`--timings` 与 `zxprof`
 
-不要靠猜找瓶颈。先用编译器自带的 `--timings` 归因编译阶段，再用 `std/prof` + `zxprof` 分析运行时热点：
+不要靠猜找瓶颈。先用编译器自带的 `--timings` 归因编译阶段，再用 `std/diag/prof` + `zxprof` 分析运行时热点：
 
 ```text
 # 1. 输出 load+parse / sema / codegen / emit 阶段耗时
@@ -84,7 +84,7 @@ zxprof summary app.zprof
 zxprof flamegraph app.zprof > app.folded
 ```
 
-在业务代码中也可以用 `std/prof` 手动埋点（`prof_reset`、`prof_begin("stage")`、`prof_end("stage")`、`prof_flush("trace.zprof")`），产出的 `ZPROF1` 文件同样直接喂给 `zxprof`。
+在业务代码中也可以用 `std/diag/prof` 手动埋点（`prof_reset`、`prof_begin("stage")`、`prof_end("stage")`、`prof_flush("trace.zprof")`），产出的 `ZPROF1` 文件同样直接喂给 `zxprof`。
 
 ---
 
@@ -106,9 +106,9 @@ x64 与 ARM64 后端均内置无调用/无分支内层标量 `while` 寄存器�
 2. **固定窗口队列 / 事件缓冲 → `RingBuf<T>`**：预分配环形缓冲区，消除元素平移与重复扩容。
 
 ```zynx
-import "std/arena";
-import "std/collections";
-import "std/console";
+import "std/core/arena";
+import "std/collections/collections";
+import "std/io/console";
 
 fn main() => int {
     Arena scratch = Arena(4096);

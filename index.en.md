@@ -1,10 +1,10 @@
 # Zynx101
 
-[中文](index.md) | [English](index.en.md) | [SUMMARY](SUMMARY.md) | [Packages](en/packages/index.md) | [Glossary](en/reference/glossary.md)
+[中文](index.md) | [English](index.en.md) | [Playground](playground/index.html) | [SUMMARY](SUMMARY.md) | [Packages](en/packages/index.md) | [Glossary](en/reference/glossary.md)
 
-**Systems programming tutorial for Zynx `v0.6.0` (stable)** (CC-BY-4.0): code-first, verified outputs, zero external dependencies beyond `zynxc` and its external `std/` (29 `.zx` modules / 8,022 lines).
+**Systems programming tutorial for Zynx `v0.8.0-alpha.1`** (CC-BY-4.0): code-first, verified outputs, zero external dependencies beyond `zynxc` and its external `std/` (38 `.zx` modules / 13,827 lines; 49 files with `.zm`), with a built-in browser WebAssembly Playground.
 
-[Start Building in 3 Minutes →](en/get-started/01-install.md){ .zynx-cta-primary } [Take the Tour](en/tour/01-console-and-printf.md){ .zynx-cta-secondary }
+[Start Building in 3 Minutes →](en/get-started/01-install.md){ .zynx-cta-primary } [Open Playground](playground/index.html){ .zynx-cta-secondary } [Take the Tour](en/tour/01-console-and-printf.md){ .zynx-cta-secondary }
 
 Quick links: [Create Your First Module](en/get-started/03-first-module.md) · [Effective Zynx](en/effective/01-style-and-layering.md) · [`v0.5.0 → v0.6.0` Migration](en/reference/v05-to-v06-migration.md) · [FAQ](en/reference/faq.md)
 
@@ -20,7 +20,7 @@ Whether you are new to GC-free systems programming or coming from C, Rust, or Go
 | **2. Tour of Zynx** | 22 | 8–10 hr | Learn every core feature in strict dependency order: syntax, errors, RAII, memory, `async`/`await`, net, FFI, and `@asm` | [01 Console & `printf`](en/tour/01-console-and-printf.md) |
 | **3. Effective Zynx** | 5 | 2 hr | Idiomatic engineering: naming & layering, Move-Only (`E0248`) decisions, error strategy, unsafe boundaries, and `ZIR`/opt tuning | [01 Style & Layering](en/effective/01-style-and-layering.md) |
 | **4. Guides & Packages** | 4 + 17 | As needed | Word-count CLI capstone, 7-tool workflow, debugging checklist, crypto/rand recipes, and 5 official `.zp` packages (overview / basics / advanced each) | [Guides](en/guides/01-capstone-wordcount-cli.md) · [Packages](en/packages/index.md) |
-| **5. Reference** | 7 | Lookup | Glossary, 43 keywords/grammar/CLI, `E0001`–`E0411` & stdlib matrix, less common syntax, internals, `v0.5 → v0.6` migration, FAQ | [Grammar & CLI](en/reference/grammar-and-cli.md) |
+| **5. Reference** | 7 | Lookup | Glossary, 43 keywords/grammar/CLI, `E0001`–`E0416` & 38-module overview, less common syntax, internals, `v0.5 → v0.6` migration, FAQ | [Grammar & CLI](en/reference/grammar-and-cli.md) |
 
 ---
 
@@ -39,9 +39,9 @@ Prefer to ship something small before reading all 22 Tour lessons? Follow this p
 
 ---
 
-## `v0.6.0` Value Semantics & Move-Only Table { #value-semantics }
+## `v0.8.0-alpha.1` Value Semantics & Move-Only Table { #value-semantics }
 
-Zynx has no Rust-style borrow checker and no implicit copy constructors. Values copy byte-for-byte by default, and as of `v0.6.0` copying or capturing any type with `~Class()` fails by default with **`E0248`**:
+Zynx has no Rust-style borrow checker and no implicit copy constructors. Types with `~Class()` allow a single move guarded by a runtime `drop_flag` (reusing a moved binding fails with **`E0252`**), and capturing one by value in a closure without `@allow("copy")` fails with **`E0248`**:
 
 | Type | Copy / Pass / Capture | Cleanup / Drop | Rule |
 | --- | --- | --- | --- |
@@ -49,9 +49,9 @@ Zynx has no Rust-style borrow checker and no implicit copy constructors. Values 
 | `struct` containing raw `*T` | **Shallow copy** (address only) | None | Prevent dangling pointers and double `free` |
 | `str` (16B `{ptr, len}`) | Shallow slice view | No auto-free | Distinguish borrowed (literals, `arg_get`, `env_get`, `String.view()`) from heap-owned (`read_file`/`try_read_file`/`str + str`/`json_get_str`/`env_get_owned`) |
 | `[]T` (24B `{ptr, len, cap}`) | Shallow slice header | No auto-free | `!!` only checks `ptr != null` |
-| `Fn(...) => R` (16B closure fat ptr) | Shared `{code_ptr, env_ptr}` | **Atomic RC + per-lambda `drop_fn`** | Mutable captures box into a shared cell; escaping `this` warns `W0202`; capturing a destructor type without `@allow("copy")` errors **`E0248`** |
-| Types with `~Class()` (`String`/`StringBuilder`/`Vec<T>`/`Deque<T>`/`RingBuf<T>`/`HashMap<K, V>`/`Arena`/`Reactor`/`Channel<T>`/`Poller`/`TcpStream`/`TcpListener`/`UdpSocket`/`Lock`) | **Move-Only by default (`E0248`; opt out with `@allow("copy")`)** | Containers & `Channel` call `dropInPlace<T>`; `Arena::registerDrop` runs LIFO callbacks | Pass by `*T` pointer or share via `Rc<T>`/`Arc<T>` |
-| `Rc<T>` / `Arc<T>` | **Must call `Rc<T>(r.share())` / `Arc<T>(a.share())`** | **`dropInPlace<T>` recursive drop** at count 0; **`Weak<T>`/`ArcWeak<T>`** included | Direct `Rc<T> b = a;` fails with `E0248`; no cycle collector |
+| `Fn(...) => R` (16B closure fat ptr) | Shared `{code_ptr, env_ptr}` | **Atomic RC + per-lambda `drop_fn`** | Mutable captures box into a shared cell; escaping `this` fails with **`E0254`**; capturing a destructor type without `@allow("copy")` errors **`E0248`** |
+| Types with `~Class()` (`String`/`StringBuilder`/`Vec<T>`/`Deque<T>`/`RingBuf<T>`/`HashMap<K, V>`/`Arena`/`Reactor`/`Channel<T>`/`Poller`/`TcpStream`/`TcpListener`/`UdpSocket`/`Lock`) | **Single move (`drop_flag` prevents double-free); reuse errors `E0252`, capture/copy errors `E0248`** | Containers & `Channel` call `dropInPlace<T>`; `Arena::registerDrop` runs LIFO callbacks | Pass by `*T` pointer or share via `Rc<T>`/`Arc<T>` |
+| `Rc<T>` / `Arc<T>` | **Must call `Rc<T>(r.share())` / `Arc<T>(a.share())`** | **`dropInPlace<T>` recursive drop** at count 0; **`Weak<T>`/`ArcWeak<T>`** included | Reusing a moved `Rc<T>` fails with `E0252`; no cycle collector |
 
 ---
 
@@ -59,7 +59,7 @@ Zynx has no Rust-style borrow checker and no implicit copy constructors. Values 
 
 - **Code First**: Run a 10–20 line self-contained example first, then read short bullets explaining the key lines.
 - **Paired Error Examples**: Negative snippets use `// expect-error:` verified automatically by `scripts/check_docs.{ps1,sh}`, so compiler diagnostics stay accurate.
-- **Current Truth Only**: Body pages describe `v0.6.0` cleanly with zero beta patches; upgrades from `v0.5.0` live in the dedicated [Migration Guide](en/reference/v05-to-v06-migration.md).
+- **Current Truth Only**: Body pages describe `v0.8.0-alpha.1` cleanly; historical upgrades from `v0.5.0` live in the dedicated [Migration Guide](en/reference/v05-to-v06-migration.md).
 - **Progressive Depth**: ABI layouts, internals, and C/Rust/Go comparisons sit inside collapsible `<details>` sections so beginners stay in flow.
 
 ---
