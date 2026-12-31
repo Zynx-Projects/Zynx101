@@ -1,12 +1,20 @@
 (function () {
   "use strict";
 
-  // Injects lazy-loading "Run" / "Open in Playground" actions onto eligible Zynx code blocks.
-  // Never downloads zynxc.wasm until the user clicks "Run".
+  // Runs eligible Zynx doc code blocks directly via a lazy-loaded shared Web Worker
+  // and renders stdout/stderr/metrics inline below the code block (no duplicate editor/iframe).
   var enc = typeof TextEncoder === "function" ? new TextEncoder() : null;
+  var TIMEOUT_MS = 10000;
 
   var NATIVE_IMPORT_RE = /import\s+"std\/(net\/net|sync\/thread|sys\/ffi|sys\/process|sync\/poll|io\/fs|io\/dir|math\/entropy)"/;
   var NATIVE_CALL_RE = /\b(TcpListener|UdpSocket|tcpConnectFd|tcpConnectTimeout|L2Socket|dl_open|openLib|openLibResult|ffi_call6|ffi_call_abi|ffi_call_abi_f64|run_cmd|run_capture|run_capture_clean|runProcessInto|write_file|append_file|remove_file|rename_file|mkdir|mkdir_all|rmdir|remove_dir_all|read_dir|chdir|linux_syscall6|spawnThread|thread_spawn)\s*\(/;
+
+  // Shared worker & module cache across all code blocks on the page.
+  var worker = null;
+  var workerBase = "";
+  var cachedSeed = null;
+  var nextRunId = 1;
+  var activeRun = null;
 
   function detectLang() {
     var p = window.location.pathname || "/";
@@ -94,7 +102,6 @@
     var out = [];
     var seen = new Set();
 
-    // MkDocs Material / pygments highlight containers (handles linenums_style: table cleanly)
     document.querySelectorAll(".highlight.language-zynx, div.language-zynx.highlight").forEach(function (box) {
       var codeEl = box.querySelector("td.code pre > code") || box.querySelector("pre > code");
       if (!codeEl || seen.has(box)) return;
@@ -102,7 +109,6 @@
       out.push({ host: box, codeEl: codeEl });
     });
 
-    // Plain Markdown / Highlight.js renderers
     document.querySelectorAll("pre > code.language-zynx").forEach(function (codeEl) {
       var pre = codeEl.parentElement;
       if (!pre) return;
@@ -114,6 +120,77 @@
     });
 
     return out;
+  }
+
+  function formatMs(ms) {
+    return Number(ms || 0).toFixed(1) + " ms";
+  }
+
+  function ensureWorker(base) {
+    if (worker && workerBase === base) return worker;
+    if (worker) {
+      try { worker.terminate(); } catch (e) {}
+    }
+    workerBase = base;
+    worker = new Worker(base + "worker.mjs", { type: "module" });
+    worker.onmessage = handleWorkerMessage;
+    worker.onerror = function (ev) {
+      if (!activeRun) return;
+      var msg = (ev && ev.message) ? ev.message : "Web Worker error";
+      finishActive("error", msg, false);
+    };
+    return worker;
+  }
+
+  function terminateWorker() {
+    if (worker) {
+      try { worker.terminate(); } catch (e) {}
+      worker = null;
+      workerBase = "";
+    }
+  }
+
+  function finishActive(kind, errText, keepOutput) {
+    if (!activeRun) return;
+    var r = activeRun;
+    activeRun = null;
+    if (r.timer) {
+      clearTimeout(r.timer);
+      r.timer = null;
+    }
+    r.onFinish(kind, errText, keepOutput);
+  }
+
+  function handleWorkerMessage(ev) {
+    var msg = ev.data;
+    if (!msg || typeof msg !== "object") return;
+    if (msg.type === "cache") {
+      cachedSeed = {
+        compilerModule: msg.compilerModule || (cachedSeed && cachedSeed.compilerModule) || null,
+        compilerBytesLen: msg.compilerBytesLen || 0,
+        stdFiles: msg.stdFiles || (cachedSeed && cachedSeed.stdFiles) || null,
+      };
+      return;
+    }
+    if (!activeRun) return;
+    if (msg.type === "status") {
+      activeRun.onStatus(msg.stage, msg.message);
+      return;
+    }
+    if (msg.id !== activeRun.id) return;
+    if (msg.type === "stream") {
+      activeRun.onStream(msg.phase, msg.stream, msg.text);
+      return;
+    }
+    if (msg.type === "done") {
+      var r = activeRun;
+      activeRun = null;
+      if (r.timer) {
+        clearTimeout(r.timer);
+        r.timer = null;
+      }
+      r.onDone(msg);
+    }
   }
 
   function decorateAll() {
@@ -152,7 +229,19 @@
       var runBtn = document.createElement("button");
       runBtn.type = "button";
       runBtn.className = "zynx-pg-btn is-primary";
-      runBtn.textContent = zh ? "在线运行" : "Run";
+      runBtn.textContent = zh ? "运行" : "Run";
+
+      var stopBtn = document.createElement("button");
+      stopBtn.type = "button";
+      stopBtn.className = "zynx-pg-btn is-stop";
+      stopBtn.textContent = zh ? "停止" : "Stop";
+      stopBtn.hidden = true;
+
+      var toggleBtn = document.createElement("button");
+      toggleBtn.type = "button";
+      toggleBtn.className = "zynx-pg-btn";
+      toggleBtn.textContent = zh ? "收起" : "Hide";
+      toggleBtn.hidden = true;
 
       var openLink = document.createElement("a");
       openLink.className = "zynx-pg-btn";
@@ -161,7 +250,6 @@
       openLink.href = base;
       openLink.textContent = zh ? "在游乐场打开" : "Open in Playground";
 
-      // Precompute #code= asynchronously only when user interacts or hovers.
       var urlPromise = null;
       function getHash() {
         if (!urlPromise) {
@@ -184,30 +272,239 @@
         });
       });
 
-      var frameWrap = null;
-      runBtn.addEventListener("click", function () {
-        if (frameWrap) {
-          frameWrap.remove();
-          frameWrap = null;
-          runBtn.textContent = zh ? "在线运行" : "Run";
+      var outPanel = null;
+      var outTitle = null;
+      var outMeta = null;
+      var outBody = null;
+      var outStderr = null;
+      var outWarn = null;
+      var currentRunId = 0;
+
+      function ensurePanel() {
+        if (outPanel) {
+          outPanel.hidden = false;
           return;
         }
-        runBtn.textContent = zh ? "收起运行" : "Close";
-        frameWrap = document.createElement("div");
-        frameWrap.className = "zynx-pg-frame-wrap";
-        var iframe = document.createElement("iframe");
-        iframe.className = "zynx-pg-frame";
-        iframe.title = zh ? "Zynx 在线运行" : "Zynx Playground";
-        iframe.setAttribute("loading", "lazy");
-        iframe.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms");
-        frameWrap.appendChild(iframe);
-        bar.insertAdjacentElement("afterend", frameWrap);
-        getHash().then(function (h) {
-          iframe.src = base + "?embed=1&autorun=1" + h;
+        outPanel = document.createElement("div");
+        outPanel.className = "zynx-pg-out";
+
+        var head = document.createElement("div");
+        head.className = "zynx-pg-out-head";
+        outTitle = document.createElement("span");
+        outTitle.className = "zynx-pg-out-title";
+        outMeta = document.createElement("span");
+        outMeta.className = "zynx-pg-out-meta";
+        head.appendChild(outTitle);
+        head.appendChild(outMeta);
+
+        outWarn = document.createElement("pre");
+        outWarn.className = "zynx-pg-out-warn";
+        outWarn.hidden = true;
+
+        outBody = document.createElement("pre");
+        outBody.className = "zynx-pg-out-body";
+        outBody.hidden = true;
+
+        outStderr = document.createElement("pre");
+        outStderr.className = "zynx-pg-out-stderr";
+        outStderr.hidden = true;
+
+        outPanel.appendChild(head);
+        outPanel.appendChild(outWarn);
+        outPanel.appendChild(outBody);
+        outPanel.appendChild(outStderr);
+        bar.insertAdjacentElement("afterend", outPanel);
+      }
+
+      function setIdleButtons() {
+        runBtn.disabled = false;
+        runBtn.textContent = zh ? "重新运行" : "Re-run";
+        stopBtn.hidden = true;
+        toggleBtn.hidden = !outPanel || outPanel.hidden;
+      }
+
+      toggleBtn.addEventListener("click", function () {
+        if (!outPanel) return;
+        outPanel.hidden = true;
+        toggleBtn.hidden = true;
+        runBtn.textContent = zh ? "运行" : "Run";
+      });
+
+      stopBtn.addEventListener("click", function () {
+        if (!activeRun || activeRun.id !== currentRunId) return;
+        terminateWorker();
+        finishActive("stopped", zh ? "已手动停止运行。" : "Stopped by user.", true);
+      });
+
+      runBtn.addEventListener("click", function () {
+        if (typeof Worker !== "function") {
+          ensurePanel();
+          outPanel.className = "zynx-pg-out is-err";
+          outTitle.textContent = zh ? "不支持" : "Unsupported";
+          outMeta.textContent = "";
+          outStderr.hidden = false;
+          outStderr.textContent = zh ? "当前浏览器不支持 Web Worker。" : "Web Worker is not supported in this browser.";
+          toggleBtn.hidden = false;
+          return;
+        }
+        // Cancel any previously running block cleanly.
+        if (activeRun) {
+          terminateWorker();
+          finishActive("stopped", zh ? "已由另一代码块中断。" : "Interrupted by another block.", true);
+        }
+
+        ensurePanel();
+        outPanel.className = "zynx-pg-out is-busy";
+        outTitle.textContent = zh ? "运行输出" : "Output";
+        outMeta.textContent = cachedSeed
+          ? (zh ? "编译中（模块已缓存）…" : "Compiling (cached)…")
+          : (zh ? "正在加载 zynxc.wasm…" : "Loading zynxc.wasm…");
+        outWarn.hidden = true;
+        outWarn.textContent = "";
+        outBody.hidden = true;
+        outBody.textContent = "";
+        outBody.className = "zynx-pg-out-body";
+        outStderr.hidden = true;
+        outStderr.textContent = "";
+
+        runBtn.disabled = true;
+        stopBtn.hidden = false;
+        toggleBtn.hidden = true;
+
+        var id = nextRunId++;
+        currentRunId = id;
+        var stdoutAcc = "";
+        var stderrAcc = "";
+        var warnAcc = "";
+
+        var runState = {
+          id: id,
+          timer: setTimeout(function () {
+            if (!activeRun || activeRun.id !== id) return;
+            terminateWorker();
+            finishActive(
+              "timeout",
+              zh ? "运行超过 10 秒，已自动停止。" : "Timed out after 10 s and stopped.",
+              true
+            );
+          }, TIMEOUT_MS),
+          onStatus: function (stage, message) {
+            if (stage === "loading") {
+              outMeta.textContent = zh ? "正在加载 zynxc.wasm…" : "Loading zynxc.wasm…";
+            } else if (stage === "compiling") {
+              outMeta.textContent = zh
+                ? (cachedSeed ? "编译中（已缓存）…" : "编译中…")
+                : (cachedSeed ? "Compiling (cached)…" : "Compiling…");
+            } else if (stage === "running") {
+              outMeta.textContent = zh ? "运行中…" : "Running…";
+            } else if (message) {
+              outMeta.textContent = message;
+            }
+          },
+          onStream: function (phase, stream, text) {
+            if (!text) return;
+            if (phase === "compile") {
+              warnAcc += text;
+              outWarn.textContent = warnAcc;
+              outWarn.hidden = false;
+            } else if (stream === "stdout") {
+              stdoutAcc += text;
+              outBody.textContent = stdoutAcc;
+              outBody.hidden = false;
+            } else {
+              stderrAcc += text;
+              outStderr.textContent = stderrAcc;
+              outStderr.hidden = false;
+            }
+          },
+          onFinish: function (kind, errText, keepOutput) {
+            if (!keepOutput) {
+              outBody.hidden = true;
+              outWarn.hidden = true;
+            }
+            outPanel.className = "zynx-pg-out " + (kind === "stopped" ? "is-warn" : "is-err");
+            outTitle.textContent = kind === "stopped"
+              ? (zh ? "已停止" : "Stopped")
+              : (kind === "timeout" ? (zh ? "已超时" : "Timed out") : (zh ? "运行出错" : "Error"));
+            outMeta.textContent = "";
+            if (errText) {
+              outStderr.textContent = stderrAcc ? (stderrAcc + "\n" + errText) : errText;
+              outStderr.hidden = false;
+            }
+            setIdleButtons();
+          },
+          onDone: function (msg) {
+            var isOk = !!msg.ok;
+            var compileFail = msg.phase === "compile" && !isOk;
+            outPanel.className = "zynx-pg-out " + (isOk ? "is-ok" : (info.isDiag && compileFail ? "is-diag" : "is-err"));
+            if (isOk) {
+              outTitle.textContent = zh ? "运行输出" : "Output";
+              outMeta.textContent = (zh
+                ? "退出码 " + msg.exitCode + " · 体积 " + msg.wasmSize + " B · 编译 " + formatMs(msg.compileMs) + " · 运行 " + formatMs(msg.runMs)
+                : "exit " + msg.exitCode + " · " + msg.wasmSize + " B · compile " + formatMs(msg.compileMs) + " · run " + formatMs(msg.runMs));
+            } else if (compileFail) {
+              outTitle.textContent = info.isDiag
+                ? (zh ? "预期编译诊断" : "Expected diagnostic")
+                : (zh ? "编译错误" : "Compile error");
+              outMeta.textContent = (zh
+                ? "退出码 " + msg.exitCode + " · 编译 " + formatMs(msg.compileMs)
+                : "exit " + msg.exitCode + " · compile " + formatMs(msg.compileMs));
+            } else {
+              outTitle.textContent = zh ? "运行结束（非零退出）" : "Exited with error";
+              outMeta.textContent = (zh
+                ? "退出码 " + msg.exitCode + " · 体积 " + msg.wasmSize + " B · 编译 " + formatMs(msg.compileMs) + " · 运行 " + formatMs(msg.runMs)
+                : "exit " + msg.exitCode + " · " + msg.wasmSize + " B · compile " + formatMs(msg.compileMs) + " · run " + formatMs(msg.runMs));
+            }
+
+            if (msg.compileWarnings && msg.compileWarnings.trim()) {
+              outWarn.textContent = msg.compileWarnings.replace(/\n$/, "");
+              outWarn.hidden = false;
+            } else if (info.isDiag && compileFail && msg.stderr) {
+              outWarn.textContent = msg.stderr.replace(/\n$/, "");
+              outWarn.hidden = false;
+            } else {
+              outWarn.hidden = true;
+            }
+
+            if (msg.stdout) {
+              outBody.textContent = msg.stdout.replace(/\n$/, "");
+              outBody.className = "zynx-pg-out-body";
+              outBody.hidden = false;
+            } else if (msg.phase === "run") {
+              outBody.textContent = zh ? "（无输出）" : "(no output)";
+              outBody.className = "zynx-pg-out-body is-empty";
+              outBody.hidden = false;
+            } else {
+              outBody.hidden = true;
+            }
+
+            if (msg.stderr && !(info.isDiag && compileFail)) {
+              outStderr.textContent = msg.stderr.replace(/\n$/, "");
+              outStderr.hidden = false;
+            } else {
+              outStderr.hidden = true;
+            }
+
+            setIdleButtons();
+          },
+        };
+
+        activeRun = runState;
+        var w = ensureWorker(base);
+        w.postMessage({
+          type: "run",
+          id: id,
+          source: code,
+          optLevel: "-O2",
+          stdin: "",
+          args: [],
+          seed: cachedSeed,
         });
       });
 
       bar.appendChild(runBtn);
+      bar.appendChild(stopBtn);
+      bar.appendChild(toggleBtn);
       bar.appendChild(openLink);
       host.insertAdjacentElement("afterend", bar);
     });

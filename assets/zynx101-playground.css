@@ -1,4 +1,4 @@
-/* Inline Playground toolbar and lazy-loaded iframe for Zynx101 docs pages. */
+/* Inline Playground toolbar and compact direct-output panel for Zynx101 docs pages. */
 .zynx-pg-bar {
   display: flex;
   flex-wrap: wrap;
@@ -29,9 +29,18 @@
   line-height: 1.4;
 }
 
-.zynx-pg-btn:hover {
+.zynx-pg-btn[hidden] {
+  display: none !important;
+}
+
+.zynx-pg-btn:hover:not(:disabled) {
   border-color: var(--md-primary-fg-color, #4f9cf9);
   color: var(--md-primary-fg-color, #4f9cf9) !important;
+}
+
+.zynx-pg-btn:disabled {
+  opacity: 0.55;
+  cursor: wait;
 }
 
 .zynx-pg-btn.is-primary {
@@ -41,9 +50,20 @@
   font-weight: 600;
 }
 
-.zynx-pg-btn.is-primary:hover {
+.zynx-pg-btn.is-primary:hover:not(:disabled) {
   opacity: 0.9;
   color: var(--md-primary-bg-color, #ffffff) !important;
+}
+
+.zynx-pg-btn.is-stop {
+  border-color: #d9534f;
+  color: #d9534f !important;
+}
+
+.zynx-pg-btn.is-stop:hover:not(:disabled) {
+  background: rgba(217, 83, 79, 0.12);
+  border-color: #d9534f;
+  color: #d9534f !important;
 }
 
 .zynx-pg-badge {
@@ -57,24 +77,137 @@
   font-weight: 600;
 }
 
-.zynx-pg-frame-wrap {
+/* Compact inline result card — no duplicate editor or iframe */
+.zynx-pg-out {
   margin: -0.75rem 0 1.2rem;
-  border: 1px solid var(--md-default-fg-color--lightest, #2a2f3a);
+  border: 1px solid var(--md-default-fg-color--lightest, #cbd5e1);
   border-radius: 0.45rem;
   overflow: hidden;
   background: #0f1115;
+  color: #e6edf3;
+  font-size: 0.78rem;
 }
 
-.zynx-pg-frame {
-  display: block;
-  width: 100%;
-  height: 360px;
-  border: 0;
-  resize: vertical;
+.zynx-pg-out[hidden] {
+  display: none !important;
 }
 
-@media (max-width: 720px) {
-  .zynx-pg-frame {
-    height: 460px;
-  }
+.zynx-pg-out-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.34rem 0.7rem;
+  background: #161b22;
+  border-bottom: 1px solid #262c36;
+  font-size: 0.72rem;
+}
+
+.zynx-pg-out-title {
+  font-weight: 600;
+  color: #c9d1d9;
+}
+
+.zynx-pg-out.is-ok .zynx-pg-out-meta {
+  color: #3fb950;
+}
+
+.zynx-pg-out.is-busy .zynx-pg-out-meta {
+  color: #58a6ff;
+}
+
+.zynx-pg-out.is-diag .zynx-pg-out-title,
+.zynx-pg-out.is-diag .zynx-pg-out-meta,
+.zynx-pg-out.is-warn .zynx-pg-out-meta {
+  color: #e3b341;
+}
+
+.zynx-pg-out.is-err .zynx-pg-out-title,
+.zynx-pg-out.is-err .zynx-pg-out-meta {
+  color: #f85149;
+}
+
+.zynx-pg-out-body,
+.zynx-pg-out-warn,
+.zynx-pg-out-stderr {
+  margin: 0 !important;
+  padding: 0.58rem 0.78rem !important;
+  font-family: var(--md-code-font-family, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-x: auto;
+  max-height: 300px;
+  overflow-y: auto;
+  background: transparent !important;
+  border: none !important;
+}
+
+.zynx-pg-out-body {
+  color: #f0f6fc;
+}
+
+.zynx-pg-out-body.is-empty {
+  color: #8b949e;
+  font-style: italic;
+}
+
+.zynx-pg-out-warn {
+  color: #e3b341;
+  border-bottom: 1px solid #262c36 !important;
+}
+
+.zynx-pg-out-stderr {
+  color: #f85149;
+  border-top: 1px solid #262c36 !important;
+}
+
+[data-md-color-scheme="default"] .zynx-pg-out {
+  background: #f8fafc;
+  color: #1e293b;
+  border-color: #cbd5e1;
+}
+
+[data-md-color-scheme="default"] .zynx-pg-out-head {
+  background: #eef2f6;
+  border-bottom-color: #d8dee6;
+}
+
+[data-md-color-scheme="default"] .zynx-pg-out-title {
+  color: #334155;
+}
+
+[data-md-color-scheme="default"] .zynx-pg-out.is-ok .zynx-pg-out-meta {
+  color: #15803d;
+}
+
+[data-md-color-scheme="default"] .zynx-pg-out.is-busy .zynx-pg-out-meta {
+  color: #1d4ed8;
+}
+
+[data-md-color-scheme="default"] .zynx-pg-out.is-diag .zynx-pg-out-title,
+[data-md-color-scheme="default"] .zynx-pg-out.is-diag .zynx-pg-out-meta,
+[data-md-color-scheme="default"] .zynx-pg-out.is-warn .zynx-pg-out-meta {
+  color: #b45309;
+}
+
+[data-md-color-scheme="default"] .zynx-pg-out.is-err .zynx-pg-out-title,
+[data-md-color-scheme="default"] .zynx-pg-out.is-err .zynx-pg-out-meta {
+  color: #b91c1c;
+}
+
+[data-md-color-scheme="default"] .zynx-pg-out-body {
+  color: #0f172a;
+}
+
+[data-md-color-scheme="default"] .zynx-pg-out-warn {
+  color: #92400e;
+  border-bottom-color: #d8dee6 !important;
+}
+
+[data-md-color-scheme="default"] .zynx-pg-out-stderr {
+  color: #b91c1c;
+  border-top-color: #d8dee6 !important;
 }
