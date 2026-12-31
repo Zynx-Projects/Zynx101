@@ -37,7 +37,8 @@ zynxc build --target wasm32-browser --wasm-stack-size 16777216 --wasm-initial-me
 ### 1.2 Hosting the Browser Playground
 
 Zynx101 ships a zero-backend [Online Playground](../../playground/index.html) (`playground/`):
-- Dedicated Web Worker execution with **Stop** and configurable **Timeout** (`worker.terminate()`);
+- Runnable code blocks in the docs show compact icons beside the top-right copy button: `▶` compiles and runs inline (output renders in a separate card below), `■` stops, `×` hides output, and `↗` opens the snippet in the Playground;
+- Dedicated Web Worker execution with **Stop** and a default **10 s compile+run timeout** (`worker.terminate()`, overridable via `?timeout=<sec>`; initial `zynxc.wasm` download gets its own separate 90 s load timeout so slow connections do not trigger false run timeouts);
 - Main-thread caching of `WebAssembly.Module` and `std-bundle.json`, surviving Worker termination without re-downloading or recompiling;
 - URL sharing via `#code=<base64url>` or compressed `#code=z:<deflate-raw>`, `?embed=1`, and `?autorun=1`;
 - Serve `.wasm` with `Content-Type: application/wasm` and gzip/brotli compression.

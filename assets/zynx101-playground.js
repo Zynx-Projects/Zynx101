@@ -217,7 +217,7 @@
         badge.textContent = info.reason;
         bar.appendChild(badge);
         host.setAttribute("data-zynx-pg-bar", "1");
-        host.insertAdjacentElement("afterend", bar);
+        host.appendChild(bar);
         return;
       }
 
@@ -228,21 +228,32 @@
         bar.appendChild(dBadge);
       }
 
+      var ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>';
+      var ICON_STOP = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M6 6h12v12H6z"/></svg>';
+      var ICON_CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>';
+      var ICON_EXT = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M10 14L20 4"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg>';
+
       var runBtn = document.createElement("button");
       runBtn.type = "button";
       runBtn.className = "zynx-pg-btn is-primary";
-      runBtn.textContent = zh ? "运行" : "Run";
+      runBtn.title = zh ? "运行" : "Run";
+      runBtn.setAttribute("aria-label", runBtn.title);
+      runBtn.innerHTML = ICON_PLAY;
 
       var stopBtn = document.createElement("button");
       stopBtn.type = "button";
       stopBtn.className = "zynx-pg-btn is-stop";
-      stopBtn.textContent = zh ? "停止" : "Stop";
+      stopBtn.title = zh ? "停止" : "Stop";
+      stopBtn.setAttribute("aria-label", stopBtn.title);
+      stopBtn.innerHTML = ICON_STOP;
       stopBtn.hidden = true;
 
       var toggleBtn = document.createElement("button");
       toggleBtn.type = "button";
       toggleBtn.className = "zynx-pg-btn";
-      toggleBtn.textContent = zh ? "收起" : "Hide";
+      toggleBtn.title = zh ? "收起输出" : "Hide output";
+      toggleBtn.setAttribute("aria-label", toggleBtn.title);
+      toggleBtn.innerHTML = ICON_CLOSE;
       toggleBtn.hidden = true;
 
       var openLink = document.createElement("a");
@@ -250,7 +261,9 @@
       openLink.target = "_blank";
       openLink.rel = "noopener";
       openLink.href = base;
-      openLink.textContent = zh ? "在游乐场打开" : "Open in Playground";
+      openLink.title = zh ? "在游乐场打开" : "Open in Playground";
+      openLink.setAttribute("aria-label", openLink.title);
+      openLink.innerHTML = ICON_EXT;
 
       var urlPromise = null;
       function getHash() {
@@ -283,7 +296,7 @@
       var currentRunId = 0;
 
       function ensurePanel() {
-        bar.classList.add("has-out");
+        host.classList.add("zynx-has-out");
         if (outPanel) {
           outPanel.hidden = false;
           return;
@@ -316,12 +329,13 @@
         outPanel.appendChild(outWarn);
         outPanel.appendChild(outBody);
         outPanel.appendChild(outStderr);
-        bar.insertAdjacentElement("afterend", outPanel);
+        host.insertAdjacentElement("afterend", outPanel);
       }
 
       function setIdleButtons() {
         runBtn.disabled = false;
-        runBtn.textContent = zh ? "重新运行" : "Re-run";
+        runBtn.title = zh ? "重新运行" : "Re-run";
+        runBtn.setAttribute("aria-label", runBtn.title);
         stopBtn.hidden = true;
         toggleBtn.hidden = !outPanel || outPanel.hidden;
       }
@@ -329,9 +343,10 @@
       toggleBtn.addEventListener("click", function () {
         if (!outPanel) return;
         outPanel.hidden = true;
-        bar.classList.remove("has-out");
+        host.classList.remove("zynx-has-out");
         toggleBtn.hidden = true;
-        runBtn.textContent = zh ? "运行" : "Run";
+        runBtn.title = zh ? "运行" : "Run";
+        runBtn.setAttribute("aria-label", runBtn.title);
       });
 
       stopBtn.addEventListener("click", function () {
@@ -523,12 +538,12 @@
         });
       });
 
-      bar.appendChild(runBtn);
-      bar.appendChild(stopBtn);
-      bar.appendChild(toggleBtn);
       bar.appendChild(openLink);
+      bar.appendChild(toggleBtn);
+      bar.appendChild(stopBtn);
+      bar.appendChild(runBtn);
       host.setAttribute("data-zynx-pg-bar", "1");
-      host.insertAdjacentElement("afterend", bar);
+      host.appendChild(bar);
     });
   }
 

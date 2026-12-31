@@ -1,96 +1,103 @@
-/* Inline Playground toolbar and compact direct-output panel for Zynx101 docs pages. */
+/* Rust-By-Example style icon controls beside MkDocs Material's top-right copy button. */
 .md-typeset .highlight[data-zynx-pg-bar="1"],
 .md-typeset pre[data-zynx-pg-bar="1"] {
-  margin-bottom: 0 !important;
-  border-bottom-left-radius: 0 !important;
-  border-bottom-right-radius: 0 !important;
+  position: relative;
+}
+
+.md-typeset .highlight.zynx-has-out,
+.md-typeset pre.zynx-has-out {
+  margin-bottom: 0.5rem !important;
 }
 
 .zynx-pg-bar {
-  display: flex;
-  flex-wrap: wrap;
+  position: absolute;
+  top: 0.44rem;
+  right: 1.85rem;
+  z-index: 2;
+  display: inline-flex;
+  flex-wrap: nowrap;
   align-items: center;
-  justify-content: flex-end;
-  gap: 0.45rem;
-  margin: 0 0 1em;
-  padding: 0.34rem 0.55rem;
-  border: 1px solid var(--md-default-fg-color--lightest, #2a2f3a);
-  border-top: none;
-  border-radius: 0 0 0.45rem 0.45rem;
-  background: var(--md-code-bg-color, rgba(128, 128, 128, 0.08));
-  font-size: 0.75rem;
-}
-
-.zynx-pg-bar.has-out {
-  margin-bottom: 0.55rem;
+  gap: 0.2rem;
+  background: var(--md-code-bg-color, transparent);
+  border-radius: 0.2rem;
 }
 
 .zynx-pg-btn {
   display: inline-flex;
   align-items: center;
-  padding: 0.18rem 0.62rem;
-  border-radius: 0.32rem;
-  border: 1px solid var(--md-default-fg-color--lighter, #4a5568);
+  justify-content: center;
+  width: 1.2rem;
+  height: 1.2rem;
+  padding: 0;
+  border: none;
+  border-radius: 0.2rem;
   background: transparent;
-  color: var(--md-default-fg-color, inherit) !important;
+  color: var(--md-default-fg-color--light, #64748b) !important;
+  opacity: 0.58;
   text-decoration: none !important;
-  font-size: 0.74rem;
-  font-weight: 500;
   cursor: pointer;
-  line-height: 1.4;
+  transition: opacity 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.zynx-pg-btn svg {
+  width: 0.85rem;
+  height: 0.85rem;
+  display: block;
 }
 
 .zynx-pg-btn[hidden] {
   display: none !important;
 }
 
-.zynx-pg-btn:hover:not(:disabled) {
-  border-color: var(--md-primary-fg-color, #4f9cf9);
-  color: var(--md-primary-fg-color, #4f9cf9) !important;
+.zynx-pg-btn:hover:not(:disabled),
+.zynx-pg-btn:focus-visible:not(:disabled) {
+  opacity: 1;
+  color: var(--md-accent-fg-color, var(--md-primary-fg-color, #4f9cf9)) !important;
+  background: rgba(128, 128, 128, 0.12);
 }
 
 .zynx-pg-btn:disabled {
-  opacity: 0.55;
+  opacity: 0.32;
   cursor: wait;
 }
 
 .zynx-pg-btn.is-primary {
-  background: var(--md-primary-fg-color, #4f9cf9);
-  border-color: var(--md-primary-fg-color, #4f9cf9);
-  color: var(--md-primary-bg-color, #ffffff) !important;
-  font-weight: 600;
+  opacity: 0.72;
 }
 
 .zynx-pg-btn.is-primary:hover:not(:disabled) {
-  opacity: 0.9;
-  color: var(--md-primary-bg-color, #ffffff) !important;
+  opacity: 1;
+  color: var(--md-primary-fg-color, #4f9cf9) !important;
 }
 
 .zynx-pg-btn.is-stop {
-  border-color: #d9534f;
+  opacity: 0.85;
   color: #d9534f !important;
 }
 
 .zynx-pg-btn.is-stop:hover:not(:disabled) {
-  background: rgba(217, 83, 79, 0.12);
-  border-color: #d9534f;
+  opacity: 1;
+  background: rgba(217, 83, 79, 0.14);
   color: #d9534f !important;
 }
 
 .zynx-pg-badge {
-  margin-right: auto;
   color: var(--md-default-fg-color--light, #718096);
-  font-size: 0.72rem;
+  font-size: 0.64rem;
+  padding: 0.12rem 0.35rem;
+  white-space: nowrap;
+  opacity: 0.78;
 }
 
 .zynx-pg-badge.is-diag {
   color: var(--md-accent-fg-color, #c97a1f);
   font-weight: 600;
+  opacity: 0.9;
 }
 
-/* Compact inline result card — separated below the code block + toolbar */
+/* Compact inline result card — separated below the code block */
 .zynx-pg-out {
-  margin: 0 0 1.2em;
+  margin: 0 0 1em;
   border: 1px solid var(--md-default-fg-color--lightest, #cbd5e1);
   border-radius: 0.45rem;
   overflow: hidden;

@@ -37,7 +37,8 @@ zynxc build --target wasm32-browser --wasm-stack-size 16777216 --wasm-initial-me
 ### 1.2 在浏览器中托管与运行
 
 Zynx101 内置零后端 [在线游乐场](../../playground/index.html)（`playground/`），特点：
-- 独立 Web Worker 执行编译与运行，支持**停止**与**超时强杀**（防死循环卡死页面）；
+- 文档内可运行代码块右上角复制按钮左侧提供极简图标：`▶` 直接在浏览器编译运行（输出显示在代码块下方的独立卡片）、`■` 停止、`×` 收起输出、`↗` 在游乐场打开；
+- 独立 Web Worker 执行编译与运行，支持**停止**与默认 **10 秒编译+运行超时强杀**（防死循环卡死页面，支持 `?timeout=<秒>` 覆盖；首次下载 `zynxc.wasm` 单独享有 90 秒加载超时，不计入运行超时）；
 - 主线程缓存已编译的 `WebAssembly.Module` 与 `std-bundle.json`，终止 Worker 后秒级恢复（无需重下/重编译）；
 - 支持 `#code=<base64url>` 与压缩 `#code=z:<deflate-raw>` 分享链接、`?embed=1` 嵌入模式与 `?autorun=1`；
 - 部署静态服务器时请确保 `.wasm` 返回 `Content-Type: application/wasm` 并启用 gzip / brotli 压缩。

@@ -16,6 +16,8 @@ fn main() => int {
 }
 ```
 
+> **Tip (Run in browser)**: Every browser-runnable code block in this book shows compact icon buttons beside the top-right copy button: `▶` compiles and runs it inline with output in a separate card below (`■` stops, `×` hides output), and `↗` opens the snippet in the [Online Playground](../../playground/index.html). `zynxc.wasm` is loaded lazily and cached on first click (download time does not count toward the 10-second compile/run timeout).
+
 Run it from the same directory:
 
 ```text
