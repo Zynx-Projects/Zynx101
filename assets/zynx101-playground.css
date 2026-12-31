@@ -22,9 +22,7 @@
 }
 
 .zynx-pg-bar.has-out {
-  margin-bottom: 0;
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
+  margin-bottom: 0.55rem;
 }
 
 .zynx-pg-btn {
@@ -90,12 +88,11 @@
   font-weight: 600;
 }
 
-/* Compact inline result card — no duplicate editor or iframe */
+/* Compact inline result card — separated below the code block + toolbar */
 .zynx-pg-out {
   margin: 0 0 1.2em;
   border: 1px solid var(--md-default-fg-color--lightest, #cbd5e1);
-  border-top: none;
-  border-radius: 0 0 0.45rem 0.45rem;
+  border-radius: 0.45rem;
   overflow: hidden;
   background: #0f1115;
   color: #e6edf3;
