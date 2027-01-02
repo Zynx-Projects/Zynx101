@@ -1,8 +1,10 @@
-# `zx-crypto`（`0.1.1`）：简介与 API 总览
+# `zx-crypto`（`0.2.0`）：简介与 API 总览
 
-> **包元数据**：版本 `0.1.1` · 适用 **`Zynx >= 0.6.0`**（`v0.7.0` 已验证） · 形态：单文件 `.zp` · **官方包依赖：`zx-core 0.1.0`** · 隐式 `std/` 依赖：`std/math/entropy`、`std/core/mem`、`std/core/result`、`std/sync/sync` · Tier 1（Windows x64 / Linux x64 静态 ELF64 / macOS ARM64）
+> **包元数据**：版本 `0.2.0` · 适用 **`Zynx >= 0.7.0 <1.0.0`** · 形态：多模块 `ZXA1` 包（`exports = ["src/lib.zx"]`） · **官方包依赖：`zx-core 0.1.0`** · 隐式 `std/` 依赖：`std/math/entropy`、`std/core/mem`、`std/core/result`、`std/sync/sync` · Tier 1（Windows x64 / Linux x64 静态 ELF64 / macOS ARM64）
 
-> **安全声明**：`zx-crypto` `0.1.1` 为纯 Zynx、零外部依赖的参考实现，**尚未经过独立第三方密码学安全审计**。`ctEqual` 与 `secureZero` 表达常量时间比较与敏感内存清零意图；当前 Zynx 无激进死存储消除优化器，未来更强优化后端将需要显式编译器屏障或 volatile 写入原语。
+> **安全声明**：`zx-crypto` `0.2.0` 为纯 Zynx、零外部依赖的参考实现，**尚未经过独立第三方密码学安全审计**。`ctEqual` 与 `secureZero` 表达常量时间比较与敏感内存清零意图；当前 Zynx 无激进死存储消除优化器，未来更强优化后端将需要显式编译器屏障或 volatile 写入原语。
+
+> **`0.2.0` 新增（`Zynx-Packages V0.1.2`）**：新增 `src/sha384.zx`（SHA-384 / HMAC-SHA384 / HKDF-SHA384）、`src/aes_gcm.zx`（无查表 AES-128/256-GCM）、`src/curve25519.zx`（X25519 / Ed25519）、`src/ec_field.zx` + `src/p256.zx` + `src/p384.zx`（NIST P-256 / P-384）；同时修复了 Argon2i/id 初始地址块实现与边界检查。下方的 `basics.md` / `advanced.md` 主要演示 `0.1.x` 既有的哈希、编解码、HMAC、PBKDF2/HKDF 与 ChaCha20-Poly1305。
 
 本页提供 `zx-crypto` 的环境要求、导入方式、错误枚举、公开常量、完整 API 速查与标准映射；可运行的 `// requires-pkg: zx-crypto` 教程按由浅入深分为两篇。返回 [包目录](../index.md) · [包管理与发布指南](../guide.md)。
 
@@ -20,13 +22,13 @@
 
 ## 前置条件与两种导入方式
 
-- 已安装 `Zynx >= 0.6.0` 工具链（含 `zynxc` 与 `std/`）。
-- 已获取 `zx-crypto-0.1.1.zp`（或本地包目录中的 `zx-crypto.zp`）。
+- 已安装 `Zynx >= 0.7.0 <1.0.0` 工具链（含 `zynxc` 与 `std/`）。
+- 已获取 `zx-crypto-0.2.0.zp`（或本地包目录中的 `zx-crypto.zp`）。
 
 **方式一：通过 `zxpkg import` 引入项目**（推荐用于业务工程，校验 SHA-256）：
 
 ```text
-zxpkg import zx-crypto-0.1.1.zp --dir my_app --sha256 <64位十六进制SHA-256>
+zxpkg import zx-crypto-0.2.0.zp --dir my_app --sha256 <64位十六进制SHA-256>
 ```
 
 **方式二：通过 `zynxc -L <包目录>` 直接构建**（推荐用于本地实验与教学验证）：
@@ -66,7 +68,9 @@ zynxc build main.zx --std-dir <std目录> -L <包含 zx-crypto.zp 的目录> -o 
 | **OS CSPRNG** | `rngBackendName`、`randomBytes`、`randomBytesRaw`、`randomBytesOrPanic`、`randomU64`、`randomHex` |
 | **哈希** | `Sha256`、`Sha512`（`update`/`updateRaw`/`updateStr`/`finalizeInto`/`finalizeIntoRaw`/`reset`）、`sha256`/`sha256Raw`/`sha256Hex`、`sha512`/`sha512Raw`/`sha512Hex` |
 | **MAC / KDF** | `hmacSha256`/`hmacSha256Raw`/`hmacSha256Hex`、`hmacSha512`/`hmacSha512Raw`/`hmacSha512Hex`、`hkdfSha256Extract`/`hkdfSha256ExtractRaw`、`hkdfSha256Expand`/`hkdfSha256ExpandRaw`、`hkdfSha256`、`pbkdf2HmacSha256`/`pbkdf2HmacSha256Raw` |
-| **AEAD** | `chacha20BlockRaw`、`chacha20Xor`/`chacha20XorRaw`、`poly1305Raw`、`chacha20Poly1305Seal`/`chacha20Poly1305SealRaw`、`chacha20Poly1305SealRandomNonce`、`chacha20Poly1305Open`/`chacha20Poly1305OpenRaw` |
+| **AEAD** | `chacha20BlockRaw`、`chacha20Xor`/`chacha20XorRaw`、`poly1305Raw`、`chacha20Poly1305Seal`/`chacha20Poly1305SealRaw`、`chacha20Poly1305SealRandomNonce`、`chacha20Poly1305Open`/`chacha20Poly1305OpenRaw`、`aesGcmSealRaw`、`aesGcmOpenRaw`（`0.2.0`） |
+| **SHA-384 & BLAKE2b / Argon2** | `sha384Raw`、`hmacSha384Raw`、`hkdfSha384ExtractRaw`、`hkdfSha384ExpandRaw`（`0.2.0`）；`Blake2b` / `blake2b*`、`argon2Hash*` / `argon2idHash` / `argon2idEncodePhc` / `argon2VerifyPhc*` |
+| **非对称 / 椭圆曲线（`0.2.0`）** | `x25519`、`x25519Base`、`ed25519PublicKey`、`ed25519Sign`、`ed25519Verify`、`p256PublicFromPriv`、`p256Ecdh`、`p256Sign`、`p256Verify`、`p384PublicFromPriv`、`p384Ecdh`、`p384Sign`、`p384Verify` |
 
 <details>
 <summary>内部实现与标准映射（RFC / FIPS 与常量）</summary>

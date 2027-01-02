@@ -1,8 +1,8 @@
-# `zx-http` (`0.2.1`) Overview & API Reference
+# `zx-http` (`0.3.0`) Overview & API Reference
 
-> **Package metadata**: Version `0.2.1` · Requires **`Zynx >= 0.6.0`** (verified on `v0.7.0`) · Layout: single-file `.zp` · **Package deps: `zx-core 0.1.0, zx-dns 0.1.0`** · Implicit `std/` deps: `std/core/mem`, `std/net/net`, `std/core/result`
+> **Package metadata**: Version `0.3.0` · Requires **`Zynx >= 0.7.0 <1.0.0`** · Layout: multi-module `ZXA1` package (9 modules, `exports = ["src/lib.zx"]`) · **Package deps: `zx-core 0.1.0, zx-dns 0.2.0, zx-net 0.1.0, zx-tls 0.1.0, zx-zlib 0.1.0`**
 
-Pure-Zynx **plaintext HTTP/1.1** client, strict codecs, and single-threaded blocking server built on `std/net/net`. It intentionally omits TLS/HTTPS and DNS resolution, focusing on strict IPv4 HTTP/1.1 framing and safety guards.
+> **What's new in `0.3.0` (`Zynx-Packages V0.1.2`)**: Split into 9 modules (`url`, `headers`, `chunk`, `codec`, `cookie`, `pool`, `client`, `server`, `lib`). While keeping `0.2.1` plaintext APIs compatible, it adds **HTTPS (TLS 1.3 via `zx-tls`)**, automatic `gzip`/`deflate` negotiation and bounded decompression, safe redirects (max 5 hops, stripping `Authorization`/`Cookie` cross-origin, rejecting `https:// -> http://` downgrades), IPv6 literal URLs, RFC 6265 `CookieJar` (`__Host-`/`__Secure-`), Keep-Alive `HttpConnPool`, `HttpRequestBuilder`, `HttpRouter` (`404`/`405`), and `getText`/`getBytes`/`postJson`. Underlying TLS/crypto is a pure-Zynx reference implementation without an independent third-party audit. `basics.md` and `advanced.md` below mainly walk through the `0.2.x` plaintext codec and loopback flows.
 
 ---
 
@@ -10,11 +10,11 @@ Pure-Zynx **plaintext HTTP/1.1** client, strict codecs, and single-threaded bloc
 
 | Boundary / Limit | Behavior | Mitigation |
 | --- | --- | --- |
-| Plaintext HTTP/1.1 only | No TLS / HTTPS | `https://` returns `HttpError::InvalidUrl`; terminate TLS in front via a reverse proxy if needed |
-| IPv4 literals only | No DNS resolution | Pass dotted-quad IPv4 in URLs; domain names may still appear in the `Host` header |
+| HTTPS is TLS 1.3 only | Provided via `zx-tls 0.1.0`; no TLS 1.2 fallback | Put a proxy in front for TLS 1.2-only peers; crypto stack is unaudited |
+| Redirect leak & downgrade guards | Max 5 hops by default; strips `Authorization`/`Cookie` cross-origin; rejects `https:// -> http://` | Tune with `HttpClient.setFollowRedirects` / `setMaxRedirects` |
 | Anti-CRLF guards | Rejects bare `\r` and CR / LF / NUL in header names or values | Use `HttpHeaders` `set` / `append` and the strict parsers instead of concatenating unvalidated header lines |
 | Request smuggling guards | Rejects conflicting `Transfer-Encoding` + `Content-Length` and mismatched duplicate `Content-Length` | Server rejects with `MalformedMessage`; never set both framing headers simultaneously |
-| Resource & timeout caps | Defaults: `16 KiB` / `64` header fields, `4 MiB` body, `10 s` timeout | Pass `HTTP_MAX_BODY_BYTES` explicitly to `conn.readRequest(...)` to avoid unbounded reads |
+| Resource & decompression caps | Defaults: `16 KiB` / `64` headers, `4 MiB` body, `256 MiB` hard cap, `10 s` timeout | Set `maxBodyBytes` / pass `HTTP_MAX_BODY_BYTES` explicitly to avoid unbounded reads |
 
 ---
 
@@ -35,13 +35,13 @@ Pure-Zynx **plaintext HTTP/1.1** client, strict codecs, and single-threaded bloc
 
 ## Prerequisites and Two Import Paths
 
-- `Zynx >= 0.6.0` toolchain installed (`zynxc` and `std/`).
-- `zx-http-0.2.1.zp` (or local `zx-http.zp` inside your package directory).
+- `Zynx >= 0.7.0 <1.0.0` toolchain installed (`zynxc` and `std/`).
+- Obtain `zx-http-0.3.0.zp` and its transitive dependencies (`zx-core`, `zx-bigint`, `zx-crypto`, `zx-x509`, `zx-dns`, `zx-net`, `zx-tls`, `zx-zlib`).
 
 **Option 1: `zxpkg import`** (verifies SHA-256; recommended for applications):
 
 ```text
-zxpkg import zx-http-0.2.1.zp --dir my_app --sha256 <64-hex-sha256>
+zxpkg import zx-http-0.3.0.zp --dir my_app --sha256 <64-hex-sha256>
 ```
 
 **Option 2: `zynxc -L <pkg-dir>`** (recommended for local experiments and testing):
@@ -63,8 +63,8 @@ For packaging and container details, see [Offline `.zp` Packaging & Usage Guide]
 | **Constants** | `HTTP_MAX_HEADER_BYTES` (`16384`), `HTTP_MAX_HEADERS` (`64`), `HTTP_MAX_BODY_BYTES` (`4194304`), `HTTP_DEFAULT_TIMEOUT_MS` (`10000`) |
 | **Codecs** | `parseHttpUrl`, `parseRequestLine`, `parseStatusLine`, `decodeChunked(raw, maxBytes:)`, `encodeHttpRequest`, `encodeHttpResponse`, `httpStatusReason` |
 | **Models** | `HttpUrl`, `HttpHeaders` (`set`/`append`/`get`/`has`/`keyAt`/`valueAt`/`count`/`clear`), `HttpRequest`, `HttpResponse` |
-| **Client** | `httpRequest`, `httpGet(url, timeoutMs:)`, `httpPost(url, contentType, body, timeoutMs:)` |
-| **Server** | `HttpServer` (`bind`/`acceptConn`/`rawFd`/`close`), `HttpConn` (`setRecvTimeout`/`setSendTimeout`/`readRequest`/`writeResponse`/`writeText`/`sendRaw`/`rawFd`/`close`) |
+| **Client (`0.3.0` additions)** | `getText`, `getBytes`, `postJson`, `httpRequest`, `httpGet`, `httpPost`, `httpGetText`, `httpGetBytes`, `httpPostJson`, `HttpClient` (`CookieJar` / `HttpConnPool` / `TlsConfig` / auto-decompress / safe redirects), `HttpRequestBuilder` |
+| **Server (`0.3.0` additions)** | `HttpServer` (`bind`/`listen`/`listenTls`/`listenTlsFiles`/`localPort`/`acceptConn`/`serveOnce`/`serve`/`close`), `HttpRouter` (`route`/`get`/`post`/`put`/`del`/`dispatch`), `HttpConn` (`adoptTls`/`isTls`/`readRequest`/`writeResponse`/`writeText`/`writeJson`/`writeHtml`/`writeRedirect`/`writeGzip`/`sendRaw`/`close`) |
 
 ---
 

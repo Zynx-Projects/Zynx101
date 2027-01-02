@@ -17,37 +17,15 @@
     {% elif track == "effective" %}
       {% set badge = ("Effective Zynx · " ~ num_str ~ " / 05") if is_en else ("地道 Zynx · " ~ num_str ~ " / 05") %}
     {% elif track == "guides" %}
-      {% set badge = ("Guides · " ~ num_str ~ " / 04") if is_en else ("工程实战 · " ~ num_str ~ " / 04") %}
+      {% set badge = ("Guides · " ~ num_str ~ " / 05") if is_en else ("工程实战 · " ~ num_str ~ " / 05") %}
     {% elif track == "packages" %}
       {% set badge = "Official Packages · Zynx-Packages" if is_en else "官方包 · Zynx-Packages" %}
     {% elif track == "reference" %}
-      {% set badge = "Reference · Zynx v0.6.0" if is_en else "参考与附录 · Zynx v0.6.0" %}
-    {% endif %}
-
-    {% set pair_url = "" %}
-    {% set pair_label = "" %}
-    {% if uri.startswith("zh-CN/") and uri.endswith("/index.md") %}
-      {% set pair_url = ("en/" + uri[6:-8]) | url %}
-      {% set pair_label = "English →" %}
-    {% elif uri.startswith("en/") and uri.endswith("/index.md") %}
-      {% set pair_url = ("zh-CN/" + uri[3:-8]) | url %}
-      {% set pair_label = "中文 →" %}
-    {% elif uri.startswith("zh-CN/") and uri.endswith(".md") %}
-      {% set pair_url = ("en/" + uri[6:-3] + "/") | url %}
-      {% set pair_label = "English →" %}
-    {% elif uri.startswith("en/") and uri.endswith(".md") %}
-      {% set pair_url = ("zh-CN/" + uri[3:-3] + "/") | url %}
-      {% set pair_label = "中文 →" %}
-    {% elif uri == "index.md" %}
-      {% set pair_url = "index.en/" | url %}
-      {% set pair_label = "English →" %}
-    {% elif uri == "index.en.md" %}
-      {% set pair_url = "" | url %}
-      {% set pair_label = "中文 →" %}
+      {% set badge = "Reference · Zynx v0.7.1" if is_en else "参考与附录 · Zynx v0.7.1" %}
     {% endif %}
 
     {% set edit_url = page.edit_url if (page and page.edit_url) else "" %}
-    {% if pair_url or badge or edit_url %}
+    {% if badge or edit_url %}
       <div class="zynx-meta-bar">
         <div class="zynx-meta-left">
           {% if badge %}
@@ -59,12 +37,6 @@
             <a class="zynx-edit-link" href="{{ edit_url }}" target="_blank" rel="noopener">
               {% if is_en %}Edit on GitHub{% else %}在 GitHub 编辑{% endif %}
             </a>
-          {% endif %}
-          {% if edit_url and pair_url %}
-            <span class="zynx-meta-sep" aria-hidden="true">·</span>
-          {% endif %}
-          {% if pair_url %}
-            <span class="zynx-lang-bar"><a href="{{ pair_url }}">{{ pair_label }}</a></span>
           {% endif %}
         </div>
       </div>

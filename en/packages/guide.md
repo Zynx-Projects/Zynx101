@@ -188,4 +188,4 @@ On Windows, binaries built in a restricted sandbox or downloaded via a browser m
 
 ## Next Steps
 
-- All 8 official packages → [Overview](index.md) · Minimal single-file tutorial → [`zx-example`](zx-example/index.md) · 7-tool pipeline → [02 Workflow for All 7 Pure-Zynx Tools](../guides/02-toolchain-workflow.md)
+- All 14 official packages → [Overview](index.md) · Minimal single-file tutorial → [`zx-example`](zx-example/index.md) · 7-tool pipeline → [02 Workflow for All 7 Pure-Zynx Tools](../guides/02-toolchain-workflow.md)

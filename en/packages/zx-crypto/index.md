@@ -1,8 +1,10 @@
-# `zx-crypto` (`0.1.1`): Overview & API Reference
+# `zx-crypto` (`0.2.0`): Overview & API Reference
 
-> **Package metadata**: Version `0.1.1` · Requires **`Zynx >= 0.6.0`** (verified on `v0.7.0`) · Layout: single-file `.zp` · **Package deps: `zx-core 0.1.0`** · Implicit `std/` deps: `std/math/entropy`, `std/core/mem`, `std/core/result`, `std/sync/sync` · Tier 1 (Windows x64 / Linux x64 static ELF64 / macOS ARM64)
+> **Package metadata**: Version `0.2.0` · Requires **`Zynx >= 0.7.0 <1.0.0`** · Layout: multi-module `ZXA1` package (`exports = ["src/lib.zx"]`) · **Package deps: `zx-core 0.1.0`** · Implicit `std/` deps: `std/math/entropy`, `std/core/mem`, `std/core/result`, `std/sync/sync` · Tier 1 (Windows x64 / Linux x64 static ELF64 / macOS ARM64)
 
-> **Security notice**: `zx-crypto` `0.1.1` is a pure-Zynx, zero-dependency reference implementation and has **NOT undergone an independent third-party cryptographic security audit**. `ctEqual` and `secureZero` express constant-time comparison and zeroization intent; Zynx currently has no aggressive dead-store-elimination optimizer, and future optimizing backends will require explicit compiler barriers or volatile store intrinsics.
+> **Security notice**: `zx-crypto` `0.2.0` is a pure-Zynx, zero-dependency reference implementation and has **NOT undergone an independent third-party cryptographic security audit**. `ctEqual` and `secureZero` express constant-time comparison and zeroization intent; Zynx currently has no aggressive dead-store-elimination optimizer, and future optimizing backends will require explicit compiler barriers or volatile store intrinsics.
+
+> **Added in `0.2.0` (`Zynx-Packages V0.1.2`)**: `src/sha384.zx` (SHA-384 / HMAC-SHA384 / HKDF-SHA384), `src/aes_gcm.zx` (table-free AES-128/256-GCM), `src/curve25519.zx` (X25519 / Ed25519), and `src/ec_field.zx` + `src/p256.zx` + `src/p384.zx` (NIST P-256 / P-384), plus an Argon2i/id initial address-block fix and bounds hardening. `basics.md` and `advanced.md` below walk through the core `0.1.x` hash, codec, HMAC, PBKDF2/HKDF, and ChaCha20-Poly1305 flows.
 
 This page covers requirements, import paths, error variants, public constants, the complete API overview, and RFC/FIPS alignment for `zx-crypto`. Runnable `// requires-pkg: zx-crypto` walkthroughs are organized into two progressive pages. Back to [Packages Index](../index.md) · [Package Management Guide](../guide.md).
 
@@ -20,13 +22,13 @@ This page covers requirements, import paths, error variants, public constants, t
 
 ## Prerequisites and Two Import Paths
 
-- `Zynx >= 0.6.0` toolchain installed (`zynxc` and `std/`).
-- `zx-crypto-0.1.1.zp` (or local `zx-crypto.zp` inside your package directory).
+- `Zynx >= 0.7.0 <1.0.0` toolchain installed (`zynxc` and `std/`).
+- `zx-crypto-0.2.0.zp` (or local `zx-crypto.zp` inside your package directory).
 
 **Option 1: `zxpkg import`** (recommended for applications; verifies SHA-256):
 
 ```text
-zxpkg import zx-crypto-0.1.1.zp --dir my_app --sha256 <64-hex-sha256>
+zxpkg import zx-crypto-0.2.0.zp --dir my_app --sha256 <64-hex-sha256>
 ```
 
 **Option 2: `zynxc -L <pkg-dir>`** (recommended for local experiments and testing):
@@ -66,7 +68,9 @@ Import the package as `import "zx-crypto" as zx_crypto;`. Every Zynx code block 
 | **OS CSPRNG** | `rngBackendName`, `randomBytes`, `randomBytesRaw`, `randomBytesOrPanic`, `randomU64`, `randomHex` |
 | **Hashing** | `Sha256`, `Sha512` (`update`/`updateRaw`/`updateStr`/`finalizeInto`/`finalizeIntoRaw`/`reset`), `sha256`/`sha256Raw`/`sha256Hex`, `sha512`/`sha512Raw`/`sha512Hex` |
 | **MAC / KDF** | `hmacSha256`/`hmacSha256Raw`/`hmacSha256Hex`, `hmacSha512`/`hmacSha512Raw`/`hmacSha512Hex`, `hkdfSha256Extract`/`hkdfSha256ExtractRaw`, `hkdfSha256Expand`/`hkdfSha256ExpandRaw`, `hkdfSha256`, `pbkdf2HmacSha256`/`pbkdf2HmacSha256Raw` |
-| **AEAD** | `chacha20BlockRaw`, `chacha20Xor`/`chacha20XorRaw`, `poly1305Raw`, `chacha20Poly1305Seal`/`chacha20Poly1305SealRaw`, `chacha20Poly1305SealRandomNonce`, `chacha20Poly1305Open`/`chacha20Poly1305OpenRaw` |
+| **AEAD** | `chacha20BlockRaw`, `chacha20Xor`/`chacha20XorRaw`, `poly1305Raw`, `chacha20Poly1305Seal`/`chacha20Poly1305SealRaw`, `chacha20Poly1305SealRandomNonce`, `chacha20Poly1305Open`/`chacha20Poly1305OpenRaw`, `aesGcmSealRaw`, `aesGcmOpenRaw` (`0.2.0`) |
+| **SHA-384, BLAKE2b & Argon2** | `sha384Raw`, `hmacSha384Raw`, `hkdfSha384ExtractRaw`, `hkdfSha384ExpandRaw` (`0.2.0`); `Blake2b` / `blake2b*`, `argon2Hash*` / `argon2idHash` / `argon2idEncodePhc` / `argon2VerifyPhc*` |
+| **Asymmetric / ECC (`0.2.0`)** | `x25519`, `x25519Base`, `ed25519PublicKey`, `ed25519Sign`, `ed25519Verify`, `p256PublicFromPriv`, `p256Ecdh`, `p256Sign`, `p256Verify`, `p384PublicFromPriv`, `p384Ecdh`, `p384Sign`, `p384Verify` |
 
 <details>
 <summary>Internals & Standards Mapping (RFC / FIPS and Constants)</summary>

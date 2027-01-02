@@ -1,8 +1,8 @@
-# `zx-http`（`0.2.1`）简介与 API 总览
+# `zx-http`（`0.3.0`）简介与 API 总览
 
-> **包元数据**：版本 `0.2.1` · 适用 **`Zynx >= 0.6.0`**（`v0.7.0` 已验证） · 形态：单文件 `.zp` · **官方包依赖：`zx-core 0.1.0, zx-dns 0.1.0`** · 隐式 `std/` 依赖：`std/core/mem`、`std/net/net`、`std/core/result`
+> **包元数据**：版本 `0.3.0` · 适用 **`Zynx >= 0.7.0 <1.0.0`** · 形态：多模块 `ZXA1` 包（9 个模块，`exports = ["src/lib.zx"]`） · **官方包依赖：`zx-core 0.1.0, zx-dns 0.2.0, zx-net 0.1.0, zx-tls 0.1.0, zx-zlib 0.1.0`**
 
-构建于 `std/net/net` 之上的纯 Zynx **明文 HTTP/1.1** 客户端、严格编解码器与单线程阻塞服务端库。当前版本不含 TLS/HTTPS 与 DNS 解析，专注于安全边界清晰的 IPv4 HTTP/1.1 通信与协议解析。
+> **`0.3.0` 升级亮点（`Zynx-Packages V0.1.2`）**：由单文件拆分为 `url`/`headers`/`chunk`/`codec`/`cookie`/`pool`/`client`/`server`/`lib` 9 个模块，在兼容 `0.2.1` 明文 API 的基础上新增 **HTTPS（TLS 1.3，依赖 `zx-tls`）**、自动 `gzip`/`deflate` 协商解压（带防炸弹上限）、安全重定向（最多 5 跳、跨源剥离 `Authorization`/`Cookie`、拒 `https:// -> http://` 降级）、IPv6 字面量 URL、RFC 6265 `CookieJar`（含 `__Host-`/`__Secure-`）、Keep-Alive `HttpConnPool`、`HttpRequestBuilder`、`HttpRouter`（自动 `404`/`405`）与 `getText`/`getBytes`/`postJson`。底层 TLS/密码学为纯 Zynx 参考实现，尚未经过独立第三方安全审计。下方的 `basics.md` / `advanced.md` 主要覆盖既有的 `0.2.x` 明文编解码与回环示例。
 
 ---
 
@@ -10,11 +10,11 @@
 
 | 边界 / 限制 | 当前行为 | 应对方式 |
 | --- | --- | --- |
-| 仅明文 HTTP/1.1 | 无 TLS / HTTPS | 传入 `https://` 直接返回 `HttpError::InvalidUrl`；公网加密需求请前置 TLS 代理 |
-| 仅 IPv4 直连 | 无 DNS 解析 | URL 主机必须为点分十进制 IPv4；域名可单独写入 `Host` 请求头 |
+| HTTPS 仅限 TLS 1.3 | 经 `zx-tls 0.1.0` 提供，无 TLS 1.2 降级 | 遇到仅 TLS 1.2 站点需前置代理；底层密码学未做第三方审计 |
+| 防重定向泄漏与降级 | 默认最多 5 跳；跨源剥离 `Authorization`/`Cookie`；拒绝 `https:// -> http://` 降级 | 通过 `HttpClient.setFollowRedirects` / `setMaxRedirects` 调整 |
 | 防 CRLF 注入 | 拒绝裸 `\r` 以及头名/头值中的 CR / LF / NUL | 使用 `HttpHeaders` 的 `set` / `append` 与严格解析函数，不要手动拼接未校验头行 |
 | 防请求走私守卫 | 拒绝冲突的 `Transfer-Encoding` + `Content-Length` 及重复且不一致的 `Content-Length` | 服务端自动返回 `MalformedMessage`；发送端不要同时设置这两个头 |
-| 资源与超时上限 | 默认头区 `16 KiB` / `64` 项、请求体 `4 MiB`、超时 `10 s` | 服务端显式调用 `conn.readRequest(HTTP_MAX_BODY_BYTES)`，防止无界读取 |
+| 资源与解压上限 | 默认头区 `16 KiB` / `64` 项、请求体 `4 MiB`、硬上限 `256 MiB`、超时 `10 s` | 显式设置 `maxBodyBytes` / `readRequest(HTTP_MAX_BODY_BYTES)` 防止无界解压或读取 |
 
 ---
 
@@ -35,13 +35,13 @@
 
 ## 前置条件与两种导入方式
 
-- 已安装 `Zynx >= 0.6.0` 工具链（含 `zynxc` 与 `std/`）。
-- 已获取 `zx-http-0.2.1.zp`（或本地包目录中的 `zx-http.zp`）。
+- 已安装 `Zynx >= 0.7.0 <1.0.0` 工具链（含 `zynxc` 与 `std/`）。
+- 已获取 `zx-http-0.3.0.zp` 及传递依赖（`zx-core`、`zx-bigint`、`zx-crypto`、`zx-x509`、`zx-dns`、`zx-net`、`zx-tls`、`zx-zlib`）。
 
 **方式一：`zxpkg import`**（校验 SHA-256，适用于工程项目）：
 
 ```text
-zxpkg import zx-http-0.2.1.zp --dir my_app --sha256 <64位十六进制SHA-256>
+zxpkg import zx-http-0.3.0.zp --dir my_app --sha256 <64位十六进制SHA-256>
 ```
 
 **方式二：`zynxc -L <包目录>`**（适用于本地开发与文档验证）：
@@ -63,8 +63,8 @@ zynxc build main.zx --std-dir <std目录> -L <包含 zx-http.zp 的目录> -o ap
 | **常量** | `HTTP_MAX_HEADER_BYTES` (`16384`)、`HTTP_MAX_HEADERS` (`64`)、`HTTP_MAX_BODY_BYTES` (`4194304`)、`HTTP_DEFAULT_TIMEOUT_MS` (`10000`) |
 | **编解码** | `parseHttpUrl`、`parseRequestLine`、`parseStatusLine`、`decodeChunked(raw, maxBytes:)`、`encodeHttpRequest`、`encodeHttpResponse`、`httpStatusReason` |
 | **消息模型** | `HttpUrl`、`HttpHeaders`（`set`/`append`/`get`/`has`/`keyAt`/`valueAt`/`count`/`clear`）、`HttpRequest`、`HttpResponse` |
-| **客户端** | `httpRequest`、`httpGet(url, timeoutMs:)`、`httpPost(url, contentType, body, timeoutMs:)` |
-| **服务端** | `HttpServer`（`bind`/`acceptConn`/`rawFd`/`close`）、`HttpConn`（`setRecvTimeout`/`setSendTimeout`/`readRequest`/`writeResponse`/`writeText`/`sendRaw`/`rawFd`/`close`） |
+| **客户端（`0.3.0` 扩展）** | `getText`、`getBytes`、`postJson`、`httpRequest`、`httpGet`、`httpPost`、`httpGetText`、`httpGetBytes`、`httpPostJson`、`HttpClient`（`CookieJar`/`HttpConnPool`/`TlsConfig`/自动解压/安全重定向）、`HttpRequestBuilder` |
+| **服务端（`0.3.0` 扩展）** | `HttpServer`（`bind`/`listen`/`listenTls`/`listenTlsFiles`/`localPort`/`acceptConn`/`serveOnce`/`serve`/`close`）、`HttpRouter`（`route`/`get`/`post`/`put`/`del`/`dispatch`）、`HttpConn`（`adoptTls`/`isTls`/`readRequest`/`writeResponse`/`writeText`/`writeJson`/`writeHtml`/`writeRedirect`/`writeGzip`/`sendRaw`/`close`） |
 
 ---
 

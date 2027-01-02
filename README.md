@@ -11,7 +11,7 @@
 | **1. Get Started（快速上手）** | 首次安装 / 零基础 | 安装 7 个随包工具、跑通 Hello World、创建第一个多文件模块与离线 `.zp` 依赖 | [中文](zh-CN/get-started/01-install.md) · [English](en/get-started/01-install.md) |
 | **2. Tour of Zynx（语言导览）** | 系统学习全部核心语法 | 22 篇短平快示例课：严格无前向依赖，覆盖 `where`、`E0248`、`async`/`await`、`ffi_call_abi` 与 `@asm` | [中文](zh-CN/tour/01-console-and-printf.md) · [English](en/tour/01-console-and-printf.md) |
 | **3. Effective Zynx（地道编程）** | 写工程代码的开发者 | 5 篇最佳实践：风格与分层、值语义与 Move-Only、错误选型、互操作与不安全边界、优化与 `ZIR` | [中文](zh-CN/effective/01-style-and-layering.md) · [English](en/effective/01-style-and-layering.md) |
-| **4. Guides & Packages（实战与官方包）** | 落地项目与选型 | 词频统计 CLI、7 工具工作流、排障清单、随机与密码学配方、WASM 与 32 位目标，以及 8 个官方 `.zp` 包（`zx-core`/`zx-bigint`/`zx-dns`/`zx-crypto`/`zx-matrix`/`zx-http`/`zx-ui`/`zx-example`） | [实战](zh-CN/guides/01-capstone-wordcount-cli.md) · [官方包](zh-CN/packages/index.md) |
+| **4. Guides & Packages（实战与官方包）** | 落地项目与选型 | 词频统计 CLI、7 工具工作流、排障清单、随机与密码学配方、WASM 与 32 位目标，以及 14 个官方 `.zp` 包（含 `V0.1.2` 新增的 `zx-zlib`/`zx-xml`/`zx-serial`/`zx-net`/`zx-x509`/`zx-tls` 与升级的 `zx-crypto`/`zx-dns`/`zx-http`） | [实战](zh-CN/guides/01-capstone-wordcount-cli.md) · [官方包](zh-CN/packages/index.md) |
 | **5. Reference（参考与附录）** | 随时查阅 / 版本升级 | 术语表、43 关键字与 CLI 全表、`E0001`–`E0416` 与 38 模块目录、冷门语法、编译器内部机制、`v0.5.0 → v0.6.0` 与 `v0.6.0 → v0.7.x` 迁移、FAQ | [参考总览](zh-CN/reference/grammar-and-cli.md) · [迁移指南](zh-CN/reference/v06-to-v07-migration.md) |
 
 ## `v0.7.x` 近期变化

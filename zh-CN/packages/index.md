@@ -1,8 +1,8 @@
 # 官方包总览（Zynx-Packages）
 
-面向 **`Zynx >= 0.6.0`**（并在 **`v0.7.0`** 跑通校验）的 **8 个官方确定性 `.zp` 库包**，覆盖核心原语、大整数、DNS、密码学、复数/矩阵、HTTP/1.1、跨平台通用 UI 与模板示例。 · **标准库基线**：`std/` = **38 个 `.zx` 模块 / 13,827 行**（含 `.zm` 共 49 个文件） · **全局版本**：`V0.1.1`
+面向 **`Zynx >= 0.7.0 <1.0.0`** 的 **14 个官方确定性 `.zp` 库包**（`[engines].zynx = ">=0.7.0 <1.0.0"`），覆盖核心原语、大整数、压缩（DEFLATE/zlib/gzip）、XML、串口、密码学（含 AES-GCM / X25519 / Ed25519 / P-256 / P-384）、ASN.1/X.509 证书、复数/矩阵、双栈 DNS、双栈 TCP/UDP、TLS 1.3、HTTP/1.1 & HTTPS、跨平台 UI 与模板示例。 · **标准库基线**：`std/` = **38 个 `.zx` 模块 / 13,827 行**（含 `.zm` 共 49 个文件） · **全局版本**：`V0.1.2`
 
-Zynx 保持核心标准库精简（38 个 `.zx` 模块 / 13,827 行），将通用位/字节原语、任意精度大整数、DNS 解析、密码学、稠密线性代数、HTTP/1.1 与跨平台 UI 拆分为独立官方包，统一维护在 [`Zynx-Projects/Zynx-Packages`](https://github.com/Zynx-Projects/Zynx-Packages)，并通过随包分发的 `zxpkg` 打包为 8 节 `ZPX1` 预编译 `.zp` 库包（`ZXB1` + `ZXI1` + `ZHF1` + `ZXC1` + `ZPE1`，可选 `--with-source` 嵌入 `ZXA1` 源码）。
+Zynx 保持核心标准库精简（38 个 `.zx` 模块 / 13,827 行），将通用位/字节原语、任意精度大整数、压缩、XML、串口、DNS、网络封装、密码学、X.509、TLS 1.3、稠密线性代数、HTTP/HTTPS 与跨平台 UI 拆分为独立官方包，统一维护在 [`Zynx-Projects/Zynx-Packages`](https://github.com/Zynx-Projects/Zynx-Packages)，并通过随包分发的 `zxpkg` 打包为 8 节 `ZPX1` 预编译 `.zp` 库包（`ZXB1` + `ZXI1` + `ZHF1` + `ZXC1` + `ZPE1`，可选 `--with-source` 嵌入 `ZXA1` 源码与 `v0.7.1` 新增的 `ZXD1` 依赖元数据）。
 
 > **升级提示（`v0.7.x`）**：早期 `v0.6.0` `.zp` 归档缺少 `ZPE1` 尾部节，会被 `zynxc 0.7.x` 拒绝并报 `E0108`。升级工具链后请用新版 `zxpkg pack --dir <pkg> -o <out.zp>` 重新打包。`v0.7.1` 新增的可选 `ZXD1` 依赖节向后兼容 `v0.7.0` 归档；用新版 `zxpkg pack` 重打包后即可参与 `zxpkg deps` 依赖完整性分析。
 
@@ -10,45 +10,74 @@ Zynx 保持核心标准库精简（38 个 `.zx` 模块 / 13,827 行），将通�
 
 ```mermaid
 flowchart TD
-    Core["zx-core (0.1.0)\n位运算 / 端序 / 常量时间 / ByteBuf"]
-    BigInt["zx-bigint (0.1.0)\n任意精度大整数 / 素性 / 模幂"]
-    Dns["zx-dns (0.1.1)\nRFC 1035 DNS / hosts / TCP 回退"]
-    Crypto["zx-crypto (0.1.1)\nSHA / HMAC / KDF / ChaCha20-Poly1305"]
-    Matrix["zx-matrix (0.2.1)\nComplex / 稠密 Matrix / 分解求解"]
-    Http["zx-http (0.2.1)\nHTTP/1.1 编解码 / 客户端 / 服务端"]
+    Core["zx-core (0.1.0)\n位运算 / 端序 / CT / ByteBuf"]
+    BigInt["zx-bigint (0.1.0)\n大整数 / 素性 / 模幂"]
+    Zlib["zx-zlib (0.1.0)\nDEFLATE / zlib / gzip"]
+    Xml["zx-xml (0.1.0)\nXML 1.0 DOM / 构建"]
+    Serial["zx-serial (0.1.0)\n跨平台串口"]
+    Dns["zx-dns (0.2.0)\nIPv4/IPv6 DNS / 双栈"]
+    Net["zx-net (0.1.0)\n双栈 TCP/UDP / MemPipe"]
+    Crypto["zx-crypto (0.2.0)\n哈希 / AEAD / X25519 / ECC"]
+    X509["zx-x509 (0.1.0)\nDER/PEM / RSA / X.509"]
+    Tls["zx-tls (0.1.0)\n纯 Zynx TLS 1.3"]
+    Matrix["zx-matrix (0.2.1)\nComplex / 稠密 Matrix"]
+    Http["zx-http (0.3.0)\nHTTP/1.1 & HTTPS / 路由 / 连接池"]
     Ui["zx-ui (0.1.1)\n12 模块保留/即时双模 UI"]
     Ex["zx-example (0.1.0)\n最小 .zp 打包模板"]
 
+    Core --> Zlib
+    Core --> Xml
+    Core --> Serial
     Core --> Dns
+    Core --> Net
     Core --> Crypto
-    Core --> Ui
+    Core --> X509
+    Core --> Tls
     Core --> Http
+    Core --> Ui
+    Dns --> Net
+    BigInt --> X509
+    Crypto --> X509
+    Crypto --> Tls
+    X509 --> Tls
+    Net --> Tls
     Dns --> Http
+    Net --> Http
+    Tls --> Http
+    Zlib --> Http
 ```
 
 | 需求领域 | 核心 `std/` 提供的能力 | 官方 `.zp` 包扩展的能力 |
 | --- | --- | --- |
 | 基础字节与位操作 | `std/core/mem`：内存分配/拷贝与基础切片 | `zx-core`：无符号 32/64 位位移/旋转、端序编解码、`ctEqualRaw`/`ctZeroRaw`、零分配整转串、溢出安全 `ByteBuf` |
+| 压缩与 XML | 无内置 | `zx-zlib`：DEFLATE/zlib/gzip（多成员、CRC32/Adler32、防炸弹）；`zx-xml`：扁平 DOM 与禁用 DTD/XXE 的 XML 1.0 解析/构建 |
+| 硬件串口 | 无内置 | `zx-serial`：Win32 `\\.\COMn`、Linux `termios2`、macOS `termios`/`IOSSIOSPEED` |
 | 大整数与数论 | `std/math/math`：64 位 `checked*`/`divCeil`/`divFloor` 与 FDLIBM 标量数学 | `zx-bigint`：radix-`2^30` 任意精度有符号 `BigInt`、Karatsuba、Algorithm D、Montgomery/Barrett、BPSW 素性测试 |
 | 数学与线性代数 | `std/math/math`：标量函数、常量与浮点辅助 | `zx-matrix`：`Complex` 与 IEEE-754 `f64` 稠密 RAII `Matrix`、分解与求解 |
-| 网络与域名解析 | `std/net/net`：阻塞式 TCP/UDP 套接字与原语 | `zx-dns`：RFC 1035 编解码、压缩指针安全防御、hosts/resolv、UDP→TCP 回退；`zx-http`：HTTP/1.1 编解码、客户端与服务端 |
-| 随机与安全 | `std/math/entropy` / `std/math/rand`：OS 熵源与非密码学 PRNG | `zx-crypto`：SHA-256/512、HMAC、HKDF、PBKDF2、ChaCha20-Poly1305、严格编解码 |
+| 网络、TLS 与 HTTP | `std/net/net`：阻塞式 TCP/UDP 套接字与原语 | `zx-dns`：IPv4/IPv6 双栈 DNS；`zx-net`：`"host:port"` 封装与 `MemPipe`；`zx-tls`：严格 TLS 1.3；`zx-http`：HTTP/1.1 & HTTPS、gzip、CookieJar、连接池与 `HttpRouter` |
+| 随机、密码学与证书 | `std/math/entropy` / `std/math/rand`：OS 熵源与非密码学 PRNG | `zx-crypto`：SHA-256/384/512、BLAKE2b、Argon2、AES-GCM、ChaCha20-Poly1305、X25519/Ed25519/P-256/P-384；`zx-x509`：DER/PEM、RSA 与系统根证书链校验 |
 | 交互界面 | `std/io/console`：标准输入输出与统一 `printf` | `zx-ui`：保留/即时双模 UI、Flex 布局、`ARGB8888` 光栅器与原生后端 |
 
-## 2. 全部 8 个官方包一览
+## 2. 全部 14 个官方包一览
 
 | 包名 | 版本 | 官方包依赖 | 定位与核心能力 | 形态 | 文档入口 |
 | --- | :---: | --- | --- | --- | --- |
 | `zx-core` | `0.1.0` | 无 | 无符号 32/64 位运算、端序编解码、`ctEqualRaw`/`ctZeroRaw`、`rangesOverlap`、ASCII/Hex、`formatIntInto`、`ByteBuf` | 单文件 | [简介](zx-core/index.md) · [基础](zx-core/basics.md) · [进阶](zx-core/advanced.md) |
 | `zx-bigint` | `0.1.0` | 无 | radix-`2^30` `BigInt`、Karatsuba 乘法、Algorithm D 除法、RFC 8017 OS2IP/I2OSP、Montgomery/Barrett 模幂、BPSW/Miller-Rabin 素性测试 | 单文件 | [简介](zx-bigint/index.md) · [基础](zx-bigint/basics.md) · [进阶](zx-bigint/advanced.md) |
-| `zx-dns` | `0.1.1` | `zx-core` | RFC 1035 DNS 编解码、RFC 5452 校验、防压缩指针死循环、hosts/resolv 解析、UDP 查询与 `TC=1` 自动 TCP 回退 | 单文件 | [简介](zx-dns/index.md) · [基础](zx-dns/basics.md) · [进阶](zx-dns/advanced.md) |
-| `zx-crypto` | `0.1.1` | `zx-core` | SHA-256/512、HMAC、HKDF、PBKDF2、ChaCha20-Poly1305 AEAD、严格 Hex/Base64/Base64URL、CSPRNG、常量时间比较/清零 | 单文件 | [简介](zx-crypto/index.md) · [基础](zx-crypto/basics.md) · [进阶](zx-crypto/advanced.md) |
+| `zx-zlib` | `0.1.0` | `zx-core` | RFC 1950/1951/1952 DEFLATE、zlib、gzip（多成员拼接、CRC32/Adler32、`64 MiB` 默认解压上限） | 多模块 `ZXA1` | [简介与 API](zx-zlib/index.md) |
+| `zx-xml` | `0.1.0` | `zx-core` | 安全 XML 1.0：扁平 Arena DOM、路径查询、`XmlBuilder`、默认禁用 DTD/外部实体 | 多模块 `ZXA1` | [简介与 API](zx-xml/index.md) |
+| `zx-serial` | `0.1.0` | `zx-core` | 跨平台串口（Win32 `kernel32`、Linux `termios2`、macOS `termios`/`IOSSIOSPEED`）、端口枚举、`readLine`/`readUntil` | 多模块 `ZXA1` | [简介与 API](zx-serial/index.md) |
+| `zx-dns` | `0.2.0` | `zx-core` | RFC 1035/5452 DNS（A + AAAA + 双栈 `resolveHost`）、防压缩指针死循环、hosts/resolv、UDP→TCP 回退 | 单文件 | [简介](zx-dns/index.md) · [基础](zx-dns/basics.md) · [进阶](zx-dns/advanced.md) |
+| `zx-net` | `0.1.0` | `zx-core`, `zx-dns` | 双栈 TCP/UDP 封装（`"host:port"` / `"[::1]:port"`）、`NetStream`/`NetListener`/`NetUdp`、`ByteTransport`、`MemPipe` | 多模块 `ZXA1` | [简介与 API](zx-net/index.md) |
+| `zx-crypto` | `0.2.0` | `zx-core` | SHA-256/384/512、BLAKE2b、HMAC/HKDF、PBKDF2、Argon2、AES-128/256-GCM、ChaCha20-Poly1305、X25519、Ed25519、P-256/P-384、CSPRNG | 多模块 `ZXA1` | [简介](zx-crypto/index.md) · [基础](zx-crypto/basics.md) · [进阶](zx-crypto/advanced.md) |
+| `zx-x509` | `0.1.0` | `zx-core`, `zx-bigint`, `zx-crypto` | 严格 ASN.1 DER/PEM、RSA PKCS#1 v1.5/PSS、X.509 v3 证书链验证、RFC 6125 主机名/IP SAN、`TrustStore` | 多模块 `ZXA1` | [简介与 API](zx-x509/index.md) |
+| `zx-tls` | `0.1.0` | `zx-core`, `zx-crypto`, `zx-x509`, `zx-net` | 严格 TLS 1.3（RFC 8446）客户端与最小服务端、三大套件、`x25519`/`P-256`/`P-384` + HRR、`KeyUpdate`、`close_notify` | 多模块 `ZXA1` | [简介与 API](zx-tls/index.md) |
 | `zx-matrix` | `0.2.1` | 无 | `Complex` 与 IEEE-754 `f64` 稠密 RAII `Matrix`（工厂、广播、归约、范数、`det`/`solveInto`/`invInto`/`luInto`/`qrInto`/`cholInto`） | 单文件 | [简介](zx-matrix/index.md) · [基础](zx-matrix/basics.md) · [进阶](zx-matrix/advanced.md) |
-| `zx-http` | `0.2.1` | `zx-core`, `zx-dns` | 明文 HTTP/1.1 编解码（含 `chunked`）、防 CRLF/走私守卫、`HttpHeaders`、IPv4 阻塞客户端与单线程 `HttpServer` | 单文件 | [简介](zx-http/index.md) · [基础](zx-http/basics.md) · [进阶](zx-http/advanced.md) |
+| `zx-http` | `0.3.0` | `zx-core`, `zx-dns`, `zx-net`, `zx-tls`, `zx-zlib` | HTTP/1.1 & HTTPS（TLS 1.3）客户端/服务端、自动 `gzip`/`deflate`、安全重定向、IPv6 URL、`CookieJar`、`HttpConnPool`、`HttpRouter` | 多模块 `ZXA1` | [简介](zx-http/index.md) · [基础](zx-http/basics.md) · [进阶](zx-http/advanced.md) |
 | `zx-ui` | `0.1.1` | `zx-core` | 跨平台通用 UI：保留模式 `UiContext` + 即时模式 `ImContext`、`UiApp`、Flex 布局、`DisplayList`、`ARGB8888` 光栅器、Win32/Wayland+X11/AppKit 后端 | 多模块 `ZXA1` | [简介](zx-ui/index.md) · [基础](zx-ui/basics.md) · [进阶](zx-ui/advanced.md) |
 | `zx-example` | `0.1.0` | 无 | 最小 `.zp` 打包与导入验证模板（`greeting` / `hello` / `helloTo`） | 单文件 | [简介](zx-example/index.md) · [基础](zx-example/basics.md) · [进阶](zx-example/advanced.md) |
 
-> **说明**：所有官方包均统一采用 **「简介与 API / 基础教程 / 进阶实战」** 三页结构。`zx-crypto` 与 `zx-bigint` 为纯 Zynx 参考实现（尚未经独立第三方安全审计）；`zx-http` 仅支持明文 IPv4（不含 TLS，但已依赖 `zx-dns` 支持域名解析）；`zx-ui` 已在 Windows 完成弹窗实测，Linux/macOS 后端待实机验证。
+> **说明**：`zx-crypto`、`zx-bigint`、`zx-x509`、`zx-tls` 为纯 Zynx 参考实现（**尚未经独立第三方密码学审计**，常量时间原语仅表达源码级意图）；`zx-http 0.3.0` 的 HTTPS 仅支持 TLS 1.3（无 TLS 1.2 降级）；`zx-ui` 已在 Windows x64 与 macOS ARM64 完成实机验证，Linux Wayland/X11 待真实桌面合成器验证；新增的 6 个包当前提供精炼的简介与 API 总览页（`basics`/`advanced` 实战后续按需补齐）。
 
 ## 3. 三分钟上手任意官方包
 
@@ -70,7 +99,7 @@ zxpkg pack --dir packages/zx-example -o dist/zx-example-0.1.0.zp --zynxc zynxc -
 sha256sum dist/zx-example-0.1.0.zp
 ```
 
-> 使用 `zx-dns`、`zx-crypto`、`zx-ui` 时须同时安装/提供 `zx-core.zp`；使用 `zx-http` 时须同时提供 `zx-core.zp` 与 `zx-dns.zp`。
+> 使用 `zx-dns`、`zx-crypto`、`zx-zlib`、`zx-xml`、`zx-serial`、`zx-ui` 时须同时提供 `zx-core.zp`；使用 `zx-http`（`0.3.0`）时须同时提供 `zx-core`、`zx-bigint`、`zx-crypto`、`zx-x509`、`zx-dns`、`zx-net`、`zx-tls`、`zx-zlib`（用 `v0.7.1` 的 `zxpkg deps` 可直接校验依赖完整性）。
 
 ### 步骤 2：二选一引入到你的项目
 
@@ -122,11 +151,12 @@ Hello, Zynx!
 1. [`zx-example`](zx-example/index.md) — 掌握 `.zp` 打包、双校验、`zxpkg install` 与多模块演进。
 2. [`zx-core`](zx-core/index.md) — 掌握无符号位运算、端序编解码、常量时间辅助与溢出安全 `ByteBuf`。
 3. [`zx-bigint`](zx-bigint/index.md) — 掌握大整数 RAII、Karatsuba、Montgomery/Barrett 模幂与素性测试。
-4. [`zx-dns`](zx-dns/index.md) — 掌握 RFC 1035 DNS 编解码、压缩指针安全防御与 UDP→TCP 自动回退。
-5. [`zx-crypto`](zx-crypto/index.md) — 学会哈希/HMAC、KDF 链与 ChaCha20-Poly1305 AEAD。
-6. [`zx-matrix`](zx-matrix/index.md) — 掌握 `Complex`、稠密矩阵分解与最小二乘拟合。
-7. [`zx-http`](zx-http/index.md) — 掌握 HTTP/1.1 严格编解码、防 CRLF/走私与回环微型 REST API。
-8. [`zx-ui`](zx-ui/index.md) — 掌握 12 模块保留/即时双模 UI、自定义画布与三端原生后端。
+4. [`zx-dns`](zx-dns/index.md) — RFC 1035/5452 DNS 编解码、AAAA 双栈解析与 UDP→TCP 回退。
+5. [`zx-crypto`](zx-crypto/index.md) — 哈希/HMAC、KDF、AES-GCM、ChaCha20-Poly1305 与 X25519/Ed25519/P-256/P-384。
+6. [`zx-matrix`](zx-matrix/index.md) — `Complex`、稠密矩阵分解与最小二乘拟合。
+7. [`zx-http`](zx-http/index.md) — HTTP/1.1 & HTTPS（TLS 1.3）、自动 gzip、CookieJar、连接池与 `HttpRouter`。
+8. [`zx-ui`](zx-ui/index.md) — 12 模块保留/即时双模 UI、自定义画布与三端原生后端。
+9. 新增 `V0.1.2` 基础与协议栈包：[`zx-zlib`](zx-zlib/index.md)、[`zx-xml`](zx-xml/index.md)、[`zx-serial`](zx-serial/index.md)、[`zx-net`](zx-net/index.md)、[`zx-x509`](zx-x509/index.md)、[`zx-tls`](zx-tls/index.md)。
 
 ### 跨包架构灵感
 
@@ -137,7 +167,7 @@ Hello, Zynx!
 
 ## 5. 全局版本规则（`V<MAJOR>.<MINOR>.<PATCH>`）
 
-各官方包保留各自独立的 SemVer 版本号；`Zynx-Packages` 仓库整体兼容性与发布 Git tag 使用根目录 `VERSION`（当前 **`V0.1.1`**）的大写 `V` 前缀格式：
+各官方包保留各自独立的 SemVer 版本号；`Zynx-Packages` 仓库整体兼容性与发布 Git tag 使用根目录 `VERSION`（当前 **`V0.1.2`**）的大写 `V` 前缀格式：
 
 - **`MAJOR`**：兼容的 Zynx 主版本号（`Zynx v0.x.y` → `0`，`Zynx v1.x.y` → `1`）。
 - **`MINOR`**：工具包发生**破坏性更新**时 `+1`，**不随 `MAJOR` 单独升级而重置**。

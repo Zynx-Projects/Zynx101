@@ -10,7 +10,7 @@ Separate deterministic simulation PRNGs (`std/math/rand::Rng`) from OS hardware-
 | --- | --- | :---: |
 | Games, simulations, benchmarks, reproducible tests | `std/math/rand` (`Rng` / `SplitMix64`) | **No** (deterministic PRNG) |
 | Keys, salts, nonces, session tokens, seeds | `std/math/entropy` or `std/math/rand::deviceRandom*` | **Yes** (OS hardware-seeded CSPRNG) |
-| SHA-256/512, HMAC, HKDF, PBKDF2, ChaCha20-Poly1305, Hex/Base64 | Official package `zx-crypto` (`0.1.1`) | **Reference impl (not third-party audited)** |
+| SHA-256/384/512, BLAKE2b, Argon2, AES-GCM, ChaCha20-Poly1305, X25519/Ed25519/P-256/P-384, Hex/Base64 | Official package `zx-crypto` (`0.2.0`) | **Reference impl (not third-party audited)** |
 
 `std/math/entropy` talks directly to the OS entropy pool (Windows `BCryptGenRandom`, Linux `SYS_getrandom(318)` with `/dev/urandom` fallback on `ENOSYS`/`EPERM`, macOS `arc4random_buf`) and **never falls back to a weak userspace PRNG**.
 
@@ -124,12 +124,12 @@ fn main() => int {
 | Using plain `==` to compare MACs or auth tags | Early-exit comparison leaks timing | Use `zx-crypto::ctEqual` (mind the optimizer note below) |
 | Assuming `zeroSensitiveRaw` / `ctEqual` emit hardware barriers | Zynx currently lacks aggressive dead-store elimination, but future optimizing backends will need volatile/barrier intrinsics | Evaluate against your production threat model |
 
-## 5. Recipe 3: Official `zx-crypto` (`0.1.1`) Package
+## 5. Recipe 3: Official `zx-crypto` (`0.2.0`) Package
 
-In `v0.7.x`, cryptographic primitives live in the standalone official package `zx-crypto` (`0.1.1`, depending on `zx-core` `0.1.0`). See [zx-crypto (0.1.1)](../packages/zx-crypto/index.md) for installation and full API tables.
+In `v0.7.x`, cryptographic primitives live in the standalone official package `zx-crypto` (`0.2.0`, depending on `zx-core` `0.1.0`; `0.2.0` adds SHA-384, AES-128/256-GCM, X25519, Ed25519, and P-256/P-384). See [zx-crypto (0.2.0)](../packages/zx-crypto/index.md) for installation and full API tables.
 
 ```zynx
-// no-compile: requires official packages zx-core (0.1.0) and zx-crypto (0.1.1) via `zxpkg install` or `zynxc -L`
+// no-compile: requires official packages zx-core (0.1.0) and zx-crypto (0.2.0) via `zxpkg install` or `zynxc -L`
 import "std/io/console";
 import "std/core/mem";
 import "std/core/result";
@@ -193,5 +193,5 @@ fn main() => int {
 
 ## Next Step
 
-- Full `zx-crypto` API and security notice → [zx-crypto (0.1.1)](../packages/zx-crypto/index.md)
+- Full `zx-crypto` API and security notice → [zx-crypto (0.2.0)](../packages/zx-crypto/index.md)
 - Browse all official packages → [Official Packages Overview](../packages/index.md)

@@ -1,5 +1,5 @@
 site_name: Zynx101
-site_description: Standalone bilingual systems-programming tutorial for Zynx v0.7.0.
+site_description: Standalone bilingual systems-programming tutorial for Zynx v0.7.1.
 site_url: https://zynx101.arriles.com/
 repo_url: https://github.com/Zynx-Projects/Zynx101
 repo_name: Zynx-Projects/Zynx101
@@ -161,19 +161,31 @@ nav:
           - 简介与 API: zh-CN/packages/zx-bigint/index.md
           - 基础教程: zh-CN/packages/zx-bigint/basics.md
           - 进阶实战: zh-CN/packages/zx-bigint/advanced.md
-      - zx-dns (0.1.1):
+      - zx-zlib (0.1.0):
+          - 简介与 API: zh-CN/packages/zx-zlib/index.md
+      - zx-xml (0.1.0):
+          - 简介与 API: zh-CN/packages/zx-xml/index.md
+      - zx-serial (0.1.0):
+          - 简介与 API: zh-CN/packages/zx-serial/index.md
+      - zx-dns (0.2.0):
           - 简介与 API: zh-CN/packages/zx-dns/index.md
           - 基础教程: zh-CN/packages/zx-dns/basics.md
           - 进阶实战: zh-CN/packages/zx-dns/advanced.md
-      - zx-crypto (0.1.1):
+      - zx-net (0.1.0):
+          - 简介与 API: zh-CN/packages/zx-net/index.md
+      - zx-crypto (0.2.0):
           - 简介与 API: zh-CN/packages/zx-crypto/index.md
           - 基础教程: zh-CN/packages/zx-crypto/basics.md
           - 进阶实战: zh-CN/packages/zx-crypto/advanced.md
+      - zx-x509 (0.1.0):
+          - 简介与 API: zh-CN/packages/zx-x509/index.md
+      - zx-tls (0.1.0):
+          - 简介与 API: zh-CN/packages/zx-tls/index.md
       - zx-matrix (0.2.1):
           - 简介与 API: zh-CN/packages/zx-matrix/index.md
           - 基础教程: zh-CN/packages/zx-matrix/basics.md
           - 进阶实战: zh-CN/packages/zx-matrix/advanced.md
-      - zx-http (0.2.1):
+      - zx-http (0.3.0):
           - 简介与 API: zh-CN/packages/zx-http/index.md
           - 基础教程: zh-CN/packages/zx-http/basics.md
           - 进阶实战: zh-CN/packages/zx-http/advanced.md
@@ -246,19 +258,31 @@ nav:
           - Overview & API: en/packages/zx-bigint/index.md
           - Basics: en/packages/zx-bigint/basics.md
           - Advanced: en/packages/zx-bigint/advanced.md
-      - zx-dns (0.1.1):
+      - zx-zlib (0.1.0):
+          - Overview & API: en/packages/zx-zlib/index.md
+      - zx-xml (0.1.0):
+          - Overview & API: en/packages/zx-xml/index.md
+      - zx-serial (0.1.0):
+          - Overview & API: en/packages/zx-serial/index.md
+      - zx-dns (0.2.0):
           - Overview & API: en/packages/zx-dns/index.md
           - Basics: en/packages/zx-dns/basics.md
           - Advanced: en/packages/zx-dns/advanced.md
-      - zx-crypto (0.1.1):
+      - zx-net (0.1.0):
+          - Overview & API: en/packages/zx-net/index.md
+      - zx-crypto (0.2.0):
           - Overview & API: en/packages/zx-crypto/index.md
           - Basics: en/packages/zx-crypto/basics.md
           - Advanced: en/packages/zx-crypto/advanced.md
+      - zx-x509 (0.1.0):
+          - Overview & API: en/packages/zx-x509/index.md
+      - zx-tls (0.1.0):
+          - Overview & API: en/packages/zx-tls/index.md
       - zx-matrix (0.2.1):
           - Overview & API: en/packages/zx-matrix/index.md
           - Basics: en/packages/zx-matrix/basics.md
           - Advanced: en/packages/zx-matrix/advanced.md
-      - zx-http (0.2.1):
+      - zx-http (0.3.0):
           - Overview & API: en/packages/zx-http/index.md
           - Basics: en/packages/zx-http/basics.md
           - Advanced: en/packages/zx-http/advanced.md

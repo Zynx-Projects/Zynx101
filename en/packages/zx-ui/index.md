@@ -1,14 +1,14 @@
 # `zx-ui` (`0.1.1`): Overview & API Guide
 
-> **Package metadata**: Version `0.1.1` · Requires **`Zynx >= 0.6.0`** (verified on `v0.7.0`) · Layout: **multi-module `ZXA1` package** (12 modules, `exports = ["src/lib.zx"]`) · **Package deps: `zx-core 0.1.0`** · Implicit `std/` deps: `std/sys/ffi`, `std/math/math`, `std/core/mem`, `std/sys/os`, `std/core/result`
+> **Package metadata**: Version `0.1.1` · Requires **`Zynx >= 0.7.0 <1.0.0`** · Layout: **multi-module `ZXA1` package** (12 modules, `exports = ["src/lib.zx"]`) · **Package deps: `zx-core 0.1.0`** · Implicit `std/` deps: `std/sys/ffi`, `std/math/math`, `std/core/mem`, `std/sys/os`, `std/core/result`
 
 `zx-ui` is a pure-Zynx, zero-framework cross-platform UI library styled with a plain native Windows utility aesthetic: **`0px` sharp corners, `1px` raised/sunken/etched bevel borders, and `+1px` pressed button travel**. It provides both retained mode (`UiContext`) and immediate mode (`ImContext`) over one shared `DisplayList` command buffer and pure-Zynx `ARGB8888` software rasterizer.
 
-> **Verification status (`0.1.1`)**: **Windows x64** desktop popup and interaction have been verified live. **Linux x64** (Wayland / X11) and **macOS ARM64** (AppKit / CoreGraphics) backends pass cross-compilation and binary-format (binfmt) checks on build, and are **awaiting live desktop hardware testing**.
+> **Verification status (`Zynx-Packages V0.1.2`)**: **Windows x64** (with partial-blit `ySrc` and `ScrollView` clip fixes) and **macOS ARM64** (AppKit / CoreGraphics, multi-window, `NSMenu`, `NSTextInputClient`, `NSPasteboard`) have been verified on real hardware. **Linux** (x64 / ARM64 Wayland / X11, including `Xauthority` auth and `ppoll`) passes headless and mock-protocol tests, and still awaits a live desktop compositor run.
 
 ## 1. 12-Module `ZXA1` Architecture & Rendering Pipeline
 
-`packages/zx-ui/manifest.zm` sets `exports = ["src/lib.zx"]` with zero external package dependencies. All 12 modules under `src/` are bundled into one `ZXA1` archive:
+`packages/zx-ui/manifest.zm` sets `exports = ["src/lib.zx"]` and depends on `zx-core 0.1.0`. All 12 modules under `src/` are bundled into one `ZXA1` archive:
 
 | Layer | Modules | Responsibilities |
 | --- | --- | --- |
