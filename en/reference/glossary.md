@@ -1,4 +1,4 @@
-# Glossary (Zynx `v0.7.0`)
+# Glossary (Zynx `v0.7.1`)
 
 > Plain-language definitions of core concepts used across the tutorial, compiler diagnostics, and standard library, mapped to the five-track curriculum.
 
@@ -11,9 +11,9 @@
 | **External `std/`** | The standard library is not embedded inside the compiler binary; it ships as 38 `.zx` modules (13,827 lines; 49 files with `std.zm` and category `mod.zm` manifests) resolved via a 5-level search order. | [18 Modules & Packages](../tour/18-modules-and-packages.md) |
 | **`.zm` Manifest** | Module or project manifest (`zynx.zm`, `mod.zm`, `manifest.zm`). Supports both legacy directive syntax and TOML mode (`[dependencies]`, etc.). | [18 Modules & Packages](../tour/18-modules-and-packages.md) |
 | **`zynx.lock` (`lock_version = 2`)** | Lockfile storing local dependency SHA-256 hashes (TOML `[[package]]` and legacy line-style `ZYNXLOCK1`/`ZYNXLOCK2`). `--no-dep-lock` is debug-only and warns on every build. | [02 Toolchain Workflow](../guides/02-toolchain-workflow.md) |
-| **`.zp` / `ZPX1` / `ZXA1` / `ZPE1`** | Platform-independent offline precompiled package format. 8-section `ZPX1` carries `ZXB1`, `ZXI1`, `ZHF1`, `ZXC1`, and `RS-GF256` recovery section `ZPE1`; `--with-source` optionally embeds `ZXA1` source. | [Offline `.zp` Guide](../packages/guide.md) |
-| **`zxpkg`** | One of the 7 pure-Zynx tools shipped by default in `v0.7.0`: an **offline** local `.zp` library packager (`pack`, `install`, `import`, `uninstall`, `inspect`, `repair`, `verify`, `list`; zero network features). | [01 Install](../get-started/01-install.md) |
-| **`wasm32-browser` / `wasm32-wasi`** | Two WebAssembly targets added in `v0.7.0` (alongside four 32-bit native targets, 10 targets total) powering the browser playground and WASI execution. | [05 WASM & 32-Bit Targets](../guides/05-wasm-and-32bit.md) |
+| **`.zp` / `ZPX1` / `ZXA1` / `ZPE1` / `ZXD1`** | Platform-independent offline precompiled package format. 8-section `ZPX1` carries `ZXB1`, `ZXI1`, `ZHF1`, `ZXC1`, and `RS-GF256` recovery section `ZPE1`; `v0.7.1` adds optional trailing `ZXD1` dependency metadata; `--with-source` optionally embeds `ZXA1` source. | [Offline `.zp` Guide](../packages/guide.md) |
+| **`zxpkg`** | One of the 7 pure-Zynx tools shipped by default in `v0.7.x`: an **offline** local `.zp` library packager (`pack`, `install`, `import`, `uninstall`, `inspect`, `repair`, `verify`, `list`, `deps`; zero network features). | [01 Install](../get-started/01-install.md) |
+| **`wasm32-browser` / `wasm32-wasi`** | Two WebAssembly targets in `v0.7.x` (alongside four 32-bit native targets, 10 targets total; `v0.7.1` adds 32-bit `@asm("x86"\|"arm")`) powering the browser playground and WASI execution. | [05 WASM & 32-Bit Targets](../guides/05-wasm-and-32bit.md) |
 | **Deterministic Build** | Outputs exclude timestamps, randomness, PIDs, and absolute host paths (PE `TimeDateStamp = 0`; runtime traps print normalized relative paths). | [Compiler Internals](compiler-internals.md) |
 | **Safety Trap (Exit `101`)** | Default runtime checks (slice/string bounds, div/mod by zero, `INT_MIN / -1`, `!!` unwrap failure) that print to stderr and exit `101`. Disabled via `--unchecked`. | [03 Error Handling](../effective/03-error-handling.md) |
 | **`ZPROF1`** | Lightweight trace format emitted by `zynxc --profile <trace>` or `std/diag/prof` and consumed by `zxprof` (`summary`, `flamegraph`, `chrome`). | [Grammar & CLI](grammar-and-cli.md) |
@@ -57,7 +57,7 @@
 | **`Channel<T>`** | Generic thread-safe channel in `std/sync/async`; drops unread elements via `dropInPlace<T>` on destruction. | [20 Concurrency & `async`](../tour/20-concurrency-and-async.md) |
 | **`ZIR`** | Zynx Intermediate Representation: flat-pool block-parameter SSA IR (`--zir`, `--emit=zir`), currently an opt-in scalar prototype. | [Compiler Internals](compiler-internals.md) |
 | **LSRA** | Linear Scan Register Allocation. ZIR allocates across 6 Win64 / 4 SysV / 9 ARM64 (`X19`–`X27`) registers; `mini-LSRA` promotes hot loops in the default backend. | [05 Performance & `-O0..-O3`](../effective/05-performance-and-opt.md) |
-| **`@asm("x64"\|"arm64") { ... }`** | Unrestricted MSVC-style raw inline assembly block with direct local/param/global/fn references and zero optimization. Cross-arch rejected with **`E0251`**; encoding errors emit **`E0411`**. | [22 FFI & `@asm`](../tour/22-ffi-and-inline-asm.md) |
+| **`@asm("x64"\|"arm64"\|"x86"\|"arm") { ... }`** | Unrestricted MSVC-style raw inline assembly block with direct local/param/global/fn references and zero optimization. Cross-arch rejected with **`E0251`**; encoding errors emit **`E0411`**. | [22 FFI & `@asm`](../tour/22-ffi-and-inline-asm.md) |
 | **`ffi_call_abi`** | Mixed C ABI trampoline (`ffi_call_abi`, `ffi_call_abi_f64`, and camelCase wrappers) supporting up to 16 mixed int/pointer/`f64` arguments across Win64, SysV AMD64, and AAPCS64. | [22 FFI & `@asm`](../tour/22-ffi-and-inline-asm.md) |
 | **`@dep` / `@bind`** | Function-level dependency gate and priority binding: missing/unverified dep emits `E0246`, `@bind` overload miss emits `E0247`, unannotated shadowing emits `W0203`. | [18 Modules & Packages](../tour/18-modules-and-packages.md) |
 | **`@error("EUXXX", "msg")`** | Top-level compile-time user diagnostic attribute requiring `EU` + 3 uppercase hex digits (e.g., `EU0A3`). | [Errors & Stdlib](errors-and-stdlib.md) |

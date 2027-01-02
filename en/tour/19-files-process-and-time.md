@@ -1,6 +1,8 @@
 # 19 Files, Directories, Paths, Processes & Time
 
-> **In one sentence**: Survey `std/io/fs`, `std/io/io`, `std/io/dir`, `std/io/path`, `std/sys/os`, `std/sys/process`, and `std/time/time` in one page, including every cross-platform string ownership rule. · **Time**: 12 min · **Prereq**: [18 Modules, TOML `.zm`, `alias::Type` & `ZXA1` `.zp`](18-modules-and-packages.md)
+Survey `std/io/fs`, `std/io/io`, `std/io/dir`, `std/io/path`, `std/sys/os`, `std/sys/process`, and `std/time/time` in one page, including every cross-platform string ownership rule.
+
+**Time**: 12 min · **Prereq**: [18 Modules, TOML `.zm`, `alias::Type` & `ZXA1` `.zp`](18-modules-and-packages.md)
 
 ## 1. Your First RAII File + Timestamp Program
 

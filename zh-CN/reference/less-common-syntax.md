@@ -1,6 +1,6 @@
-# 不常用语法与 C 式自由边界（Zynx `v0.7.0`）
+# 不常用语法与 C 式自由边界（Zynx `v0.7.1`）
 
-> 本页整理日常教程不常展开、但系统编程或移植 C 代码时会用到的合法特性、容易踩坑的歧义保护，以及 `v0.7.0` **明确尚未支持**的边界。
+> 本页整理日常教程不常展开、但系统编程或移植 C 代码时会用到的合法特性、容易踩坑的歧义保护，以及 `v0.7.x` **明确尚未支持**的边界。
 
 ## 1. C 式自由边界（合法但克制使用）
 
@@ -58,9 +58,9 @@ done:
 | `fn f() => (int, bool) => (1, true);` | 顶层括号后无 `{`/双 `=>` 时回溯为元组返回类型；复杂签名优先用块体 `{ return ...; }` |
 | `alias::Type` vs `std::Type` | 跨模块类型限定用 `alias::Type`；`std` 是目录前缀，写 `std::Type` 报 `E0200` |
 
-## 4. `v0.7.0` 明确不支持的语法与特性
+## 4. `v0.7.x` 明确不支持的语法与特性
 
-> **注意**：`v0.7.0` **已支持**上下文 `async fn` / `.await`（见 [20 并发与 `async`](../tour/20-concurrency-and-async.md)）、泛型 `where T: Bound` 约束（见 [10 泛型与 `where`](../tour/10-generics-and-where.md)）、raw string（`r"..."`、`r#"..."#`）与 `\uXXXX` / `\u{H...}` Unicode 转义。下列项目才是当前明确**不支持**的边界：
+> **注意**：`v0.7.x` **已支持**上下文 `async fn` / `.await`（见 [20 并发与 `async`](../tour/20-concurrency-and-async.md)）、泛型 `where T: Bound` 约束（见 [10 泛型与 `where`](../tour/10-generics-and-where.md)）、raw string（`r"..."`、`r#"..."#`）与 `\uXXXX` / `\u{H...}` Unicode 转义。下列项目才是当前明确**不支持**的边界：
 
 - **可空语法糖**：无 `T?`、安全导航 `?.`、Elvis 运算符 `?:`（请使用 `Option<T>`、`match` 或 `unwrapOr`）。
 - **运算符重载**：无 `@operator` 自定义运算符重载。

@@ -1,6 +1,8 @@
 # 04 随机数与密码学任务配方
 
-> **一句话定位**：分清模拟随机（`std/math/rand::Rng`）与设备真随机（`std/math/entropy`），直接复制已验证的洗牌、采样、并发分流与清零配方；需要哈希/AEAD 时平滑切换到官方包 `zx-crypto`。 · **预计耗时**：8 分钟 · **前置**：[21 网络与熵源](../tour/21-networking-and-entropy.md)
+分清模拟随机（`std/math/rand::Rng`）与设备真随机（`std/math/entropy`），直接复制已验证的洗牌、采样、并发分流与清零配方；需要哈希/AEAD 时平滑切换到官方包 `zx-crypto`。
+
+**预计耗时**：8 分钟 · **前置**：[21 网络与熵源](../tour/21-networking-and-entropy.md)
 
 ## 1. 先选对工具：三层随机与密码学能力
 
@@ -124,7 +126,7 @@ fn main() => int {
 
 ## 5. 配方三：使用官方包 `zx-crypto`（`0.1.1`）
 
-`v0.7.0` 的密码学原语由独立官方包 `zx-crypto`（`0.1.1`，依赖 `zx-core` `0.1.0`）提供。安装、校验与完整 API 见 [zx-crypto（0.1.1）](../packages/zx-crypto/index.md)。
+`v0.7.x` 的密码学原语由独立官方包 `zx-crypto`（`0.1.1`，依赖 `zx-core` `0.1.0`）提供。安装、校验与完整 API 见 [zx-crypto（0.1.1）](../packages/zx-crypto/index.md)。
 
 ```zynx
 // no-compile: 需要通过 `zxpkg install` 或 `zynxc -L` 引入官方包 zx-core (0.1.0) 与 zx-crypto (0.1.1)

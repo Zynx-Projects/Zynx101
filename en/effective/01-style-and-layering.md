@@ -1,6 +1,8 @@
 # 01 Naming Style, L0–L2 Layering, and Comments
 
-> **In one sentence**: Standardize naming, L0/L1/L2 API layering, the 4 comment forms, and engineering marker tags for new code—while keeping style strictly optional and never a compile error. · **Time**: 10 min · **Prereq**: [Tour of Zynx](../tour/01-console-and-printf.md) or C/Rust/Go experience
+Standardize naming, L0/L1/L2 API layering, the 4 comment forms, and engineering marker tags for new code—while keeping style strictly optional and never a compile error.
+
+**Time**: 10 min · **Prereq**: [Tour of Zynx](../tour/01-console-and-printf.md) or C/Rust/Go experience
 
 ## 1. Naming Conventions & Gradual Migration
 

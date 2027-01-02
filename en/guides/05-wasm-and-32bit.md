@@ -1,6 +1,6 @@
 # 05 WASM & 32-Bit Targets
 
-> **In one sentence**: Build zero-dependency `wasm32-browser` / `wasm32-wasi` modules, host the browser Playground, and target all four pure 32-bit native backends with clear `E0412`–`E0416` diagnostics. · **Time**: 10 min · **Prereq**: [02 Workflow for All 7 Pure-Zynx Tools](02-toolchain-workflow.md)
+Build `wasm32-browser` / `wasm32-wasi` modules, host the browser Playground, and see where the four 32-bit native targets actually stand today plus `E0412`–`E0416` diagnostics (about 10 min). Prereq: [02 Workflow for All 7 Pure-Zynx Tools](02-toolchain-workflow.md).
 
 ## 1. Two WebAssembly Targets
 
@@ -50,14 +50,14 @@ Zynx101 ships a zero-backend [Online Playground](../../playground/index.html) (`
 
 ## 2. Four Pure 32-Bit Native Targets (`g_ptr_size = 4`)
 
-`v0.7.0` adds four 32-bit backends while keeping `int`/`i64`/`u64`/`float`/`f64` 64-bit and preserving `str` (16B), `[]T` (24B), and `any` (24B) field offsets:
+`v0.7.x` provides four 32-bit backends that keep `int`/`i64`/`u64`/`float`/`f64` 64-bit, keep `str` (16B), `[]T` (24B), and `any` (24B) field offsets unchanged, and add `@asm("x86"|"arm")`:
 
 | Target | Format | Verification Status |
 | --- | --- | --- |
-| `windows-x86` | PE32 (`0x014C`) | Self-host fixed point, `zxdb` breakpoints, and pipe capture verified on WOW64 |
-| `linux-x86` | Static ELF32 (`EM_386`) | `clone`/`futex` threads and slab spinlock implemented; full suite verified |
-| `linux-arm` | Static ELF32 (`EM_ARM` EABI5 hard-float) | Structural & `-g` DWARF v4 checks pass (ARMv7 hardware run pending) |
-| `windows-arm` | Thumb-2 PE32 (`0x01C4`) | Structural, reloc & `-g` DWARF checks pass (selected OS hooks still stubbed) |
+| `windows-x86` | PE32 (`0x014C`) | Self-host fixed point, `@asm("x86")`, `zxdb` breakpoints, and pipe capture ran live on WOW64 |
+| `linux-x86` | Static ELF32 (`EM_386`) | `clone`/`futex` threads and slab spinlock ran live; `@asm("x86")` cross-build passed structural checks pending a Linux run |
+| `linux-arm` | Static ELF32 (`EM_ARM` EABI5 hard-float) | Expanded with `clone`/`futex` threads, `run_capture`, `ffi`/`dl`, OOP RTTI, `Result` `main`, `try`/`defer`, and 64-bit float casts; runtime and A32 `@asm("arm")` passed structural & `-g` DWARF checks pending ARMv7 hardware/QEMU |
+| `windows-arm` | Thumb-2 PE32 (`0x01C4`) | Structural, reloc, T32 `@asm("arm")`, and `-g` DWARF checks pass (selected OS hooks still stubbed) |
 
 ```text
 zynxc build --target windows-x86 -O2 src/main.zx -o app32.exe

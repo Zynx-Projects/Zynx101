@@ -1,6 +1,8 @@
 # 13 Classes, Interfaces, Polymorphism & `E0248` Move-Only
 
-> **In one sentence**: Master Zynx's hybrid object model (C++ deterministic value/destructor semantics plus Java single-inheritance and multi-interface dispatch) and the default `E0248` move-only safeguard. · **Time**: 12 min · **Prereq**: [12 `defer`, RAII & Located `panic`](12-defer-and-raii.md)
+Master Zynx's hybrid object model (C++ deterministic value/destructor semantics plus Java single-inheritance and multi-interface dispatch) and the default `E0248` move-only safeguard.
+
+**Time**: 12 min · **Prereq**: [12 `defer`, RAII & Located `panic`](12-defer-and-raii.md)
 
 ## 1. Your First Class Hierarchy and Interface
 

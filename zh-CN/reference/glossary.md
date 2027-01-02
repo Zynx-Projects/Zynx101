@@ -1,4 +1,4 @@
-# 术语表（Zynx `v0.7.0`）
+# 术语表（Zynx `v0.7.1`）
 
 > 本页用平实语言解释贯穿教程、编译器诊断与标准库的核心概念，并给出对应学习章节（五轨路径）。
 
@@ -11,9 +11,9 @@
 | **外置 `std/`** | 标准库不内嵌在编译器二进制中，而是 38 个 `.zx` 模块（13,827 行，含 `std.zm` 与分类 `mod.zm` 共 49 个文件）的纯 Zynx 源码，按 5 级路径查找。 | [18 模块与包](../tour/18-modules-and-packages.md) |
 | **`.zm` 清单** | 模块或项目清单文件（`zynx.zm` / `mod.zm` / `manifest.zm`）。同时支持传统指令式与 TOML 式写法（`[dependencies]` 等）。 | [18 模块与包](../tour/18-modules-and-packages.md) |
 | **`zynx.lock`（`lock_version = 2`）** | 记录本地依赖与 SHA-256 的锁文件，支持 TOML `[[package]]` 与旧行式 `ZYNXLOCK1`/`ZYNXLOCK2`；`--no-dep-lock` 仅限本地调试且会打印警告。 | [02 工具链工作流](../guides/02-toolchain-workflow.md) |
-| **`.zp` / `ZPX1` / `ZXA1` / `ZPE1`** | 平台无关的离线预编译库包格式。8 节 `ZPX1` 携带 `ZXB1`、`ZXI1`、`ZHF1`、`ZXC1` 与 `RS-GF256` 恢复记录 `ZPE1`；`--with-source` 可选嵌入 `ZXA1` 源码归档。 | [离线 `.zp` 指南](../packages/guide.md) |
-| **`zxpkg`** | 随 `v0.7.0` 默认发行的 7 大纯 Zynx 工具之一，离线本地 `.zp` 库包工具（`pack`/`install`/`import`/`uninstall`/`inspect`/`repair`/`verify`/`list`，无网络功能）。 | [01 安装](../get-started/01-install.md) |
-| **`wasm32-browser` / `wasm32-wasi`** | `v0.7.0` 新增的两类 WebAssembly 目标（另有 4 个 32 位目标，合计 10 个目标），支持浏览器在线游乐场与 WASI 运行。 | [05 WASM 与 32 位目标](../guides/05-wasm-and-32bit.md) |
+| **`.zp` / `ZPX1` / `ZXA1` / `ZPE1` / `ZXD1`** | 平台无关的离线预编译库包格式。8 节 `ZPX1` 携带 `ZXB1`、`ZXI1`、`ZHF1`、`ZXC1` 与 `RS-GF256` 恢复记录 `ZPE1`；`v0.7.1` 新增可选尾部节 `ZXD1` 记录包依赖声明；`--with-source` 可选嵌入 `ZXA1` 源码归档。 | [离线 `.zp` 指南](../packages/guide.md) |
+| **`zxpkg`** | 随 `v0.7.x` 默认发行的 7 大纯 Zynx 工具之一，离线本地 `.zp` 库包工具（`pack`/`install`/`import`/`uninstall`/`inspect`/`repair`/`verify`/`list`/`deps`，无网络功能）。 | [01 安装](../get-started/01-install.md) |
+| **`wasm32-browser` / `wasm32-wasi`** | `v0.7.x` 提供的两类 WebAssembly 目标（另有 4 个 32 位目标，合计 10 个目标；`v0.7.1` 补齐了 32 位 `@asm("x86"\|"arm")`），支持浏览器在线游乐场与 WASI 运行。 | [05 WASM 与 32 位目标](../guides/05-wasm-and-32bit.md) |
 | **确定性构建** | 输出不包含时间戳、随机数、PID 或构建机绝对路径（PE `TimeDateStamp = 0`，异常位置使用规范化相对路径）。 | [编译器内部机制](compiler-internals.md) |
 | **安全陷阱（退出码 `101`）** | 默认开启的运行时检查（切片/字符串越界、除零/`INT_MIN / -1`、`!!` 解包失败），向 stderr 打印位置并以 `101` 退出；`--unchecked` 可关闭。 | [03 错误处理](../effective/03-error-handling.md) |
 | **`ZPROF1`** | `zynxc --profile <trace>` 或 `std/diag/prof` 生成的轻量性能追踪格式，由 `zxprof` 导出 `summary` / `flamegraph` / `chrome`。 | [文法与 CLI](grammar-and-cli.md) |
@@ -57,7 +57,7 @@
 | **`Channel<T>`** | `std/sync/async` 提供的泛型线程安全消息通道，析构时通过 `dropInPlace<T>` 清理未读元素。 | [20 并发与 `async`](../tour/20-concurrency-and-async.md) |
 | **`ZIR`** | Zynx Intermediate Representation：扁平数组存储的块参数 SSA 中间表示（`--zir` / `--emit=zir`，目前为 opt-in 标量原型）。 | [编译器内部机制](compiler-internals.md) |
 | **LSRA** | 线性扫描寄存器分配（Linear Scan Register Allocation）。ZIR 针对 Win64 6 个 / SysV 4 个 / ARM64 9 个（`X19`–`X27`）寄存器分配；`mini-LSRA` 则覆盖默认路径的热循环。 | [05 性能与 `-O0..-O3`](../effective/05-performance-and-opt.md) |
-| **`@asm("x64"\|"arm64") { ... }`** | MSVC 风格无限制裸内联汇编块，直接引用局部变量/参数/全局/函数，零优化 1:1 发射；跨架构拒绝报 **`E0251`**，指令编码错误报 **`E0411`**。 | [22 FFI 与 `@asm`](../tour/22-ffi-and-inline-asm.md) |
+| **`@asm("x64"\|"arm64"\|"x86"\|"arm") { ... }`** | MSVC 风格无限制裸内联汇编块，直接引用局部变量/参数/全局/函数，不做优化，按书写顺序生成机器码；跨架构拒绝报 **`E0251`**，指令编码错误报 **`E0411`**。 | [22 FFI 与 `@asm`](../tour/22-ffi-and-inline-asm.md) |
 | **`ffi_call_abi`** | 混合 C ABI 跳板原语（另有 `ffi_call_abi_f64` 与驼峰包装），支持最多 16 个整数/指针/`f64` 混合参数跨 Win64 / SysV / AAPCS64 调用外部函数指针。 | [22 FFI 与 `@asm`](../tour/22-ffi-and-inline-asm.md) |
 | **`@dep` / `@bind`** | 函数级依赖门控与优先绑定属性：缺依赖或锁校验失败报 `E0246`，`@bind` 无匹配重载报 `E0247`，未标注本地定义遮蔽直接导入警告 `W0203`。 | [18 模块与包](../tour/18-modules-and-packages.md) |
 | **`@error("EUXXX", "msg")`** | 顶层编译期用户自定义诊断属性，编码须为 `EU` + 3 位大写十六进制（如 `EU0A3`）。 | [错误码与标准库](errors-and-stdlib.md) |

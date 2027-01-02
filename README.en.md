@@ -2,7 +2,7 @@
 
 [中文](README.md) | [English](README.en.md) | [Read Online](https://zynx101.arriles.com/index.en/) | [Playground](playground/index.html) | [Site Home (EN)](index.en.md) | [SUMMARY](SUMMARY.md)
 
-**Zynx101** is the bilingual systems-programming tutorial for **Zynx `v0.7.0`** (CC-BY-4.0). The core tutorial requires only the shipped `zynxc` compiler and its external `std/` directory (38 `.zx` modules / 13,827 lines, 49 files including `std.zm` and category `mod.zm` manifests); the official-package track documents offline deterministic `.zp` libraries from [`Zynx-Packages`](https://github.com/Zynx-Projects/Zynx-Packages).
+**Zynx101** is the bilingual systems-programming tutorial for **Zynx `v0.7.1`** (CC-BY-4.0). You only need the shipped `zynxc` compiler and its sibling `std/` folder (38 `.zx` modules / 13,827 lines, 49 files including `std.zm` and category `mod.zm` manifests). The package track documents offline `.zp` libraries from [`Zynx-Packages`](https://github.com/Zynx-Projects/Zynx-Packages).
 
 ## Five-Track Reading Map
 
@@ -12,16 +12,16 @@
 | **2. Tour of Zynx** | Systematic learners | 22 concise code-first lessons with zero forward dependencies, covering `where`, `E0248`, `async`/`await`, `ffi_call_abi`, and `@asm` | [English](en/tour/01-console-and-printf.md) · [中文](zh-CN/tour/01-console-and-printf.md) |
 | **3. Effective Zynx** | Production developers | 5 idiomatic guides: style & layering, value semantics & Move-Only, error selection, interop/unsafe boundaries, optimization & `ZIR` | [English](en/effective/01-style-and-layering.md) · [中文](zh-CN/effective/01-style-and-layering.md) |
 | **4. Guides & Packages** | Real projects & libraries | Word-count CLI capstone, 7-tool workflow, debugging checklist, crypto/rand recipes, WASM & 32-bit targets, and 8 official `.zp` packages (`zx-core`/`zx-bigint`/`zx-dns`/`zx-crypto`/`zx-matrix`/`zx-http`/`zx-ui`/`zx-example`) | [Guides](en/guides/01-capstone-wordcount-cli.md) · [Packages](en/packages/index.md) |
-| **5. Reference** | Lookup & upgrades | Glossary, 43 keywords & CLI table, `E0001`–`E0416` & 38-module overview, less common syntax, compiler internals, `v0.5.0 → v0.6.0` & `v0.6.0 → v0.7.0` migrations, FAQ | [Reference](en/reference/grammar-and-cli.md) · [Migration](en/reference/v06-to-v07-migration.md) |
+| **5. Reference** | Lookup & upgrades | Glossary, 43 keywords & CLI table, `E0001`–`E0416` & 38-module overview, less common syntax, compiler internals, `v0.5.0 → v0.6.0` & `v0.6.0 → v0.7.x` migrations, FAQ | [Reference](en/reference/grammar-and-cli.md) · [Migration](en/reference/v06-to-v07-migration.md) |
 
-## What's New in `v0.7.0`
+## Recent Changes (`v0.7.x`)
 
-- **Browser Playground (`wasm32-browser` / `wasm32-wasi`)**: zero-backend `playground/` running `zynxc.wasm` in a dedicated Web Worker with Stop/Timeout, cached `WebAssembly.Module`, `#code=` sharing, and `?embed=1` iframe mode, paired with `assets/zynx101-playground.{js,css}` for inline docs execution.
-- **Upgraded diagnostics**: source snippets (`^`), related `note:` spans, default `help:` fixes, `zynxc explain <code>`, and `--diag=short`.
-- **32-bit targets & checked math**: `windows-x86`/`linux-x86`/`linux-arm`/`windows-arm` backends, plus `checkedAdd`/`Sub`/`Mul`/`Div`/`Rem`/`Neg`/`Abs` and `divCeil`/`divFloor` in `std/math/math`.
-- **Move & safety checks**: single moves guarded by runtime `drop_flag` (`E0252` on use-after-move), escaping local address rejection (`E0253`), escaping `this` closure capture promoted to **`E0254`**, and destructor closure-capture rejection (**`E0248`**).
-- **Categorized `std/` (Scheme A2)**: **38 `.zx` modules (13,827 lines; 49 files with `.zm`)** across 10 category directories; legacy flat imports still resolve with `W0108` warnings.
-- **Offline packages & optimizer**: `ZPX1` precompiled packages (`ZXB1` + `ZXI1` + `ZHF1` + `ZXC1` + `ZPE1`), `-O0`–`-O3` optimization tiers with opt-in `ZIR`, and all 7 pure-Zynx tools (`zynxc`, `zxtest`, `zxfmt`, `zxdoc`, `zxdb`, `zxprof`, `zxpkg`).
+- **`v0.7.1` fixes & additions**:
+  - 3-stage non-recursive import planner (`Scan → Optimize → Materialize`) with conservative `std/*/mod.zm` pruning enabled by default for executables (`--no-import-opt`, `--import-plan`), plus fixes for transitive prelude pruning in library builds (`E0402`) and `std/`-internal `W0108` warnings;
+  - Backward-compatible `ZXD1` dependency TLV in `ZPX1`, `zxpkg deps` with SemVer 2.0 range checks, and rollback-on-missing-dependency blocking in `install`/`import`;
+  - Fixed a long-standing `rename_file` bug on Linux x64 and Windows x64 where a successful rename returned `false`;
+  - 32-bit inline `@asm("x86"|"arm")` (`windows-x86` ran natively on WOW64; `linux-x86`/`linux-arm`/`windows-arm` are structurally and DWARF verified so far), `linux-arm` runtime expansion (`clone`/`futex` threads, `run_capture`, `ffi`/`dl`, etc., pending ARMv7 host/QEMU testing), and IPv6 socket helpers in `std/net/net`.
+- **`v0.7.0` foundation**: browser Playground (`playground/`, updated with `v0.7.1` `zynxc.wasm` and `std-bundle.json`), snippet-backed diagnostics with `zynxc explain`, WASM32 & 32-bit targets, checked integer math, `E0252`–`E0254` safety checks, categorized `std/` (Scheme A2), 8-section `ZPX1` packages, and all 7 shipped pure-Zynx tools.
 
 ## Repository Layout
 
@@ -45,7 +45,7 @@
 
 ## Local Verification
 
-Run the full suite with a local `zynxc` (`0.7.0+`) and matching `std/` directory:
+Run the full suite with a local `zynxc` (`0.7.1+`) and matching `std/` directory:
 
 ```powershell
 # Windows (compile + negative E0xxx + WASM check + no W0108 + execute + stale-term check)

@@ -1,6 +1,8 @@
 # 04 C ABI、系统调用与 `@asm` 安全边界
 
-> **一句话定位**：按五级决策阶梯选择最低风险的互操作手段，配合 UB 自查清单与 `// SAFETY:` 契约把不安全代码关进最小封装层。 · **预计耗时**：10 分钟 · **前置**：[22 C ABI、`ffi_call_abi` 与 `@asm` 内联汇编](../tour/22-ffi-and-inline-asm.md)
+按五级决策阶梯选择最低风险的互操作手段，配合 UB 自查清单与 `// SAFETY:` 契约把不安全代码关进最小封装层。
+
+**预计耗时**：10 分钟 · **前置**：[22 C ABI、`ffi_call_abi` 与 `@asm` 内联汇编](../tour/22-ffi-and-inline-asm.md)
 
 ## 1. 互操作五级决策阶梯
 
@@ -11,7 +13,7 @@ flowchart TD
     S1["1. std/（38 个纯 Zynx 模块）"] --> S2["2. @repr(C) + @extern('c')（静态或链接期已知签名）"]
     S2 --> S3["3. openLibResult / loadSymResult + ffi_call_abi*（运行期动态库/混合浮点）"]
     S3 --> S4["4. linux_syscall6（Linux 静态 ELF64 无动态链接器）"]
-    S4 --> S5["5. @asm('x64'|'arm64') { ... }（硬件寄存器 / 特殊指令 / 零优化编码）"]
+    S4 --> S5["5. @asm('x64'|'arm64'|'x86'|'arm') { ... }（硬件寄存器 / 特殊指令 / 零优化编码）"]
 ```
 
 | 层级 | 典型场景 | 风险与限制 |
@@ -20,7 +22,7 @@ flowchart TD
 | **2. `@repr(C)` + `@extern("c")`** | 与 `.a`/`.so`/`.lib` 及头文件 `--emit-header` 交互 | 须逐字段核对位宽与对齐（`i32`/`i64`/`*u8`） |
 | **3. `openLibResult` + `ffi_call_abi*`** | 运行期按名加载 DLL/dylib，最多 16 个混合 int/`f64` 参数 | 互斥串行化线程安全；非空 `Err(str)` 须 `str_free`；Linux 静态 ELF64 不支持 `dl_open` |
 | **4. `linux_syscall6`** | Linux x64 静态 ELF64 直连内核 syscall | **仅在 `os_id() == OS_LINUX` 下合法**；错误以负 `errno` 返回 |
-| **5. `@asm("x64"\|"arm64")`** | `rdtsc`/`cntvct_el0`/`bswap`、自定义编码与 `.byte`/`.inst` | 跳过 `opt.zx`/ZIR/mini-LSRA；跨架构报错 `E0251`；汇编器报错 `E0411` |
+| **5. `@asm("x64"\|"arm64"\|"x86"\|"arm")`** | `rdtsc`/`cntvct_el0`/`bswap`、自定义编码与 `.byte`/`.inst` | 跳过 `opt.zx`/ZIR/mini-LSRA；跨架构报错 `E0251`；汇编器报错 `E0411` |
 
 ---
 

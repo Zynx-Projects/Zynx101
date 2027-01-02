@@ -1,6 +1,8 @@
 # 08 Enums, Exhaustive match & any
 
-> **In one sentence**: Master payload `enum`s, compile-time exhaustive `match` (`E0213`), and 24B tagged `any` boxing with type matching. · **Time**: 8 min · **Prereq**: [07 Slices, UTF-8 Strings & Ownership](07-slices-and-strings.md)
+Master payload `enum`s, compile-time exhaustive `match` (`E0213`), and 24B tagged `any` boxing with type matching.
+
+**Time**: 8 min · **Prereq**: [07 Slices, UTF-8 Strings & Ownership](07-slices-and-strings.md)
 
 ## 1. Run It First
 

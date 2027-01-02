@@ -1,6 +1,6 @@
-# Grammar, 43 Keywords, Precedence & CLI (Zynx `v0.7.0`)
+# Grammar, 43 Keywords, Precedence & CLI (Zynx `v0.7.1`)
 
-> Complete quick-reference for Zynx `v0.7.0` lexing, reserved keywords, literals, operator precedence, core EBNF, the 5 uses of `=>`, and CLI flags/exit codes for all **7 shipped tools**.
+Quick reference for Zynx `v0.7.1` lexing, reserved keywords, literals, operator precedence, core EBNF, the 5 uses of `=>`, and CLI flags/exit codes for all **7 shipped tools**.
 
 ## 1. Lexing & 43 Reserved Keywords
 
@@ -71,7 +71,7 @@ new         delete      is          link        try
 
 Assignments (`=`, `+=`, `-=`, `*=`, `/=`, `%=`, `&=`, `|=`, `^=`, `<<=`, `>>=`) and `delete expr;` are statement-level and yield no value (chaining `a = b = c;` is invalid). Nested generic closing `>>` (e.g., `Option<Option<int>>`) splits automatically in type/type-arg context.
 
-## 4. Core EBNF (Including `v0.7.0` Additions)
+## 4. Core EBNF (Including `v0.7.x` Additions)
 
 ```ebnf
 ImportDecl   := "import" ( STRING ("as" IDENT)? | "std" "::" "{" IDENT ("," IDENT)* "}" ) ";"
@@ -94,7 +94,7 @@ Stmt         := Block | LoopStmt | WhileStmt | ForCStmt | ForRangeStmt
               | "break" ";" | "continue" ";" | DeleteStmt | AsmStmt
               | LetStmt | MultiAssignStmt | AssignStmt | ExprStmt
 
-AsmStmt      := "@" "asm" "(" ("\"x64\"" | "\"arm64\"") ")" "{" AsmRawBody "}"
+AsmStmt      := "@" "asm" "(" ("\"x64\"" | "\"arm64\"" | "\"x86\"" | "\"arm\"") ")" "{" AsmRawBody "}"
 PostfixExpr  := PrimaryExpr (CallSuffix | IndexSuffix | FieldSuffix
               | "." "await" | "++" | "--" | "!" "!")*
 ```
@@ -113,7 +113,7 @@ PostfixExpr  := PrimaryExpr (CallSuffix | IndexSuffix | FieldSuffix
 
 ## 6. CLI Reference for All 7 Shipped Tools
 
-`v0.7.0` ships all **7 pure-Zynx tools** by default (all print `0.7.0` on `--version`).
+`v0.7.1` ships all **7 pure-Zynx tools** by default (all print `0.7.1` on `--version`).
 
 ### 6.1 `zynxc` (Native & WASM Compiler / Runner)
 
@@ -133,6 +133,8 @@ zynxc --help | -h | --version | -V
 | `-O0` / `-O1` / `-O` (`-O2`) / `-O3` | Yes | Yes | Optimization level (default `-O0`; `-g` forces `-O0`) |
 | `--diag=short` | Yes | Yes | Single-line compact diagnostic format (default includes source snippet, `note:`, and `help:`) |
 | `--no-prelude` | Yes | Yes | Disable auto-imported `std/core/{mem,option,result}` prelude |
+| `--no-import-opt` | Yes | Yes | Disable conservative `std/*/mod.zm` umbrella pruning for executables |
+| `--import-plan` | Yes | Yes | Print 3-stage import plan, pruned nodes, and cache stats |
 | `--no-system-pkgs` | Yes | Yes | Disable User/Global system `.zp` lookup (same as `ZYNX_NO_SYSTEM_PKGS=1`) |
 | `--reproducible` | Yes | No | Zero PE32+/COFF timestamps for byte-identical builds |
 | `--fp-contract=off\|fast` | Yes | Yes | Control ARM64 NEON fused multiply-add (default `off` strict IEEE-754; `fast` permits `fmadd`/`fmla.2d`) |
@@ -221,12 +223,13 @@ zxprof --help | --version
 
 ```text
 zxpkg pack [<entry.zx>] [--dir <dir>] [-o <out.zp>] [-L <dir>...] [-O0|-O1|-O2|-O3] [--with-source] [--recovery <1..10>] [--zynxc <bin>] [--std-dir <dir>] [--lock <file>]
-zxpkg install <file.zp> [--project|--user|--global|--scope <s>] [--dir <dir>] [--sha256 <hex>] [--auto-repair]
-zxpkg import <file.zp> [--project|--user|--global|--scope <s>] [--dir <dir>] [--sha256 <hex>] [--auto-repair]
+zxpkg install <file.zp> [--project|--user|--global|--scope <s>] [--dir <dir>] [--sha256 <hex>] [--auto-repair] [--no-deps-check]
+zxpkg import <file.zp> [--project|--user|--global|--scope <s>] [--dir <dir>] [--sha256 <hex>] [--auto-repair] [--no-deps-check]
 zxpkg uninstall <name> [--project|--user|--global|--scope <s>] [--dir <dir>]
+zxpkg deps [<name|file.zp>] [--project|--user|--global|--all|--scope <s>] [--dir <dir>] [--lock <file>] [--tree] [--optimize] [--json] [--include-std] [--no-system-pkgs] [--strict] [--check]
 zxpkg inspect <file.zp>
 zxpkg repair <damaged.zp> [-o <out.zp>]
-zxpkg verify [--project|--user|--global|--all|--scope <s>] [--dir <dir>] [--lock <file>]
+zxpkg verify [--project|--user|--global|--all|--scope <s>] [--dir <dir>] [--lock <file>] [--no-deps-check] [--strict]
 zxpkg list [--project|--user|--global|--all|--scope <s>] [--dir <dir>] [--lock <file>]
 zxpkg init <name> [--dir <dir>]
 zxpkg build [--dir <dir>] [--zynxc <bin>] [--std-dir <dir>]

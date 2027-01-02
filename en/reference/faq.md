@@ -1,6 +1,6 @@
-# FAQ (Zynx `v0.7.0`)
+# FAQ (Zynx `v0.7.1`)
 
-> Concise Go-Doc-style answers to the most common design and runtime questions about Zynx `v0.7.0`.
+Straight answers to the design trade-offs and runtime quirks people run into most often with Zynx `v0.7.1`.
 
 ## Why does Zynx have no borrow checker?
 
@@ -28,7 +28,7 @@ IEEE-754 arithmetic is sensitive to `NaN` payloads, `-0.0` sign bits, subnormals
 | --- | --- | --- |
 | Invoke a Linux kernel syscall from a static ELF64 binary | `std/sys/os::linux_syscall6` | Works with no dynamic linker using the single canonical stdlib declaration |
 | Call an external C function pointer across Win64 / SysV / AAPCS64 (up to 16 mixed int/ptr/`f64` args) | `std/sys/ffi::ffi_call_abi` / `ffi_call_abi_f64` | Handles per-platform GPR/FP register pools and stack spillover |
-| Read hardware counters (`cntvct_el0`, `rdtsc`), emit privileged ops, or hand-tune hot code | `@asm("x64"|"arm64") { ... }` | Emits 1:1 with zero optimization, trading away portability (`E0251` cross-arch) |
+| Read hardware counters (`cntvct_el0`, `rdtsc`), privileged ops, or hand-tune hot code | `@asm("x64"|"arm64"|"x86"|"arm") { ... }` | Emits machine code in source order with no optimization, trading away portability (`E0251` cross-arch) |
 
 See [04 C ABI & `@asm` Safety Boundaries](../effective/04-interop-and-unsafe.md).
 
@@ -40,6 +40,14 @@ Zynx has **no exceptions or stack unwinding**:
 - Compiler-generated safety traps (bounds, div/mod-by-zero, `INT_MIN / -1`, `!!` unwrap failure) print `panic: <reason> at <rel-file>:<line>` (plus optional frame-pointer hex backtrace when `ZYNX_BACKTRACE=1`) and exit **`101`**.
 
 Neither runs `defer` or `~Class()`. For recoverable errors that need deterministic LIFO cleanup, use `Result<T, E>` + `try` (or `try { ... }`). See [03 Error Handling](../effective/03-error-handling.md).
+
+## Why did `import "std/io"` skip some submodules? How do I turn that off?
+
+Starting in `v0.7.1`, executable builds run a 3-stage non-recursive import planner that conservatively prunes unused `std/*/mod.zm` umbrella submodules by default. Pass `--import-plan` to inspect what was pruned, or `--no-import-opt` to disable pruning (it is already disabled for `.zp` and `--lib=*` builds).
+
+## Why did `zxpkg install` block an installation?
+
+In `v0.7.1`, `zxpkg install`/`import` reads `ZXD1` dependency metadata (falling back to `ZXB1`/`ZXA1` on older packages) and rolls back if a required dependency is missing or fails its SemVer 2.0 range (optional `@dep`/`@bind` entries only warn). Run `zxpkg deps --tree --optimize` to see what is missing, or pass `--no-deps-check` to override explicitly.
 
 ## Why is `zxpkg` offline-only?
 

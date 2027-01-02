@@ -1,16 +1,16 @@
 # Offline `.zp` Packaging & Usage Guide
 
-> **In one sentence**: Master the 8-section precompiled `ZPX1` format (with `ZPE1` recovery records) and optional `ZXA1` source bundle, all `zxpkg` commands (including 3-scope `install`/`inspect`/`repair`), and `zynxc -L` in **`Zynx v0.7.0`**. · **Requires**: `Zynx >= 0.6.0` (repack legacy `.zp` files for `v0.7.0`)
+A practical walkthrough of the 8-section precompiled `ZPX1` format (including `ZXD1` dependency metadata and `ZPE1` recovery records), optional `ZXA1` source bundles, `zxpkg` commands (`deps`, rollback on missing deps), and `zynxc -L` in **`Zynx v0.7.1`**. Requires `Zynx >= 0.7.1` (repack `v0.6.0` `.zp` files).
 
-In `v0.7.0`, **`zxpkg` ships by default alongside all 7 tools** (`zynxc`, `zxtest`, `zxfmt`, `zxdoc`, `zxdb`, `zxprof`, `zxpkg`). It is an **offline, deterministic, `lib`-only** local `.zp` library packager with zero network features and no central registry required.
+In `v0.7.1`, **`zxpkg` ships alongside all 7 tools** (`zynxc`, `zxtest`, `zxfmt`, `zxdoc`, `zxdb`, `zxprof`, `zxpkg`). It stays intentionally simple: an offline, `lib`-only local `.zp` packager with no network code and no central registry.
 
-> **Compatibility note**: Legacy `v0.6.0` `.zp` files lack the `ZPE1` footer and fail with **`E0108`** under `zynxc 0.7.0`. Repack them with the current `zxpkg pack --dir <pkg> -o <out.zp>`.
+> **Compatibility note**: Legacy `v0.6.0` `.zp` files lack the `ZPE1` footer and fail with **`E0108`** under `zynxc 0.7.x` — repack them with `zxpkg pack --dir <pkg> -o <out.zp>`. The new `ZXD1` TLV (`tag = 1`) added in `v0.7.1` is non-critical and backward-compatible with `v0.7.0` verifiers. `v0.7.1` also fixes a long-standing `rename_file` bug on Windows x64 and Linux x64 where successful atomic renames returned `false`.
 
 ## 1. `.zp` Format: 8-Section `ZPX1` & Optional `ZXA1`
 
 | Layer | Fields & Guarantees |
 | --- | --- |
-| **Outer `ZPX1` (8 sections)** | Magic `"ZPX1"`, ABI version, package name, `comp_ver`, plus precompiled `ZXB1` + `ZXI1` (public interface) + `ZHF1` + `ZXC1` + **`ZPE1`** (`RS-GF256` recovery records, default `--recovery 5`) |
+| **Outer `ZPX1` (8 sections)** | Magic `"ZPX1"`, ABI version, package name, `comp_ver`, plus precompiled `ZXB1` + `ZXI1` (public interface) + non-critical Header Ext TLV `ZXD1` (`tag = 1` dependency metadata) + `ZHF1` + `ZXC1` + **`ZPE1`** (`RS-GF256` recovery records, default `--recovery 5`) |
 | **Optional `ZXA1` v1** | Passing `--with-source` embeds a deterministic pure-source archive (sorted entries, `/` separators, `mode = 0o644`, `mtime = 0`, LF line endings, `manifest.zm`, and `CHECKSUMS`) |
 | **Security rules** | Rejects arbitrary unverified native blobs, Zip-Slip traversal (`..`, `\`, absolute paths, drive colons), symlinks, duplicate paths, and trailing bytes |
 
@@ -153,11 +153,12 @@ len(World)=30, len("")=29
 | Command | Usage | Purpose |
 | --- | --- | --- |
 | `pack` | `zxpkg pack [<entry.zx>] [--dir <dir>] [-o <out.zp>] [-L <dir>...] [-O0\|-O1\|-O2\|-O3] [--with-source] [--recovery <1..10>] [--zynxc <bin>] [--std-dir <dir>] [--lock <file>]` | Pack single- or multi-module lib into 8-section precompiled `ZPX1` `.zp` (default `-O2`, `--recovery 5`) |
-| `install` / `import` | `zxpkg install <file.zp> [--project\|--user\|--global\|--scope <s>] [--dir <dir>] [--sha256 <hex>] [--auto-repair]` | Verify SHA-256 (with optional repair), install into Project / User / Global scope, update `zynx.zm`/`zynx.lock` |
-| `uninstall` | `zxpkg uninstall <name> [--project\|--user\|--global\|--scope <s>] [--dir <dir>]` | Remove package from the selected scope |
-| `inspect` | `zxpkg inspect <file.zp>` | Inspect `ZPX1` metadata and `ZXI1` public interface |
+| `install` / `import` | `zxpkg install <file.zp> [--project\|--user\|--global\|--scope <s>] [--dir <dir>] [--sha256 <hex>] [--auto-repair] [--no-deps-check]` | Verify SHA-256 and `ZXD1`/SemVer 2.0 deps (rolls back if a required dep is missing; optional `@dep`/`@bind` warn only), install into scope, update `zynx.zm`/`zynx.lock` |
+| `uninstall` | `zxpkg uninstall <name> [--project\|--user\|--global\|--scope <s>] [--dir <dir>]` | Remove package from the selected scope (warns if other packages depend on it) |
+| `deps` | `zxpkg deps [<name\|file.zp>] [--project\|--user\|--global\|--all\|--scope <s>] [--dir <dir>] [--lock <file>] [--tree] [--optimize] [--json] [--include-std] [--no-system-pkgs] [--strict] [--check]` | Analyze dependency graph completeness, cycles/conflicts, and minimal-import hints (falls back to `ZXB1`/`ZXA1`) |
+| `inspect` | `zxpkg inspect <file.zp>` | Inspect `ZPX1` metadata, `ZXI1` public interface, and `ZXD1` deps |
 | `repair` | `zxpkg repair <damaged.zp> [-o <out.zp>]` | Recover damaged `.zp` archives using `RS-GF256` `ZPE1` records |
-| `verify` | `zxpkg verify [--project\|--user\|--global\|--all\|--scope <s>] [--dir <dir>] [--lock <file>]` | Verify installed packages and lockfiles (`lock_version = 2` or legacy) |
+| `verify` | `zxpkg verify [--project\|--user\|--global\|--all\|--scope <s>] [--dir <dir>] [--lock <file>] [--no-deps-check] [--strict]` | Verify installed packages, dependency completeness, and lockfiles (`lock_version = 2` or legacy) |
 | `list` | `zxpkg list [--project\|--user\|--global\|--all\|--scope <s>] [--dir <dir>] [--lock <file>]` | List installed packages and scopes |
 | `init` | `zxpkg init <name> [--dir <dir>]` | Scaffold project files |
 | `build` | `zxpkg build [--dir <dir>] [--zynxc <bin>] [--std-dir <dir>]` | Incremental cached build + lock update |

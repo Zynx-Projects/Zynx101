@@ -1,6 +1,8 @@
 # 20 并发、`Channel<T>`、`std/sync/poll` 与 `async`/`await`
 
-> **一句话定位**：掌握原语同步、OS 线程、带析构泛型 `Channel<T>`、`epoll`/`IOCP`/`kqueue` 事件多路复用，以及上下文无栈 `async fn`/`.await` 状态机。 · **预计耗时**：20 分钟 · **前置**：[12 `defer`、RAII 与定位 `panic`](12-defer-and-raii.md)、[17 `Rc`/`Arc` 与 `Weak`](17-rc-arc-and-weak.md)
+掌握原语同步、OS 线程、带析构泛型 `Channel<T>`、`epoll`/`IOCP`/`kqueue` 事件多路复用，以及上下文无栈 `async fn`/`.await` 状态机。
+
+**预计耗时**：20 分钟 · **前置**：[12 `defer`、RAII 与定位 `panic`](12-defer-and-raii.md)、[17 `Rc`/`Arc` 与 `Weak`](17-rc-arc-and-weak.md)
 
 ## 1. 先跑一个完整示例（`async fn` + `Reactor` + `Channel<T>`）
 

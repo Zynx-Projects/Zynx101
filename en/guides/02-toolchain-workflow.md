@@ -1,18 +1,18 @@
 # 02 Workflow for All 7 Pure-Zynx Tools
 
-> **In one sentence**: Put all 7 pure-Zynx tools shipped with `v0.7.0` into one repeatable workflow — from optimization tiers, `ZIR` dumps, and WASM builds to formatting, doc gates, DWARF/DAP debugging, `ZPROF1` profiling, binary verification, and `ZPX1` offline `.zp` packaging. · **Time**: 10 min · **Prereq**: [01 Install All 7 Shipped Tools](../get-started/01-install.md)
+Use all 7 pure-Zynx tools bundled with `v0.7.1` in one practical workflow — optimization tiers, `ZIR` dumps, import planning, WASM builds, formatting, doc marker checks, DWARF/DAP debugging, `ZPROF1` profiling, binary verification, and offline `.zp` packaging (about 10 min). Prereq: [01 Install All 7 Shipped Tools](../get-started/01-install.md).
 
-`Zynx v0.7.0` installers and portable archives ship all **7 zero-dependency pure-Zynx tools** by default:
+`Zynx v0.7.1` installers and portable archives ship these **7 pure-Zynx tools** (no external LLVM, GCC, Rust, or Python needed):
 
 | Tool | Responsibility | Key Subcommands / Flags |
 | --- | --- | --- |
-| `zynxc` | Native/WASM compiler, runner, diagnostic explainer & lex/parse inspector | `build`, `run`, `lex`, `parse`, `explain <code>`, `-O0`..`-O3`, `--zir`, `--emit=zir`, `--strict`, `--diag=short`, `--reproducible`, `--no-prelude` |
+| `zynxc` | Native/WASM compiler, runner, diagnostic explainer & lex/parse inspector | `build`, `run`, `lex`, `parse`, `explain <code>`, `-O0`..`-O3`, `--zir`, `--emit=zir`, `--strict`, `--diag=short`, `--reproducible`, `--no-prelude`, `--no-import-opt`, `--import-plan` |
 | `zxfmt` | Lossless CST formatter | `--write`, `--check`, `--verify`, `-r`/`--recursive`, multi-path |
 | `zxdoc` | Doc extractor & marker checker | `-o <dir> --format md\|txt\|html`, `--all`, `--symbol`, `--check`, `--deny-missing`, `--check-markers` |
 | `zxdb` | Standalone DWARF v4 debugger & DAP server | `inspect`, `symbols`, `addr2line`, `run --break`, `dap` |
 | `zxprof` | `ZPROF1` trace analyzer | `summary`, `flamegraph`, `chrome`, `--binary` |
 | `zxtest` | Native/WASM test runner & binary verifier | `--root`, `--opt`, `--binfmt-verify`, `--wasm`, `--fixed-point`, `--verify-binfmt` |
-| `zxpkg` | Offline deterministic local `.zp` (`ZPX1`) library packager (no network) | `pack`, `install`/`import`, `uninstall`, `inspect`, `repair`, `verify`, `list`, `init`, `build`, `lock` |
+| `zxpkg` | Offline local `.zp` (`ZPX1` + `ZXD1`) library packager (no network) | `pack`, `install`/`import`, `uninstall`, `deps`, `inspect`, `repair`, `verify`, `list`, `init`, `build`, `lock` |
 
 ## 1. `zynxc`: Optimization Tiers and `ZIR`
 
@@ -52,7 +52,7 @@ zxfmt -r --write src/core src/main.zx
 zxfmt --verify src/main.zx
 ```
 
-`zxfmt` preserves comments and formatting fidelity across the CST, and passes `@asm("x64"|"arm64") { ... }` (`TK_ASM_BODY`) blocks through **verbatim** without rewriting instructions, labels, or indentation.
+`zxfmt` preserves comments and formatting fidelity across the CST, and passes `@asm("x64"|"arm64"|"x86"|"arm") { ... }` (`TK_ASM_BODY`) blocks through unchanged without rewriting instructions, labels, or indentation.
 
 ## 3. `zxdoc`: API Docs and Marker Gates
 
@@ -132,22 +132,25 @@ Both `--binfmt-verify` and `--verify-binfmt` use the pure-Zynx **`lib/zynx_binfm
 
 For legacy artifacts you can pass `--allow-no-aslr`, `--allow-no-gnu-stack`, or `-q` to `--verify-binfmt`.
 
-## 7. `zxpkg`: Offline Deterministic `.zp` (`ZPX1`) Library Packager
+## 7. `zxpkg`: Offline `.zp` (`ZPX1` + `ZXD1`) Library Packager
 
-`v0.7.0` ships `zxpkg` as an offline, deterministic `lib`-only packager (zero network features), producing 8-section `ZPX1` packages (`ZXB1` + `ZXI1` + `ZHF1` + `ZXC1` + `ZPE1` with `RS-GF256` recovery) and supporting Project / User / Global scopes:
+`v0.7.1` ships `zxpkg` as an offline `lib`-only packager (no network features), producing 8-section `ZPX1` packages (including backward-compatible non-critical `ZXD1` dependency metadata and `ZPE1` `RS-GF256` recovery) across Project / User / Global scopes:
 
 ```text
 # Pack a platform-independent deterministic .zp (default -O2, --with-source embeds compressed source, --recovery 1..10)
 zxpkg pack --dir my_pkg -o my-pkg-0.1.0.zp --with-source --recovery 5
 
-# Install with SHA-256 verification (--project / --user / --global)
+# Install with SHA-256 and dependency completeness checks (missing required deps roll back; --no-deps-check overrides)
 zxpkg install my-pkg-0.1.0.zp --dir my_app --sha256 <64-hex-sha256>
 
-# Inspect ZPX1 metadata and public API / repair a damaged package
+# Analyze dependency tree, SemVer 2.0 ranges, and minimal-import hints (falls back to ZXB1/ZXA1 on older packages)
+zxpkg deps --dir my_app --tree --optimize --json
+
+# Inspect ZPX1 metadata, ZXI1 exports, and ZXD1 deps / repair a damaged package
 zxpkg inspect my-pkg-0.1.0.zp
 zxpkg repair damaged.zp -o repaired.zp
 
-# Verify and list installed packages (pass --all for all three scopes)
+# Verify and list installed packages (verify supports --no-deps-check / --strict; uninstall warns on reverse dependents)
 zxpkg verify --dir my_app
 zxpkg list --all
 ```

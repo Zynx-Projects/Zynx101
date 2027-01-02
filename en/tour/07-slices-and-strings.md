@@ -1,6 +1,8 @@
 # 07 Slices, UTF-8 Strings & Ownership
 
-> **In one sentence**: Distinguish `[]T` (24B), `str` (16B), and heap-owning `String`/`StringBuilder`, and master `std/text/string` APIs plus `str_free` rules. · **Time**: 10 min · **Prereq**: [06 Structs & `this` Extension Functions](06-structs-and-methods.md)
+Distinguish `[]T` (24B), `str` (16B), and heap-owning `String`/`StringBuilder`, and master `std/text/string` APIs plus `str_free` rules.
+
+**Time**: 10 min · **Prereq**: [06 Structs & `this` Extension Functions](06-structs-and-methods.md)
 
 ## 1. Run It First
 

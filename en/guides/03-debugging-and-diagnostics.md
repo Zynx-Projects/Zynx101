@@ -1,6 +1,8 @@
 # 03 Debugging, Diagnostics & Backtraces
 
-> **In one sentence**: Read `error[E0xxx]`, `--strict` diagnostics, all five exit codes, unified exit-3 write errors, located `panic` + `ZYNX_BACKTRACE`, and five concrete triage recipes with verified failing snippets. · **Time**: 10 min · **Prereq**: [02 Workflow for All 7 Pure-Zynx Tools](02-toolchain-workflow.md)
+Read `error[E0xxx]`, `--strict` diagnostics, all five exit codes, unified exit-3 write errors, located `panic` + `ZYNX_BACKTRACE`, and five concrete triage recipes with verified failing snippets.
+
+**Time**: 10 min · **Prereq**: [02 Workflow for All 7 Pure-Zynx Tools](02-toolchain-workflow.md)
 
 ## 1. Exit Code Reference
 
@@ -14,7 +16,7 @@
 
 ## 2. Unified Exit-3 Write Error Format
 
-In `v0.7.0`, every error and warning prints source snippets (`| line` + `^`), related `note:` spans (up to 10 code lines), and a default one-line `help:` fix. Pass `--diag=short` for single-line output, run `zynxc explain <code>` to inspect any `E0xxx`/`W0xxx`/`EUxxx` code, and expect unified `<tool>: error: <msg>` prefixes across all 7 tools.
+In `v0.7.x`, every error and warning prints source snippets (`| line` + `^`), related `note:` spans (up to 10 code lines), and a default one-line `help:` fix. Pass `--diag=short` for single-line output, run `zynxc explain <code>` to inspect any `E0xxx`/`W0xxx`/`EUxxx` code, and expect unified `<tool>: error: <msg>` prefixes across all 7 tools.
 
 File-write failures use the same format:
 
@@ -121,7 +123,7 @@ async fn main() => int {
 
 ### Recipe D: `E0251` and `E0411` (`@asm` Architecture and Encoding)
 
-- **`E0251`**: architecture mismatch — `@asm` accepts only `"x64"` or `"arm64"`, and cross-arch blocks are **hard errors** (never silently skipped).
+- **`E0251`**: architecture mismatch — `@asm` accepts `"x64"`, `"arm64"`, `"x86"`, or `"arm"`, and cross-arch blocks fail with an error rather than being silently skipped.
 - **`E0411`**: target architecture matches, but an instruction, register, operand encoding, label, or symbol reference failed assembler validation. Check dialect (`x64` uses Intel syntax; `arm64` uses A64 syntax), operand widths, and symbol visibility.
 
 ### Recipe E: `E0244` (Double `delete`) and `E0245` (Use After `delete`)

@@ -1,6 +1,8 @@
 # 10 Generics, Monomorphization & where Bounds
 
-> **In one sentence**: Master generic `fn`/`struct`/`enum`/`class` monomorphization, contextual `where T: Bound` (`Eq`/`Ord`/`Copy`/interfaces), and `E0249`/`E0231`. · **Time**: 9 min · **Prereq**: [09 Option<T>, Result<T, E>, try & !!](09-option-result-and-try.md)
+Master generic `fn`/`struct`/`enum`/`class` monomorphization, contextual `where T: Bound` (`Eq`/`Ord`/`Copy`/interfaces), and `E0249`/`E0231`.
+
+**Time**: 9 min · **Prereq**: [09 Option<T>, Result<T, E>, try & !!](09-option-result-and-try.md)
 
 ## 1. Run It First
 

@@ -1,6 +1,8 @@
 # 05 Functions, Overloads, Variadics, Defaults & Destructuring
 
-> **In one sentence**: Master `fn` expression bodies, return inference, overload scoring, variadics, default/named args, and tuple destructuring. · **Time**: 10 min · **Prereq**: [04 Control Flow, Expression Blocks & goto](04-control-flow.md)
+Master `fn` expression bodies, return inference, overload scoring, variadics, default/named args, and tuple destructuring.
+
+**Time**: 10 min · **Prereq**: [04 Control Flow, Expression Blocks & goto](04-control-flow.md)
 
 ## 1. Run It First
 

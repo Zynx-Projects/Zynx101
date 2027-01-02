@@ -1,6 +1,6 @@
 # 02 Hello World & Execution Model
 
-> **In one sentence**: Compile and run your first native binary in 3 minutes, and learn what `.zx`, `.zm`, `.zp`, and exit codes mean. · **Time**: 5 min · **Prereq**: [01 Install](01-install.md)
+Get your first native binary running and learn what `.zx`, `.zm`, `.zp`, and the exit codes mean (about 5 minutes). Prereq: [01 Install](01-install.md).
 
 ## 1. Your First Program (Run It Right Now)
 

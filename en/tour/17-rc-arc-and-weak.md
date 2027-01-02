@@ -1,6 +1,8 @@
 # 17 Reference Counting `Rc` / `Arc` & `Weak`
 
-> **In one sentence**: Share ownership explicitly with `Rc<T>`/`Arc<T>`, recursive `dropInPlace<T>` teardown, and lock-free `Weak<T>`/`ArcWeak<T>` upgrades to break reference cycles. · **Time**: 10 min · **Prereq**: [16 Layered Memory Control & `Arena::registerDrop`](16-allocators-and-arena.md)
+Share ownership explicitly with `Rc<T>`/`Arc<T>`, recursive `dropInPlace<T>` teardown, and lock-free `Weak<T>`/`ArcWeak<T>` upgrades to break reference cycles.
+
+**Time**: 10 min · **Prereq**: [16 Layered Memory Control & `Arena::registerDrop`](16-allocators-and-arena.md)
 
 ## 1. Your First `Rc<T>` and `Weak<T>`
 

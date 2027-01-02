@@ -1,6 +1,8 @@
 # 04 Control Flow, Expression Blocks & goto
 
-> **In one sentence**: Master `if`/`else` expressions, all four loop forms, expression blocks, and checked `goto` (`E0214`/`E0218`). · **Time**: 8 min · **Prereq**: [03 Fixed-Width Types, Casts & Precedence](03-fixed-width-and-casts.md)
+Master `if`/`else` expressions, all four loop forms, expression blocks, and checked `goto` (`E0214`/`E0218`).
+
+**Time**: 8 min · **Prereq**: [03 Fixed-Width Types, Casts & Precedence](03-fixed-width-and-casts.md)
 
 ## 1. Run It First
 

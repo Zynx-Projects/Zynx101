@@ -1,6 +1,8 @@
 # 14 泛型容器、JSON 与标量数学
 
-> **一句话定位**：使用 `std/collections/vec`、`std/collections/collections`、`std/text/json` 冻结 API 与纯 Zynx `std/math/math` FDLIBM 标量数学库，并了解复数/矩阵的独立官方包 [`zx-matrix`](../packages/zx-matrix/index.md)。 · **预计耗时**：12 分钟 · **前置**：[13 类、接口、多态与 E0248 Move-Only](13-classes-and-interfaces.md)
+使用 `std/collections/vec`、`std/collections/collections`、`std/text/json` 冻结 API 与纯 Zynx `std/math/math` FDLIBM 标量数学库，并了解复数/矩阵的独立官方包 [`zx-matrix`](../packages/zx-matrix/index.md)。
+
+**预计耗时**：12 分钟 · **前置**：[13 类、接口、多态与 E0248 Move-Only](13-classes-and-interfaces.md)
 
 ## 1. 第一个 `Vec<T>` 与 `HashMap<K, V>` 示例
 
@@ -224,7 +226,7 @@ fn main() => int {
 
 `Vec<T>`、`Deque<T>`、`RingBuf<T>` 和 `HashMap<K, V>` 在 `clear()`、`set()` 覆盖旧值、`remove()` 与析构函数 `~Class()` 中都会调用编译器内建的 `dropInPlace<T>(&slot)`：
 
-- 若 `T` 是 `int`/`float`/`bool`/`*U` 等平凡类型，展开为空操作（零开销）。
+- 若 `T` 是 `int`/`float`/`bool`/`*U` 等平凡类型，展开为空操作，不生成额外代码。
 - 若 `T` 是带 `~Class()` 的类、嵌套 `Vec<U>`、`String` 或 `Fn` 闭包，则递归调用对应析构函数或递减引用计数。
 - 对 `Vec<T>` 调用 `asSlice()` 时返回借用视图 `[]T`（零拷贝），因此必须在 `Vec` 存活且未发生扩容/`clear()` 期间使用。
 

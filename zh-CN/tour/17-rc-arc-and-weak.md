@@ -1,6 +1,8 @@
 # 17 引用计数 `Rc` / `Arc` 与弱引用 `Weak`
 
-> **一句话定位**：用显式共享的 `Rc<T>`/`Arc<T>`、`dropInPlace<T>` 递归析构与 `Weak<T>`/`ArcWeak<T>` 无锁升级，安全表达共享所有权并打破循环引用。 · **预计耗时**：10 分钟 · **前置**：[16 分层内存控制与 Arena::registerDrop](16-allocators-and-arena.md)
+用显式共享的 `Rc<T>`/`Arc<T>`、`dropInPlace<T>` 递归析构与 `Weak<T>`/`ArcWeak<T>` 无锁升级，安全表达共享所有权并打破循环引用。
+
+**预计耗时**：10 分钟 · **前置**：[16 分层内存控制与 Arena::registerDrop](16-allocators-and-arena.md)
 
 ## 1. 第一个 `Rc<T>` 与 `Weak<T>` 示例
 

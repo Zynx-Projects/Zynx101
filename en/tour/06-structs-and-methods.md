@@ -1,6 +1,8 @@
 # 06 Structs & `this` Extension Functions
 
-> **In one sentence**: Learn value-typed `struct`s, field literals, nested structs, and zero-vtable `this` extension functions. · **Time**: 7 min · **Prereq**: [05 Functions, Overloads, Variadics, Defaults & Destructuring](05-functions-and-ergonomics.md)
+Learn value-typed `struct`s, field literals, nested structs, and zero-vtable `this` extension functions.
+
+**Time**: 7 min · **Prereq**: [05 Functions, Overloads, Variadics, Defaults & Destructuring](05-functions-and-ergonomics.md)
 
 ## 1. Run It First
 

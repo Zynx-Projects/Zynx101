@@ -1,6 +1,8 @@
 # 15 Raw Pointers, `@repr(C)` Layout & `new`/`delete`
 
-> **In one sentence**: Use raw `*T` pointers, inspect `sizeof` and `@repr(C)` padding precisely, and combine heap `new`/`delete` with branch-merged static checks (`E0244`/`E0245`). · **Time**: 10 min · **Prereq**: [14 Generic Collections, JSON & Scalar Math](14-collections-json-and-math.md)
+Use raw `*T` pointers, inspect `sizeof` and `@repr(C)` padding precisely, and combine heap `new`/`delete` with branch-merged static checks (`E0244`/`E0245`).
+
+**Time**: 10 min · **Prereq**: [14 Generic Collections, JSON & Scalar Math](14-collections-json-and-math.md)
 
 ## 1. First Pointer and Heap Class Example
 

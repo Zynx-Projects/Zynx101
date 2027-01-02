@@ -1,10 +1,10 @@
 # 18 模块、TOML `.zm`、`alias::Type` 与 `ZXA1` `.zp`
 
-> **一句话定位**：掌握 5 级确定性 `std/` 搜索与安全边界、`alias::Type<T>` 限定、`@dep`/`@bind` 约束、双格式 `.zm` 清单，以及纯 Zynx 离线 `zxpkg` 与内存 `ZXA1` 多文件 `.zp` 加载器。 · **预计耗时**：12 分钟 · **前置**：[17 引用计数 Rc / Arc 与弱引用 Weak](17-rc-arc-and-weak.md)
+搞清 `std/` 的 5 级查找顺序、`alias::Type<T>` 限定、`@dep`/`@bind` 约束、三阶段导入规划、双格式 `.zm` 清单，以及 `zxpkg` 的离线 `.zp` 与 `ZXD1` 依赖检查。预计 12 分钟，前置：[17 引用计数 Rc / Arc 与弱引用 Weak](17-rc-arc-and-weak.md)。
 
 ## 1. 第一个带别名限定（含 `alias::Type<T>`）的示例
 
-使用 `import ... as alias;` 后，可以通过 `alias::fn`、`alias::GLOBAL`、`alias::Type` 与 `alias::Type<T...>` 精确限定函数、全局变量与类型名，彻底避免跨模块重名冲突：
+使用 `import ... as alias;` 后，可以通过 `alias::fn`、`alias::GLOBAL`、`alias::Type` 与 `alias::Type<T...>` 精确限定函数、全局变量与类型名，遇到跨模块重名时不用猜是哪一份：
 
 ```zynx
 import "std/io/console" as con;
@@ -26,7 +26,12 @@ fn main() => int {
 first=42
 ```
 
-**动手试一试**：去掉 `as vec` 改成 `import "std/collections/vec";`，直接写 `Vec<int>` 对比两种风格；若多个模块导出了同名符号，无限定调用会触发 `E0206` 并提示改用 `alias::name`。`v0.7.0` 还支持分组导入 `import std::{io, text};` 与 `import "std/core";`（`mod.zm` 聚合子模块），默认自动导入 `std/core/{mem,option,result}` prelude（可用 `--no-prelude` 关闭）。
+**动手试一试**：去掉 `as vec` 改成 `import "std/collections/vec";`，直接写 `Vec<int>` 对比两种风格；若多个模块导出了同名符号，无限定调用会触发 `E0206` 并提示改用 `alias::name`。`v0.7.x` 还支持分组导入 `import std::{io, text};` 与 `import "std/core";`（`mod.zm` 聚合子模块），默认自动导入 `std/core/{mem,option,result}` prelude（可用 `--no-prelude` 关闭）。
+
+另外，`v0.7.1` 把底层模块加载改成了三阶段非递归流程（`Scan → Optimize → Materialize`），带硬护栏（最多 4096 节点 / 16384 边 / 128 深度）与哈希缓存：
+
+- 编译可执行文件时，默认会对未实际用到的 `std/*/mod.zm` 子模块做保守裁剪（不想裁剪就加 `--no-import-opt`，想看裁剪结果和缓存命中就加 `--import-plan`；打 `.zp` 或编库 `--lib=*` 时自动禁用裁剪）。
+- `W0108` 旧扁平路径警告现在只针对用户源码发出，`std/` 内部自己的旧路径兼容导入不再往外冒警告。
 
 ## 2. 模块解析与安全边界
 
@@ -40,7 +45,7 @@ first=42
 4. 编译器可执行文件所在目录及其最多 4 级父目录的 `std/`（共最多 5 个候选）
 5. 当前工作目录 `./std`
 
-> **安全边界**：已刻意移除“从被编译 `.zx` 源文件所在目录向上遍历祖先目录寻找 `std/`”的行为，杜绝在恶意目录编译时劫持标准库。5 级全未命中或出现导入环统一报 `E0107`（无内嵌兜底）。
+> **安全边界**：编译器刻意去掉了“从被编译 `.zx` 源文件所在目录向上遍历祖先目录寻找 `std/`”的行为，减少在不可信目录编译时踩到伪造 `std/` 的风险。5 级全未命中或出现导入环统一报 `E0107`（无内嵌兜底）。
 
 ### 2.2 `@dep`、`@bind` 与冲突诊断
 
@@ -58,7 +63,7 @@ first=42
 ```text
 # 指令式 zynx.zm
 module app;
-version "0.7.0";
+version "0.7.1";
 entry "src/main.zx";
 dep foo "../foo";
 ```
@@ -82,7 +87,7 @@ foo = { version = "0.1.0", source = "local" }
 
 - 入口选择优先级：`manifest.zm` 的 `exports[0]` → `src/lib.zx` → 首个 `.zx` 文件。
 - 包内相对导入（`./` / `../`）在内存中解析，严格拒绝越界（Zip-Slip）与符号链接。
-- Zynx `v0.7.0` 默认随包分发**全部 7 个纯 Zynx 工具**（`zynxc`、`zxtest`、`zxfmt`、`zxdoc`、`zxdb`、`zxprof`、`zxpkg`），其中离线包工具 `zxpkg` 支持 `pack`、`install`/`import`、`uninstall`、`inspect`、`repair`、`verify`、`list`（8 节 `ZPX1` 预编译包，支持 Project / User / Global 三作用域，零网络请求）。完整打包流程见 [离线 `.zp` 打包与使用指南](../packages/guide.md)。
+- Zynx `v0.7.1` 默认随包分发**全部 7 个纯 Zynx 工具**（`zynxc`、`zxtest`、`zxfmt`、`zxdoc`、`zxdb`、`zxprof`、`zxpkg`），其中离线包工具 `zxpkg` 支持 `pack`、`install`/`import`、`uninstall`、`deps`、`inspect`、`repair`、`verify`、`list`（8 节 `ZPX1` 预编译包，含向后兼容的非关键 `ZXD1` 依赖元数据，支持 SemVer 2.0 范围匹配与缺必选依赖阻断回滚；Project / User / Global 三作用域，无网络请求）。完整打包流程见 [离线 `.zp` 打包与使用指南](../packages/guide.md)。
 
 ## 3. 常见编译错误（负例配对）
 

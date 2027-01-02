@@ -1,46 +1,46 @@
-# 01 Install Zynx `v0.7.0` (All 7 Shipped Tools)
+# 01 Install Zynx `v0.7.1` (All 7 Shipped Tools)
 
-> **In one sentence**: One install gives you the compiler, test runner, formatter, doc tool, debugger, profiler, and offline package tool — with zero LLVM, GCC, Rust, or Python dependencies. · **Time**: 5 min
+One install gives you the compiler, test runner, formatter, doc extractor, debugger, profiler, and offline package tool — no LLVM, GCC, Rust, or Python needed. Takes about 5 minutes.
 
 ## 1. Pick an Installer or Portable Archive
 
-Go to [Zynx Releases](https://github.com/Zynx-Projects/Zynx/releases) and download either a **native installer** (recommended, configures `PATH`) or a **portable archive** (shown below for the current `0.7.0` baseline; filenames track the release version):
+Head to [Zynx Releases](https://github.com/Zynx-Projects/Zynx/releases) and grab a **native installer** (sets up `PATH` for you) or a **portable archive** (filenames below use `0.7.1`; swap in whatever release you downloaded):
 
 | Platform | Native Installer (Recommended) | Portable Archive |
 | --- | --- | --- |
-| **Windows x64** | `zynx-0.7.0-windows-x64-setup.exe` (NSIS, per-user or all-users; optional `ZYNX_STD_DIR`) | `zynx-0.7.0-windows-x64.zip` |
-| **macOS ARM64** | `zynx-0.7.0-macos-arm64.pkg` (`/usr/local/lib/zynx`, wrappers in `/usr/local/bin`) | `zynx-0.7.0-macos-arm64.tar.gz` |
-| **Linux x64 (Debian/Ubuntu)** | `zynx_0.7.0_amd64.deb` (`/usr/lib/zynx`, wrappers in `/usr/bin`) | `zynx-0.7.0-linux-x64.tar.gz` |
-| **Linux x64 (Fedora/RHEL)** | `zynx-0.7.0-1.x86_64.rpm` (same layout as `.deb`) | `zynx-0.7.0-linux-x64.tar.gz` |
+| **Windows x64** | `zynx-0.7.1-windows-x64-setup.exe` (NSIS, per-user or all-users; optional `ZYNX_STD_DIR`) | `zynx-0.7.1-windows-x64.zip` |
+| **macOS ARM64** | `zynx-0.7.1-macos-arm64.pkg` (`/usr/local/lib/zynx`, wrappers in `/usr/local/bin`) | `zynx-0.7.1-macos-arm64.tar.gz` |
+| **Linux x64 (Debian/Ubuntu)** | `zynx_0.7.1_amd64.deb` (`/usr/lib/zynx`, wrappers in `/usr/bin`) | `zynx-0.7.1-linux-x64.tar.gz` |
+| **Linux x64 (Fedora/RHEL)** | `zynx-0.7.1-1.x86_64.rpm` (same layout as `.deb`) | `zynx-0.7.1-linux-x64.tar.gz` |
 
-> Want to try Zynx before installing? Open the [Online Playground](../../playground/index.html) to compile and run `zynxc.wasm` directly in your browser. The compiler also cross-compiles to `linux-arm64`, `wasm32-browser`/`wasm32-wasi`, and 4 pure 32-bit targets (see [05 WASM & 32-Bit Targets](../guides/05-wasm-and-32bit.md)).
+> Just poking around? Skip the install and open the [Online Playground](../../playground/index.html) to run `zynxc.wasm` in your browser. The compiler also cross-compiles to `linux-arm64`, `wasm32-browser`/`wasm32-wasi`, and 4 pure 32-bit targets (see [05 WASM & 32-Bit Targets](../guides/05-wasm-and-32bit.md) for what has been run live vs checked structurally).
 
-**Portable archives**: keep the **`std/` directory beside `zynxc`** and add that folder to `PATH`. If you relocate `std/`, pass `--std-dir <dir>` or set `ZYNX_STD_DIR`.
+**Portable archives**: keep the **`std/` folder next to `zynxc`** and add that folder to `PATH`. If you move `std/` elsewhere, pass `--std-dir <dir>` or set `ZYNX_STD_DIR`.
 
-**macOS Gatekeeper**: if the unsigned `.pkg` is blocked, right-click → Open, or clear quarantine first:
+**macOS Gatekeeper**: the `.pkg` is currently unsigned, so right-click → Open if blocked, or strip the quarantine attribute first:
 
 ```bash
-xattr -d com.apple.quarantine zynx-0.7.0-macos-arm64.pkg
-sudo installer -pkg zynx-0.7.0-macos-arm64.pkg -target /
+xattr -d com.apple.quarantine zynx-0.7.1-macos-arm64.pkg
+sudo installer -pkg zynx-0.7.1-macos-arm64.pkg -target /
 ```
 
-## 2. Verify All 7 Shipped Tools
+## 2. Check That the Tools Work
 
-Open a fresh terminal and run:
+Open a new terminal and run:
 
 ```text
 zynxc --version
 zxpkg --version
 ```
 
-Expected output:
+You should see:
 
 ```text
-zynxc 0.7.0
-zxpkg 0.7.0
+zynxc 0.7.1
+zxpkg 0.7.1
 ```
 
-`v0.7.0` ships all **7 pure-Zynx tools** by default:
+`v0.7.1` bundles all **7 pure-Zynx tools** together:
 
 | Tool | Purpose |
 | --- | --- |
@@ -50,7 +50,7 @@ zxpkg 0.7.0
 | `zxdoc` | API doc extractor and `// TODO(tag)` marker checker |
 | `zxdb` | Standalone DWARF v4 debugger and DAP server |
 | `zxprof` | `ZPROF1` trace analyzer (`summary`, `flamegraph`, `chrome`) |
-| `zxpkg` | Offline deterministic local `.zp` packager (`pack`/`install`/`import`/`uninstall`/`inspect`/`repair`/`verify`/`list`; no network) |
+| `zxpkg` | Offline local `.zp` packager (`pack`/`install`/`import`/`uninstall`/`deps`/`inspect`/`repair`/`verify`/`list`; no network) |
 
 <details>
 <summary>Deeper: SHA-256 verification, <code>PATH</code> order, and source bootstrapping</summary>

@@ -31,7 +31,7 @@ fn main() => int {
     int cmds = app.ui.dl.cmdLen;
     bool dirtyAfter = app.ui.dirty;
 
-    // 第 2 帧：置脏后重绘，验证像素与指令流完全确定
+    // 第 2 帧：置脏后重绘，验证像素与指令流字节一致
     app.ui.dirty = true;
     app.renderRetainedAndPresent();
     u64 h2 = surfaceHash(&app.surface);

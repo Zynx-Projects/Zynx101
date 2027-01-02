@@ -1,12 +1,12 @@
-# Error Codes (`E0001`–`E0416`) & 38-Module Stdlib Matrix (Zynx `v0.7.0`)
+# Error Codes (`E0001`–`E0416`) & 38-Module Stdlib Matrix (Zynx `v0.7.1`)
 
-> Complete reference for the 3-tier diagnostic model (with source snippets, `note:`, default `help:`, and `zynxc explain <code>`), warnings `W0108`/`W0201`–`W0204`, error codes `E0001`–`E0416`, and the **38 external `.zx` stdlib modules (13,827 lines; 49 files including `std.zm` and category `mod.zm` manifests)**. For APIs or diagnostics moved/removed since `v0.5.0`, see [Migrating from `v0.5.0` to `v0.6.0`](v05-to-v06-migration.md).
+Reference for the 3-tier diagnostic model (with source snippets, `note:`, default `help:`, and `zynxc explain <code>`), warnings `W0108`/`W0201`–`W0204`, error codes `E0001`–`E0416`, and the **38 external `.zx` stdlib modules (13,827 lines; 49 files including `std.zm` and category `mod.zm` manifests)**. For APIs or diagnostics moved/removed since `v0.5.0`, see [Migrating from `v0.5.0` to `v0.6.0`](v05-to-v06-migration.md).
 
 ## 1. 3-Tier Diagnostic Architecture
 
 Diagnostics emit deterministic, uncolored `error[CODE]: message` / `warning[CODE]: message` lines (with optional `--> rel-path:line:col`) and never leak absolute build-machine paths.
 
-| Prefix | Base | Scope | Default CLI Exit | `v0.7.0` Status |
+| Prefix | Base | Scope | Default CLI Exit | `v0.7.1` Status |
 | --- | --- | --- | --- | --- |
 | `E0xxx` | Decimal | `zynxc` compiler diagnostics (lex/parse/module/sema/native & WASM backends) | `1` (`2` for CLI/target) | **Shipped** (`E0001`–`E0416`) |
 | `E1xxx` | Decimal | Environment & system diagnostics (missing `std/`, `std_hash`, I/O, OOM) | `3` for I/O, else `1` | Planned (existing `E0xxx` stay put) |
@@ -21,7 +21,7 @@ Diagnostics emit deterministic, uncolored `error[CODE]: message` / `warning[CODE
 
 | Code | Meaning | Recommended Fix |
 | --- | --- | --- |
-| `W0108` | Deprecated flat `std/<name>` import path | Switch to the categorized path (e.g. `std/io/console`, `std/core/mem`) |
+| `W0108` | Deprecated flat `std/<name>` import path in user code (`std/` internals are exempt) | Switch to the categorized path (e.g. `std/io/console`, `std/core/mem`) |
 | `W0201` | `printf` mixes `{name}` and `{}` without `%` format specifiers | Use `{name}` consistently |
 | `W0203` | Unannotated local top-level declaration shadows a directly imported name | Add `@bind("local")` or qualify with `alias::name` |
 | `W0204` | Postfix `!!` used under `--strict` without `@allow("unwrap")` | Handle `Option`/`Result` explicitly or add `@allow("unwrap")` |
@@ -95,7 +95,7 @@ Diagnostics emit deterministic, uncolored `error[CODE]: message` / `warning[CODE
 | **`E0248`** | **Copying or capturing a type with `~Class()` destructor without `@allow("copy")`** |
 | **`E0249`** | **Generic `where` bound violation, unknown type parameter, or unknown bound name** |
 | **`E0250`** | **Invalid `async`/`await` usage (`async fn main`, generic `async fn`, binding/returning void async call, untyped local, non-direct `.await`, `defer` in conditional/loop, etc.)** |
-| **`E0251`** | **Invalid `@asm` architecture (must be `"x64"` or `"arm64"`) or cross-arch compile (no silent skipping)** |
+| **`E0251`** | **Invalid `@asm` architecture (must be `"x64"`, `"arm64"`, `"x86"`, or `"arm"`) or cross-arch compile (no silent skipping)** |
 | **`E0252`** | **Use after move (move-only local reused after move or `dropInPlace`, or outer variable moved inside a loop)** |
 | **`E0253`** | **Returning address of a local stack variable or value parameter (incl. fields/indices, branch tails, 1-hop aliases, and `async fn`)** |
 | **`E0254`** | **Escaping closure captures raw `this` (promoted from warning `W0202`)** |
@@ -119,7 +119,7 @@ Diagnostics emit deterministic, uncolored `error[CODE]: message` / `warning[CODE
 
 ## 4. External Stdlib 38-Module Matrix (13,827 `.zx` Lines / 49 Files with `.zm`)
 
-As of `v0.7.0` / `v0.7.0`, `std/` is organized into 10 category directories (`core`, `collections`, `text`, `io`, `sys`, `net`, `sync`, `time`, `math`, `diag`) totaling **38 `.zx` files / 13,827 physical lines** (**49 files** including `std.zm` and category `mod.zm` manifests). Notable additions include `collections/sort`, `sys/sys`, `sys/wasm_rt`, IPv4/IPv6/CIDR/MAC in `net/net`, `time/tzdata`, `text/regex`, `text/charset`, `text/i18n`, and overflow-safe helpers in `math/math` (`checkedAdd`/`Sub`/`Mul`/`Div`/`Rem`/`Neg`/`Abs`, `divCeil`/`divFloor`). The table below retains the core tutorial module summary (run `zxdoc` on `std/` for the full API reference):
+As of `v0.7.0`, `std/` is organized into 10 category directories (`core`, `collections`, `text`, `io`, `sys`, `net`, `sync`, `time`, `math`, `diag`) totaling **38 `.zx` files / 13,827 physical lines** (**49 files** including `std.zm` and category `mod.zm` manifests). Notable additions include `collections/sort`, `sys/sys`, `sys/wasm_rt`, IPv4/IPv6/CIDR/MAC in `net/net` (expanded in `v0.7.1` with option and `tcpConnectAddr` helpers), `time/tzdata`, `text/regex`, `text/charset`, `text/i18n`, and overflow-safe helpers in `math/math` (`checkedAdd`/`Sub`/`Mul`/`Div`/`Rem`/`Neg`/`Abs`, `divCeil`/`divFloor`). The table below retains the core tutorial module summary (run `zxdoc` on `std/` for the full API reference):
 
 | # | Module | Lines | Key Types & Functions | Notes / Platform Boundaries |
 | ---: | --- | ---: | --- | --- |
@@ -166,11 +166,11 @@ As of `v0.7.0` / `v0.7.0`, `std/` is organized into 10 category directories (`co
 
 ## 5. `std/` Raw-`null` Return Audit Table (Non-Breaking Policy)
 
-Low-level raw-pointer primitives preserve their signatures for compiler bootstrap stability and zero-overhead C ABI; prefer the safe wrappers in new code:
+Low-level raw-pointer primitives preserve their signatures for compiler bootstrap stability and C ABI compatibility; prefer the safe wrappers in new code:
 
 | Module | Interface | Disposition | Rationale / Safe Alternative |
 | --- | --- | --- | --- |
 | `std/sys/ffi` | `dl_open`, `dl_sym`, `openLib`, `loadSym` | Kept + wrapped | Low-level dynamic loader primitives; prefer `openLibResult` / `loadSymResult` |
-| `std/core/rc` | `Rc::get`, `Arc::get` | Kept + wrapped | Zero-overhead raw pointer access; prefer `Rc::tryGet` / `Arc::tryGet` (`Option<*T>`) |
+| `std/core/rc` | `Rc::get`, `Arc::get` | Kept + wrapped | Direct raw pointer access; prefer `Rc::tryGet` / `Arc::tryGet` (`Option<*T>`) |
 | `std/core/mem` | `alloc`, `realloc_bytes`, `allocArray`, `allocZeroed`, `reallocArray`, `allocBytesAligned` | Kept + documented | Foundational allocators used by `compiler_zx/` and `std/`; `null` signals `len <= 0` or OOM |
 | `std/core/arena` | `Arena::allocBytes`, `arenaAlloc`, `arenaAllocZeroed` | Kept + documented | Bump-allocator equivalents of `std/core/mem`; `null` signals `arena == null` or `len <= 0` |

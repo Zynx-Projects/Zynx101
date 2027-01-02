@@ -1,6 +1,8 @@
 # 14 Generic Collections, JSON & Scalar Math
 
-> **In one sentence**: Use `std/collections/vec`, `std/collections/collections`, the frozen `std/text/json` API, and pure-Zynx `std/math/math` FDLIBM scalar math — and find complex numbers / matrices in the standalone [`zx-matrix`](../packages/zx-matrix/index.md) package. · **Time**: 12 min · **Prereq**: [13 Classes, Interfaces, Polymorphism & `E0248` Move-Only](13-classes-and-interfaces.md)
+Use `std/collections/vec`, `std/collections/collections`, the frozen `std/text/json` API, and pure-Zynx `std/math/math` FDLIBM scalar math — and find complex numbers / matrices in the standalone [`zx-matrix`](../packages/zx-matrix/index.md) package.
+
+**Time**: 12 min · **Prereq**: [13 Classes, Interfaces, Polymorphism & `E0248` Move-Only](13-classes-and-interfaces.md)
 
 ## 1. Your First `Vec<T>` and `HashMap<K, V>`
 

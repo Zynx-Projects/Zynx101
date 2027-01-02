@@ -1,6 +1,8 @@
 # 01 Capstone: Word-Count CLI
 
-> **In one sentence**: Build a self-contained, runnable word-count CLI that passes `--strict` with zero warnings and ties together `std/io/console`, `std/collections/collections`, `std/text/string`, `std/io/io`, `std/core/result`, `try`, and RAII / `defer`. · **Time**: 12 min · **Prereq**: [09 `Option`/`Result` & `try`](../tour/09-option-result-and-try.md) · [12 `defer` & RAII](../tour/12-defer-and-raii.md) · [19 Files, Paths & Processes](../tour/19-files-process-and-time.md)
+Build a self-contained, runnable word-count CLI that passes `--strict` with zero warnings and ties together `std/io/console`, `std/collections/collections`, `std/text/string`, `std/io/io`, `std/core/result`, `try`, and RAII / `defer`.
+
+**Time**: 12 min · **Prereq**: [09 `Option`/`Result` & `try`](../tour/09-option-result-and-try.md) · [12 `defer` & RAII](../tour/12-defer-and-raii.md) · [19 Files, Paths & Processes](../tour/19-files-process-and-time.md)
 
 ## 1. Goals and Design Choices
 
@@ -9,7 +11,7 @@ The CLI supports two modes:
 - **No arguments**: counts words in a built-in sample text so you can run and verify it immediately;
 - **File path argument**: `./wordcount path/to/file.txt` loads the file via `std/io/io::readTextInto` and `try`.
 
-It brings together five idiomatic `v0.7.0` habits:
+It brings together five idiomatic `v0.7.x` habits:
 
 1. **Zero-warning `--strict`**: every local variable has an explicit type, and `Option`/`Result` values are matched explicitly (no postfix `!!`), avoiding `E0243` and `W0204`.
 2. **LIFO destruction order**: `String buf` is declared before `Vec<str> unique` and `HashMap<str, int> counts`. On scope exit, `counts` and `unique` drop before `buf`, so every `str` key borrowed from `buf.view()` stays valid.

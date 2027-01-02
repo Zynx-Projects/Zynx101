@@ -1,6 +1,6 @@
 # 21 TCP/UDP 网络与 `std/math/entropy`、`std/math/rand`
 
-> **一句话定位**：用零外部依赖的 `std/net/net` 编写跨平台 TCP/UDP 与 L2 套接字程序，并严格区分非密码学 PRNG（`std/math/rand`）与 OS 硬件熵源（`std/math/entropy`）。 · **预计耗时**：15 分钟 · **前置**：[09 `Option`/`Result` 与 `try`](09-option-result-and-try.md)、[12 `defer`、RAII 与定位 `panic`](12-defer-and-raii.md)
+用不依赖外部库的 `std/net/net` 写跨平台 TCP/UDP 与 L2 套接字程序，并把普通 PRNG（`std/math/rand`）和 OS 熵源（`std/math/entropy`）分清楚。预计 15 分钟，前置：[09 `Option`/`Result` 与 `try`](09-option-result-and-try.md)、[12 `defer`、RAII 与定位 `panic`](12-defer-and-raii.md)。
 
 ## 1. 先跑一个完整示例（非密码学 PRNG vs 硬件熵源）
 
@@ -37,7 +37,7 @@ fn main() => int {
 }
 ```
 
-典型输出（`a`/`b`/`pick` 在三大平台完全确定一致，`entropy` 随宿主 OS 变化）：
+典型输出（给定相同种子时，`a`/`b`/`pick` 在三大平台结果一致，`entropy` 随宿主 OS 变化）：
 
 ```text
 a=... b=... pick=... entropy=windows:bcrypt-BCryptGenRandom
@@ -63,6 +63,7 @@ a=... b=... pick=... entropy=windows:bcrypt-BCryptGenRandom
 - **`TcpStream`**（RAII）：`TcpStream(fd)` 接管连接描述符；提供 `rawFd()`、`send(data)`、`recv(buf, maxLen)`、`setRecvTimeout(ms)`、`setSendTimeout(ms)`、`setNonBlocking(enabled)`、`close()`。
 - **`UdpSocket`**（RAII）：`bind(a, b, c, d, port)`、`sendTo(data, a, b, c, d, port)`、`recvFrom(buf, maxLen, srcOut, portOut)`、`setRecvTimeout(ms)`、`setNonBlocking(enabled)`、`close()`。
 - **连接与解析**：`tcpConnectFd(a, b, c, d, port)`、`tcpConnectTimeout(a, b, c, d, port, timeoutMs)`、`parseIpv4("127.0.0.1")`、`encodeSockAddrV4`。
+- **IPv6 与常用选项（`v0.7.1` 新增）**：`afInet6()`、`encodeSockAddrV6`、`decodeSockAddr`、`tcpConnectV6`/`tcpConnectV6Timeout`、`tcpConnectSocketAddr`/`tcpConnectAddr`（默认超时 `10000 ms`）、`setSocketReuseAddr`/`setSocketNoDelay`/`setSocketKeepAlive`、`shutdownSocket`（`SHUT_RD`/`SHUT_WR`/`SHUT_RDWR`）、`getSocketLocalAddr`/`getSocketPeerAddr`；32 位 Linux 上的超时选项也修正为 8 字节 `timeval`。
 - **可移植就绪等待**：`PollFd { int fd; int events; int revents; }`、`pollFds(fds, timeoutMs)`、`pollOne(fd, events, timeoutMs)`，标志位 `POLL_IN`/`POLL_OUT`/`POLL_ERR`/`POLL_HUP`/`POLL_NVAL`。
 
 > **`send` 可能只写出一部分字节！** 生产代码应使用循环 `sendAll` 辅助函数保证完整发送，而不是假设单次 `stream.send(msg)` 会写完所有字节。
@@ -198,9 +199,9 @@ fn main() => int {
 | 全局默认 PRNG | `randU64`、`randBool`、`randFloat`、`randIntBound`、`randIntRange` | `Lock` 保护、首次使用自动由 OS 熵源播种子（仍属非密码学 PRNG） |
 
 <details>
-<summary>深入：为何不直接发射 <code>RDRAND</code> / <code>RDSEED</code> / <code>RNDR</code>？</summary>
+<summary>深入：为何不直接生成 <code>RDRAND</code> / <code>RDSEED</code> / <code>RNDR</code>？</summary>
 
-`std/math/rand` 统一走 `std/math/entropy` 调用 OS 硬件熵池，而非直接发射 CPU 指令：一方面 Apple M1 等平台不保证支持 `RNDR`；另一方面 OS CSPRNG 已融合多种硬件与内核熵源并负责错误传播。若确有特殊需求，可通过 [22 C ABI、`ffi_call_abi` 与 `@asm` 内联汇编](22-ffi-and-inline-asm.md) 中的 `@asm` 块自行承担可移植性与检测责任。
+`std/math/rand` 统一走 `std/math/entropy` 调用 OS 硬件熵池，而不是直接生成 CPU 指令：一方面 Apple M1 等平台不保证支持 `RNDR`；另一方面 OS CSPRNG 已融合多种硬件与内核熵源并负责错误传播。如果确实需要，可以通过 [22 C ABI、`ffi_call_abi` 与 `@asm` 内联汇编](22-ffi-and-inline-asm.md) 里的 `@asm` 块自己调用，并自行承担可移植性与 CPU 特性检测。
 
 </details>
 

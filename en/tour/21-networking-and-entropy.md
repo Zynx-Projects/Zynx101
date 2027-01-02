@@ -1,6 +1,6 @@
 # 21 TCP/UDP Networking, `std/math/entropy`, and `std/math/rand`
 
-> **In one sentence**: Build cross-platform TCP/UDP and Layer-2 socket programs with zero external dependencies using `std/net/net`, and clearly separate non-crypto PRNGs (`std/math/rand`) from OS hardware entropy (`std/math/entropy`). · **Time**: 15 min · **Prereq**: [09 `Option`/`Result` & `try`](09-option-result-and-try.md), [12 `defer`, RAII & Located `panic`](12-defer-and-raii.md)
+Write cross-platform TCP/UDP and Layer-2 socket programs with `std/net/net`, and keep ordinary PRNGs (`std/math/rand`) clearly separated from OS hardware entropy (`std/math/entropy`) (about 15 min). Prereq: [09 `Option`/`Result` & `try`](09-option-result-and-try.md), [12 `defer`, RAII & Located `panic`](12-defer-and-raii.md).
 
 ## 1. Run It First (PRNG Streams vs Hardware Entropy)
 
@@ -61,6 +61,7 @@ a=... b=... pick=... entropy=windows:bcrypt-BCryptGenRandom
 - **`TcpStream`** (RAII): wraps a connected handle via `TcpStream(fd)` with `rawFd()`, `send(data)`, `recv(buf, maxLen)`, `setRecvTimeout(ms)`, `setSendTimeout(ms)`, `setNonBlocking(enabled)`, `close()`.
 - **`UdpSocket`** (RAII): `bind(a, b, c, d, port)`, `sendTo(data, a, b, c, d, port)`, `recvFrom(buf, maxLen, srcOut, portOut)`, `setRecvTimeout(ms)`, `setNonBlocking(enabled)`, `close()`.
 - **Connect & Parse**: `tcpConnectFd(a, b, c, d, port)`, `tcpConnectTimeout(a, b, c, d, port, timeoutMs)`, `parseIpv4("127.0.0.1")`, `encodeSockAddrV4`.
+- **IPv6 & socket-option helpers (added in `v0.7.1`)**: `afInet6()`, `encodeSockAddrV6`, `decodeSockAddr`, `tcpConnectV6`/`tcpConnectV6Timeout`, `tcpConnectSocketAddr`/`tcpConnectAddr` (default timeout `10000 ms`), `setSocketReuseAddr`/`setSocketNoDelay`/`setSocketKeepAlive`, `shutdownSocket` (`SHUT_RD`/`SHUT_WR`/`SHUT_RDWR`), and `getSocketLocalAddr`/`getSocketPeerAddr`. Timeout options on 32-bit Linux now use the 8-byte `timeval` layout.
 - **Portable Polling**: `PollFd { int fd; int events; int revents; }`, `pollFds(fds, timeoutMs)`, `pollOne(fd, events, timeoutMs)` with `POLL_IN`/`POLL_OUT`/`POLL_ERR`/`POLL_HUP`/`POLL_NVAL`.
 
 > **TCP `send` may write fewer bytes than requested.** Always wrap writes in a loop (`sendAll`) in production code.

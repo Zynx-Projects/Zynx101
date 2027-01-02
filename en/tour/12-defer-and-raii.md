@@ -1,6 +1,8 @@
 # 12 `defer`, RAII & Located `panic`
 
-> **In one sentence**: Clean up resources deterministically by interleaving lexical `defer` with `~Class()` in LIFO order, and understand why located `panic` (exit `101`) never unwinds the stack. · **Time**: 9 min · **Prereq**: [11 Closures `Fn` & `std/core/scope`](11-closures-and-scope.md)
+Clean up resources deterministically by interleaving lexical `defer` with `~Class()` in LIFO order, and understand why located `panic` (exit `101`) never unwinds the stack.
+
+**Time**: 9 min · **Prereq**: [11 Closures `Fn` & `std/core/scope`](11-closures-and-scope.md)
 
 ## 1. Interleaving `defer` and RAII
 

@@ -1,6 +1,8 @@
 # 10 泛型、单态化与 where 约束
 
-> **一句话定位**：掌握泛型 `fn`/`struct`/`enum`/`class` 的编译期单态化，以及上下文关键字 `where T: Bound`（`Eq`/`Ord`/`Copy`/接口）与 `E0249`/`E0231`。 · **预计耗时**：9 分钟 · **前置**：[09 Option<T>、Result<T, E>、try 与 !!](09-option-result-and-try.md)
+掌握泛型 `fn`/`struct`/`enum`/`class` 的编译期单态化，以及上下文关键字 `where T: Bound`（`Eq`/`Ord`/`Copy`/接口）与 `E0249`/`E0231`。
+
+**预计耗时**：9 分钟 · **前置**：[09 Option<T>、Result<T, E>、try 与 !!](09-option-result-and-try.md)
 
 ## 1. 先跑起来
 

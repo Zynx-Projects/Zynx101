@@ -1,6 +1,8 @@
 # 09 Option<T>, Result<T, E>, try & !!
 
-> **In one sentence**: Handle recoverable errors with generic `Option<T>`, `Result<T, E>`, `try` expressions/blocks, and `fn main() => Result<int, E>`, plus `!!` and `--strict` `W0204`. · **Time**: 10 min · **Prereq**: [08 Enums, Exhaustive match & any](08-enums-match-and-any.md)
+Handle recoverable errors with generic `Option<T>`, `Result<T, E>`, `try` expressions/blocks, and `fn main() => Result<int, E>`, plus `!!` and `--strict` `W0204`.
+
+**Time**: 10 min · **Prereq**: [08 Enums, Exhaustive match & any](08-enums-match-and-any.md)
 
 ## 1. Run It First
 

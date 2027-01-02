@@ -1,6 +1,8 @@
 # 04 C ABI, Syscalls, and `@asm` Safety Boundaries
 
-> **In one sentence**: Climb a five-rung interop ladder to pick the safest layer that works, and keep every unsafe operation fenced behind a UB checklist and `// SAFETY:` contract. · **Time**: 10 min · **Prereq**: [22 C ABI, `ffi_call_abi` & `@asm` Inline Assembly](../tour/22-ffi-and-inline-asm.md)
+Climb a five-rung interop ladder to pick the safest layer that works, and keep every unsafe operation fenced behind a UB checklist and `// SAFETY:` contract.
+
+**Time**: 10 min · **Prereq**: [22 C ABI, `ffi_call_abi` & `@asm` Inline Assembly](../tour/22-ffi-and-inline-asm.md)
 
 ## 1. The Five-Rung Interop Decision Ladder
 
@@ -11,7 +13,7 @@ flowchart TD
     S1["1. std/ (38 pure-Zynx modules)"] --> S2["2. @repr(C) + @extern('c') (static / link-time signatures)"]
     S2 --> S3["3. openLibResult / loadSymResult + ffi_call_abi* (runtime dynamic libs & mixed f64)"]
     S3 --> S4["4. linux_syscall6 (Linux static ELF64 with no dynamic loader)"]
-    S4 --> S5["5. @asm('x64'|'arm64') { ... } (hardware regs / custom encodings / zero opt)"]
+    S4 --> S5["5. @asm('x64'|'arm64'|'x86'|'arm') { ... } (hardware regs / custom encodings / zero opt)"]
 ```
 
 | Rung | Typical Use | Risk & Limits |
@@ -20,7 +22,7 @@ flowchart TD
 | **2. `@repr(C)` + `@extern("c")`** | Static/shared C libs & `--emit-header` | Match field widths and alignment (`i32`/`i64`/`*u8`) |
 | **3. `openLibResult` + `ffi_call_abi*`** | Runtime DLL/dylib loading, up to 16 mixed int/`f64` args | Mutex-serialized; free non-empty `Err(str)`; Linux static ELF64 returns `Err` for `dl_open` |
 | **4. `linux_syscall6`** | Direct kernel calls in static Linux ELF64 | **Only valid when `os_id() == OS_LINUX`**; returns negative `errno` |
-| **5. `@asm("x64"\|"arm64")`** | `rdtsc`, `cntvct_el0`, `bswap`, `.byte`/`.inst` | Skips `opt.zx`/ZIR/mini-LSRA; cross-arch errors `E0251`; assembler errors `E0411` |
+| **5. `@asm("x64"\|"arm64"\|"x86"\|"arm")`** | `rdtsc`, `cntvct_el0`, `bswap`, `.byte`/`.inst` | Skips `opt.zx`/ZIR/mini-LSRA; cross-arch errors `E0251`; assembler errors `E0411` |
 
 ---
 

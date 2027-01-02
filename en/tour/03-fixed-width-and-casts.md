@@ -1,6 +1,8 @@
 # 03 Fixed-Width Types, Casts & Precedence
 
-> **In one sentence**: Master all nine fixed-width numeric types, explicit `as` casts, bitwise operators, and traps inside the 13 precedence levels. · **Time**: 7 min · **Prereq**: [02 Variables, Primitives & Literals](02-variables-and-primitives.md)
+Master all nine fixed-width numeric types, explicit `as` casts, bitwise operators, and traps inside the 13 precedence levels.
+
+**Time**: 7 min · **Prereq**: [02 Variables, Primitives & Literals](02-variables-and-primitives.md)
 
 ## 1. Run It First
 

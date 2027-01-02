@@ -1,6 +1,8 @@
 # 03 错误处理选型与 `--strict` 实践
 
-> **一句话定位**：在 `Option<T>`、`Result<T, E>`、`try`、`try {}`、`!!`、`panicCode("EUXXX", ...)` 与编译器 `E0xxx` 之间做出清晰选型，并掌握 `--strict` 与 `@allow("unwrap")` 团队策略。 · **预计耗时**：10 分钟 · **前置**：[09 `Option`/`Result` 与 `try`](../tour/09-option-result-and-try.md)、[12 `defer`、RAII 与定位 `panic`](../tour/12-defer-and-raii.md)
+在 `Option<T>`、`Result<T, E>`、`try`、`try {}`、`!!`、`panicCode("EUXXX", ...)` 与编译器 `E0xxx` 之间做出清晰选型，并掌握 `--strict` 与 `@allow("unwrap")` 团队策略。
+
+**预计耗时**：10 分钟 · **前置**：[09 `Option`/`Result` 与 `try`](../tour/09-option-result-and-try.md)、[12 `defer`、RAII 与定位 `panic`](../tour/12-defer-and-raii.md)
 
 ## 1. 错误处理决策树
 

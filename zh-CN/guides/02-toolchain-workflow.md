@@ -1,18 +1,18 @@
 # 02 7 大纯 Zynx 工具工作流
 
-> **一句话定位**：一次掌握 `v0.7.0` 默认随包分发的全部 7 个纯 Zynx 工具——从编译优化、`ZIR` 检查、WASM 构建、格式化、文档门禁、DWARF/DAP 调试、`ZPROF1` 采样、纯 Zynx 二进制格式校验到 `ZPX1` 离线 `.zp` 打包。 · **预计耗时**：10 分钟 · **前置**：[01 安装 7 个随包工具](../get-started/01-install.md)
+把 `v0.7.1` 安装包里带的 7 个纯 Zynx 工具串成一条日常流程：编译优化、`ZIR` 查看、导入规划、WASM 构建、格式化、文档标记检查、DWARF/DAP 调试、`ZPROF1` 追踪、产物校验和离线 `.zp` 包管理。预计 10 分钟，前置：[01 安装 7 个随包工具](../get-started/01-install.md)。
 
-`Zynx v0.7.0` 的安装包与便携归档默认附带全部 **7 个零外部依赖的纯 Zynx 工具**：
+`Zynx v0.7.1` 的安装包与便携归档默认附带这 **7 个纯 Zynx 工具**（不依赖外部 LLVM/GCC/Rust/Python）：
 
 | 工具 | 核心职责 | 常用子命令 / 标志 |
 | --- | --- | --- |
-| `zynxc` | 原生/WASM 编译器、运行器、诊断解释与词法/语法检查器 | `build`、`run`、`lex`、`parse`、`explain <code>`、`-O0`..`-O3`、`--zir`、`--emit=zir`、`--strict`、`--diag=short`、`--reproducible`、`--no-prelude` |
+| `zynxc` | 原生/WASM 编译器、运行器、诊断解释与词法/语法检查器 | `build`、`run`、`lex`、`parse`、`explain <code>`、`-O0`..`-O3`、`--zir`、`--emit=zir`、`--strict`、`--diag=short`、`--reproducible`、`--no-prelude`、`--no-import-opt`、`--import-plan` |
 | `zxfmt` | 无损 CST 源码格式化器 | `--write`、`--check`、`--verify`、`-r`/`--recursive`、多路径 |
 | `zxdoc` | 文档提取器与标记检查器 | `-o <dir> --format md\|txt\|html`、`--all`、`--symbol`、`--check`、`--deny-missing`、`--check-markers` |
 | `zxdb` | 独立 DWARF v4 调试器与 DAP 服务端 | `inspect`、`symbols`、`addr2line`、`run --break`、`dap` |
 | `zxprof` | `ZPROF1` 性能追踪分析器 | `summary`、`flamegraph`、`chrome`、`--binary` |
 | `zxtest` | 原生/WASM 测试运行器与纯 Zynx 二进制校验器 | `--root`、`--opt`、`--binfmt-verify`、`--wasm`、`--fixed-point`、`--verify-binfmt` |
-| `zxpkg` | 离线确定性本地 `.zp`（`ZPX1`）库包工具（无网络） | `pack`、`install`/`import`、`uninstall`、`inspect`、`repair`、`verify`、`list`、`init`、`build`、`lock` |
+| `zxpkg` | 离线本地 `.zp`（`ZPX1` + `ZXD1`）库包工具（无网络） | `pack`、`install`/`import`、`uninstall`、`deps`、`inspect`、`repair`、`verify`、`list`、`init`、`build`、`lock` |
 
 ## 1. `zynxc`：编译、优化级别与 `ZIR`
 
@@ -52,7 +52,7 @@ zxfmt -r --write src/core src/main.zx
 zxfmt --verify src/main.zx
 ```
 
-`zxfmt` 基于无损具体语法树（CST），保留注释与原排版语义；对 `@asm("x64"|"arm64") { ... }` 内的原始 `TK_ASM_BODY` 汇编块执行**原样透传**（verbatim passthrough），不会改写指令、标签或缩进。
+`zxfmt` 基于无损具体语法树（CST），保留注释与原排版语义；对 `@asm("x64"|"arm64"|"x86"|"arm") { ... }` 内的原始 `TK_ASM_BODY` 汇编块原样输出，不改写指令、标签或缩进。
 
 ## 3. `zxdoc`：API 文档生成与标记门禁
 
@@ -132,22 +132,25 @@ zxtest --verify-binfmt app.exe app_linux app_macos my-pkg.zp
 
 需要放宽旧产物检查时，可向 `--verify-binfmt` 传 `--allow-no-aslr` 或 `--allow-no-gnu-stack`（以及 `-q` 静默模式）。
 
-## 7. `zxpkg`：离线确定性本地 `.zp`（`ZPX1`）库包工具
+## 7. `zxpkg`：离线本地 `.zp`（`ZPX1` + `ZXD1`）库包工具
 
-`v0.7.0` 默认随包分发 `zxpkg`（仅支持 `kind = "lib"`、完全离线无网络功能），支持 8 节 `ZPX1` 预编译包（`ZXB1` + `ZXI1` + `ZHF1` + `ZXC1` + `ZPE1`、`RS-GF256` 纠错恢复）与 Project / User / Global 三作用域安装：
+`v0.7.1` 默认随包分发 `zxpkg`（只支持 `kind = "lib"`、没有网络功能），生成 8 节 `ZPX1` 预编译包（含向后兼容的非关键 `ZXD1` 依赖元数据、`ZPE1` `RS-GF256` 恢复记录）与 Project / User / Global 三作用域安装：
 
 ```text
 # 打包确定性平台无关 .zp（默认 -O2 预优化，--with-source 附压缩源码，--recovery 1..10 纠错）
 zxpkg pack --dir my_pkg -o my-pkg-0.1.0.zp --with-source --recovery 5
 
-# 带 SHA-256 校验安装（支持 --project / --user / --global）
+# 带 SHA-256 与依赖完整性校验安装（缺必选依赖默认阻断并回滚；--no-deps-check 可跳过）
 zxpkg install my-pkg-0.1.0.zp --dir my_app --sha256 <64位十六进制SHA-256>
 
-# 检查 ZPX1 元数据与公开接口 / 修复受损包
+# 分析依赖树、SemVer 2.0 范围与最小导入建议（老包自动回退 ZXB1/ZXA1）
+zxpkg deps --dir my_app --tree --optimize --json
+
+# 检查 ZPX1 元数据、ZXI1 接口与 ZXD1 依赖 / 修复受损包
 zxpkg inspect my-pkg-0.1.0.zp
 zxpkg repair damaged.zp -o repaired.zp
 
-# 校验与列出已安装包（可传 --all 检查三作用域）
+# 校验与列出已安装包（verify 支持 --no-deps-check / --strict；uninstall 会提示反向依赖）
 zxpkg verify --dir my_app
 zxpkg list --all
 ```

@@ -1,6 +1,8 @@
 # 02 Value Semantics, Ownership, and the Move-Only Guide
 
-> **In one sentence**: Use one borrowed-vs-owned `str` table, one `E0248` Move-Only decision tree, and one allocation/sharing chart to eliminate double-frees and dangling pointers. · **Time**: 12 min · **Prereq**: [07 Slices & Strings](../tour/07-slices-and-strings.md), [16 Layered Memory & `Arena`](../tour/16-allocators-and-arena.md), [17 `Rc`/`Arc` & `Weak`](../tour/17-rc-arc-and-weak.md)
+Spend enough time in C or Zynx and you run into the same question: who frees this memory? This borrowed-vs-owned `str` table, `E0248` Move-Only decision tree, and allocation/sharing chart help avoid most double-frees and dangling pointers (without a borrow checker, raw pointers are still yours to watch).
+
+**Time**: 12 min · **Prereq**: [07 Slices & Strings](../tour/07-slices-and-strings.md), [16 Layered Memory & `Arena`](../tour/16-allocators-and-arena.md), [17 `Rc`/`Arc` & `Weak`](../tour/17-rc-arc-and-weak.md)
 
 ## 1. Borrowed vs Heap-Owned `str` Table
 
@@ -24,7 +26,7 @@
 
 ## 2. `E0248` Move-Only Decision Tree
 
-Since `v0.6.0` (still enforced by default in `v0.7.0`), copying or capturing by value any class with `~Class()` fails by default with **`E0248`**:
+Since `v0.6.0` (still enforced by default in `v0.7.x`), copying or capturing by value any class with `~Class()` fails by default with **`E0248`**:
 
 ```mermaid
 flowchart TD

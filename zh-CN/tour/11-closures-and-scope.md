@@ -1,6 +1,8 @@
 # 11 闭包 `Fn`（原子 RC / `drop_fn`）与 `std/core/scope`
 
-> **一句话定位**：区分 8 字节裸函数指针 `fn` 与 16 字节带环境闭包 `Fn`（原子引用计数与逐闭包 `drop_fn`），并用 `std/core/scope` 编写链式作用域辅助逻辑。 · **预计耗时**：10 分钟 · **前置**：[10 泛型、单态化与 where 约束](10-generics-and-where.md)
+区分 8 字节裸函数指针 `fn` 与 16 字节带环境闭包 `Fn`（原子引用计数与逐闭包 `drop_fn`），并用 `std/core/scope` 编写链式作用域辅助逻辑。
+
+**预计耗时**：10 分钟 · **前置**：[10 泛型、单态化与 where 约束](10-generics-and-where.md)
 
 ## 1. 第一个闭包示例
 
@@ -184,7 +186,7 @@ offset 16 : <captured fields> // 按捕获顺序对齐存放
 - 复制 `Fn` 句柄时原子加 `rc`；离开词法作用域时原子减 `rc`。
 - 当 `rc` 从 `1` 归 `0` 时，运行时先调用 `drop_fn(env_ptr)`（递归销毁捕获的拥有型字段与装箱单元），再释放环境块本身。
 - **与 Rust / C++ / Go 对比**：
-  - 相比 C++ `std::function`，Zynx 明确区分零开销 `fn`（8 B）与引用计数 `Fn`（16 B），并原生支持按 `drop_fn` 确定性回收。
+  - 相比 C++ `std::function`，Zynx 明确区分裸函数指针 `fn`（8 B）与引用计数 `Fn`（16 B），并原生支持按 `drop_fn` 确定性回收。
   - 相比 Go 闭包（依赖 GC），Zynx 通过原子 RC 实现跨线程可安全销毁的确定性释放（但仍需留意循环引用，见 [17 引用计数](17-rc-arc-and-weak.md)）。
   - 相比 Rust `Fn`/`FnMut`/`FnOnce` 三 trait，Zynx 只用一套统一的 `Fn(...) => R` 类型，配合可变装箱与 `E0248` Move-Only 规则保持心智模型简洁。
 

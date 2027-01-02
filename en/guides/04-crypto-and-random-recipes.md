@@ -1,6 +1,8 @@
 # 04 Randomness & Cryptography Recipes
 
-> **In one sentence**: Separate deterministic simulation PRNGs (`std/math/rand::Rng`) from OS hardware-seeded entropy (`std/math/entropy`), grab verified recipes for shuffling, sampling, stream jumping, and zeroization, and step cleanly into `zx-crypto` for hashes and AEAD. · **Time**: 8 min · **Prereq**: [21 Networking, `std/math/entropy` & `std/math/rand`](../tour/21-networking-and-entropy.md)
+Separate deterministic simulation PRNGs (`std/math/rand::Rng`) from OS hardware-seeded entropy (`std/math/entropy`), grab verified recipes for shuffling, sampling, stream jumping, and zeroization, and step cleanly into `zx-crypto` for hashes and AEAD.
+
+**Time**: 8 min · **Prereq**: [21 Networking, `std/math/entropy` & `std/math/rand`](../tour/21-networking-and-entropy.md)
 
 ## 1. Pick the Right Layer
 
@@ -124,7 +126,7 @@ fn main() => int {
 
 ## 5. Recipe 3: Official `zx-crypto` (`0.1.1`) Package
 
-In `v0.7.0`, cryptographic primitives live in the standalone official package `zx-crypto` (`0.1.1`, depending on `zx-core` `0.1.0`). See [zx-crypto (0.1.1)](../packages/zx-crypto/index.md) for installation and full API tables.
+In `v0.7.x`, cryptographic primitives live in the standalone official package `zx-crypto` (`0.1.1`, depending on `zx-core` `0.1.0`). See [zx-crypto (0.1.1)](../packages/zx-crypto/index.md) for installation and full API tables.
 
 ```zynx
 // no-compile: requires official packages zx-core (0.1.0) and zx-crypto (0.1.1) via `zxpkg install` or `zynxc -L`

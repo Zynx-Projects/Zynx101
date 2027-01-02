@@ -1,6 +1,8 @@
 # 01 控制台 I/O 与统一 printf
 
-> **一句话定位**：掌握 `std/io/console` 的标准输出、标准错误、统一 `printf` 格式化与带 EOF 区分的行输入。 · **预计耗时**：8 分钟 · **前置**：[02 Hello World 与运行机制](../get-started/02-hello-world.md)
+掌握 `std/io/console` 的标准输出、标准错误、统一 `printf` 格式化与带 EOF 区分的行输入。
+
+**预计耗时**：8 分钟 · **前置**：[02 Hello World 与运行机制](../get-started/02-hello-world.md)
 
 ## 1. 先跑起来
 

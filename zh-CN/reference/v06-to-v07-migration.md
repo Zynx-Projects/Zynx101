@@ -49,3 +49,10 @@ zxpkg pack --dir <pkg_dir> -o <name>-<ver>.zp --with-source --recovery 5
 - **字符串字面量**：新增多行原始字符串 `r"..."`/`r#"..."#` 与 `\uXXXX`/`\u{H...}`。
 - **内部 ABI v2 与 ARM64 优化**：四端 64 位目标切至寄存器传参 ABI v2；新增 `--fp-contract=off|fast`、`--page-size 4096|16384|65536`、`--target-cpu`、`--target-feature` 与 `zynxc run -- <args...>` 参数透传。
 - **库模式、DWARF、`zxfmt` 与 `ZXB1` 修复**：`--emit=obj`/`--lib=static|dynamic` 自动裁剪未使用 prelude 并生成自包含 `panic_loc` 退出码 `101` 桩；补全 x64/ARM64/Thumb-2 函数头 DWARF 行号；修复 `zxfmt` 对 `} else`、`Option<*T>`、`*(expr)`、`-(expr)`、`*[]T`、`fn(...)` 与 `>>` 的间距；修复 `ZXB1` 打包保留 `EX_ENUM` 模块限定（`zx-crypto` 等包无栈溢出）。
+
+## 5. `v0.7.0 → v0.7.1` 修正与增量说明
+
+- **三阶段非递归导入规划（`--no-import-opt` / `--import-plan`）**：将模块/别名/访问集升级为 O(1) 哈希索引并加入路径与锁文件缓存；可执行文件默认保守裁剪未引用的 `std/*/mod.zm` 子模块；补齐库模式下传递 prelude 依赖裁剪（避免 `std/core/result` 带入 `std/io/fs` 触发 `E0402`）；`W0108` 仅对非 `std/` 用户源码发出。
+- **`ZXD1` 依赖元数据与 `zxpkg deps`**：`ZPX1` Section 3 新增非关键 TLV `ZXD1`（`tag = 1`，对 `v0.7.0` 向后兼容）；`zxpkg deps` 支持 SemVer 2.0 范围匹配与完整性检查，`install`/`import` 缺必选依赖默认回滚阻断（可选仅警告，`--no-deps-check` 覆盖）。
+- **32 位 `@asm("x86"|"arm")` 与 `linux-arm` 扩展**：`windows-x86` `@asm("x86")` 已在 WOW64 实跑通过；`linux-x86`/`linux-arm`/`windows-arm` `@asm` 交叉产物已过结构与 DWARF 校验；`linux-arm` 补充 `clone`/`futex` 线程、`run_capture`、`ffi`/`dl`、OOP RTTI、`Result` `main`、`try`/`defer` 与 64 位浮点转换（待 ARMv7 实机或 QEMU 验证）。
+- **`std/net/net` 与运行时修复**：新增 IPv6 套接字与常用选项辅助函数，补齐 32 位 Linux 8 字节 `timeval`；修复 Windows x64 与 Linux x64 上 `xrt_rename_file` 成功后误返回 `false` 的 bug，以及 ARM32/Thumb-2 `copy_mem` 的 `R9` 别名与 x64/ARM64 `E0401` 归属。

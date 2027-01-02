@@ -1,10 +1,10 @@
 # Official Packages Overview (Zynx-Packages)
 
-> **In one sentence**: **Eight official deterministic `.zp` library packages** targeting **`Zynx >= 0.6.0`** (verified on **`v0.7.0`**), covering core primitives, big integers, DNS, cryptography, complex/dense matrices, HTTP/1.1, cross-platform UI, and a starter template. · **Stdlib baseline**: `std/` = **38 `.zx` modules / 13,827 lines** (49 files with `.zm`) · **Global version**: `V0.1.1`
+**Eight official deterministic `.zp` library packages** targeting **`Zynx >= 0.6.0`** (verified on **`v0.7.0`**), covering core primitives, big integers, DNS, cryptography, complex/dense matrices, HTTP/1.1, cross-platform UI, and a starter template. · **Stdlib baseline**: `std/` = **38 `.zx` modules / 13,827 lines** (49 files with `.zm`) · **Global version**: `V0.1.1`
 
 Zynx keeps its core standard library compact (38 `.zx` modules / 13,827 lines) and ships shared byte/bit helpers, arbitrary-precision integers, DNS resolution, cryptography, dense linear algebra, HTTP/1.1, and cross-platform UI as standalone official packages in [`Zynx-Projects/Zynx-Packages`](https://github.com/Zynx-Projects/Zynx-Packages), packed by `zxpkg` into 8-section `ZPX1` precompiled `.zp` archives (`ZXB1` + `ZXI1` + `ZHF1` + `ZXC1` + `ZPE1`, with optional `--with-source` `ZXA1` source embedding).
 
-> **Upgrade notice (`v0.7.0`)**: Legacy `v0.6.0` `.zp` archives lack the `ZPE1` footer and are rejected by `zynxc 0.7.0` with `E0108`. Repack them with the current `zxpkg pack --dir <pkg> -o <out.zp>`.
+> **Upgrade notice (`v0.7.x`)**: Legacy `v0.6.0` `.zp` archives lack the `ZPE1` footer and are rejected by `zynxc 0.7.x` with `E0108`. Repack them with the current `zxpkg pack --dir <pkg> -o <out.zp>`. The optional `ZXD1` dependency section added in `v0.7.1` is backward-compatible with `v0.7.0` archives; repacking with `v0.7.1` `zxpkg pack` enables `zxpkg deps` dependency analysis.
 
 ## 1. Selection & Dependency Graph
 
@@ -56,7 +56,7 @@ Using `zx-example` (`0.1.0`), walk through pack, install/verify, and run.
 
 ### Step 1: Obtain or Repack `.zp` and `SHA256SUMS`
 
-Download `<name>-<version>.zp` from [`Zynx-Projects/Zynx-Packages`](https://github.com/Zynx-Projects/Zynx-Packages) Releases, or repack locally with the matching `zxpkg` (required for `v0.7.0`):
+Download `<name>-<version>.zp` from [`Zynx-Projects/Zynx-Packages`](https://github.com/Zynx-Projects/Zynx-Packages) Releases, or repack locally with the matching `zxpkg` (required for `v0.7.x`):
 
 ```powershell
 # PowerShell (ensure the new zynxc.exe is on PATH)

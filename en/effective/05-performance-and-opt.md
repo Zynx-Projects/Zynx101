@@ -1,6 +1,8 @@
 # 05 Performance, `-O0..-O3`, and ZIR
 
-> **In one sentence**: Measure before tuning—understand `-O0`..`-O3`, `-g` fallback, opt-in `--zir` scalar SSA, mini-LSRA inner-loop hoisting, `Arena`/`RingBuf` hot paths, and `--unchecked` risk boundaries. · **Time**: 12 min · **Prereq**: [14 Generic Collections, JSON & Math](../tour/14-collections-json-and-math.md), [16 Layered Memory & `Arena`](../tour/16-allocators-and-arena.md)
+Measure before tuning—understand `-O0`..`-O3`, `-g` fallback, opt-in `--zir` scalar SSA, mini-LSRA inner-loop hoisting, `Arena`/`RingBuf` hot paths, and `--unchecked` risk boundaries.
+
+**Time**: 12 min · **Prereq**: [14 Generic Collections, JSON & Math](../tour/14-collections-json-and-math.md), [16 Layered Memory & `Arena`](../tour/16-allocators-and-arena.md)
 
 ## 1. Optimization Levels & `-g` Interaction
 

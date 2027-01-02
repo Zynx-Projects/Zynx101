@@ -1,6 +1,6 @@
-# 编译器内部机制、ZIR 与历史性能基线（Zynx `v0.7.0`）
+# 编译器内部机制、ZIR 与历史性能基线（Zynx `v0.7.1`）
 
-> 本页面向对 `zynxc` 内部工作原理感兴趣的系统工程师：介绍编译管线、四级优化、`ZIR` SSA 原型、`async_lower.zx` 状态机、`@asm` 零优化发射、`ZXA1` 内存加载与二进制加固，并收录带日期的历史性能基线（**非当前版本承诺或 CI 门禁**）。
+本页写给想了解 `zynxc` 内部怎么跑的工程师：介绍编译管线、三阶段导入规划、四级优化、`ZIR` SSA 原型、`async_lower.zx` 状态机、`@asm` 无优化生成、`ZXD1`/`ZXA1` 与二进制加固，并收录带日期的历史性能基线（**非当前版本承诺或 CI 门禁**）。
 
 ## 1. 编译管线架构
 
@@ -22,9 +22,9 @@ flowchart LR
 关键模块分工：
 
 - **共享前端（`lib/zynx_syntax/`）**：`lexer.zx` 与 `cst.zx` 为 `zynxc` 与 `zxfmt` 的唯一词法/无损 CST 实现（含 `TK_ASM_BODY` 原始汇编 token）。
-- **模块与内存 `ZXA1` 加载器（`compiler_zx/module.zx` + `native/zp.zx`）**：支持传统指令式与 TOML 式 `.zm` 清单、TOML `lock_version = 2` / 旧行式锁文件。读取内嵌 `ZXA1` v1 多文件归档的 `.zp` 时，直接在内存注册虚拟包（入口按 `manifest.zm` `exports[0]` → `src/lib.zx` → 首个 `.zx` 选择），严格防 Zip-Slip 与拒绝 `0xA000` 符号链接；调用 `mod_load_target` 期间隔离 `g_cur_zp_bundle = -1`，并在 `mod_resolve_import` 中支持 `<droot>/src/lib.zx` 解析。
+- **模块与三阶段导入规划（`compiler_zx/import_plan.zx` + `module.zx` + `native/zp.zx`）**：`v0.7.1` 将模块/别名/访问集升级为 O(1) 哈希索引并加入路径与锁文件缓存，按 `Scan → Optimize → Materialize` 迭代加载（硬护栏 `4096` 节点 / `16384` 边 / `128` 深度），默认保守裁剪未引用的 `std/*/mod.zm` 子模块；`imp_mark_transitive_prelude` 将仅从 prelude 根到达的传递依赖（如 `std/io/fs`）标为 `is_prelude`，避免库模式 `--emit=obj`/`--lib=static|dynamic` 触发 `E0402`。`ZPX1` Section 3 新增非关键 TLV `ZXD1`（`tag = 1`）。`rename_file` 也已修复 Windows x64 与 Linux x64 上成功落盘却误返回 `false` 的 fallthrough bug。
 - **二进制加固与纯 Zynx 校验**：
-  - **PE32+（`.exe`/`.dll`）**：头扩展至 `0x400`，发射 `.reloc` 节并开启 `DYNAMIC_BASE | HIGH_ENTROPY_VA` ASLR（`0x8160`）；`TimeDateStamp = 0`。
+  - **PE32+（`.exe`/`.dll`）**：头扩展至 `0x400`，生成 `.reloc` 节并开启 `DYNAMIC_BASE | HIGH_ENTROPY_VA` ASLR（`0x8160`）；`TimeDateStamp = 0`。
   - **ELF64（`.exe`/`.so`）**：`XELF_TEXT_FILE_OFF = 0x200`，写入非可执行 `PT_GNU_STACK`（`RW`）。
   - **Mach-O 64（ARM64）**：16 KiB 页对齐、`LC_DYLD_CHAINED_FIXUPS` 与逐页 SHA-256 确定性 `LC_CODE_SIGNATURE`。
   - **`lib/zynx_binfmt/verify.zx`**：零 Python、零 `compiler_zx/` 依赖（内置 FIPS 180-4 SHA-256），覆盖 ELF64、PE32+、COFF64、Mach-O、静态库、`ZPX1` 与 `ZXA1`（含 `CHECKSUMS` 全量校验），已直接接入 `zxtest --binfmt-verify` 与 `zxtest --verify-binfmt`。
@@ -68,9 +68,9 @@ flowchart LR
 
 支持顶层 LIFO `defer` 跨 `.await`/提前返回清理，以及 `if`/`else if`/`else`/`while`/`loop`（含 `break`/`continue`）内的 `.await`。`module.zx` 在按依赖后序追加模块项时保留 `g_item_is_async` 标志。不支持位置统一报 `E0250`。
 
-### 4.2 `@asm` 零优化发射与 ARM64 `mrs`/`msr` 修复
+### 4.2 `@asm` 无优化生成与 ARM64 `mrs`/`msr` 修复
 
-- 包含 `ST_ASM` 的函数整体跳过 `opt.zx`、绕过 `ZIR`，并禁用叶子寄存器分配、mini-LSRA 与窥孔优化；帧槽保护除 `rsp`/`rbp`/`sp`/`x29`/`x30` 外的 callee-saved 寄存器，按书写顺序 1:1 发射机器码。
+- 包含 `ST_ASM` 的函数整体跳过 `opt.zx`、绕过 `ZIR`，并禁用叶子寄存器分配、mini-LSRA 与窥孔优化；帧槽保护除 `rsp`/`rbp`/`sp`/`x29`/`x30` 外的 callee-saved 寄存器，按书写顺序原样生成机器码（覆盖 `inline_asm_{x64,arm64,x86,arm32,thumb2}.zx`）。
 - 不设人为语言禁令，仅在目标汇编器校验客观编码规则（`E0411`）；跨架构声明硬拒绝（`E0251`）。
 - **关键历史修复（`v0.6.0`，`inline_asm_arm64.zx`）**：`mrs`/`msr` 系统寄存器掩码由 `0x3FFF` 修正为 **`0x7FFF`**，保留第 14 位（`op0`），使 `mrs x0, cntvct_el0` 正确编码为 `0xD53BE040`（修复此前 `0xD533E040` 在 Apple Silicon 上的非法指令错误）。
 
@@ -115,7 +115,7 @@ flowchart LR
 ### 5.4 `v0.7.0` 关键新增与 Windows x64 + WASM32 实测（`2026-12-31`，10 目标完整版）
 
 - **库模式裁剪与自包含陷阱（`panic_loc`）**：`--emit=obj` 与 `--lib=static|dynamic` 在 `-O0`–`-O3` 下自动裁剪未使用的隐式 prelude 与传递依赖，并在 x64/ARM64 上生成自包含 `panic_loc`（退出码 `101`）陷阱桩，修复 `E0402`。
-- **DWARF 与 `ZXB1` 完整性**：x64 / ARM64（含 ZIR）/ Thumb-2 在函数入口记录 DWARF 行号；`ast_bin.zx` 在 `ZXB1` 发射前快照还原 `EX_ENUM`（`alias::fn` / `alias::CONST` / `alias::Class`），防止预编译包丢失模块限定。
+- **DWARF 与 `ZXB1` 完整性**：x64 / ARM64（含 ZIR）/ Thumb-2 在函数入口记录 DWARF 行号；`ast_bin.zx` 在 `ZXB1` 生成前快照还原 `EX_ENUM`（`alias::fn` / `alias::CONST` / `alias::Class`），防止预编译包丢失模块限定。
 - **WASM 运行时 `TypeInfo` / `EX_IS`**：补全 24 B `TypeInfo` 与父类链遍历，支持 `is` 继承与接口判定；内联文档运行器复用页面级共享 Web Worker 直接显示结果（无 `<iframe>`）。
 - **代码规模**：`compiler_zx/` `76,376` 行 `.zx`；`std/` `12,846` 行 `.zx`（38 个 `.zx` 模块 / 49 个文件）。
 

@@ -1,6 +1,8 @@
 # 16 Layered Memory Control & `Arena::registerDrop`
 
-> **In one sentence**: Manage memory cleanly across L0 (raw bytes) through L2 (typed/aligned helpers and chunked `Arena`), with uniform `null`-on-OOM behavior and `Arena::registerDrop` LIFO callbacks. · **Time**: 10 min · **Prereq**: [15 Raw Pointers, `@repr(C)` Layout & `new`/`delete`](15-pointers-and-layout.md)
+Manage memory cleanly across L0 (raw bytes) through L2 (typed/aligned helpers and chunked `Arena`), with uniform `null`-on-OOM behavior and `Arena::registerDrop` LIFO callbacks.
+
+**Time**: 10 min · **Prereq**: [15 Raw Pointers, `@repr(C)` Layout & `new`/`delete`](15-pointers-and-layout.md)
 
 ## 1. Your First `Arena` + `registerDrop`
 

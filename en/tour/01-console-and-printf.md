@@ -1,6 +1,8 @@
 # 01 Console I/O & Unified printf
 
-> **In one sentence**: Master `std/io/console` stdout/stderr output, unified `printf` formatting, and EOF-aware line input. · **Time**: 8 min · **Prereq**: [02 Hello World & Execution Model](../get-started/02-hello-world.md)
+Master `std/io/console` stdout/stderr output, unified `printf` formatting, and EOF-aware line input.
+
+**Time**: 8 min · **Prereq**: [02 Hello World & Execution Model](../get-started/02-hello-world.md)
 
 ## 1. Run It First
 

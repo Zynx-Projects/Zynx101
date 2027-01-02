@@ -1,6 +1,8 @@
 # 13 类、接口、多态与 `E0248` Move-Only
 
-> **一句话定位**：掌握 Zynx 的混合对象模型（C++ 确定性值/析构语义 + Java 单继承多接口），以及默认的 `E0248` Move-Only 保护机制。 · **预计耗时**：12 分钟 · **前置**：[12 `defer`、RAII 与定位 `panic`](12-defer-and-raii.md)
+掌握 Zynx 的混合对象模型（C++ 确定性值/析构语义 + Java 单继承多接口），以及默认的 `E0248` Move-Only 保护机制。
+
+**预计耗时**：12 分钟 · **前置**：[12 `defer`、RAII 与定位 `panic`](12-defer-and-raii.md)
 
 ## 1. 第一个类、继承与接口示例
 
@@ -196,7 +198,7 @@ fn main() => int {
 <summary>深入：对象内存布局、<code>__vptr</code> 与接口胖指针</summary>
 
 ```text
-非多态 class（零开销，等同 struct）：
+非多态 class（不带虚函数表指针，布局和普通 struct 一样）：
   [ base fields ... | derived fields ... ]
 
 多态 class（含 virtual 或实现 interface）：

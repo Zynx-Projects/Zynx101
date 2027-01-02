@@ -1,6 +1,8 @@
 # 09 Option<T>、Result<T, E>、try 与 !!
 
-> **一句话定位**：用泛型 `Option<T>`、`Result<T, E>`、`try` 表达式/块与 `fn main() => Result<int, E>` 处理可恢复错误，理解 `!!` 与 `--strict` `W0204`。 · **预计耗时**：10 分钟 · **前置**：[08 枚举、穷尽 match 与 any](08-enums-match-and-any.md)
+用泛型 `Option<T>`、`Result<T, E>`、`try` 表达式/块与 `fn main() => Result<int, E>` 处理可恢复错误，理解 `!!` 与 `--strict` `W0204`。
+
+**预计耗时**：10 分钟 · **前置**：[08 枚举、穷尽 match 与 any](08-enums-match-and-any.md)
 
 ## 1. 先跑起来
 

@@ -2,11 +2,11 @@
 
 [中文](index.md) | [English](index.en.md) | [在线游乐场](playground/index.html) | [总目录](SUMMARY.md) | [官方包](zh-CN/packages/index.md) | [术语表](zh-CN/reference/glossary.md)
 
-**Zynx `v0.7.0` 系统编程教程（CC-BY-4.0）**：代码先行、输出必验、零外部依赖（只需要 `zynxc` 与外置 `std/`：38 个 `.zx` 模块 / 13,827 行，含 `.zm` 共 49 个文件），并内置浏览器端 WebAssembly 在线游乐场。
+**Zynx `v0.7.1` 系统编程教程（CC-BY-4.0）**：先写能跑的小例子再拆原理，不用装 LLVM、GCC 或 Rust，只要 `zynxc` 和旁边的 `std/` 目录（38 个 `.zx` 模块 / 13,827 行，连 `.zm` 一共 49 个文件）；页面里也内置了浏览器端 WebAssembly 游乐场，懒得装环境可以先点开试试。
 
 [3 分钟开始写第一个程序 →](zh-CN/get-started/01-install.md){ .zynx-cta-primary } [打开在线游乐场](playground/index.html){ .zynx-cta-secondary } [进入语言导览](zh-CN/tour/01-console-and-printf.md){ .zynx-cta-secondary }
 
-快捷通道：[快速搭建第一个模块](zh-CN/get-started/03-first-module.md) · [Effective Zynx 地道指南](zh-CN/effective/01-style-and-layering.md) · [`v0.6.0 → v0.7.0` 迁移](zh-CN/reference/v06-to-v07-migration.md) · [WASM 与 32 位目标](zh-CN/guides/05-wasm-and-32bit.md) · [FAQ](zh-CN/reference/faq.md)
+快捷通道：[搭第一个多文件模块](zh-CN/get-started/03-first-module.md) · [Effective Zynx 实用约定](zh-CN/effective/01-style-and-layering.md) · [`v0.6.0 → v0.7.x` 迁移](zh-CN/reference/v06-to-v07-migration.md) · [WASM 与 32 位目标](zh-CN/guides/05-wasm-and-32bit.md) · [FAQ](zh-CN/reference/faq.md)
 
 ---
 
@@ -17,10 +17,10 @@
 | 轨道 | 篇数 | 预计时长 | 适合场景 | 起点 |
 | --- | :---: | --- | --- | --- |
 | **1. 快速上手（Get Started）** | 3 | 15 分钟 | 装好全部 7 个工具、跑通 Hello World、建多文件模块与离线 `.zp` 依赖 | [01 安装](zh-CN/get-started/01-install.md) |
-| **2. 语言导览（Tour of Zynx）** | 22 | 8–10 小时 | 按依赖顺序逐个击破语法、类型、错误处理、RAII、内存、并发/`async`、网络、`FFI` 与 `@asm` | [01 控制台与 `printf`](zh-CN/tour/01-console-and-printf.md) |
+| **2. 语言导览（Tour of Zynx）** | 22 | 8–10 小时 | 按依赖顺序把语法、类型、错误处理、RAII、内存、并发/`async`、网络、`FFI` 和 `@asm` 过一遍 | [01 控制台与 `printf`](zh-CN/tour/01-console-and-printf.md) |
 | **3. 地道 Zynx（Effective Zynx）** | 5 | 2 小时 | 掌握项目惯例：命名分层、Move-Only (`E0248`) 决策树、错误处理选型、不安全边界与优化心法 | [01 风格与分层](zh-CN/effective/01-style-and-layering.md) |
 | **4. 实战与官方包（Guides & Packages）** | 5 + 26 | 按需查阅 | 词频 CLI 实战、7 工具工作流、排障手册、随机与密码学配方、WASM 与 32 位目标，以及 8 个官方 `.zp` 包（每包简介 / 基础 / 进阶） | [实战](zh-CN/guides/01-capstone-wordcount-cli.md) · [官方包](zh-CN/packages/index.md) |
-| **5. 参考与附录（Reference）** | 8 | 随时查表 | 术语表、43 关键字/文法/CLI、`E0001`–`E0416` 与 38 模块目录、冷门语法、编译器内部、`v0.5 → v0.6` 与 `v0.6 → v0.7` 迁移、FAQ | [文法与 CLI](zh-CN/reference/grammar-and-cli.md) |
+| **5. 参考与附录（Reference）** | 8 | 随时查表 | 术语表、43 关键字/文法/CLI、`E0001`–`E0416` 与 38 模块目录、冷门语法、编译器内部、`v0.5 → v0.6` 与 `v0.6 → v0.7.x` 迁移、FAQ | [文法与 CLI](zh-CN/reference/grammar-and-cli.md) |
 
 ---
 
@@ -39,9 +39,9 @@
 
 ---
 
-## `v0.7.0` 值语义与 Move-Only 总表 { #value-semantics }
+## `v0.7.1` 值语义与 Move-Only 速查 { #value-semantics }
 
-Zynx 没有 Rust 式借用检查器，也没有隐式拷贝构造函数。带 `~Class()` 的类型支持受运行时 `drop_flag` 保护的单次所有权转移（移动后再使用报 **`E0252`**），闭包按值捕获析构类型未标 `@allow("copy")` 报 **`E0248`**：
+先把话说在前面：Zynx **没有** Rust 那样的借用检查器，也没有隐式拷贝构造函数。带 `~Class()` 的类型允许做一次所有权转移（靠运行时 `drop_flag` 避免双重析构，移完再用报 **`E0252`**），闭包按值捕获析构类型又不标 `@allow("copy")` 会报 **`E0248`**；裸指针 `*T` 则和 C 一样，需要你自己盯好生命周期。
 
 | 类型 | 赋值 / 传参 / 捕获行为 | 析构 / 清理 | 安全准则 |
 | --- | --- | --- | --- |
@@ -57,10 +57,10 @@ Zynx 没有 Rust 式借用检查器，也没有隐式拷贝构造函数。带 `~
 
 ## 本教程的设计原则 { #about }
 
-- **代码先行**：先跑通 10–20 行最小自包含示例，再用短句拆解关键行。
-- **正反例成对**：每篇导览均配可复现报错示例（由 `scripts/check_docs.{ps1,sh}` 的 `// expect-error:` 断言守护），防止文档与编译器漂移。
-- **不讲历史补丁**：正文描述当前 `v0.7.0` 的权威事实；与 `v0.5.0` 的历史差异统一收录于[迁移指南](zh-CN/reference/v05-to-v06-migration.md)。
-- **折叠深挖**：底层 ABI、内存图与跨语言对比默认收在 *深入* 折叠区，既不打断新手，也方便系统工程师一次看透。
+- **先看代码**：每篇先给一个 10–20 行能直接跑的小例子，再用短句拆开讲关键几行。
+- **正反例都跑一遍**：报错示例带 `// expect-error:` 断言，提交前用 `scripts/check_docs.{ps1,sh}` 自动编译验证，免得文档写完就和编译器脱节。
+- **把历史差异放一边**：正文只讲当前 `v0.7.1` 怎么用；老版本升级的变化统一放到[迁移指南](zh-CN/reference/v06-to-v07-migration.md)和[历史迁移页](zh-CN/reference/v05-to-v06-migration.md)。
+- **细节折叠起来**：底层 ABI、内存图和跨语言对比收在 *深入* 折叠区里，想快点跑通的人不会被绊住，想看底层的人点开就能看到。
 
 ---
 

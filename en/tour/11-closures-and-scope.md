@@ -1,6 +1,8 @@
 # 11 Closures `Fn` (Atomic RC / `drop_fn`) & `std/core/scope`
 
-> **In one sentence**: Distinguish 8-byte bare function pointers (`fn`) from 16-byte capturing closures (`Fn`, backed by atomic RC and per-lambda `drop_fn`), and compose scope helpers with `std/core/scope`. · **Time**: 10 min · **Prereq**: [10 Generics, Monomorphization & where Bounds](10-generics-and-where.md)
+Distinguish 8-byte bare function pointers (`fn`) from 16-byte capturing closures (`Fn`, backed by atomic RC and per-lambda `drop_fn`), and compose scope helpers with `std/core/scope`.
+
+**Time**: 10 min · **Prereq**: [10 Generics, Monomorphization & where Bounds](10-generics-and-where.md)
 
 ## 1. Your First Closure
 
@@ -184,7 +186,7 @@ offset 16 : <captured fields> // aligned captured payload
 - Copying a `Fn` handle atomically increments `rc`; exiting scope atomically decrements `rc`.
 - When `rc` transitions from `1` to `0`, the runtime calls `drop_fn(env_ptr)` and then frees the env block.
 - **Comparison with C++ / Go / Rust**:
-  - Unlike C++ `std::function`, Zynx separates zero-cost `fn` (8 B) from refcounted `Fn` (16 B) with deterministic `drop_fn` cleanup.
+  - Unlike C++ `std::function`, Zynx separates plain function pointers `fn` (8 B) from refcounted `Fn` (16 B) with deterministic `drop_fn` cleanup.
   - Unlike Go closures (GC-managed), Zynx reclaims environments deterministically via atomic RC (watch out for cycles — see [17 Rc / Arc & Weak](17-rc-arc-and-weak.md)).
   - Unlike Rust's `Fn`/`FnMut`/`FnOnce` trio, Zynx exposes one unified `Fn(...) => R` type paired with mutable boxing and the `E0248` move-only check.
 

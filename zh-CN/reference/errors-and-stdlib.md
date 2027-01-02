@@ -1,12 +1,12 @@
-# 错误码（`E0001`–`E0416`）与 38 模块标准库矩阵（Zynx `v0.7.0`）
+# 错误码（`E0001`–`E0416`）与 38 模块标准库矩阵（Zynx `v0.7.1`）
 
-> 本页汇总 Zynx `v0.7.0` 的三段制诊断架构（含源码片段、`note:`、默认 `help:` 与 `zynxc explain <code>`）、警告码 `W0108`/`W0201`–`W0204`、完整错误码表 `E0001`–`E0416`、以及外置标准库 **38 个 `.zx` 模块（13,827 行，含 `std.zm` 与分类 `mod.zm` 共 49 个文件）**。若要查询已从 `v0.5.0` 迁出或移除的接口与旧诊断，请参阅 [从 `v0.5.0` 迁移至 `v0.6.0`](v05-to-v06-migration.md)。
+汇总 Zynx `v0.7.1` 的三段制诊断架构（含源码片段、`note:`、默认 `help:` 与 `zynxc explain <code>`）、警告码 `W0108`/`W0201`–`W0204`、完整错误码表 `E0001`–`E0416`，以及外置标准库 **38 个 `.zx` 模块（13,827 行，含 `std.zm` 与分类 `mod.zm` 共 49 个文件）**。若要查询已从 `v0.5.0` 迁出或移除的接口与旧诊断，请参阅 [从 `v0.5.0` 迁移至 `v0.6.0`](v05-to-v06-migration.md)。
 
 ## 1. 三段制诊断架构
 
-所有诊断输出采用固定无色格式 `error[CODE]: message` / `warning[CODE]: message`（可选 `--> rel-path:line:col`），绝不写入构建机绝对路径。
+所有诊断输出采用固定无色格式 `error[CODE]: message` / `warning[CODE]: message`（可选 `--> rel-path:line:col`），不写入构建机绝对路径。
 
-| 前缀 | 进制 | 定位 | 默认 CLI 退出码 | `v0.7.0` 状态 |
+| 前缀 | 进制 | 定位 | 默认 CLI 退出码 | `v0.7.1` 状态 |
 | --- | --- | --- | --- | --- |
 | `E0xxx` | 十进制 | `zynxc` 编译器诊断（词法/语法/模块/语义/原生与 WASM 后端） | `1`（用法/目标为 `2`） | **已实施**（`E0001`–`E0416`） |
 | `E1xxx` | 十进制 | 环境与系统引发诊断（缺 `std/`、`std_hash` 不匹配、I/O、OOM） | I/O 为 `3`，其余 `1` | 规划中（不迁移既有 `E0xxx`） |
@@ -21,7 +21,7 @@
 
 | 码 | 含义 | 处置建议 |
 | --- | --- | --- |
-| `W0108` | 使用已弃用的扁平 `std/<name>` 导入路径 | 改为分类路径（如 `std/io/console`、`std/core/mem`） |
+| `W0108` | 用户源码使用了已弃用的扁平 `std/<name>` 导入路径（`std/` 内部来源豁免） | 改为分类路径（如 `std/io/console`、`std/core/mem`） |
 | `W0201` | `printf` 在未使用 `%` 格式说明符的前提下混用 `{name}` 与 `{}` | 推荐统一使用 `{name}` |
 | `W0203` | 无 `@bind`（且非 `@bind("local")`）时，本地顶层定义遮蔽了直接 import 的同名声明 | 添加 `@bind("local")` 或改用 `alias::name` |
 | `W0204` | `--strict` 下使用了后缀 `!!`（所在顶层函数未标注 `@allow("unwrap")`） | 改用 `Option`/`Result` 匹配或显式标注 `@allow("unwrap")` |
@@ -91,11 +91,11 @@
 | `E0244` | 保守 `may-be-freed` 检测到重复 `delete` 同一局部类指针 |
 | `E0245` | 保守 `may-be-freed` 检测到 `delete` 后继续使用指针 |
 | `E0246` | 调用或 `main` 因 `@dep` 缺失或 `zynx.lock` 哈希校验未通过而不可用 |
-| `E0247` | `@bind("pkg")` 指定包无匹配签名的重载（绝不回退本地或其它导入） |
+| `E0247` | `@bind("pkg")` 指定包无匹配签名的重载（不会回退本地或其它导入） |
 | **`E0248`** | **按值拷贝或捕获带 `~Class()` 析构函数的类型（未标注 `@allow("copy")`）** |
 | **`E0249`** | **泛型 `where` 约束失败、未知类型参数或未知约束名** |
 | **`E0250`** | **非法 `async`/`await` 用法（`async fn main`、泛型 `async fn`、绑定/返回 void async 结果、缺少显式局部类型、非直接调用 `.await`、条件/循环内 `defer` 等）** |
-| **`E0251`** | **非法 `@asm` 架构声明（须为 `"x64"` 或 `"arm64"`）或跨架构编译（绝不静默跳过）** |
+| **`E0251`** | **非法 `@asm` 架构声明（须为 `"x64"`、`"arm64"`、`"x86"` 或 `"arm"`）或跨架构编译（不会静默跳过）** |
 | **`E0252`** | **use-after-move（move-only 局部变量移动或 `dropInPlace` 后再用，或在循环内移动外层变量）** |
 | **`E0253`** | **返回局部栈变量/值参地址（含值字段/值数组索引、`if`/`match` 分支尾、1 跳局部别名与 `async fn` 内 `&local`）** |
 | **`E0254`** | **逃逸闭包捕获裸 `this`（已由 `W0202` 升级为硬错误）** |
@@ -119,7 +119,7 @@
 
 ## 4. 外置标准库 38 模块目录（13,827 行 `.zx` / 含 `.zm` 共 49 文件）
 
-自 `v0.7.0` / `v0.7.0` 起，`std/` 按 10 个分类目录组织（`core`、`collections`、`text`、`io`、`sys`、`net`、`sync`、`time`、`math`、`diag`），共 **38 个 `.zx` 文件 / 13,827 行**（含 `std.zm` 与分类 `mod.zm` 共 **49 个文件**）。新增模块包括 `collections/sort`、`sys/sys`、`sys/wasm_rt`、`net/net`（IPv4/IPv6/CIDR/MAC）、`time/tzdata`、`text/regex`、`text/charset`、`text/i18n` 与 `math/math` 溢出安全函数（`checkedAdd`/`Sub`/`Mul`/`Div`/`Rem`/`Neg`/`Abs`、`divCeil`/`divFloor`）。下表保留核心教学模块速查（完整 API 请配合 `zynxc` + `zxdoc` 生成）：
+自 `v0.7.0` 起，`std/` 按 10 个分类目录组织（`core`、`collections`、`text`、`io`、`sys`、`net`、`sync`、`time`、`math`、`diag`），共 **38 个 `.zx` 文件 / 13,827 行**（含 `std.zm` 与分类 `mod.zm` 共 **49 个文件**）。新增模块包括 `collections/sort`、`sys/sys`、`sys/wasm_rt`、`net/net`（IPv4/IPv6/CIDR/MAC，并在 `v0.7.1` 补齐常用选项与 `tcpConnectAddr` 辅助函数）、`time/tzdata`、`text/regex`、`text/charset`、`text/i18n` 与 `math/math` 溢出安全函数（`checkedAdd`/`Sub`/`Mul`/`Div`/`Rem`/`Neg`/`Abs`、`divCeil`/`divFloor`）。下表保留核心教学模块速查（完整 API 请配合 `zynxc` + `zxdoc` 生成）：
 
 | # | 模块 | 行数 | 主要类型与函数 | 备注 / 平台边界 |
 | ---: | --- | ---: | --- | --- |
@@ -166,11 +166,11 @@
 
 ## 5. `std/` 裸 `null` 返回审计表（非破坏性策略）
 
-底层裸指针原语保持签名不变（避免破坏编译器自举依赖与零开销 C ABI），新代码优先选用高层安全包装：
+底层裸指针原语保持签名不变（避免破坏编译器自举依赖与 C ABI 布局），新代码优先选用高层安全包装：
 
 | 模块 | 接口 | 处置 | 保留原因 / 安全替代 |
 | --- | --- | --- | --- |
 | `std/sys/ffi` | `dl_open`、`dl_sym`、`openLib`、`loadSym` | 保留 + 新增包装 | 低层系统库加载原语；优先使用 `openLibResult` / `loadSymResult` |
-| `std/core/rc` | `Rc::get`、`Arc::get` | 保留 + 新增包装 | 零开销裸指针原语；安全访问优先 `Rc::tryGet` / `Arc::tryGet`（`Option<*T>`） |
+| `std/core/rc` | `Rc::get`、`Arc::get` | 保留 + 新增包装 | 直接返回裸指针；安全访问优先 `Rc::tryGet` / `Arc::tryGet`（`Option<*T>`） |
 | `std/core/mem` | `alloc`、`realloc_bytes`、`allocArray`、`allocZeroed`、`reallocArray`、`allocBytesAligned` | 保留 + 标注 | `compiler_zx/` 与 `std/` 依赖的底层分配原语；`null` 表示长度 `<= 0` 或 OOM |
 | `std/core/arena` | `Arena::allocBytes`、`arenaAlloc`、`arenaAllocZeroed` | 保留 + 标注 | 对应 `std/core/mem` 的 bump 分配原语；`null` 表示 `arena == null` 或长度 `<= 0` |

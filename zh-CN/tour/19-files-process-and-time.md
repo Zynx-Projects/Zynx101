@@ -1,6 +1,8 @@
 # 19 文件、目录、路径、进程与时间
 
-> **一句话定位**：一页掌握 `std/io/fs`、`std/io/io`、`std/io/dir`、`std/io/path`、`std/sys/os`、`std/sys/process` 与 `std/time/time` 的 L0–L2 实用 API 及跨平台字符串所有权契约。 · **预计耗时**：12 分钟 · **前置**：[18 模块、TOML .zm、alias::Type 与 ZXA1 .zp](18-modules-and-packages.md)
+一页掌握 `std/io/fs`、`std/io/io`、`std/io/dir`、`std/io/path`、`std/sys/os`、`std/sys/process` 与 `std/time/time` 的 L0–L2 实用 API 及跨平台字符串所有权契约。
+
+**预计耗时**：12 分钟 · **前置**：[18 模块、TOML .zm、alias::Type 与 ZXA1 .zp](18-modules-and-packages.md)
 
 ## 1. 第一个 RAII 文件读写 + 时间戳示例
 

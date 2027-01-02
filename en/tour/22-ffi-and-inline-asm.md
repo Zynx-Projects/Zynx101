@@ -1,6 +1,8 @@
 # 22 C ABI, `ffi_call_abi`, and `@asm` Inline Assembly
 
-> **In one sentence**: Use `@extern("c")` / `@export("c")`, thread-safe dynamic library loading, 16-argument mixed int/float `ffi_call_abi*` calls and callbacks, and unrestricted MSVC-style `@asm("x64"|"arm64") { ... }`. · **Time**: 20 min · **Prereq**: [15 Raw Pointers, `@repr(C)` & `new`/`delete`](15-pointers-and-layout.md)
+Use `@extern("c")` / `@export("c")`, thread-safe dynamic library loading, 16-argument mixed int/float `ffi_call_abi*` calls and callbacks, and unrestricted MSVC-style `@asm("x64"|"arm64") { ... }`.
+
+**Time**: 20 min · **Prereq**: [15 Raw Pointers, `@repr(C)` & `new`/`delete`](15-pointers-and-layout.md)
 
 ## 1. Run It First (`@export("c")` Callbacks + `ffi_call_abi`)
 
@@ -159,18 +161,19 @@ fn main() => int {
 
 ---
 
-## 5. Unrestricted MSVC-Style `@asm("x64" | "arm64") { ... }`
+## 5. MSVC-Style Inline Assembly `@asm("x64" | "arm64" | "x86" | "arm") { ... }`
 
-Zynx supports raw brace-delimited inline assembly (`TK_ASM_BODY`) with **zero artificial language-level instruction bans**. The compiler checks only objective encoding rules in the target assembler (**`E0411`**).
+Zynx supports raw brace-delimited inline assembly (`TK_ASM_BODY`). The compiler does not apply policy-based instruction bans; the target assembler checks encoding legality (**`E0411`**).
 
-### 5.1 Key Rules & Guarantees
+### 5.1 Rules & Current Verification Status
 
-- **Mandatory arch & hard cross-arch reject**: only `"x64"` (Intel syntax) or `"arm64"` (A64 syntax). Compiling for the wrong architecture fails hard with **`E0251`** (never silently skipped).
+- **Explicit target arch**: accepts `"x64"` (Intel x86-64), `"arm64"` (ARM A64), `"x86"` (Intel i386 for `linux-x86`/`windows-x86`), and `"arm"` (`linux-arm` ARMv7-A A32 and `windows-arm` Thumb-2 T32). Cross-arch compilation fails with **`E0251`** rather than silently skipping the block.
+- **32-bit status (being upfront)**: `@asm("x86")` on `windows-x86` has been executed live on WOW64; `linux-x86`, `linux-arm`, and `windows-arm` `@asm` cross-builds are currently verified structurally (format headers, relocations, and DWARF) pending native hardware or QEMU runs.
 - **Direct symbol references**: read/write locals, parameters, globals, and known functions directly by name.
 - **Block-local labels & jumps**: e.g., `loop_head:` with `jnz loop_head` or `b.ne loop_head`.
-- **Directives**: `.byte`, `.word`, `.dword`, `.qword`, `.align` (plus `.long`/`.quad` on x64 and `.inst` on ARM64).
-- **Zero optimization**: any function containing `@asm` skips `opt.zx`, bypasses ZIR, and disables leaf-reg promotion, mini-LSRA, and peephole passes.
-- **Frame-slot callee-saved preservation**: written callee-saved registers are saved and restored automatically, **excluding `rsp`/`rbp` (x64) and `sp`/`x29`/`x30` (ARM64)**.
+- **Directives**: `.byte`, `.word`, `.dword`, `.qword`, `.align` (plus `.long`/`.quad` on x64 and `.inst` on ARM64/ARM32).
+- **No optimization**: any function containing `@asm` skips `opt.zx`, bypasses ZIR, and disables leaf-reg promotion, mini-LSRA, and peephole passes.
+- **Frame-slot callee-saved preservation**: written callee-saved registers are saved and restored automatically, excluding `rsp`/`rbp` (x64) and `sp`/`x29`/`x30` (ARM64).
 - **Verbatim `zxfmt`**: the formatter emits `TK_ASM_BODY` byte-for-byte unchanged.
 - **ARM64 `mrs`/`msr` `0x7FFF` mask fix**: system-register encodings are masked to 15 bits (e.g., `mrs x0, cntvct_el0` encodes to `0xD53BE040`).
 

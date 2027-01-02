@@ -1,6 +1,6 @@
 # 03 First Multi-File Module & Offline `.zp` Package
 
-> **In one sentence**: Split your app into `zynx.zm`, multiple `.zx` files, and an offline `.zp` dependency — then verify with `zxfmt` and `zxdoc`. · **Time**: 7 min · **Prereq**: [02 Hello World](02-hello-world.md)
+Split your code into `zynx.zm`, multiple `.zx` files, and an offline `.zp` dependency, then tidy up with `zxfmt` and `zxdoc` (about 7 minutes). Prereq: [02 Hello World](02-hello-world.md).
 
 ## 1. Create a Multi-File Project
 
@@ -64,7 +64,7 @@ Hello, Zynx 0.6!
 
 ## 2. Pack and Import an Offline `.zp` Package
 
-In `v0.7.0`, `zxpkg` is an **offline, deterministic** library packager supporting `pack`, `install`/`import`, `uninstall`, `inspect`, `repair`, `verify`, `list`, and Project/User/Global scopes (no registry required). Given a library directory `my_pkg/` with `manifest.zm` and `src/lib.zx`:
+In `v0.7.1`, `zxpkg` is an offline library packager supporting `pack`, `install`/`import`, `uninstall`, `deps`, `inspect`, `repair`, `verify`, `list`, and Project/User/Global scopes (no central registry). Starting with `v0.7.1`, `install`/`import` checks `ZXD1` dependency metadata first and rolls back if a required dependency is missing (optional ones only warn). Given a library directory `my_pkg/` with `manifest.zm` and `src/lib.zx`:
 
 ```toml
 # my_pkg/manifest.zm

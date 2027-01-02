@@ -300,7 +300,7 @@ fn main() => int {
 | `backend_linux.zx` | 纯 Zynx 静态 ELF64（`linux_syscall6`，零 `dlopen`、零 C 库） | 直连 `AF_UNIX` 套接字；优先走 **Wayland `wl_shm`**（`memfd_create` 319 + `ftruncate` + `mmap` + `sendmsg`/`SCM_RIGHTS` 传 fd）；失败自动回退 **X11** 协议（`CreateWindow` / `CreateGC` / `MapWindow` / `PutImage` `ZPixmap`）；交叉编译与 binfmt 通过，**待实机验证** |
 | `backend_macos.zx` | `std/sys/ffi` 加载 `libobjc.A.dylib`、`AppKit`、`CoreGraphics` | 通过 `objc_msgSend` 构建 `NSApplication`/`NSWindow`；使用 `ffi_call_abi` + `kinds` 数组把 `NSRect`（4×`f64` HFA）放入 `D0..D3` 寄存器，`ffi_call_abi_f64` 读取 `backingScaleFactor`；交叉编译与 binfmt 通过，**待实机验证** |
 
-字体方面，`font.zx` 内置单色 **5×7 ASCII 位图图集**（`GLYPH_W = 5`, `GLYPH_H = 7`，覆盖 `0x20..0x7E`），不依赖系统字体或外部 TTF 文件，未知码点回退为空心替换框，保证三端排版度量与光栅像素完全确定。此外 `FontProvider` 结构体预留了 `sampleCoverage` 回调钩子，方便未来接入 OS / TTF 字体后端。
+字体方面，`font.zx` 内置单色 **5×7 ASCII 位图图集**（`GLYPH_W = 5`, `GLYPH_H = 7`，覆盖 `0x20..0x7E`），不依赖系统字体或外部 TTF 文件，未知码点回退为空心替换框，保证三端排版度量与光栅像素字节一致。此外 `FontProvider` 结构体预留了 `sampleCoverage` 回调钩子，方便未来接入 OS / TTF 字体后端。
 
 ## 6. 视觉与安全边界陷阱
 

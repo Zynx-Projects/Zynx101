@@ -1,6 +1,8 @@
 # 12 `defer`、RAII 与定位 `panic`
 
-> **一句话定位**：用词法作用域 `defer` 与 `~Class()` 严格按 LIFO 交错清理资源，并理解运行时定位 `panic`（退出码 `101`）不做栈展开的边界。 · **预计耗时**：9 分钟 · **前置**：[11 闭包 Fn 与 std/core/scope](11-closures-and-scope.md)
+用词法作用域 `defer` 与 `~Class()` 严格按 LIFO 交错清理资源，并理解运行时定位 `panic`（退出码 `101`）不做栈展开的边界。
+
+**预计耗时**：9 分钟 · **前置**：[11 闭包 Fn 与 std/core/scope](11-closures-and-scope.md)
 
 ## 1. 第一个 `defer` + RAII 交错示例
 

@@ -1,6 +1,6 @@
 # 05 WASM 与 32 位目标实战
 
-> **一句话定位**：掌握 `wasm32-browser` / `wasm32-wasi` 零依赖 WebAssembly 编译、浏览器游乐场部署，以及 4 个纯 32 位原生目标的能力边界与 `E0412`–`E0416` 诊断。 · **预计耗时**：10 分钟 · **前置**：[02 7 大纯 Zynx 工具工作流](02-toolchain-workflow.md)
+聊聊 `wasm32-browser` / `wasm32-wasi` 编译、浏览器游乐场部署，以及 4 个纯 32 位原生目标现在的真实边界与 `E0412`–`E0416` 诊断。预计 10 分钟，前置：[02 7 大纯 Zynx 工具工作流](02-toolchain-workflow.md)。
 
 ## 1. 两个 WebAssembly 目标
 
@@ -50,14 +50,14 @@ Zynx101 内置零后端 [在线游乐场](../../playground/index.html)（`playgr
 
 ## 2. 四个纯 32 位原生目标（`g_ptr_size = 4`）
 
-`v0.7.0` 新增 4 个 32 位后端，保持 `int`/`i64`/`u64`/`float`/`f64` 为 64 位，同时将指针与 `isize`/`usize` 宽度设为 4 字节（`str` 16B、`[]T` 24B、`any` 24B 偏移不变）：
+`v0.7.x` 提供 4 个 32 位后端，保持 `int`/`i64`/`u64`/`float`/`f64` 为 64 位，同时把指针与 `isize`/`usize` 宽度设为 4 字节（`str` 16B、`[]T` 24B、`any` 24B 偏移不变），并支持 `@asm("x86"|"arm")`：
 
 | 目标 | 二进制格式 | 当前验证状态 |
 | --- | --- | --- |
-| `windows-x86` | PE32 (`0x014C`) | WOW64 实测自举不动点、`zxdb` 断点与管道捕获通过 |
-| `linux-x86` | 静态 ELF32 (`EM_386`) | `clone`/`futex` 线程与自旋锁已实现，全量运行验证通过 |
-| `linux-arm` | 静态 ELF32 (`EM_ARM` EABI5 hard-float) | 结构校验与 `-g` DWARF v4 通过（待 ARMv7 实机运行） |
-| `windows-arm` | Thumb-2 PE32 (`0x01C4`) | 结构校验、重定位与 `-g` DWARF 通过（部分 OS hook 仍为桩） |
+| `windows-x86` | PE32 (`0x014C`) | WOW64 实测自举不动点、`@asm("x86")`、`zxdb` 断点与管道捕获通过 |
+| `linux-x86` | 静态 ELF32 (`EM_386`) | `clone`/`futex` 线程与自旋锁已实跑通过；新增 `@asm("x86")` 已过结构校验，待 Linux 宿主实跑 |
+| `linux-arm` | 静态 ELF32 (`EM_ARM` EABI5 hard-float) | 已补齐 `clone`/`futex` 线程、`run_capture`、`ffi`/`dl`、OOP RTTI、`Result` `main`、`try`/`defer` 与 64 位浮点转换；目前与 `@asm("arm")` A32 均通过结构与 `-g` DWARF 校验，待 ARMv7 实机/QEMU 验证 |
+| `windows-arm` | Thumb-2 PE32 (`0x01C4`) | 结构、重定位、`@asm("arm")` T32 与 `-g` DWARF 校验通过（部分 OS hook 仍为桩） |
 
 ```text
 zynxc build --target windows-x86 -O2 src/main.zx -o app32.exe

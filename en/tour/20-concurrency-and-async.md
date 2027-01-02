@@ -1,6 +1,8 @@
 # 20 Concurrency, `Channel<T>`, `std/sync/poll`, and `async`/`await`
 
-> **In one sentence**: Master atomics/mutexes, OS threads, RAII generic `Channel<T>`, `epoll`/`IOCP`/`kqueue` multiplexing, and contextual stackless `async fn`/`.await` state machines. · **Time**: 20 min · **Prereq**: [12 `defer`, RAII & Located `panic`](12-defer-and-raii.md), [17 `Rc`/`Arc` & `Weak`](17-rc-arc-and-weak.md)
+Master atomics/mutexes, OS threads, RAII generic `Channel<T>`, `epoll`/`IOCP`/`kqueue` multiplexing, and contextual stackless `async fn`/`.await` state machines.
+
+**Time**: 20 min · **Prereq**: [12 `defer`, RAII & Located `panic`](12-defer-and-raii.md), [17 `Rc`/`Arc` & `Weak`](17-rc-arc-and-weak.md)
 
 ## 1. Run It First (`async fn` + `Reactor`)
 

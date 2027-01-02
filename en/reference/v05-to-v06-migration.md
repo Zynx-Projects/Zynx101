@@ -26,7 +26,7 @@
 | Version | Behavior |
 | --- | --- |
 | `v0.5.0` | Copying or capturing a type with `~Class()` emitted warning `W0205` by default (upgraded to error only under `--strict`) |
-| **`v0.6.0`** | **Default compile error `E0248`** (matching `--strict`) to eliminate accidental double-free |
+| **`v0.6.0`** | **Default compile error `E0248`** (matching `--strict`) to catch accidental double-frees |
 | Fixes | (1) Pass/borrow via `*T` pointer; (2) share via `Rc<T>`/`Arc<T>` using explicit `share()`; (3) add **`@allow("copy")`** only when value copy is intentionally safe |
 
 > `Rc<T>` and `Arc<T>` also have destructors: `Rc<T> b = a;` fails with `E0248`. Use `Rc<T> b = Rc<T>(a.share());`.

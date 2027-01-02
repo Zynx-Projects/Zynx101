@@ -1,6 +1,6 @@
-# Compiler Internals, ZIR & Historical Benchmarks (Zynx `v0.7.0`)
+# Compiler Internals, ZIR & Historical Benchmarks (Zynx `v0.7.1`)
 
-> Deep dive into how `zynxc` compiles code: pipeline architecture, `-O0`–`-O3` optimization tiers, the opt-in `ZIR` SSA prototype, `async_lower.zx`, zero-opt `@asm`, in-memory `ZXA1` loading, binary hardening, and dated historical benchmark tables (**not guarantees or CI gates**).
+Notes for engineers curious about how `zynxc` actually works: pipeline layout, 3-stage import planning, `-O0`–`-O3` passes, the opt-in `ZIR` SSA prototype, `async_lower.zx`, unoptimized `@asm` emission, `ZXD1`/`ZXA1`, binary hardening, and dated historical benchmark tables (**not guarantees or CI gates**).
 
 ## 1. Compilation Pipeline
 
@@ -22,7 +22,7 @@ flowchart LR
 Key components:
 
 - **Shared frontend (`lib/zynx_syntax/`)**: `lexer.zx` and `cst.zx` form the single lexer and lossless CST shared by `zynxc` and `zxfmt` (including raw `TK_ASM_BODY` tokens).
-- **Module & in-memory `ZXA1` loader (`compiler_zx/module.zx` + `native/zp.zx`)**: Handles directive and TOML `.zm` manifests plus TOML `lock_version = 2` / legacy lockfiles. Multi-file `ZXA1` v1 archives inside `.zp` load directly in memory as virtual bundles (entry selection: `manifest.zm` `exports[0]` → `src/lib.zx` → first `.zx`) with anti-Zip-Slip and `0xA000` symlink rejection, isolated `g_cur_zp_bundle = -1` during `mod_load_target`, and `<droot>/src/lib.zx` lookup in `mod_resolve_import`.
+- **Module & 3-stage import planner (`compiler_zx/import_plan.zx` + `module.zx` + `native/zp.zx`)**: In `v0.7.1`, module/alias/visited lookups use O(1) open-addressing hash indexes with path and lock-hash caches, loaded iteratively via `Scan → Optimize → Materialize` (guardrails: `4096` nodes / `16384` edges / depth `128`). Unused `std/*/mod.zm` umbrella submodules are conservatively pruned for executables; `imp_mark_transitive_prelude` marks prelude-only transitive deps (e.g., `std/io/fs`) as `is_prelude` so library builds (`--emit=obj`/`--lib=static|dynamic`) do not hit `E0402`. `ZPX1` Section 3 adds non-critical TLV `ZXD1` (`tag = 1`). `rename_file` also fixes the fallthrough bug on Windows x64 and Linux x64 where a successful rename returned `false`.
 - **Binary hardening & pure-Zynx verifier**:
   - **PE32+ (`.exe`/`.dll`)**: Headers expanded to `0x400`, `.reloc` emitted, `DYNAMIC_BASE | HIGH_ENTROPY_VA` ASLR enabled (`0x8160`), `TimeDateStamp = 0`.
   - **ELF64 (`.exe`/`.so`)**: `XELF_TEXT_FILE_OFF = 0x200` with non-executable `PT_GNU_STACK` (`RW`).
@@ -71,7 +71,7 @@ Supports top-level LIFO `defer` across `.await`/early returns and `.await` insid
 ### 4.2 Zero-Opt `@asm` & ARM64 `mrs`/`msr` Fix
 
 - Functions containing `ST_ASM` skip `opt.zx`, bypass `ZIR`, and disable leaf regalloc, mini-LSRA, and peepholes; frame slots preserve callee-saved registers excluding `rsp`/`rbp`/`sp`/`x29`/`x30`, emitting instructions 1:1 in written order.
-- No artificial language bans; the assembler validates encoding legality (`E0411`) while cross-arch targets hard-fail (`E0251`).
+- No policy-based instruction bans; the assembler checks encoding legality (`E0411`) while cross-arch targets fail with `E0251`.
 - **Historical fix (`v0.6.0`, `inline_asm_arm64.zx`)**: System-register encoding mask for `mrs`/`msr` widened from `0x3FFF` to **`0x7FFF`**, preserving bit 14 (`op0`) so `mrs x0, cntvct_el0` encodes `0xD53BE040` instead of illegal `0xD533E040` on Apple Silicon.
 
 ## 5. Historical Performance Baselines (Dated, Non-Guaranteed)

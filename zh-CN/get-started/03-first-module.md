@@ -1,6 +1,6 @@
 # 03 第一个多文件模块与离线 `.zp` 包
 
-> **一句话定位**：把程序拆成 `zynx.zm` + 多文件源码 + 离线 `.zp` 依赖，并用 `zxfmt` / `zxdoc` 保持整洁。 · **预计耗时**：7 分钟 · **前置**：[02 Hello World](02-hello-world.md)
+把代码拆成 `zynx.zm` + 多文件源码 + 离线 `.zp` 依赖，再顺手用 `zxfmt` / `zxdoc` 做点整理。预计 7 分钟，前置：[02 Hello World](02-hello-world.md)。
 
 ## 1. 创建多文件项目骨架
 
@@ -64,7 +64,7 @@ Hello, Zynx 0.6!
 
 ## 2. 打包并离线导入一个 `.zp` 库包
 
-`v0.7.0` 的 `zxpkg` 是完全**离线、确定性**的库包工具，支持 `pack`、`install`/`import`、`uninstall`、`inspect`、`repair`、`verify`、`list` 与 Project/User/Global 三作用域（无需包服务器）。假设你已经有一个纯库包目录 `my_pkg/`（含 `manifest.zm` 与 `src/lib.zx`）：
+`v0.7.1` 的 `zxpkg` 是完全离线的库包工具，支持 `pack`、`install`/`import`、`uninstall`、`deps`、`inspect`、`repair`、`verify`、`list` 和 Project/User/Global 三层作用域（没有中央包服务器）。顺便一提：从 `v0.7.1` 起，`install`/`import` 会先根据包里的 `ZXD1` 元数据查依赖完整性，缺必选依赖会直接回滚并拦下来（可选依赖只发警告）。假设你已经有了一个纯库包目录 `my_pkg/`（含 `manifest.zm` 与 `src/lib.zx`）：
 
 ```toml
 # my_pkg/manifest.zm
@@ -105,7 +105,7 @@ zxdoc --check-markers greeter/src
 
 ## 下一站
 
-恭喜完成快速上手！现在进入 **Tour of Zynx**，按零前向依赖的顺序逐个击破全部语言特性：
+快速上手到这里就走完了。接下来可以按顺序看 **Tour of Zynx**，或者直接翻包文档：
 
 - [Tour 01：控制台 I/O 与统一 `printf`](../tour/01-console-and-printf.md)
 - 想直接查阅官方文档包：`zx-example` / `zx-crypto` / `zx-matrix` / `zx-http` / `zx-ui` → [官方包总览](../packages/index.md)

@@ -1,6 +1,8 @@
 # 02 Variables, Primitives & Literals
 
-> **In one sentence**: Learn Zynx's five core primitive types, `val` vs implicit declarations, `--strict` `E0243`, all literal forms, and the 43 keywords. · **Time**: 8 min · **Prereq**: [01 Console I/O & Unified printf](01-console-and-printf.md)
+Learn Zynx's five core primitive types, `val` vs implicit declarations, `--strict` `E0243`, all literal forms, and the 43 keywords.
+
+**Time**: 8 min · **Prereq**: [01 Console I/O & Unified printf](01-console-and-printf.md)
 
 ## 1. Run It First
 

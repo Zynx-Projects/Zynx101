@@ -1,6 +1,8 @@
 # 01 综合实战：词频统计 CLI
 
-> **一句话定位**：用一个可编译、可运行且通过 `--strict` 零警告检查的词频统计 CLI，把 `std/io/console`、`std/collections/collections`、`std/text/string`、`std/io/io`、`std/core/result`、`try` 与 RAII / `defer` 串起来。 · **预计耗时**：12 分钟 · **前置**：[09 `Option`/`Result` 与 `try`](../tour/09-option-result-and-try.md) · [12 `defer` 与 RAII](../tour/12-defer-and-raii.md) · [19 文件、路径与进程](../tour/19-files-process-and-time.md)
+用一个可编译、可运行且通过 `--strict` 零警告检查的词频统计 CLI，把 `std/io/console`、`std/collections/collections`、`std/text/string`、`std/io/io`、`std/core/result`、`try` 与 RAII / `defer` 串起来。
+
+**预计耗时**：12 分钟 · **前置**：[09 `Option`/`Result` 与 `try`](../tour/09-option-result-and-try.md) · [12 `defer` 与 RAII](../tour/12-defer-and-raii.md) · [19 文件、路径与进程](../tour/19-files-process-and-time.md)
 
 ## 1. 程序目标与设计要点
 
@@ -9,7 +11,7 @@
 - **无参数运行**：使用内置示例文本，开箱即可直接运行并验证输出；
 - **传入文件路径**：`./wordcount path/to/file.txt`，通过 `std/io/io::readTextInto` 与 `try` 读取并统计。
 
-它同时展示了 `v0.7.0` 地道工程实践的 5 个关键点：
+它同时展示了 `v0.7.x` 地道工程实践的 5 个关键点：
 
 1. **零警告 `--strict`**：显式声明全部局部变量类型，用 `match` 解包 `Option`/`Result`（不用 `!!`），避免触发 `E0243` 与 `W0204`。
 2. **LIFO 析构顺序**：`String buf` 先声明，`Vec<str> unique` 与 `HashMap<str, int> counts` 后声明。作用域退出时按逆序先析构 `counts` 与 `unique`，最后释放 `buf`，保证所有借用自 `buf.view()` 的 `str` 键都不会悬垂。

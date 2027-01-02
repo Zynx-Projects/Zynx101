@@ -1,6 +1,6 @@
-# 文法、43 关键字、优先级与 CLI 全表（Zynx `v0.7.0`）
+# 文法、43 关键字、优先级与 CLI 全表（Zynx `v0.7.1`）
 
-> 本页汇总 Zynx `v0.7.0` 的词法、保留关键字、字面量、运算符优先级、核心 EBNF、`=>` 五种用法以及全部 **7 个随包工具** 的 CLI 参数与退出码。
+汇总 Zynx `v0.7.1` 的词法、保留关键字、字面量、运算符优先级、核心 EBNF、`=>` 五种用法以及全部 **7 个随包工具** 的 CLI 参数与退出码。
 
 ## 1. 词法与 43 个保留关键字
 
@@ -71,7 +71,7 @@ new         delete      is          link        try
 
 赋值（`=` `+=` `-=` `*=` `/=` `%=` `&=` `|=` `^=` `<<=` `>>=`）与 `delete expr;` 处于语句层，不产生值（不能写 `a = b = c;`）。嵌套泛型右尖括号 `>>`（如 `Option<Option<int>>`）在类型位置自动拆分。
 
-## 4. 核心 EBNF（含 `v0.7.0` 特性）
+## 4. 核心 EBNF（含 `v0.7.x` 特性）
 
 ```ebnf
 ImportDecl   := "import" ( STRING ("as" IDENT)? | "std" "::" "{" IDENT ("," IDENT)* "}" ) ";"
@@ -94,7 +94,7 @@ Stmt         := Block | LoopStmt | WhileStmt | ForCStmt | ForRangeStmt
               | "break" ";" | "continue" ";" | DeleteStmt | AsmStmt
               | LetStmt | MultiAssignStmt | AssignStmt | ExprStmt
 
-AsmStmt      := "@" "asm" "(" ("\"x64\"" | "\"arm64\"") ")" "{" AsmRawBody "}"
+AsmStmt      := "@" "asm" "(" ("\"x64\"" | "\"arm64\"" | "\"x86\"" | "\"arm\"") ")" "{" AsmRawBody "}"
 PostfixExpr  := PrimaryExpr (CallSuffix | IndexSuffix | FieldSuffix
               | "." "await" | "++" | "--" | "!" "!")*
 ```
@@ -113,7 +113,7 @@ PostfixExpr  := PrimaryExpr (CallSuffix | IndexSuffix | FieldSuffix
 
 ## 6. 全部 7 个随包工具 CLI 参考
 
-`v0.7.0` 默认随包分发全部 **7 个纯 Zynx 工具**（`--version` 均输出 `0.7.0`）。
+`v0.7.1` 默认随包分发全部 **7 个纯 Zynx 工具**（`--version` 均输出 `0.7.1`）。
 
 ### 6.1 `zynxc`（原生与 WASM 编译器 / 运行器）
 
@@ -133,6 +133,8 @@ zynxc --help | -h | --version | -V
 | `-O0` / `-O1` / `-O` (`-O2`) / `-O3` | 是 | 是 | 优化等级（默认 `-O0`；`-g` 强制降级为 `-O0`） |
 | `--diag=short` | 是 | 是 | 单行简版诊断输出（默认输出源码片段、`note:` 与 `help:`） |
 | `--no-prelude` | 是 | 是 | 关闭自动导入 `std/core/{mem,option,result}` prelude |
+| `--no-import-opt` | 是 | 是 | 关闭可执行文件默认开启的 `std/*/mod.zm` 保守裁剪 |
+| `--import-plan` | 是 | 是 | 打印三阶段导入规划、裁剪节点与缓存统计 |
 | `--no-system-pkgs` | 是 | 是 | 禁用 User/Global 系统级 `.zp` 查找（等价 `ZYNX_NO_SYSTEM_PKGS=1`） |
 | `--reproducible` | 是 | 否 | PE32+/COFF 时间戳归零，保证字节级复现 |
 | `--fp-contract=off\|fast` | 是 | 是 | 控制 ARM64 NEON 浮点乘加融合（默认 `off` 严格 IEEE-754，`fast` 允许 `fmadd`/`fmla.2d`） |
@@ -221,12 +223,13 @@ zxprof --help | --version
 
 ```text
 zxpkg pack [<entry.zx>] [--dir <dir>] [-o <out.zp>] [-L <dir>...] [-O0|-O1|-O2|-O3] [--with-source] [--recovery <1..10>] [--zynxc <bin>] [--std-dir <dir>] [--lock <file>]
-zxpkg install <file.zp> [--project|--user|--global|--scope <s>] [--dir <dir>] [--sha256 <hex>] [--auto-repair]
-zxpkg import <file.zp> [--project|--user|--global|--scope <s>] [--dir <dir>] [--sha256 <hex>] [--auto-repair]
+zxpkg install <file.zp> [--project|--user|--global|--scope <s>] [--dir <dir>] [--sha256 <hex>] [--auto-repair] [--no-deps-check]
+zxpkg import <file.zp> [--project|--user|--global|--scope <s>] [--dir <dir>] [--sha256 <hex>] [--auto-repair] [--no-deps-check]
 zxpkg uninstall <name> [--project|--user|--global|--scope <s>] [--dir <dir>]
+zxpkg deps [<name|file.zp>] [--project|--user|--global|--all|--scope <s>] [--dir <dir>] [--lock <file>] [--tree] [--optimize] [--json] [--include-std] [--no-system-pkgs] [--strict] [--check]
 zxpkg inspect <file.zp>
 zxpkg repair <damaged.zp> [-o <out.zp>]
-zxpkg verify [--project|--user|--global|--all|--scope <s>] [--dir <dir>] [--lock <file>]
+zxpkg verify [--project|--user|--global|--all|--scope <s>] [--dir <dir>] [--lock <file>] [--no-deps-check] [--strict]
 zxpkg list [--project|--user|--global|--all|--scope <s>] [--dir <dir>] [--lock <file>]
 zxpkg init <name> [--dir <dir>]
 zxpkg build [--dir <dir>] [--zynxc <bin>] [--std-dir <dir>]

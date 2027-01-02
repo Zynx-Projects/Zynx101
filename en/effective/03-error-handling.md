@@ -1,6 +1,8 @@
 # 03 Error Handling Strategy & `--strict`
 
-> **In one sentence**: Choose cleanly among `Option<T>`, `Result<T, E>`, `try`, `try {}`, `!!`, `panicCode("EUXXX", ...)`, and compiler `E0xxx` diagnostics—and adopt `--strict` plus disciplined `@allow("unwrap")`. · **Time**: 10 min · **Prereq**: [09 `Option`/`Result` & `try`](../tour/09-option-result-and-try.md), [12 `defer`, RAII & Located `panic`](../tour/12-defer-and-raii.md)
+Choose cleanly among `Option<T>`, `Result<T, E>`, `try`, `try {}`, `!!`, `panicCode("EUXXX", ...)`, and compiler `E0xxx` diagnostics—and adopt `--strict` plus disciplined `@allow("unwrap")`.
+
+**Time**: 10 min · **Prereq**: [09 `Option`/`Result` & `try`](../tour/09-option-result-and-try.md), [12 `defer`, RAII & Located `panic`](../tour/12-defer-and-raii.md)
 
 ## 1. Decision Tree
 

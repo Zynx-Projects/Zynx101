@@ -1,6 +1,8 @@
 # 07 切片、UTF-8 字符串与拥有语义
 
-> **一句话定位**：分清 `[]T`（24B）、`str`（16B）与堆拥有 `String`/`StringBuilder`，掌握 `std/text/string` 常用 API 与 `str_free` 边界。 · **预计耗时**：10 分钟 · **前置**：[06 结构体与 this 扩展函数](06-structs-and-methods.md)
+分清 `[]T`（24B）、`str`（16B）与堆拥有 `String`/`StringBuilder`，掌握 `std/text/string` 常用 API 与 `str_free` 边界。
+
+**预计耗时**：10 分钟 · **前置**：[06 结构体与 this 扩展函数](06-structs-and-methods.md)
 
 ## 1. 先跑起来
 

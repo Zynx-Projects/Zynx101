@@ -1,6 +1,8 @@
 # 16 分层内存控制与 `Arena::registerDrop`
 
-> **一句话定位**：按 L0（原始字节）→ L2（类型化/对齐助手与 `Arena` 区域分配器）分层管理内存，掌握三端统一的 OOM 返回 `null` 语义与 `Arena::registerDrop` LIFO 析构回调。 · **预计耗时**：10 分钟 · **前置**：[15 裸指针、`@repr(C)` 布局与 `new`/`delete`](15-pointers-and-layout.md)
+按 L0（原始字节）→ L2（类型化/对齐助手与 `Arena` 区域分配器）分层管理内存，掌握三端统一的 OOM 返回 `null` 语义与 `Arena::registerDrop` LIFO 析构回调。
+
+**预计耗时**：10 分钟 · **前置**：[15 裸指针、`@repr(C)` 布局与 `new`/`delete`](15-pointers-and-layout.md)
 
 ## 1. 第一个 `Arena` + `registerDrop` 示例
 
@@ -91,7 +93,7 @@ slice=(10, 40)
 aligned64=true
 ```
 
-### 2.2 `Arena::registerDrop` 零开销规则
+### 2.2 `Arena::registerDrop` 空操作规则
 
 - 不调用 `registerDrop` 时，`this.drops` 为 `null`，无任何额外节点分配。
 - 每次调用 `registerDrop(ptr, dropFn)` 压入单链表头部，因此在 `reset()` 或 `~Arena()` 时严格按 **LIFO（后注册先执行）** 运行，随后释放全部内存块。

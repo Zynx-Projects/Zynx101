@@ -1,6 +1,6 @@
-# 常见问题 FAQ（Zynx `v0.7.0`）
+# 常见问题 FAQ（Zynx `v0.7.1`）
 
-> 简洁解答开发者使用 Zynx `v0.7.0` 时最常遇到的设计取舍与运行期行为问题。
+大家用 Zynx `v0.7.1` 时常问的几个设计取舍、常见坑和排查办法。
 
 ## 为什么 Zynx 没有 Rust 式借用检查器？
 
@@ -28,7 +28,7 @@ IEEE-754 浮点对 `NaN` 载荷、`-0.0` 符号、次正规数与舍入方向极
 | --- | --- | --- |
 | Linux 静态 ELF64 调用内核系统调用 | `std/sys/os::linux_syscall6` | 无需动态加载器，直接复用标准库声明 |
 | 跨 Win64 / SysV / AAPCS64 调用外部 C 函数指针（最多 16 个混合整数/指针/`f64` 参数） | `std/sys/ffi::ffi_call_abi` / `ffi_call_abi_f64` | 自动处理各平台整数/浮点寄存器与栈参数布局 |
-| 访读硬件寄存器（如 `cntvct_el0`、`rdtsc`）、特殊指令或手写热路径 | `@asm("x64"|"arm64") { ... }` | 零优化 1:1 发射，但失去跨架构可移植性（跨架构报 `E0251`） |
+| 访读硬件寄存器（如 `cntvct_el0`、`rdtsc`）、特殊指令或手写热路径 | `@asm("x64"|"arm64"|"x86"|"arm") { ... }` | 不做优化，按书写顺序生成机器码，代价是失去跨架构可移植性（跨架构报 `E0251`） |
 
 参见 [04 C ABI 与 `@asm` 边界](../effective/04-interop-and-unsafe.md)。
 
@@ -40,6 +40,14 @@ Zynx **没有异常与栈展开机制**：
 - 编译器生成的运行时安全陷阱（越界、除零、`INT_MIN / -1`、`!!` 解包失败）向 stderr 打印 `panic: <reason> at <rel-file>:<line>`（设置 `ZYNX_BACKTRACE=1` 可打印帧指针回溯）后直接以 **`101`** 退出。
 
 两者均不执行 `defer` 或 `~Class()`。需要按 LIFO 确定性清理的可恢复错误，请始终使用 `Result<T, E>` + `try`（或 `try { ... }` 块表达式）。参见 [03 错误处理](../effective/03-error-handling.md)。
+
+## 为什么 `import "std/io"` 只加载了部分模块？怎么关掉？
+
+从 `v0.7.1` 起，编译器在构建可执行文件时默认开启三阶段非递归导入规划，会对 `std/*/mod.zm` 伞模块里没被引用的子模块做保守裁剪（想看裁剪明细加 `--import-plan`，想彻底关闭加 `--no-import-opt`；打包 `.zp` 或编库 `--lib=*` 时自动关闭）。
+
+## 为什么 `zxpkg install` 会拦着不让我装包？
+
+`v0.7.1` 的 `zxpkg install`/`import` 默认读取包里的 `ZXD1` 依赖元数据（老包回退 `ZXB1`/`ZXA1`），如果缺少必选依赖或 SemVer 2.0 范围不匹配，就会回滚并报错退出（可选 `@dep`/`@bind` 只警告）。可以用 `zxpkg deps --tree --optimize` 看清楚缺什么；确实需要临时跳过检查时加 `--no-deps-check`。
 
 ## 为什么 `zxpkg` 是纯离线的？
 
