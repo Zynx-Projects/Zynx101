@@ -1,6 +1,6 @@
 # 02 7 大纯 Zynx 工具工作流
 
-把 `v0.7.1` 安装包里带的 7 个纯 Zynx 工具串成一条日常流程：编译优化、`ZIR` 查看、导入规划、WASM 构建、格式化、文档标记检查、DWARF/DAP 调试、`ZPROF1` 追踪、产物校验和离线 `.zp` 包管理。预计 10 分钟，前置：[01 安装 7 个随包工具](../get-started/01-install.md)。
+把 `v0.7.2` 安装包里带的 7 个纯 Zynx 工具串成一条日常流程：编译优化、`ZIR` 查看、导入规划、WASM 构建、格式化、文档标记检查、DWARF/DAP 调试、`ZPROF1` 追踪、产物校验和离线 `.zp` 包管理。预计 10 分钟，前置：[01 安装 7 个随包工具](../get-started/01-install.md)。
 
 `Zynx v0.7.1` 的安装包与便携归档默认附带这 **7 个纯 Zynx 工具**（不依赖外部 LLVM/GCC/Rust/Python）：
 
@@ -134,7 +134,7 @@ zxtest --verify-binfmt app.exe app_linux app_macos my-pkg.zp
 
 ## 7. `zxpkg`：离线本地 `.zp`（`ZPX1` + `ZXD1`）库包工具
 
-`v0.7.1` 默认随包分发 `zxpkg`（只支持 `kind = "lib"`、没有网络功能），生成 8 节 `ZPX1` 预编译包（含向后兼容的非关键 `ZXD1` 依赖元数据、`ZPE1` `RS-GF256` 恢复记录）与 Project / User / Global 三作用域安装：
+`v0.7.2` 默认随包分发 `zxpkg`（只支持 `kind = "lib"`、没有网络功能），生成 8 节 `ZPX1` 预编译包（含向后兼容的非关键 `ZXD1` 依赖元数据、`ZPE1` `RS-GF256` 恢复记录）与 Project / User / Global 三作用域安装：
 
 ```text
 # 打包确定性平台无关 .zp（默认 -O2 预优化，--with-source 附压缩源码，--recovery 1..10 纠错）

@@ -1,6 +1,6 @@
-# Grammar, 43 Keywords, Precedence & CLI (Zynx `v0.7.1`)
+# Grammar, 43 Keywords, Precedence & CLI (Zynx `v0.7.2`)
 
-Quick reference for Zynx `v0.7.1` lexing, reserved keywords, literals, operator precedence, core EBNF, the 5 uses of `=>`, and CLI flags/exit codes for all **7 shipped tools**.
+Quick reference for Zynx `v0.7.2` lexing, reserved keywords, literals, operator precedence, core EBNF, the 5 uses of `=>`, and CLI flags/exit codes for all **7 shipped tools**.
 
 ## 1. Lexing & 43 Reserved Keywords
 
@@ -113,7 +113,7 @@ PostfixExpr  := PrimaryExpr (CallSuffix | IndexSuffix | FieldSuffix
 
 ## 6. CLI Reference for All 7 Shipped Tools
 
-`v0.7.1` ships all **7 pure-Zynx tools** by default (all print `0.7.1` on `--version`).
+`v0.7.2` ships all **7 pure-Zynx tools** by default (all print `0.7.2` on `--version`).
 
 ### 6.1 `zynxc` (Native & WASM Compiler / Runner)
 

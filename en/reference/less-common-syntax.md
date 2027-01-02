@@ -1,4 +1,4 @@
-# Less Common Syntax & C-Style Freedom (Zynx `v0.7.1`)
+# Less Common Syntax & C-Style Freedom (Zynx `v0.7.2`)
 
 > Valid features that rarely appear in beginner lessons, parser ambiguity guards, and the exact list of constructs **not yet supported** in `v0.7.x`.
 

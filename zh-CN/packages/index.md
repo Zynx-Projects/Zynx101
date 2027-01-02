@@ -54,7 +54,7 @@ flowchart TD
 | 硬件串口 | 无内置 | `zx-serial`：Win32 `\\.\COMn`、Linux `termios2`、macOS `termios`/`IOSSIOSPEED` |
 | 大整数与数论 | `std/math/math`：64 位 `checked*`/`divCeil`/`divFloor` 与 FDLIBM 标量数学 | `zx-bigint`：radix-`2^30` 任意精度有符号 `BigInt`、Karatsuba、Algorithm D、Montgomery/Barrett、BPSW 素性测试 |
 | 数学与线性代数 | `std/math/math`：标量函数、常量与浮点辅助 | `zx-matrix`：`Complex` 与 IEEE-754 `f64` 稠密 RAII `Matrix`、分解与求解 |
-| 网络、TLS 与 HTTP | `std/net/net`：阻塞式 TCP/UDP 套接字与原语 | `zx-dns`：IPv4/IPv6 双栈 DNS；`zx-net`：`"host:port"` 封装与 `MemPipe`；`zx-tls`：严格 TLS 1.3；`zx-http`：HTTP/1.1 & HTTPS、gzip、CookieJar、连接池与 `HttpRouter` |
+| 网络、TLS 与 HTTP | `std/net/net`：最底层 OS 套接字、选项、`poll`、L2 与地址原语（灵活性最高） | `zx-dns`：IPv4/IPv6 双栈 DNS；`zx-net`：`std/net/net` 的高层易用抽象（更方便省心，灵活性低于底层原语）；`zx-tls`：严格 TLS 1.3；`zx-http`：HTTP/1.1 & HTTPS、gzip、CookieJar、连接池与 `HttpRouter` |
 | 随机、密码学与证书 | `std/math/entropy` / `std/math/rand`：OS 熵源与非密码学 PRNG | `zx-crypto`：SHA-256/384/512、BLAKE2b、Argon2、AES-GCM、ChaCha20-Poly1305、X25519/Ed25519/P-256/P-384；`zx-x509`：DER/PEM、RSA 与系统根证书链校验 |
 | 交互界面 | `std/io/console`：标准输入输出与统一 `printf` | `zx-ui`：保留/即时双模 UI、Flex 布局、`ARGB8888` 光栅器与原生后端 |
 

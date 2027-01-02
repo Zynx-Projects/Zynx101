@@ -2,7 +2,7 @@
 
 [中文](README.md) | [English](README.en.md) | [在线阅读](https://zynx101.arriles.com/) | [在线游乐场](playground/index.html) | [站点首页（中文）](index.md) | [总目录](SUMMARY.md)
 
-**Zynx101** 是面向 **Zynx `v0.7.1`** 的双语系统编程教程（CC-BY-4.0）。跟着学只需要随包分发的 `zynxc` 编译器和旁边的 `std/` 目录（38 个 `.zx` 模块 / 13,827 行，含 `std.zm` 与分类 `mod.zm` 共 49 个文件）；官方包专题对应 [`Zynx-Packages`](https://github.com/Zynx-Projects/Zynx-Packages) 里的离线 `.zp` 库包。
+**Zynx101** 是面向 **Zynx `v0.7.2`** 的双语系统编程教程（CC-BY-4.0）。跟着学只需要随包分发的 `zynxc` 编译器和旁边的 `std/` 目录（38 个 `.zx` 模块 / 13,827 行，含 `std.zm` 与分类 `mod.zm` 共 49 个文件）；官方包专题对应 [`Zynx-Packages`](https://github.com/Zynx-Projects/Zynx-Packages) 里的离线 `.zp` 库包。
 
 ## 五轨阅读入口
 
@@ -16,6 +16,7 @@
 
 ## `v0.7.x` 近期变化
 
+- **`v0.7.2` 网络分层收紧（破坏性）**：`std/net/net.zx` 严格限制为最底层原语（`2,685 → 2,381` 行），移除 15 个高层缓冲/便利 API 与隐藏行缓冲（应用层开发改用 `Zynx-Packages/packages/zx-net`），新增 `scripts/check_net_boundary.py` 符号白名单校验。
 - **`v0.7.1` 修正与补齐**：
   - 三阶段非递归导入规划（`Scan → Optimize → Materialize`），默认保守裁剪未引用的 `std/*/mod.zm` 子模块（可用 `--no-import-opt` 关闭或 `--import-plan` 查看），并修复库模式下传递 prelude 依赖裁剪（`E0402`）与 `std/` 内部路径误报 `W0108`；
   - `ZPX1` 新增向后兼容的非关键 `ZXD1` 依赖元数据，`zxpkg deps` 支持 SemVer 2.0 范围与完整性分析，`install`/`import` 缺必选依赖时默认阻断并回滚；

@@ -2,7 +2,7 @@
 
 [中文](README.md) | [English](README.en.md) | [Read Online](https://zynx101.arriles.com/index.en/) | [Playground](playground/index.html) | [Site Home (EN)](index.en.md) | [SUMMARY](SUMMARY.md)
 
-**Zynx101** is the bilingual systems-programming tutorial for **Zynx `v0.7.1`** (CC-BY-4.0). You only need the shipped `zynxc` compiler and its sibling `std/` folder (38 `.zx` modules / 13,827 lines, 49 files including `std.zm` and category `mod.zm` manifests). The package track documents offline `.zp` libraries from [`Zynx-Packages`](https://github.com/Zynx-Projects/Zynx-Packages).
+**Zynx101** is the bilingual systems-programming tutorial for **Zynx `v0.7.2`** (CC-BY-4.0). You only need the shipped `zynxc` compiler and its sibling `std/` folder (38 `.zx` modules / 13,827 lines, 49 files including `std.zm` and category `mod.zm` manifests). The package track documents offline `.zp` libraries from [`Zynx-Packages`](https://github.com/Zynx-Projects/Zynx-Packages).
 
 ## Five-Track Reading Map
 
@@ -16,6 +16,7 @@
 
 ## Recent Changes (`v0.7.x`)
 
+- **`v0.7.2` networking boundary cleanup (breaking)**: restricts `std/net/net.zx` strictly to lowest-level primitives (`2,685 → 2,381` lines), removes 15 high-level buffering/convenience APIs and hidden `TcpStream` line-buffer state (use `Zynx-Packages/packages/zx-net` for apps), and adds `scripts/check_net_boundary.py`.
 - **`v0.7.1` fixes & additions**:
   - 3-stage non-recursive import planner (`Scan → Optimize → Materialize`) with conservative `std/*/mod.zm` pruning enabled by default for executables (`--no-import-opt`, `--import-plan`), plus fixes for transitive prelude pruning in library builds (`E0402`) and `std/`-internal `W0108` warnings;
   - Backward-compatible `ZXD1` dependency TLV in `ZPX1`, `zxpkg deps` with SemVer 2.0 range checks, and rollback-on-missing-dependency blocking in `install`/`import`;

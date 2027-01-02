@@ -1,8 +1,10 @@
 # `zx-net` (`0.1.0`): Overview & API Reference
 
-> **Package metadata**: Version `0.1.0` · Requires **`Zynx >= 0.7.0 <1.0.0`** · Layout: multi-module `ZXA1` package (6 modules, `exports = ["src/lib.zx"]`) · **Package deps: `zx-core 0.1.0, zx-dns 0.2.0`**
+> **Package metadata**: Version `0.1.0` · Requires **`Zynx >= 0.7.1 <1.0.0`** · Layout: multi-module `ZXA1` package (6 modules, `exports = ["src/lib.zx"]`) · **Package deps: `zx-core 0.1.0, zx-dns 0.2.0`**
 
-Dual-stack TCP/UDP wrapper accepting unified `"host:port"`, `"127.0.0.1:8080"`, and `"[::1]:8080"` endpoints, alongside the `ByteTransport` abstraction and socketless `MemPipe` pairs for deterministic protocol testing in `zx-tls` and `zx-http`. Back to [Official Packages Overview](../index.md) · [Offline `.zp` Guide](../guide.md)
+**High-level, ergonomic dual-stack TCP/UDP abstraction** built directly on `std/net/net` (`socket_os.zx` delegates straight to `std/net/net` with zero duplicated syscalls or FFI). Accepts unified `"host:port"`, `"127.0.0.1:8080"`, and `"[::1]:8080"` endpoints and adds `NetStream` (`sendAll`/`recvExact`/`readLine`/`readAll`), `NetListener`/`NetUdp`, `ByteTransport`, and socketless `MemPipe` pairs.
+
+> **Layering tradeoff**: `zx-net` is more convenient and streamlined for quickly building networked apps, with less low-level flexibility than `std/net/net`. For custom protocols, raw L2 frames, or exact control over `fd` and buffering, use [`std/net/net`](../../tour/21-networking-and-entropy.md) directly. Back to [Official Packages Overview](../index.md) · [Offline `.zp` Guide](../guide.md)
 
 ## 1. Install & Import
 
@@ -43,4 +45,4 @@ s.readAll(&resp, 1048576, 5000);
 | **TCP client** | `tcpConnectInto`, `NetStream` (`connect` / `connectHost` / `adoptFd` / `setTimeout` / `setNoDelay` / `setKeepAlive` / `shutdownWrite` / `localAddr` / `peerAddr` / `localPort` / `sendAll` / `sendAllRaw` / `recvSomeRaw` / `recvExact` / `readLine` / `readAll` / `asTransport` / `close`) |
 | **TCP/UDP listeners** | `NetListener` (`bind` / `bindWithBacklog` / `bindAny` / `localAddr` / `localPort` / `acceptInto` / `close`), `NetUdp` (`bind` / `localPort` / `sendTo` / `recvFrom` / `close`) |
 | **Transport & testing** | `ByteTransport`, `PipeHalf`, `MemPipe` (`endA` / `endB`) |
-| **Low-level socket helpers** | `ZNET_SHUT_{RD,WR,RDWR}`, `znetSetReuseAddr`, `znetSetNoDelay`, `znetSetKeepAlive`, `znetSetV6Only`, `znetConnectSocketAddr` |
+| **Low-level adapters** | `ZNET_SHUT_{RD,WR,RDWR}`, `znetAfInet6`, `znetInit`, `znetEncodeSockAddrV6`, `znetDecodeSockAddr`, `znetSetReuseAddr`, `znetSetNoDelay`, `znetSetKeepAlive`, `znetShutdown`, `znetQueryAddr`, `znetConnectSocketAddr` (thin wrappers over `std/net/net`) |

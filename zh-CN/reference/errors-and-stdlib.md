@@ -1,12 +1,12 @@
-# 错误码（`E0001`–`E0416`）与 38 模块标准库矩阵（Zynx `v0.7.1`）
+# 错误码（`E0001`–`E0416`）与 38 模块标准库矩阵（Zynx `v0.7.2`）
 
-汇总 Zynx `v0.7.1` 的三段制诊断架构（含源码片段、`note:`、默认 `help:` 与 `zynxc explain <code>`）、警告码 `W0108`/`W0201`–`W0204`、完整错误码表 `E0001`–`E0416`，以及外置标准库 **38 个 `.zx` 模块（13,827 行，含 `std.zm` 与分类 `mod.zm` 共 49 个文件）**。若要查询已从 `v0.5.0` 迁出或移除的接口与旧诊断，请参阅 [从 `v0.5.0` 迁移至 `v0.6.0`](v05-to-v06-migration.md)。
+汇总 Zynx `v0.7.2` 的三段制诊断架构（含源码片段、`note:`、默认 `help:` 与 `zynxc explain <code>`）、警告码 `W0108`/`W0201`–`W0204`、完整错误码表 `E0001`–`E0416`，以及外置标准库 **38 个 `.zx` 模块（13,827 行，含 `std.zm` 与分类 `mod.zm` 共 49 个文件）**。若要查询已从 `v0.5.0` 迁出或移除的接口与旧诊断，请参阅 [从 `v0.5.0` 迁移至 `v0.6.0`](v05-to-v06-migration.md)。
 
 ## 1. 三段制诊断架构
 
 所有诊断输出采用固定无色格式 `error[CODE]: message` / `warning[CODE]: message`（可选 `--> rel-path:line:col`），不写入构建机绝对路径。
 
-| 前缀 | 进制 | 定位 | 默认 CLI 退出码 | `v0.7.1` 状态 |
+| 前缀 | 进制 | 定位 | 默认 CLI 退出码 | `v0.7.2` 状态 |
 | --- | --- | --- | --- | --- |
 | `E0xxx` | 十进制 | `zynxc` 编译器诊断（词法/语法/模块/语义/原生与 WASM 后端） | `1`（用法/目标为 `2`） | **已实施**（`E0001`–`E0416`） |
 | `E1xxx` | 十进制 | 环境与系统引发诊断（缺 `std/`、`std_hash` 不匹配、I/O、OOM） | I/O 为 `3`，其余 `1` | 规划中（不迁移既有 `E0xxx`） |
@@ -149,7 +149,7 @@
 | 24 | `std/sys/process` | 83 | `run_capture*`/`run_cmd_capture_raw`、RAII `ProcessOutput`/`runProcessInto` | 仅原生 OS 目标 |
 | 25 | `std/sys/sys` | 840 | 跨平台系统信息与 32/64 位 OS 结构体适配（`SYSTEM_INFO`/`Elf32_auxv_t` 等） | 新增于 `v0.7.0` |
 | 26 | `std/sys/wasm_rt` | 45 | WASM 宿主适配层（编译器编 WASM 时自动载入） | 新增于 `v0.7.0` |
-| 27 | `std/net/net` | 1,937 | `TcpListener`/`TcpStream`/`UdpSocket`、IPv4/IPv6/CIDR/MAC、`PollFd`、`L2Socket` | 仅原生套接字；`v0.7.0` 扩展 IPv6/CIDR |
+| 27 | `std/net/net` | 2,381 | 原始 `TcpListener`/`TcpStream`/`UdpSocket`、IPv4/IPv6/CIDR/MAC、`PollFd`、`L2Socket` | 最底层原语（无隐藏缓冲/便利包装）；高层应用请用 `zx-net` |
 | 28 | `std/sync/async` | 365 | `Poll<T>`、`Waker`、`YieldOnce`、`Reactor`、`Channel<T>`、`Executor` | 支撑 `async fn`/`.await` |
 | 29 | `std/sync/poll` | 529 | RAII `Poller`、`PollEvent`（Linux `epoll` / Win `IOCP` / macOS `kqueue`） | 仅原生 OS 目标 |
 | 30 | `std/sync/sync` | 155 | `sleep_ms`、`AtomicInt`、`Mutex`、RAII `Lock`、`WaitGroup` | 原生原子指令与自旋原语 |

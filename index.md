@@ -2,7 +2,7 @@
 
 [中文](index.md) | [English](index.en.md) | [在线游乐场](playground/index.html) | [总目录](SUMMARY.md) | [官方包](zh-CN/packages/index.md) | [术语表](zh-CN/reference/glossary.md)
 
-**Zynx `v0.7.1` 系统编程教程（CC-BY-4.0）**：先写能跑的小例子再拆原理，不用装 LLVM、GCC 或 Rust，只要 `zynxc` 和旁边的 `std/` 目录（38 个 `.zx` 模块 / 13,827 行，连 `.zm` 一共 49 个文件）；页面里也内置了浏览器端 WebAssembly 游乐场，懒得装环境可以先点开试试。
+**Zynx `v0.7.2` 系统编程教程（CC-BY-4.0）**：先写能跑的小例子再拆原理，不用装 LLVM、GCC 或 Rust，只要 `zynxc` 和旁边的 `std/` 目录（38 个 `.zx` 模块 / 13,827 行，连 `.zm` 一共 49 个文件）；页面里也内置了浏览器端 WebAssembly 游乐场，懒得装环境可以先点开试试。
 
 [3 分钟开始写第一个程序 →](zh-CN/get-started/01-install.md){ .zynx-cta-primary } [打开在线游乐场](playground/index.html){ .zynx-cta-secondary } [进入语言导览](zh-CN/tour/01-console-and-printf.md){ .zynx-cta-secondary }
 

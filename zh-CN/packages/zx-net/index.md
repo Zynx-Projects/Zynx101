@@ -1,8 +1,10 @@
 # `zx-net`（`0.1.0`）：简介与 API 总览
 
-> **包元数据**：版本 `0.1.0` · 适用 **`Zynx >= 0.7.0 <1.0.0`** · 形态：多模块 `ZXA1` 包（6 个模块，`exports = ["src/lib.zx"]`） · **官方包依赖：`zx-core 0.1.0, zx-dns 0.2.0`**
+> **包元数据**：版本 `0.1.0` · 适用 **`Zynx >= 0.7.1 <1.0.0`** · 形态：多模块 `ZXA1` 包（6 个模块，`exports = ["src/lib.zx"]`） · **官方包依赖：`zx-core 0.1.0, zx-dns 0.2.0`**
 
-面向应用层与协议层的双栈 TCP/UDP 封装，统一接受 `"host:port"`、`"127.0.0.1:8080"`、`"[::1]:8080"` 端点字符串，提供 `ByteTransport` 抽象与无 socket 内存双向管道 `MemPipe`（方便 `zx-tls` / `zx-http` 做确定性协议测试）。返回 [官方包总览](../index.md) · [离线 `.zp` 指南](../guide.md)
+构建在 `std/net/net` 底层原语之上的**高层易用双栈 TCP/UDP 抽象库**（`socket_os.zx` 直接复用 `std/net/net`，无重复系统调用或 FFI），统一接受 `"host:port"`、`"127.0.0.1:8080"`、`"[::1]:8080"` 端点字符串，提供 `NetStream`（`sendAll`/`recvExact`/`readLine`/`readAll`）、`NetListener`/`NetUdp`、`ByteTransport` 抽象与无 socket 内存双向管道 `MemPipe`。
+
+> **分层选型**：`zx-net` 封装更方便、更省心，适合快速开启网络应用开发；但底层灵活性不如 `std/net/net`。如果你要开发自定义协议、操作原始 L2 以太网帧或精确控制裸 `fd`/缓冲策略，请直接使用 [`std/net/net`](../../tour/21-networking-and-entropy.md)。返回 [官方包总览](../index.md) · [离线 `.zp` 指南](../guide.md)
 
 ## 1. 安装与导入
 
@@ -43,4 +45,4 @@ s.readAll(&resp, 1048576, 5000);
 | **TCP 客户端** | `tcpConnectInto`、`NetStream`（`connect` / `connectHost` / `adoptFd` / `setTimeout` / `setNoDelay` / `setKeepAlive` / `shutdownWrite` / `localAddr` / `peerAddr` / `localPort` / `sendAll` / `sendAllRaw` / `recvSomeRaw` / `recvExact` / `readLine` / `readAll` / `asTransport` / `close`） |
 | **TCP/UDP 监听与收发** | `NetListener`（`bind` / `bindWithBacklog` / `bindAny` / `localAddr` / `localPort` / `acceptInto` / `close`）、`NetUdp`（`bind` / `localPort` / `sendTo` / `recvFrom` / `close`） |
 | **抽象传输与测试管道** | `ByteTransport`、`PipeHalf`、`MemPipe`（`endA` / `endB`） |
-| **底层封装** | `ZNET_SHUT_{RD,WR,RDWR}`、`znetSetReuseAddr`、`znetSetNoDelay`、`znetSetKeepAlive`、`znetSetV6Only`、`znetConnectSocketAddr` |
+| **底层透传辅助** | `ZNET_SHUT_{RD,WR,RDWR}`、`znetAfInet6`、`znetInit`、`znetEncodeSockAddrV6`、`znetDecodeSockAddr`、`znetSetReuseAddr`、`znetSetNoDelay`、`znetSetKeepAlive`、`znetShutdown`、`znetQueryAddr`、`znetConnectSocketAddr`（均薄封装 `std/net/net`） |

@@ -1,6 +1,6 @@
 # 02 Workflow for All 7 Pure-Zynx Tools
 
-Use all 7 pure-Zynx tools bundled with `v0.7.1` in one practical workflow — optimization tiers, `ZIR` dumps, import planning, WASM builds, formatting, doc marker checks, DWARF/DAP debugging, `ZPROF1` profiling, binary verification, and offline `.zp` packaging (about 10 min). Prereq: [01 Install All 7 Shipped Tools](../get-started/01-install.md).
+Use all 7 pure-Zynx tools bundled with `v0.7.2` in one practical workflow — optimization tiers, `ZIR` dumps, import planning, WASM builds, formatting, doc marker checks, DWARF/DAP debugging, `ZPROF1` profiling, binary verification, and offline `.zp` packaging (about 10 min). Prereq: [01 Install All 7 Shipped Tools](../get-started/01-install.md).
 
 `Zynx v0.7.1` installers and portable archives ship these **7 pure-Zynx tools** (no external LLVM, GCC, Rust, or Python needed):
 
@@ -134,7 +134,7 @@ For legacy artifacts you can pass `--allow-no-aslr`, `--allow-no-gnu-stack`, or 
 
 ## 7. `zxpkg`: Offline `.zp` (`ZPX1` + `ZXD1`) Library Packager
 
-`v0.7.1` ships `zxpkg` as an offline `lib`-only packager (no network features), producing 8-section `ZPX1` packages (including backward-compatible non-critical `ZXD1` dependency metadata and `ZPE1` `RS-GF256` recovery) across Project / User / Global scopes:
+`v0.7.2` ships `zxpkg` as an offline `lib`-only packager (no network features), producing 8-section `ZPX1` packages (including backward-compatible non-critical `ZXD1` dependency metadata and `ZPE1` `RS-GF256` recovery) across Project / User / Global scopes:
 
 ```text
 # Pack a platform-independent deterministic .zp (default -O2, --with-source embeds compressed source, --recovery 1..10)

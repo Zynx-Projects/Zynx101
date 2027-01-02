@@ -1,7 +1,7 @@
 # Summary
 
-- [中文首页（Zynx v0.7.1）](index.md)
-- [English Home (Zynx v0.7.1)](index.en.md)
+- [中文首页（Zynx v0.7.2）](index.md)
+- [English Home (Zynx v0.7.2)](index.en.md)
 - [在线游乐场 / Online Playground](playground/index.html)
 
 # 中文教程（五轨 48 篇）

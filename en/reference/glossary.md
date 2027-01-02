@@ -1,4 +1,4 @@
-# Glossary (Zynx `v0.7.1`)
+# Glossary (Zynx `v0.7.2`)
 
 > Plain-language definitions of core concepts used across the tutorial, compiler diagnostics, and standard library, mapped to the five-track curriculum.
 

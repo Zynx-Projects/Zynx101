@@ -63,7 +63,7 @@ first=42
 ```text
 # 指令式 zynx.zm
 module app;
-version "0.7.1";
+version "0.7.2";
 entry "src/main.zx";
 dep foo "../foo";
 ```
@@ -87,7 +87,7 @@ foo = { version = "0.1.0", source = "local" }
 
 - 入口选择优先级：`manifest.zm` 的 `exports[0]` → `src/lib.zx` → 首个 `.zx` 文件。
 - 包内相对导入（`./` / `../`）在内存中解析，严格拒绝越界（Zip-Slip）与符号链接。
-- Zynx `v0.7.1` 默认随包分发**全部 7 个纯 Zynx 工具**（`zynxc`、`zxtest`、`zxfmt`、`zxdoc`、`zxdb`、`zxprof`、`zxpkg`），其中离线包工具 `zxpkg` 支持 `pack`、`install`/`import`、`uninstall`、`deps`、`inspect`、`repair`、`verify`、`list`（8 节 `ZPX1` 预编译包，含向后兼容的非关键 `ZXD1` 依赖元数据，支持 SemVer 2.0 范围匹配与缺必选依赖阻断回滚；Project / User / Global 三作用域，无网络请求）。完整打包流程见 [离线 `.zp` 打包与使用指南](../packages/guide.md)。
+- Zynx `v0.7.2` 默认随包分发**全部 7 个纯 Zynx 工具**（`zynxc`、`zxtest`、`zxfmt`、`zxdoc`、`zxdb`、`zxprof`、`zxpkg`），其中离线包工具 `zxpkg` 支持 `pack`、`install`/`import`、`uninstall`、`deps`、`inspect`、`repair`、`verify`、`list`（8 节 `ZPX1` 预编译包，含向后兼容的非关键 `ZXD1` 依赖元数据，支持 SemVer 2.0 范围匹配与缺必选依赖阻断回滚；Project / User / Global 三作用域，无网络请求）。完整打包流程见 [离线 `.zp` 打包与使用指南](../packages/guide.md)。
 
 ## 3. 常见编译错误（负例配对）
 

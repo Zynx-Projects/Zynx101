@@ -1,4 +1,4 @@
-# Compiler Internals, ZIR & Historical Benchmarks (Zynx `v0.7.1`)
+# Compiler Internals, ZIR & Historical Benchmarks (Zynx `v0.7.2`)
 
 Notes for engineers curious about how `zynxc` actually works: pipeline layout, 3-stage import planning, `-O0`–`-O3` passes, the opt-in `ZIR` SSA prototype, `async_lower.zx`, unoptimized `@asm` emission, `ZXD1`/`ZXA1`, binary hardening, and dated historical benchmark tables (**not guarantees or CI gates**).
 

@@ -47,7 +47,13 @@ a=... b=... pick=... entropy=windows:bcrypt-BCryptGenRandom
 
 ### 2.1 Platform Backends
 
-`std/net/net` intentionally stays at **socket-level transport (TCP/UDP, timeouts, non-blocking, `poll`) and Layer-2 Ethernet/data-link primitives**. For HTTP, use the official package [`zx-http`](../packages/zx-http/index.md).
+`std/net/net` is the **lowest-level networking primitive layer** (raw sockets, TCP/UDP, `sockaddr`, socket options, `shutdown`, `poll`, L2 Ethernet/BPF, and stateless IP/CIDR/MAC value types) with zero hidden buffering, line reading, or DNS/HTTP/TLS logic. For fast application networking, use the official high-level wrapper [`zx-net`](../packages/zx-net/index.md) (more convenient and streamlined, with less low-level flexibility than `std/net/net`).
+
+| Goal | Use | Why |
+| --- | --- | --- |
+| Custom protocols, raw L2 frames, exact `fd`/option/buffer control | **`std/net/net`** | Lowest-level primitives, no hidden buffering/allocations, maximum flexibility |
+| Fast app networking, `"host:port"` DNS connect, `sendAll`/`recvExact`/`readLine`/`readAll`, socketless `MemPipe` tests | **`zx-net`** (`Zynx-Packages`) | High-level abstraction over `std/net/net` + `zx-dns`; easier to start with, less flexible than raw `std/net/net` |
+| HTTP/HTTPS client or server | [`zx-http`](../packages/zx-http/index.md) | Built on top of `zx-net` and `zx-tls` |
 
 | Platform | Implementation | Raw L2 Frames |
 | --- | --- | --- |
@@ -61,7 +67,7 @@ a=... b=... pick=... entropy=windows:bcrypt-BCryptGenRandom
 - **`TcpStream`** (RAII): wraps a connected handle via `TcpStream(fd)` with `rawFd()`, `send(data)`, `recv(buf, maxLen)`, `setRecvTimeout(ms)`, `setSendTimeout(ms)`, `setNonBlocking(enabled)`, `close()`.
 - **`UdpSocket`** (RAII): `bind(a, b, c, d, port)`, `sendTo(data, a, b, c, d, port)`, `recvFrom(buf, maxLen, srcOut, portOut)`, `setRecvTimeout(ms)`, `setNonBlocking(enabled)`, `close()`.
 - **Connect & Parse**: `tcpConnectFd(a, b, c, d, port)`, `tcpConnectTimeout(a, b, c, d, port, timeoutMs)`, `parseIpv4("127.0.0.1")`, `encodeSockAddrV4`.
-- **IPv6 & socket-option helpers (added in `v0.7.1`)**: `afInet6()`, `encodeSockAddrV6`, `decodeSockAddr`, `tcpConnectV6`/`tcpConnectV6Timeout`, `tcpConnectSocketAddr`/`tcpConnectAddr` (default timeout `10000 ms`), `setSocketReuseAddr`/`setSocketNoDelay`/`setSocketKeepAlive`, `shutdownSocket` (`SHUT_RD`/`SHUT_WR`/`SHUT_RDWR`), and `getSocketLocalAddr`/`getSocketPeerAddr`. Timeout options on 32-bit Linux now use the 8-byte `timeval` layout.
+- **IPv6 & low-level socket-option helpers**: `afInet6()`, `encodeSockAddrV6`, `decodeSockAddr`, `tcpConnectV6`/`tcpConnectV6Timeout`, `setSocketReuseAddr`/`setSocketNoDelay`/`setSocketKeepAlive`, `shutdownSocket` (`SHUT_RD`/`SHUT_WR`/`SHUT_RDWR`), and `getSocketLocalAddr`/`getSocketPeerAddr`. Timeout options on 32-bit Linux now use the 8-byte `timeval` layout. High-level convenience/buffering helpers (`sendAll*`/`recvSome`/`recvExact`/`readLine`/`bind(str)`/`acceptStream`/`bindStr`/`localPort`/`tcpConnectSocketAddr`/`tcpConnectAddr`) have been removed from `std/net/net` and live in `zx-net`.
 - **Portable Polling**: `PollFd { int fd; int events; int revents; }`, `pollFds(fds, timeoutMs)`, `pollOne(fd, events, timeoutMs)` with `POLL_IN`/`POLL_OUT`/`POLL_ERR`/`POLL_HUP`/`POLL_NVAL`.
 
 > **TCP `send` may write fewer bytes than requested.** Always wrap writes in a loop (`sendAll`) in production code.

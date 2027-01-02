@@ -54,7 +54,7 @@ flowchart TD
 | Serial ports | Not built in | `zx-serial`: Win32 `\\.\COMn`, Linux `termios2`, macOS `termios`/`IOSSIOSPEED` |
 | Big integers | `std/math/math`: 64-bit `checked*`/`divCeil`/`divFloor` and FDLIBM scalars | `zx-bigint`: radix-`2^30` arbitrary-precision `BigInt`, Karatsuba, Algorithm D, Montgomery/Barrett, BPSW primality testing |
 | Math & LA | `std/math/math`: scalar functions, constants, float helpers | `zx-matrix`: `Complex` and IEEE-754 `f64` dense RAII `Matrix`, factorizations, solvers |
-| Networking, TLS & HTTP | `std/net/net`: blocking TCP/UDP sockets and primitives | `zx-dns`: IPv4/IPv6 dual-stack DNS; `zx-net`: `"host:port"` wrapper & `MemPipe`; `zx-tls`: strict TLS 1.3; `zx-http`: HTTP/1.1 & HTTPS, gzip, `CookieJar`, connection pool & `HttpRouter` |
+| Networking, TLS & HTTP | `std/net/net`: lowest-level OS sockets, options, `poll`, L2 & address primitives (highest flexibility) | `zx-dns`: IPv4/IPv6 dual-stack DNS; `zx-net`: high-level ergonomic wrapper over `std/net/net` (easier to start with, less flexible than raw primitives); `zx-tls`: strict TLS 1.3; `zx-http`: HTTP/1.1 & HTTPS, gzip, `CookieJar`, connection pool & `HttpRouter` |
 | Randomness, crypto & certs | `std/math/entropy` / `std/math/rand`: OS entropy and non-crypto PRNG | `zx-crypto`: SHA-256/384/512, BLAKE2b, Argon2, AES-GCM, ChaCha20-Poly1305, X25519/Ed25519/P-256/P-384; `zx-x509`: DER/PEM, RSA, system root chain verification |
 | User interface | `std/io/console`: stdin/stdout and unified `printf` | `zx-ui`: retained/immediate UI, Flex layout, `ARGB8888` rasterizer, native backends |
 

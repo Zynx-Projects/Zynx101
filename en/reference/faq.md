@@ -1,6 +1,6 @@
-# FAQ (Zynx `v0.7.1`)
+# FAQ (Zynx `v0.7.2`)
 
-Straight answers to the design trade-offs and runtime quirks people run into most often with Zynx `v0.7.1`.
+Straight answers to the design trade-offs and runtime quirks people run into most often with Zynx `v0.7.2`.
 
 ## Why does Zynx have no borrow checker?
 

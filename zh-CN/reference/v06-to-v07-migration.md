@@ -56,3 +56,13 @@ zxpkg pack --dir <pkg_dir> -o <name>-<ver>.zp --with-source --recovery 5
 - **`ZXD1` 依赖元数据与 `zxpkg deps`**：`ZPX1` Section 3 新增非关键 TLV `ZXD1`（`tag = 1`，对 `v0.7.0` 向后兼容）；`zxpkg deps` 支持 SemVer 2.0 范围匹配与完整性检查，`install`/`import` 缺必选依赖默认回滚阻断（可选仅警告，`--no-deps-check` 覆盖）。
 - **32 位 `@asm("x86"|"arm")` 与 `linux-arm` 扩展**：`windows-x86` `@asm("x86")` 已在 WOW64 实跑通过；`linux-x86`/`linux-arm`/`windows-arm` `@asm` 交叉产物已过结构与 DWARF 校验；`linux-arm` 补充 `clone`/`futex` 线程、`run_capture`、`ffi`/`dl`、OOP RTTI、`Result` `main`、`try`/`defer` 与 64 位浮点转换（待 ARMv7 实机或 QEMU 验证）。
 - **`std/net/net` 与运行时修复**：新增 IPv6 套接字与常用选项辅助函数，补齐 32 位 Linux 8 字节 `timeval`；修复 Windows x64 与 Linux x64 上 `xrt_rename_file` 成功后误返回 `false` 的 bug，以及 ARM32/Thumb-2 `copy_mem` 的 `R9` 别名与 x64/ARM64 `E0401` 归属。
+
+## 6. `v0.7.1 → v0.7.2`：`std/net/net` 与 `zx-net` 职责边界收紧（破坏性）
+
+- **破坏性变更说明**：`v0.7.2` 将 `std/net/net.zx` 严格限制为最底层网络原语（`2,685 → 2,381` 行），移除了 `TcpStream` 隐藏行缓冲字段与 `std/time/time` 依赖，并删除了以下 15 个高层便利 API：
+  - `TcpStream.{sendAllRaw,sendAll,sendAllTimeout,recvSome,recvExact,readLine,localPort}`
+  - `TcpListener.{bind,bindWithBacklog,acceptStream,localPort}`
+  - `UdpSocket.{bindStr,localPort}`
+  - 顶层 `tcpConnectSocketAddr`、`tcpConnectAddr`
+- **迁移方式**：需要快速开发网络应用时，改用官方包 `Zynx-Packages/packages/zx-net`（`NetStream`/`NetListener`/`NetUdp`/`Endpoint`，`engines.zynx = ">=0.7.1 <1.0.0"`，封装更方便省心但底层灵活性不如 `std/net/net`）；自定义协议、原始 `fd`/L2 帧或零缓冲控制继续直接用 `std/net/net`（`bindAndListen`/`acceptFd`/`send`/`recv`/`pollOne`/`getSocketLocalAddr`/`tcpConnectTimeout`/`tcpConnectV6Timeout`）。
+- **门禁与版本说明**：新增 `scripts/check_net_boundary.py`（锁定 144 个低层 `pub` 符号白名单）；按 SemVer 2.0.0 `0.y.z` 规则本次移除公共 API 名义建议为 `0.8.0`，经维护者确认以 `v0.7.2` 发布。

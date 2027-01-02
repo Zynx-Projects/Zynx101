@@ -63,7 +63,7 @@ For `import "std/<mod>";`, `zynxc` checks `<mod>.zx` then `<mod>/mod.zm` in this
 ```text
 # Directive-style zynx.zm
 module app;
-version "0.7.1";
+version "0.7.2";
 entry "src/main.zx";
 dep foo "../foo";
 ```
@@ -87,7 +87,7 @@ When `import "spec";` hits `<spec>.zp` under `-L <dir>`, `<entry>/libs/`, or `<e
 
 - Entry selection order: `manifest.zm` `exports[0]` → `src/lib.zx` → first `.zx` file.
 - Relative imports (`./` / `../`) inside the package resolve in memory while rejecting Zip-Slip traversal and symlinks.
-- Zynx `v0.7.1` ships **all 7 pure-Zynx tools** (`zynxc`, `zxtest`, `zxfmt`, `zxdoc`, `zxdb`, `zxprof`, `zxpkg`). The offline packager `zxpkg` supports `pack`, `install`/`import`, `uninstall`, `deps`, `inspect`, `repair`, `verify`, and `list` (8-section `ZPX1` precompiled packages with backward-compatible non-critical `ZXD1` dependency metadata, SemVer 2.0 range checks, and rollback on missing required deps; Project / User / Global scopes, no network access). See the [Offline `.zp` Packaging & Usage Guide](../packages/guide.md).
+- Zynx `v0.7.2` ships **all 7 pure-Zynx tools** (`zynxc`, `zxtest`, `zxfmt`, `zxdoc`, `zxdb`, `zxprof`, `zxpkg`). The offline packager `zxpkg` supports `pack`, `install`/`import`, `uninstall`, `deps`, `inspect`, `repair`, `verify`, and `list` (8-section `ZPX1` precompiled packages with backward-compatible non-critical `ZXD1` dependency metadata, SemVer 2.0 range checks, and rollback on missing required deps; Project / User / Global scopes, no network access). See the [Offline `.zp` Packaging & Usage Guide](../packages/guide.md).
 
 ## 3. Common Compiler Errors
 

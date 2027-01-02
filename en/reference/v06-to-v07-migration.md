@@ -56,3 +56,13 @@ zxpkg pack --dir <pkg_dir> -o <name>-<ver>.zp --with-source --recovery 5
 - **`ZXD1` dependency metadata & `zxpkg deps`**: adds non-critical `ZPX1` Section 3 TLV `ZXD1` (`tag = 1`, backward-compatible with `v0.7.0`); adds `zxpkg deps` with SemVer 2.0 range matching and blocks/rolls back `install`/`import` on missing required dependencies (optional ones warn; override with `--no-deps-check`).
 - **32-bit `@asm("x86"|"arm")` & `linux-arm` updates**: `@asm("x86")` ran live on WOW64 `windows-x86`; `linux-x86`/`linux-arm`/`windows-arm` `@asm` cross-builds pass structural and DWARF checks; `linux-arm` expands with `clone`/`futex` threads, `run_capture`, `ffi`/`dl`, OOP RTTI, `Result` `main`, `try`/`defer`, and 64-bit float casts (pending ARMv7 hardware/QEMU execution).
 - **`std/net/net` & runtime fixes**: adds IPv6 sockets and common option helpers plus 8-byte 32-bit Linux `timeval`; fixes `xrt_rename_file` returning `false` after a successful rename on Windows x64 and Linux x64, `R9` aliasing in ARM32/Thumb-2 `copy_mem`, and `E0401` module attribution on x64/ARM64.
+
+## 6. `v0.7.1 → v0.7.2`: Strict `std/net/net` vs `zx-net` Boundary (Breaking)
+
+- **Breaking cleanup**: `v0.7.2` restricts `std/net/net.zx` strictly to lowest-level primitives (`2,685 → 2,381` lines), drops `TcpStream`'s hidden line-buffer state and `std/time/time` import, and removes 15 high-level convenience APIs:
+  - `TcpStream.{sendAllRaw,sendAll,sendAllTimeout,recvSome,recvExact,readLine,localPort}`
+  - `TcpListener.{bind,bindWithBacklog,acceptStream,localPort}`
+  - `UdpSocket.{bindStr,localPort}`
+  - Top-level `tcpConnectSocketAddr` and `tcpConnectAddr`
+- **How to migrate**: For fast app networking, switch to `Zynx-Packages/packages/zx-net` (`NetStream`, `NetListener`, `NetUdp`, `Endpoint`; `engines.zynx = ">=0.7.1 <1.0.0"`; more convenient, less raw flexibility than `std/net/net`). For custom protocols, raw `fd`/L2 frames, or zero-buffer control, keep using `std/net/net` (`bindAndListen`/`acceptFd`/`send`/`recv`/`pollOne`/`getSocketLocalAddr`/`tcpConnectTimeout`/`tcpConnectV6Timeout`).
+- **Guard & SemVer note**: Adds `scripts/check_net_boundary.py` (144-symbol low-level allowlist). Under SemVer 2.0.0 `0.y.z` rules, removing public APIs nominally recommends `0.8.0`; shipped as `v0.7.2` per maintainer override.

@@ -49,7 +49,13 @@ a=... b=... pick=... entropy=windows:bcrypt-BCryptGenRandom
 
 ### 2.1 三端后端差异
 
-`std/net/net` 只负责**套接字层传输（TCP/UDP、超时、非阻塞、`poll`）与 L2 以太网/数据链路原语**，不内置 HTTP 或 DNS 客户端；HTTP 协议请使用官方包 [`zx-http`](../packages/zx-http/index.md)。
+`std/net/net` 是**最底层网络原语层**（原始套接字、TCP/UDP、`sockaddr`、选项、`shutdown`、`poll`、L2 以太网/BPF 与无状态 IP/CIDR/MAC 值类型），没有隐藏缓冲、行读取或 DNS/HTTP/TLS 封装；需要快速写网络应用时，改用官方高层抽象包 [`zx-net`](../packages/zx-net/index.md)（封装更方便、更省心，但灵活性不如 `std/net/net`）。
+
+| 场景 | 选哪个 | 理由 |
+| --- | --- | --- |
+| 自定义协议、原始以太网帧/L2、精细控制 `fd`/选项/缓冲区 | **`std/net/net`** | 最底层原语，零隐藏分配或缓冲，灵活性最高 |
+| 快速开发网络应用、`"host:port"` 域名直连、`sendAll`/`recvExact`/`readLine`/`readAll`、无 socket 测试（`MemPipe`） | **`zx-net`**（`Zynx-Packages`） | 基于 `std/net/net` + `zx-dns` 的高层抽象，上手更快，但灵活性低于 `std/net/net` |
+| HTTP/HTTPS 客户端或服务端 | [`zx-http`](../packages/zx-http/index.md) | 建立在 `zx-net` 与 `zx-tls` 之上 |
 
 | 平台 | 实现路径 | L2 原始帧支持 |
 | --- | --- | --- |
@@ -63,7 +69,7 @@ a=... b=... pick=... entropy=windows:bcrypt-BCryptGenRandom
 - **`TcpStream`**（RAII）：`TcpStream(fd)` 接管连接描述符；提供 `rawFd()`、`send(data)`、`recv(buf, maxLen)`、`setRecvTimeout(ms)`、`setSendTimeout(ms)`、`setNonBlocking(enabled)`、`close()`。
 - **`UdpSocket`**（RAII）：`bind(a, b, c, d, port)`、`sendTo(data, a, b, c, d, port)`、`recvFrom(buf, maxLen, srcOut, portOut)`、`setRecvTimeout(ms)`、`setNonBlocking(enabled)`、`close()`。
 - **连接与解析**：`tcpConnectFd(a, b, c, d, port)`、`tcpConnectTimeout(a, b, c, d, port, timeoutMs)`、`parseIpv4("127.0.0.1")`、`encodeSockAddrV4`。
-- **IPv6 与常用选项（`v0.7.1` 新增）**：`afInet6()`、`encodeSockAddrV6`、`decodeSockAddr`、`tcpConnectV6`/`tcpConnectV6Timeout`、`tcpConnectSocketAddr`/`tcpConnectAddr`（默认超时 `10000 ms`）、`setSocketReuseAddr`/`setSocketNoDelay`/`setSocketKeepAlive`、`shutdownSocket`（`SHUT_RD`/`SHUT_WR`/`SHUT_RDWR`）、`getSocketLocalAddr`/`getSocketPeerAddr`；32 位 Linux 上的超时选项也修正为 8 字节 `timeval`。
+- **IPv6 与常用底层选项**：`afInet6()`、`encodeSockAddrV6`、`decodeSockAddr`、`tcpConnectV6`/`tcpConnectV6Timeout`、`setSocketReuseAddr`/`setSocketNoDelay`/`setSocketKeepAlive`、`shutdownSocket`（`SHUT_RD`/`SHUT_WR`/`SHUT_RDWR`）、`getSocketLocalAddr`/`getSocketPeerAddr`；32 位 Linux 上的超时选项也修正为 8 字节 `timeval`。高层缓冲与便利封装（`sendAll*`/`recvSome`/`recvExact`/`readLine`/`bind(str)`/`acceptStream`/`bindStr`/`localPort`/`tcpConnectSocketAddr`/`tcpConnectAddr`）已从 `std/net/net` 移除，统一归入 `zx-net`。
 - **可移植就绪等待**：`PollFd { int fd; int events; int revents; }`、`pollFds(fds, timeoutMs)`、`pollOne(fd, events, timeoutMs)`，标志位 `POLL_IN`/`POLL_OUT`/`POLL_ERR`/`POLL_HUP`/`POLL_NVAL`。
 
 > **`send` 可能只写出一部分字节！** 生产代码应使用循环 `sendAll` 辅助函数保证完整发送，而不是假设单次 `stream.send(msg)` 会写完所有字节。

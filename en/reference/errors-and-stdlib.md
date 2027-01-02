@@ -1,4 +1,4 @@
-# Error Codes (`E0001`–`E0416`) & 38-Module Stdlib Matrix (Zynx `v0.7.1`)
+# Error Codes (`E0001`–`E0416`) & 38-Module Stdlib Matrix (Zynx `v0.7.2`)
 
 Reference for the 3-tier diagnostic model (with source snippets, `note:`, default `help:`, and `zynxc explain <code>`), warnings `W0108`/`W0201`–`W0204`, error codes `E0001`–`E0416`, and the **38 external `.zx` stdlib modules (13,827 lines; 49 files including `std.zm` and category `mod.zm` manifests)**. For APIs or diagnostics moved/removed since `v0.5.0`, see [Migrating from `v0.5.0` to `v0.6.0`](v05-to-v06-migration.md).
 
@@ -6,7 +6,7 @@ Reference for the 3-tier diagnostic model (with source snippets, `note:`, defaul
 
 Diagnostics emit deterministic, uncolored `error[CODE]: message` / `warning[CODE]: message` lines (with optional `--> rel-path:line:col`) and never leak absolute build-machine paths.
 
-| Prefix | Base | Scope | Default CLI Exit | `v0.7.1` Status |
+| Prefix | Base | Scope | Default CLI Exit | `v0.7.2` Status |
 | --- | --- | --- | --- | --- |
 | `E0xxx` | Decimal | `zynxc` compiler diagnostics (lex/parse/module/sema/native & WASM backends) | `1` (`2` for CLI/target) | **Shipped** (`E0001`–`E0416`) |
 | `E1xxx` | Decimal | Environment & system diagnostics (missing `std/`, `std_hash`, I/O, OOM) | `3` for I/O, else `1` | Planned (existing `E0xxx` stay put) |
@@ -149,7 +149,7 @@ As of `v0.7.0`, `std/` is organized into 10 category directories (`core`, `colle
 | 24 | `std/sys/process` | 83 | `run_capture*`/`run_cmd_capture_raw`, RAII `ProcessOutput`/`runProcessInto` | Native OS targets only |
 | 25 | `std/sys/sys` | 840 | Cross-platform system info & 32/64-bit OS structs (`SYSTEM_INFO`/`Elf32_auxv_t`) | Added in `v0.7.0` |
 | 26 | `std/sys/wasm_rt` | 45 | WASM host adapter (auto-loaded on WASM targets) | Added in `v0.7.0` |
-| 27 | `std/net/net` | 1,937 | `TcpListener`/`TcpStream`/`UdpSocket`, IPv4/IPv6/CIDR/MAC, `PollFd`, `L2Socket` | Native sockets only; IPv6/CIDR added in `v0.7.0` |
+| 27 | `std/net/net` | 2,381 | Raw `TcpListener`/`TcpStream`/`UdpSocket`, IPv4/IPv6/CIDR/MAC, `PollFd`, `L2Socket` | Lowest-level primitives (no hidden buffering/helpers); use `zx-net` for apps |
 | 28 | `std/sync/async` | 365 | `Poll<T>`, `Waker`, `YieldOnce`, `Reactor`, `Channel<T>`, `Executor` | Backs `async fn`/`.await` |
 | 29 | `std/sync/poll` | 529 | RAII `Poller`, `PollEvent` (Linux `epoll` / Win `IOCP` / macOS `kqueue`) | Native OS targets only |
 | 30 | `std/sync/sync` | 155 | `sleep_ms`, `AtomicInt`, `Mutex`, RAII `Lock`, `WaitGroup` | Native atomics & spin-wait primitives |

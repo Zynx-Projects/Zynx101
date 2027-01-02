@@ -2,7 +2,7 @@
 
 [中文](index.md) | [English](index.en.md) | [Playground](playground/index.html) | [SUMMARY](SUMMARY.md) | [Packages](en/packages/index.md) | [Glossary](en/reference/glossary.md)
 
-**Systems programming tutorial for Zynx `v0.7.1`** (CC-BY-4.0): small runnable examples first, plain explanations second. You only need `zynxc` and its sibling `std/` folder (38 `.zx` modules / 13,827 lines; 49 files with `.zm`) — no LLVM, GCC, or Rust required — or just open the built-in browser WebAssembly Playground to try things out.
+**Systems programming tutorial for Zynx `v0.7.2`** (CC-BY-4.0): small runnable examples first, plain explanations second. You only need `zynxc` and its sibling `std/` folder (38 `.zx` modules / 13,827 lines; 49 files with `.zm`) — no LLVM, GCC, or Rust required — or just open the built-in browser WebAssembly Playground to try things out.
 
 [Start Building in 3 Minutes →](en/get-started/01-install.md){ .zynx-cta-primary } [Open Playground](playground/index.html){ .zynx-cta-secondary } [Take the Tour](en/tour/01-console-and-printf.md){ .zynx-cta-secondary }
 
