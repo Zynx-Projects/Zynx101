@@ -1,0 +1,38 @@
+{% import "partials/nav-item.html" as item with context %}
+{% set uri = page.file.src_uri if (page and page.file) else "" %}
+{% set is_en = uri.startswith("en/") or uri == "index.en.md" %}
+{% set visible_titles = ["English", "Official Packages"] if is_en else ["中文教程", "官方包"] %}
+{% set class = "md-nav md-nav--primary" %}
+{% if "navigation.tabs" in features %}
+  {% set class = class ~ " md-nav--lifted" %}
+{% endif %}
+{% if "toc.integrate" in features %}
+  {% set class = class ~ " md-nav--integrated" %}
+{% endif %}
+<nav class="{{ class }}" aria-label="{{ 'Navigation' if is_en else lang.t('nav') }}" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="{{ (config.extra.homepage | d(nav.homepage.url, true) if not is_en else 'index.en/') | url }}" title="{{ config.site_name | e }}" class="md-nav__button md-logo" aria-label="{{ config.site_name }}" data-md-component="logo">
+      {% include "partials/logo.html" %}
+    </a>
+    {{ config.site_name }}
+  </label>
+  {% if config.repo_url %}
+    <div class="md-nav__source">
+      {% include "partials/source.html" %}
+    </div>
+  {% endif %}
+  <ul class="md-nav__list" data-md-scrollfix>
+    {% for nav_item in nav.items %}
+      {% set path = "__nav_" ~ loop.index %}
+      {% if nav_item.title in visible_titles %}
+        {{ item.render(nav_item, path, 1) }}
+      {% elif nav_item.title == "在线游乐场 / Playground" %}
+        <li class="md-nav__item{% if nav_item.active %} md-nav__item--active{% endif %}">
+          <a href="{{ nav_item.url | url }}" class="md-nav__link{% if nav_item.active %} md-nav__link--active{% endif %}">
+            <span class="md-ellipsis">{{ "Playground" if is_en else "在线游乐场" }}</span>
+          </a>
+        </li>
+      {% endif %}
+    {% endfor %}
+  </ul>
+</nav>

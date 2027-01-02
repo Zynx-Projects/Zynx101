@@ -1,0 +1,21 @@
+{% import "partials/tabs-item.html" as item with context %}
+{% set uri = page.file.src_uri if (page and page.file) else "" %}
+{% set is_en = uri.startswith("en/") or uri == "index.en.md" %}
+{% set visible_titles = ["English", "Official Packages"] if is_en else ["中文教程", "官方包"] %}
+<nav class="md-tabs" aria-label="{{ 'Navigation' if is_en else lang.t('tabs') }}" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      {% for nav_item in nav.items %}
+        {% if nav_item.title in visible_titles %}
+          {{ item.render(nav_item) }}
+        {% elif nav_item.title == "在线游乐场 / Playground" %}
+          <li class="md-tabs__item{% if nav_item.active %} md-tabs__item--active{% endif %}">
+            <a href="{{ nav_item.url | url }}" class="md-tabs__link">
+              {{ "Playground" if is_en else "在线游乐场" }}
+            </a>
+          </li>
+        {% endif %}
+      {% endfor %}
+    </ul>
+  </div>
+</nav>
